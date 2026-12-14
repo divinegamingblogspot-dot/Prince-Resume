@@ -87,3 +87,4 @@ body[data-prince-mode="day"] .hero-console strong,body[data-prince-mode="day"] .
 body[data-prince-mode="day"] .hero-console small,body[data-prince-mode="day"] .console-line{color:#536079!important}
 body[data-prince-mode="day"] .hero-meta-link,body[data-prince-mode="day"] .hero-meta-link small{color:#536079!important}
 body[data-prince-mode="day"] .hero-meta-link b,body[data-prince-mode="day"] .hero-meta-link strong{color:#101828!important}
+.inner-card>.inner-cta,.inner-card>a.inner-cta,.inner-card>button.inner-cta{margin-top:14px}

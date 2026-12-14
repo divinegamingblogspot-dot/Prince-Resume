@@ -23,3 +23,14 @@
   Content-Type: text/plain; charset=utf-8
 /feed.xml
   Content-Type: application/rss+xml; charset=utf-8
+
+/admin
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
+/admin.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
+/admin.js
+  Cache-Control: no-store
+/admin.css
+  Cache-Control: no-store

@@ -1,0 +1,4 @@
+-- Reference mirror of what was applied to the marketerr project through migrations
+-- (admin_panel_foundation, admin_stats_function). Tables: admins, site_settings, testimonials, updates,
+-- page_views, storage bucket site-media, leads extras, notify_new_lead trigger, admin_stats() rpc.
+-- Do not re-run blindly; inspect the live project first.

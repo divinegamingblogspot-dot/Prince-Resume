@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://prince-resume.divinegamingblogspot.workers.dev/"
 LEGACY = "https://divinegamingblogspot-dot.github.io/" + "Prince-Resume"
-HTML_FILES = sorted(ROOT.rglob("*.html"))
+HTML_FILES = sorted(p for p in ROOT.rglob("*.html") if not p.name.startswith("google") and p.name != "admin.html" and "vendor" not in p.parts)
 BROKEN, WARNINGS = [], []
 TOTAL_LINKS = 0
 SITEMAP_PATHS = {

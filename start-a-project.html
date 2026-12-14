@@ -18,7 +18,7 @@
 const form=document.getElementById('projectBrief'),status=document.getElementById('briefStatus');
 const cfg=window.MARKETERR_SUPABASE||{};const live=!!(cfg.url&&cfg.anonKey);
 const btn=form.querySelector('button[type=submit]'),hint=form.querySelector('.brief-hint');
-if(live){btn.textContent='Send enquiry ↗';hint.textContent='Your enquiry is sent securely to marketerr and answered by email. You can also use Email directly.';}
+if(live){btn.textContent='Send enquiry ↗';hint.textContent='Your details are used only to reply to your enquiry. You can also use Email directly.';}
 function mailto(f){const lines=['Project enquiry for marketerr Digital Systems','','Name: '+f.get('name'),'Email: '+f.get('email'),'Service: '+f.get('service'),'Target timing: '+f.get('timing'),'Budget: '+f.get('budget'),'','Project brief:',f.get('goal')];window.location.href='mailto:demonicspirit888@gmail.com?subject='+encodeURIComponent('Project enquiry — '+f.get('service'))+'&body='+encodeURIComponent(lines.join('\n'));}
 form.addEventListener('submit',async function(e){
   e.preventDefault();const f=new FormData(this);
@@ -35,4 +35,4 @@ form.addEventListener('submit',async function(e){
   }catch(err){status.textContent='Could not send right now. Opening your email app instead.';mailto(f);}
   finally{btn.disabled=false;}
 });
-})();</script><script src="script.js" defer></script><script src="inner.js" defer></script><script src="pro-enhancements.js" defer></script></body></html>
+})();</script><script src="script.js" defer></script><script src="inner.js" defer></script><script src="pro-enhancements.js" defer></script><script src="site-data.js" defer></script></body></html>

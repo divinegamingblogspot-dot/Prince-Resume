@@ -56,3 +56,8 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 - Home hero: status box replaced by a featured-work card; clear CTAs (See my work / Hire the studio / Resume).
 - Proof strip on home using only documented facts (roles, case studies, articles, CUET percentile).
 - Nova: neutral "marketerr" wording, fixed routing for "What does marketerr build?", quick buttons "View resume" and "Start a project".
+
+## Pass: admin panel + live content
+- New `/admin` (admin.html, admin.js, admin.css, vendor/supabase.js): dashboard, leads, site content, testimonials, updates, media, account.
+- New `site-data.js` on public pages (with `supabase-config.js`): announcement bar, availability, booking and social links, featured card, testimonials, updates, privacy-friendly page views.
+- `_headers`: `/admin` is noindex + no-store. See ADMIN-GUIDE.md.

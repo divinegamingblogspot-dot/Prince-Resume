@@ -66,15 +66,15 @@
     #pageBot[data-expression="wink"] .bot-eye.right{transform:scaleY(.12)!important}
     #pageBot[data-expression="wink"] .bot-mouth{width:13px!important;height:6px!important;border-radius:0 0 12px 12px!important}
 
-    .nova-think-panel{display:flex;align-items:center;gap:10px;margin:4px 0 9px;padding:9px 11px;border:1px solid rgba(183,255,82,.14);border-radius:10px;background:linear-gradient(135deg,rgba(183,255,82,.045),rgba(168,85,247,.055));color:#9da5b0;font:600 9px/1.4 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:0;transform:translateY(5px);transition:opacity .18s ease,transform .18s ease}
+    .nova-think-panel{display:flex;align-items:center;gap:10px;margin:4px 0 9px;padding:9px 11px;border:1px solid rgba(106,166,255,.14);border-radius:10px;background:linear-gradient(135deg,rgba(106,166,255,.045),rgba(139,124,255,.055));color:#9da5b0;font:600 9px/1.4 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:0;transform:translateY(5px);transition:opacity .18s ease,transform .18s ease}
     .nova-think-panel.show{opacity:1;transform:none}
-    .nova-think-orbit{position:relative;width:22px;height:22px;flex:0 0 22px;border:1px solid rgba(183,255,82,.32);border-radius:50%}
+    .nova-think-orbit{position:relative;width:22px;height:22px;flex:0 0 22px;border:1px solid rgba(106,166,255,.32);border-radius:50%}
     .nova-think-orbit:before,.nova-think-orbit:after{content:"";position:absolute;inset:5px;border:1px solid rgba(32,230,213,.42);border-radius:50%;animation:novaThinkSpin 1.5s linear infinite}
     .nova-think-orbit:after{inset:8px;border-color:rgba(184,108,255,.6);animation-duration:1s;animation-direction:reverse}
     .nova-think-copy{min-width:0}
     .nova-think-title{display:block;color:#dce2e9;font-size:9px}
     .nova-think-sub{display:block;margin-top:2px;color:#7e8793;font-size:8px;text-transform:none;letter-spacing:0}
-    .nova-expression-badge{position:absolute;right:10px;bottom:8px;padding:3px 6px;border:1px solid rgba(183,255,82,.14);border-radius:999px;background:rgba(7,9,13,.72);color:#727b87;font:700 7px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .2s ease}
+    .nova-expression-badge{position:absolute;right:10px;bottom:8px;padding:3px 6px;border:1px solid rgba(106,166,255,.14);border-radius:999px;background:rgba(7,9,13,.72);color:#727b87;font:700 7px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .2s ease}
     #pageBot.nova-open .nova-expression-badge{opacity:.72}
     @keyframes novaIdleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
     @keyframes novaTalk{from{transform:scaleY(.75)}to{transform:scaleY(1.15)}}

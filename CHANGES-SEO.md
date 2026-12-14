@@ -34,3 +34,8 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 4. Use the same name, headline and site URL everywhere ("marketerr - E-commerce Operations, SEO & Automation, Delhi").
 5. Publish a new Blog/Insights post regularly; link back to the matching service page.
 6. A custom domain (e.g. a .com/.in) is stronger for ranking and trust than a workers.dev address.
+
+## Design revamp (Dec 2026)
+- New ink-blue palette across all themes, Space Grotesk + Inter self-hosted in `/fonts` (no Google Fonts request).
+- `design.css` (loaded last on every page): type scale, readable minimum text size (12px), buttons, cards, focus states, day-mode contrast.
+- 3D cube, Nova, loader and layouts unchanged. Headings reworded where they were unclear.

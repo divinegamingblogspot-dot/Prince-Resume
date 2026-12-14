@@ -82,7 +82,7 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
   ensureMeta('description',desc);
   ensureMeta('author','marketerr');
   ensureMeta('robots',noindex?'noindex,follow':'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
-  ensureMeta('theme-color','#08090d');
+  ensureMeta('theme-color','#070B14');
   const imageNode=document.querySelector('.article-hero img,main img[alt],img[alt]');
   const image=imageNode?new URL(imageNode.getAttribute('src'),location.href).href:siteRoot+'images/automation.svg';
   ensureProp('og:type',document.querySelector('.article-body')?'article':'website');

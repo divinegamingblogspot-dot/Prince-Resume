@@ -44,3 +44,9 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 - Overlapping pages merged, old URLs 301-redirect via `_redirects` (nothing breaks): career + now -> /experience, insights -> /blog, profile -> /recruiter, projects -> /work, duplicate experience detail pages -> /experience/paraxion and /experience/unique-threads. Unique content (3D career orbit, current focus, field notes, recruiter cards, "how I show work") moved into the surviving pages. Internal links, nav labels, sitemap and llms.txt updated.
 - Theme system rewritten: `themes.css` (all tokens, one block per theme) + `themes.js` (single controller, applied before first paint). Removed the old controller in script.js, the legacy block in pro-enhancements.js/css and the inline bootstrap in index.html. 9 themes (Violet default, Midnight, Aurora, Cyber, Obsidian Gold, Rose, Graphite, Pearl, Cream) plus Day/Night. Storage keys unchanged (`princeTheme`, `princeThemeMode`); old saved values migrate automatically.
 - Nova redesigned as an original themed "glass spirit" (CSS skin in design.css; all expression/walk hooks and the chat logic are untouched).
+
+## Metadata + layout pass (Dec 2026)
+- Unique titles/descriptions for all 22 remaining detail pages (systems, experience, landing pages, blog, case studies); og/twitter tags added where missing; author meta on every page.
+- BlogPosting JSON-LD on all 15 posts, RSS feed (feed.xml) linked from blog pages.
+- Studio FAQ + FAQPage schema; unified footer with service links on every page.
+- Home/inner card grids now fill the row; tighter section rhythm.

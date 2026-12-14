@@ -226,3 +226,14 @@ html.intro-seen #loader{display:none!important}
 .faq-list summary:after{content:"+";float:right;color:var(--theme-accent);font-size:20px;line-height:1}
 .faq-list details[open] summary:after{content:"–"}
 .faq-list p{margin:0 0 16px;color:var(--theme-muted)}
+
+/* ===== Layout rhythm: grids fill the row, tighter section spacing ===== */
+.home-link-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))!important;gap:16px!important;border:0!important}
+.home-link-grid>a{min-height:0!important;padding:24px!important;border:1px solid var(--theme-line)!important;border-radius:14px!important;display:flex!important;flex-direction:column;gap:6px;position:relative}
+.home-link-grid>a>b{position:absolute;right:20px;top:20px;color:var(--theme-accent)}
+.home-link-grid>a:hover{border-color:color-mix(in srgb,var(--theme-accent) 55%,var(--theme-line))!important}
+.home-explore-section{padding-top:72px!important;padding-bottom:72px!important;min-height:0!important}
+.home-explore-head{margin-bottom:32px!important;align-items:end}
+.home-explore-head h2{font-size:clamp(28px,3.6vw,44px)!important;margin:0}
+.portfolio-proof,.inner-grid,.portfolio-insights{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;gap:16px!important}
+.home-link-grid>a small{font-size:14px!important;line-height:1.55!important;color:var(--theme-muted)!important;text-transform:none!important;letter-spacing:0!important}.home-link-grid>a strong{font-size:19px!important;text-transform:none!important;letter-spacing:-.01em!important}.home-link-grid>a>span{font-size:12px!important;color:var(--theme-muted)!important}

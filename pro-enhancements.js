@@ -3,7 +3,7 @@
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.body.classList.add('pro-ready');
 
-const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
+const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
 
 /* Canonical shared header: one structure, one navigation and one mobile toggle on every route. */
 (()=>{
@@ -167,7 +167,7 @@ const fine=matchMedia('(pointer:fine)').matches;
 const path=location.pathname;
 const root=document.documentElement;
 const body=document.body;
-const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
+const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
 const page=body.dataset.page||'';
 const isHome=/\/Prince-Resume\/?(?:index\.html)?$/i.test(path);
 const isArticle=/\/blog\/[^/]+\.html$/i.test(path);
@@ -491,7 +491,7 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
 (()=> {
   if(window.__princeQualityPass)return; window.__princeQualityPass=true;
   const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
-  const root='https://prince-resume.divinegamingblogspot.workers.dev/';
+  const root='https://marketerr.divinegamingblogspot.workers.dev/';
   const page=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
   const safe=(s)=>String(s||'').replace(/\s+/g,' ').trim();
   const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

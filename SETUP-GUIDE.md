@@ -15,7 +15,7 @@ Optional later: get an email for each new lead with **Database > Webhooks** (poi
 
 ## B. Google Search Console (about 5 minutes, free)
 1. Go to https://search.google.com/search-console and sign in with your Google account.
-2. Click **Add property** > **URL prefix** and enter `https://prince-resume.divinegamingblogspot.workers.dev/` (or your custom domain later; adding a domain means doing this again).
+2. Click **Add property** > **URL prefix** and enter `https://marketerr.divinegamingblogspot.workers.dev/` (or your custom domain later; adding a domain means doing this again).
 3. Choose the **HTML tag** verification method. Copy the line that looks like `<meta name="google-site-verification" content="XXXX">`. Send me that code and I will add it to the home page, or paste it inside `<head>` of `index.html` yourself. After it is live, click **Verify**.
 4. Open **Sitemaps**, type `sitemap.xml`, and press **Submit**.
 5. Open **URL inspection**, paste the home page URL, and press **Request indexing**. Repeat for `/about`, `/work` and `/resume`.

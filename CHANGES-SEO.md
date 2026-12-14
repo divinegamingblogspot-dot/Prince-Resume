@@ -28,7 +28,7 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 - Canonicals, sitemap and structured data use clean URLs (no `.html`), matching how Cloudflare serves pages. `_headers` replaces the netlify.toml headers.
 
 ## Off-page checklist (only you can do these)
-1. Verify https://prince-resume.divinegamingblogspot.workers.dev in Google Search Console (URL-prefix property) and submit `sitemap.xml`; then "Request indexing" for the home page, About, Resume and Studio.
+1. Verify https://marketerr.divinegamingblogspot.workers.dev in Google Search Console (URL-prefix property) and submit `sitemap.xml`; then "Request indexing" for the home page, About, Resume and Studio.
 2. Bing Webmaster Tools: import from Search Console.
 3. Link to the site from LinkedIn, GitHub profile + repo README, Naukri, Instagram, Behance/Medium, and any client or employer page you are allowed to.
 4. Use the same name, headline and site URL everywhere ("marketerr - E-commerce Operations, SEO & Automation, Delhi").

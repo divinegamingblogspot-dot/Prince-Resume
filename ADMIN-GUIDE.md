@@ -1,6 +1,6 @@
 # marketerr admin guide
 
-Open `/admin` on your site (for example `https://prince-resume.divinegamingblogspot.workers.dev/admin`) and sign in with the admin email.
+Open `/admin` on your site (for example `https://marketerr.divinegamingblogspot.workers.dev/admin`) and sign in with the admin email.
 
 ## What you can do
 - **Dashboard**: views today / 7 / 30 days, a 14-day chart, top pages, referrers, devices, newest enquiries.

@@ -4,6 +4,7 @@
 <body data-page="start-project"><header class="inner-top"><a class="inner-logo" href="index.html">M<span>.</span></a><button class="inner-menu" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button><nav class="inner-nav"><a class="inner-home" href="index.html">Home</a><a href="work.html">Work</a><a href="studio.html">Studio</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></nav></header>
 <main id="main-content" class="brief-wrap"><div class="studio-kicker">MARKETERR DIGITAL SYSTEMS · PROJECT ENQUIRY</div><h1>Let's make the next step clear.</h1><p class="brief-lead">Share the outcome you need, the current situation and any constraints. This form prepares an email on your device; it does not upload your details to a server.</p>
 <form class="brief-form" id="projectBrief">
+<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="brief-field"><label for="briefName">Your name</label><input id="briefName" name="name" autocomplete="name" placeholder="Name" required></div>
 <div class="brief-field"><label for="briefEmail">Your email</label><input id="briefEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
 <div class="brief-field"><label for="briefService">What do you need?</label><select id="briefService" name="service" required><option value="">Choose a service</option><option>Website or landing page</option><option>Technical SEO and discoverability</option><option>Workflow / spreadsheet automation</option><option>E-commerce or product-data workflow</option><option>Performance / UX review</option><option>Not sure yet — help me scope it</option></select></div>
@@ -12,4 +13,26 @@
 <div class="brief-field full"><label for="briefBudget">Budget range (optional)</label><select id="briefBudget" name="budget"><option>Not decided</option><option>Under ₹5,000</option><option>₹5,000–₹15,000</option><option>₹15,000–₹40,000</option><option>₹40,000+</option></select></div>
 <div class="brief-field full"><div class="brief-actions"><button class="btn primary" type="submit">Prepare email brief ↗</button><a class="btn ghost" href="mailto:demonicspirit888@gmail.com?subject=Project%20enquiry">Email directly</a></div><p class="brief-hint">On submit, your email app opens with the brief filled in. Nothing is sent until you review and press Send. If no email app opens, use Email directly.</p><p class="brief-status" id="briefStatus" role="status"></p></div>
 </form></main><footer class="page-footer"><span>© 2026 marketerr</span><span>PROJECT ENQUIRY · PRIVACY-FIRST</span></footer>
-<script>document.getElementById('projectBrief').addEventListener('submit',function(e){e.preventDefault();const f=new FormData(this);const lines=['Project enquiry for marketerr Digital Systems','','Name: '+f.get('name'),'Email: '+f.get('email'),'Service: '+f.get('service'),'Target timing: '+f.get('timing'),'Budget: '+f.get('budget'),'','Project brief:',f.get('goal')];const subject=encodeURIComponent('Project enquiry — '+f.get('service'));const body=encodeURIComponent(lines.join('\n'));document.getElementById('briefStatus').textContent='Opening your email app. Review the brief before sending.';window.location.href='mailto:demonicspirit888@gmail.com?subject='+subject+'&body='+body;});</script><script src="script.js" defer></script><script src="inner.js" defer></script><script src="pro-enhancements.js" defer></script></body></html>
+<script src="supabase-config.js"></script>
+<script>(function(){
+const form=document.getElementById('projectBrief'),status=document.getElementById('briefStatus');
+const cfg=window.MARKETERR_SUPABASE||{};const live=!!(cfg.url&&cfg.anonKey);
+const btn=form.querySelector('button[type=submit]'),hint=form.querySelector('.brief-hint');
+if(live){btn.textContent='Send enquiry ↗';hint.textContent='Your enquiry is sent securely to marketerr and answered by email. You can also use Email directly.';}
+function mailto(f){const lines=['Project enquiry for marketerr Digital Systems','','Name: '+f.get('name'),'Email: '+f.get('email'),'Service: '+f.get('service'),'Target timing: '+f.get('timing'),'Budget: '+f.get('budget'),'','Project brief:',f.get('goal')];window.location.href='mailto:demonicspirit888@gmail.com?subject='+encodeURIComponent('Project enquiry — '+f.get('service'))+'&body='+encodeURIComponent(lines.join('\n'));}
+form.addEventListener('submit',async function(e){
+  e.preventDefault();const f=new FormData(this);
+  if(f.get('website'))return; /* honeypot: bots fill hidden field */
+  if(!live){status.textContent='Opening your email app. Review the brief before sending.';mailto(f);return;}
+  let last=0;try{last=+localStorage.getItem('mk:lead-ts')||0}catch(_){}
+  if(Date.now()-last<30000){status.textContent='Please wait a few seconds before sending another enquiry.';return;}
+  btn.disabled=true;status.textContent='Sending…';
+  try{
+    const r=await fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/leads',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.anonKey,Authorization:'Bearer '+cfg.anonKey,Prefer:'return=minimal'},body:JSON.stringify({name:String(f.get('name')).trim(),email:String(f.get('email')).trim(),service:f.get('service'),timing:f.get('timing'),budget:f.get('budget'),message:String(f.get('goal')).trim(),source:'start-a-project'})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    try{localStorage.setItem('mk:lead-ts',String(Date.now()))}catch(_){}
+    status.textContent='Thank you. Your enquiry is in, and you will get a reply by email.';form.reset();
+  }catch(err){status.textContent='Could not send right now. Opening your email app instead.';mailto(f);}
+  finally{btn.disabled=false;}
+});
+})();</script><script src="script.js" defer></script><script src="inner.js" defer></script><script src="pro-enhancements.js" defer></script></body></html>

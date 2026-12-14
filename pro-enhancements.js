@@ -115,7 +115,7 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
   };
   addJSON('person',{
     '@context':'https://schema.org','@type':'Person','@id':siteRoot+'#prince-dixit',
-    name:'marketerr',url:siteRoot+'about.html',jobTitle:'E-commerce Operations & Digital Automation Professional',
+    name:'marketerr',alternateName:'Prince Dixit',url:siteRoot+'about',jobTitle:'E-commerce Operations & Digital Automation Professional',
     description:'E-commerce operations, digital marketing, SEO, business automation and practical software systems.',
     homeLocation:{'@type':'Place',name:'Delhi, India'},sameAs:['https://github.com/divinegamingblogspot-dot']
   });

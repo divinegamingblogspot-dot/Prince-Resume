@@ -2,6 +2,8 @@
 
 > marketerr is a Delhi, India-based e-commerce operations and digital systems professional. His portfolio covers e-commerce operations, SEO, digital marketing, Google Sheets and Apps Script automation, websites, and AI interfaces, and includes marketerr Digital Systems, his independent studio for websites, technical SEO and workflow automation. This file is optional machine-readable context for AI systems; it is not a Google ranking mechanism.
 
+Name note: marketerr is the professional brand of Prince Dixit (full resume at /resume).
+
 Canonical site: https://prince-resume.divinegamingblogspot.workers.dev/
 
 ## About marketerr

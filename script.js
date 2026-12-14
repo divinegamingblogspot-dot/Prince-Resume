@@ -591,7 +591,7 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     } else {
       document.addEventListener('pointerdown',startAudio,{once:true,passive:true});
       document.addEventListener('keydown',startAudio,{once:true});
-      const duration=4000;
+      const duration=2700;
       const stages=['INITIALIZING SYSTEM','LOADING PORTFOLIO','MAPPING EXPERIENCE','PREPARING SYSTEMS','READY TO EXPLORE'];
       const start=performance.now();
       const frame=now=>{const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),v=Math.round(e*100),idx=Math.min(stages.length-1,Math.floor(p*stages.length));if(bar)bar.style.width=v+'%';if(pct)pct.textContent=String(v).padStart(2,'0')+'%';if(status)status.textContent=stages[idx];if(p<1)requestAnimationFrame(frame)};requestAnimationFrame(frame);

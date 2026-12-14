@@ -176,3 +176,34 @@ html body[data-prince-theme][data-prince-mode] .mobile-action-bar button:last-ch
 }
 
 .bot-msg.typing{opacity:.7;font-style:italic}
+
+/* ---------- dark panels become paper panels (light themes) ---------- */
+html body[data-prince-theme][data-prince-mode=day] .inner-status,
+html body[data-prince-theme][data-prince-mode=day] .terminal,
+html body[data-prince-theme][data-prince-mode=day] .build-demo,
+html body[data-prince-theme][data-prince-mode=day] .skill-proof-panel,
+html body[data-prince-theme][data-prince-mode=day] .skill-map,
+html body[data-prince-theme][data-prince-mode=day] .ba-box,
+html body[data-prince-theme][data-prince-mode=day] .os-object-info{background:var(--theme-surface)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--hair)!important;box-shadow:var(--shadow-1,0 1px 2px rgba(24,21,16,.04),0 12px 32px -16px rgba(24,21,16,.14))!important}
+html body[data-prince-theme][data-prince-mode=day] .inner-status *,
+html body[data-prince-theme][data-prince-mode=day] .build-demo *,
+html body[data-prince-theme][data-prince-mode=day] .skill-proof-panel *,
+html body[data-prince-theme][data-prince-mode=day] .ba-box *,
+html body[data-prince-theme][data-prince-mode=day] .os-object-info *{color:inherit}
+html body[data-prince-theme][data-prince-mode=day] .inner-status b{color:var(--ink)!important;font:600 12px var(--sans)!important;letter-spacing:.1em}
+html body[data-prince-theme][data-prince-mode=day] .status-line{border-color:var(--hair)!important}
+html body[data-prince-theme][data-prince-mode=day] .status-line span{color:var(--ink-2)!important;font:600 12px var(--sans)!important;letter-spacing:.08em}
+html body[data-prince-theme][data-prince-mode=day] .status-line i{color:var(--theme-accent)!important;font-style:normal;font:600 12px var(--sans)!important;letter-spacing:.06em}
+/* secondary buttons: no forced capitals */
+html body[data-prince-theme][data-prince-mode] .inner-cta,html body[data-prince-theme][data-prince-mode] .btn,html body[data-prince-theme][data-prince-mode] .hero-actions a{text-transform:none!important;letter-spacing:0!important}
+/* soft gradient boxes left behind headings */
+html body[data-prince-theme][data-prince-mode] .inner-section,html body[data-prince-theme][data-prince-mode] .inner-section>div,html body[data-prince-theme][data-prince-mode] .inner-split{background:none!important}
+
+/* old dark-theme glow/shadow on type */
+html body[data-prince-theme][data-prince-mode] h1,html body[data-prince-theme][data-prince-mode] h2,html body[data-prince-theme][data-prince-mode] h3,html body[data-prince-theme][data-prince-mode] .hero h1,html body[data-prince-theme][data-prince-mode] .inner-hero h1{text-shadow:none!important}
+html body[data-prince-theme][data-prince-mode=day] *{text-shadow:none!important}
+
+/* leftover violet glows from the old dark design */
+html body[data-prince-theme][data-prince-mode=day] .inner-page::before,html body[data-prince-theme][data-prince-mode=day]::after,html body[data-prince-theme][data-prince-mode=day] .ui-energy{background:none!important;display:none!important}
+html body[data-prince-theme][data-prince-mode=day] .short-page-loader{background:var(--theme-bg)!important}
+html body[data-prince-theme][data-prince-mode=day] .short-page-loader::before{opacity:.06!important}

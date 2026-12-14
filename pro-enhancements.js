@@ -447,12 +447,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- 17 / footer system ---------- */
-qsa('footer').forEach(footer=>{
-  if(qs('.pro-footer-upgrade',footer))return;
-  const wrap=document.createElement('div');wrap.className='pro-footer-upgrade';
-  wrap.innerHTML='<nav class="pro-footer-links" aria-label="Footer navigation"><a href="work.html">WORK</a><a href="studio.html">STUDIO</a><a href="start-a-project.html">START A PROJECT</a><a href="experience.html">CAREER</a><a href="recruiter.html">PROFILE</a><a href="blog.html">BLOG</a><a href="nova.html">NOVA</a><a href="contact.html">CONTACT</a></nav><span class="pro-footer-status"><i></i> MARKETERR.OS / ONLINE · CTRL+K</span>';
-  footer.appendChild(wrap);
-});
+/* footer is now static markup (site-footer) */
 
 /* ---------- 19 / smarter image handling ---------- */
 qsa('img').forEach(img=>{

@@ -35,7 +35,7 @@
 
   function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); }
   function toggleTheme() { const n = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; applyTheme(n); try { localStorage.setItem('mk:admin-theme', n); } catch (_) {} }
-  try { applyTheme(localStorage.getItem('mk:admin-theme') || 'dark'); } catch (_) {}
+  try { applyTheme(localStorage.getItem('mk:admin-theme') || 'light'); } catch (_) {}
 
   /* ---------- auth ---------- */
   sb.auth.onAuthStateChange((event, session) => {

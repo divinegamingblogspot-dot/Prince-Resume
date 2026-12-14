@@ -9,10 +9,10 @@ Projects:
 - https://github.com/divinegamingblogspot-dot/EyeNav
 
 Live URL:
-https://divinegamingblogspot-dot.github.io/Prince-Resume/
+https://marketerr.netlify.app/
 
 Deployment:
-The .github/workflows/pages.yml workflow deploys the static site on pushes to main. If required, set Settings → Pages → Source to GitHub Actions. No build step is required.
+Netlify deploys the static site from the connected GitHub repository. No build step is required.
 
 Experience included:
 - Multybyte Marketing India — E-commerce Operations, Jhilmil Industrial Area, Delhi — joined 13 May 2026; product data, inventory, purchasing, warehouse, packing/dispatch and automation.

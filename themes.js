@@ -10,7 +10,7 @@
     ['cream','Cream','#F6F1E8','#9C5B33',true]
   ];
   try{if(sessionStorage.getItem('marketerr:intro')==='1')document.documentElement.classList.add('intro-seen')}catch(e){}
-  var DEFAULT='violet',K='princeTheme',MK='princeThemeMode',OLD='prince-os-theme';
+  var DEFAULT='cream',K='princeTheme',MK='princeThemeMode',OLD='prince-os-theme';
   var LEGACY={light:'pearl'};
   function ids(){return LIST.map(function(t){return t[0]})}
   function get(k){try{return localStorage.getItem(k)}catch(e){return null}}

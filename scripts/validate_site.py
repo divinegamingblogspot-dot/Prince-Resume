@@ -80,6 +80,12 @@ for file in HTML_FILES:
             WARNINGS.append(f"{rel}: canonical is outside the portfolio URL")
         else:
             expected = BASE + ("" if rel == "index.html" else rel)
+            # Stub pages intentionally canonicalise to their fuller sibling page.
+            STUB_CANON = {
+                "experience/paraxion.html": BASE + "experience/paraxion-management-consultant-pvt-ltd-.html",
+                "experience/unique-threads.html": BASE + "experience/unique-threads-sarees.html",
+            }
+            if rel in STUB_CANON: expected = STUB_CANON[rel]
             if scan.canonical.rstrip("/") != expected.rstrip("/"):
                 WARNINGS.append(f"{rel}: canonical path differs from this file ({scan.canonical})")
     seen_scripts = set()

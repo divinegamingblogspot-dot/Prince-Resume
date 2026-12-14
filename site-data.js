@@ -24,6 +24,7 @@
       if (!src) { try { var ru = new URL(document.referrer); if (ru.hostname && ru.hostname !== location.hostname) src = ru.hostname.replace(/^www\./, '').slice(0, 80); } catch (_) {} }
       sessionStorage.setItem('mk:src', src || 'direct');
     }
+    if (!sessionStorage.getItem('mk:land')) sessionStorage.setItem('mk:land', location.pathname.slice(0, 120));
   } catch (_) {}
 
   /* ---------- page views ---------- */

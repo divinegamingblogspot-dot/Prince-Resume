@@ -27,6 +27,15 @@
   const fmt = (d) => new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
   const safeUrl = (u) => { u = String(u || '').trim(); if (!u) return ''; if (/^\s*(javascript|data|vbscript):/i.test(u)) return null; return /^(https?:\/\/|mailto:|tel:|\/|[A-Za-z0-9_\-./#?=&%]+$)/.test(u) ? u : null; };
   function msgBox() { const m = el('div', { class: 'msg', role: 'status' }); m.set = (t, cls) => { m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }; return m; }
+  let toastT;
+  function toast(text, undo) {
+    document.querySelectorAll('.toast').forEach((t) => t.remove()); clearTimeout(toastT);
+    const t = el('div', { class: 'toast', role: 'status' }, el('span', {}, text),
+      undo ? el('button', { class: 'btn sm', type: 'button', onclick: async () => { t.remove(); try { await undo(); } catch (e) { alert(e.message); } } }, 'Undo') : null,
+      el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Dismiss', onclick: () => t.remove() }, '\u00d7'));
+    document.body.append(t); toastT = setTimeout(() => t.remove(), 9000);
+  }
+  const nowIso = () => new Date().toISOString();
   async function copy(text, btn) { try { await navigator.clipboard.writeText(text); const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = o), 1200); } catch (_) { prompt('Copy this:', text); } }
 
   let savedView = 'board'; try { savedView = localStorage.getItem('mk:leadview') || (innerWidth < 760 ? 'list' : 'board'); } catch (_) {}
@@ -88,7 +97,7 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['clients', 'Clients'], ['content', 'Site content'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['account', 'Account']];
+  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['cases', 'Case studies'], ['content', 'Site content'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
   let badge;
   function showApp() {
     badge = el('span', { class: 'badge', hidden: true });
@@ -98,13 +107,13 @@
     }));
     app.replaceChildren(
       el('header', { class: 'bar' }, el('div', { class: 'wrap' }, el('a', { class: 'brand', href: './' }, 'marketerr', el('span', {}, '.'), el('small', {}, 'admin')), tabs,
-        el('span', { class: 'who' }, state.user.email), el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Toggle light or dark mode', onclick: toggleTheme }, 'Theme'), el('button', { class: 'btn ghost sm', onclick: () => sb.auth.signOut() }, 'Sign out'))),
+        el('span', { class: 'who' }, state.user.email), el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Search everything (Ctrl or Cmd + K)', onclick: openSearch }, 'Search'), el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Toggle light or dark mode', onclick: toggleTheme }, 'Theme'), el('button', { class: 'btn ghost sm', onclick: () => sb.auth.signOut() }, 'Sign out'))),
       el('main', {}, el('div', { class: 'wrap', id: 'view' })));
     go(state.tab); refreshBadge();
     clearInterval(showApp.t); showApp.t = setInterval(refreshBadge, 90000);
   }
   async function refreshBadge() {
-    const { count } = await sb.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new');
+    const { count } = await sb.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new').is('deleted_at', null);
     document.title = (count ? '(' + count + ') ' : '') + 'Admin | marketerr';
     if (!badge) return; badge.textContent = count || 0; badge.hidden = !count;
   }
@@ -112,7 +121,7 @@
     state.tab = tab;
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'); v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
-    ({ dashboard, leads: renderLeads, clients: renderClients, content: renderContent, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, account: renderAccount }[tab])();
+    return ({ dashboard, leads: renderLeads, clients: renderClients, bookings: renderBookings, cases: () => crud(CASES), content: renderContent, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
   }
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
@@ -121,8 +130,8 @@
   async function dashboard() {
     const [{ data: s, error }, { data: recent }, { data: openLeads }, { data: invs }] = await Promise.all([
       sb.rpc('admin_stats'),
-      sb.from('leads').select('*').order('created_at', { ascending: false }).limit(5),
-      sb.from('leads').select('id,name,value,follow_up,status').in('status', OPEN).limit(500),
+      sb.from('leads').select('*').is('deleted_at', null).order('created_at', { ascending: false }).limit(5),
+      sb.from('leads').select('id,name,value,follow_up,status').is('deleted_at', null).in('status', OPEN).limit(500),
       sb.from('invoices').select('amount,currency,status').in('status', ['sent', 'overdue'])]);
     if (error) return view().replaceChildren(header('Dashboard'), el('p', { class: 'empty' }, 'Could not load stats: ' + error.message));
     const stat = (n, l) => el('div', { class: 'card stat' }, el('b', {}, n), el('span', {}, l));
@@ -131,7 +140,7 @@
     const list = (rows) => rows.length ? el('ul', { class: 'list' }, rows.map((r) => el('li', {}, el('span', { title: r.k }, r.k), el('span', {}, r.n)))) : el('p', { class: 'empty' }, 'No data yet');
     view().replaceChildren(header('Dashboard', 'How the site and your enquiries are doing.', el('button', { class: 'btn ghost sm', onclick: dashboard }, 'Refresh')),
       el('div', { class: 'grid g4' }, stat(s.leads_new, 'New enquiries'), stat(s.leads_total, 'All enquiries'), stat(s.views_today, 'Views today'), stat(s.views_7, 'Views, 7 days'), stat(s.views_30, 'Views, 30 days')),
-      el('div', { class: 'grid g4', style: 'margin-top:14px' }, stat(inr((openLeads || []).reduce((a, l) => a + Number(l.value || 0), 0)), 'Open pipeline'),
+      el('div', { class: 'grid g4', style: 'margin-top:14px' }, stat(s.bookings_upcoming || 0, 'Upcoming calls'), stat(inr((openLeads || []).reduce((a, l) => a + Number(l.value || 0), 0)), 'Open pipeline'),
         stat((openLeads || []).filter((l) => l.follow_up && l.follow_up <= todayStr()).length, 'Follow-ups due'),
         stat((() => { const o = {}; (invs || []).forEach((i) => (o[i.currency] = (o[i.currency] || 0) + Number(i.amount))); return Object.entries(o).map(([c, n]) => money(n, c)).join(' + ') || '₹0'; })(), 'Invoices outstanding')),
       el('div', { class: 'grid g2', style: 'margin-top:14px' },
@@ -140,7 +149,9 @@
           el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'btn sm', onclick: () => go('leads') }, 'Open leads'))),
         el('div', { class: 'card' }, el('h2', {}, 'Top pages (30 days)'), list(s.top_pages)),
         el('div', { class: 'card' }, el('h2', {}, 'Where visitors come from (30 days)'), list(s.top_refs)),
-        el('div', { class: 'card' }, el('h2', {}, 'Devices (30 days)'), list(s.devices))));
+        el('div', { class: 'card' }, el('h2', {}, 'Devices (30 days)'), list(s.devices)),
+        el('div', { class: 'card' }, el('h2', {}, 'Where enquiries come from (90 days)'), el('p', { class: 'sub' }, 'Source and how many became clients.'), list((s.lead_sources || []).map((r) => ({ k: r.k + (r.won ? ' \u00b7 ' + r.won + ' won' : ''), n: r.n })))),
+        el('div', { class: 'card' }, el('h2', {}, 'Pages that bring enquiries (90 days)'), el('p', { class: 'sub' }, 'The first page a visitor landed on before enquiring.'), list(s.lead_pages || []))));
   }
 
   /* ---------- leads (board + list) ---------- */
@@ -157,7 +168,7 @@
     templates = Array.isArray(data && data.value) ? data.value : []; return templates;
   }
   async function renderLeads() {
-    const { data, error } = await sb.from('leads').select('*').order('created_at', { ascending: false }).limit(500);
+    const { data, error } = await sb.from('leads').select('*').is('deleted_at', null).order('created_at', { ascending: false }).limit(500);
     if (error) return view().replaceChildren(header('Leads'), el('p', { class: 'empty' }, 'Could not load: ' + error.message));
     state.leads = data; state.sel = new Set(); drawLeads();
   }
@@ -215,7 +226,7 @@
     const bulkSel = el('select', { 'aria-label': 'Bulk status' }, STATUSES.map((s) => el('option', { value: s }, 'Mark ' + s)));
     const bulk = el('div', { class: 'bulk', hidden: !state.sel.size }, el('b', {}, state.sel.size + ' selected'), bulkSel,
       el('button', { class: 'btn sm', onclick: async () => { const ids = [...state.sel]; const { error } = await sb.from('leads').update({ status: bulkSel.value }).in('id', ids); if (error) return alert(error.message); renderLeads(); } }, 'Apply'),
-      el('button', { class: 'btn danger sm', onclick: async () => { if (!confirm('Delete ' + state.sel.size + ' enquiries? This cannot be undone.')) return; const { error } = await sb.from('leads').delete().in('id', [...state.sel]); if (error) return alert(error.message); renderLeads(); } }, 'Delete'));
+      el('button', { class: 'btn danger sm', onclick: async () => { const ids = [...state.sel]; const { error } = await sb.from('leads').update({ deleted_at: nowIso() }).in('id', ids); if (error) return alert(error.message); renderLeads(); toast(ids.length + ' moved to Trash', async () => { await sb.from('leads').update({ deleted_at: null }).in('id', ids); renderLeads(); }); } }, 'Move to Trash'));
     const list = rows.length ? rows.map((l) => {
       const cb = el('input', { type: 'checkbox', 'aria-label': 'Select ' + l.name, checked: state.sel.has(l.id), onchange: (e) => { e.target.checked ? state.sel.add(l.id) : state.sel.delete(l.id); bulk.hidden = !state.sel.size; bulk.firstChild.textContent = state.sel.size + ' selected'; } });
       return el('article', { class: 'lead' + (l.status === 'new' ? ' new' : ''), style: 'cursor:pointer' },
@@ -241,10 +252,20 @@
     const notes = el('textarea', { maxlength: 4000, placeholder: 'Private notes (only you see these)' }); notes.value = l.notes || '';
     const tsel = el('select', { 'aria-label': 'Reply template' }, el('option', { value: '' }, 'Reply with template…'));
     getTemplates().then((t) => t.forEach((x, i) => tsel.append(el('option', { value: i }, x.name))));
+    const reply = el('div', { class: 'reply', hidden: true });
     tsel.addEventListener('change', async () => {
       const t = (await getTemplates())[tsel.value]; if (!t) return;
-      location.href = 'mailto:' + l.email + '?subject=' + encodeURIComponent(fill(t.subject, l)) + '&body=' + encodeURIComponent(fill(t.body, l)); tsel.value = '';
-      if (l.status === 'new') { status.value = 'contacted'; m.set('Marked as contacted when you save.', 'ok'); }
+      const subj = el('input', { type: 'text', value: fill(t.subject, l), 'aria-label': 'Subject', maxlength: 200 });
+      const body = el('textarea', { 'aria-label': 'Message', rows: 8, maxlength: 4000 }); body.value = fill(t.body, l);
+      const qs = () => 'to=' + encodeURIComponent(l.email) + '&su=' + encodeURIComponent(subj.value) + '&body=' + encodeURIComponent(body.value);
+      const done = () => { if (l.status === 'new') { status.value = 'contacted'; m.set('Marked as contacted. Press Save to keep it.', 'ok'); } };
+      const cp = el('button', { class: 'btn ghost sm', type: 'button' }, 'Copy message'); cp.onclick = () => copy(body.value, cp);
+      reply.hidden = false;
+      reply.replaceChildren(el('label', {}, 'Reply to ' + l.email), subj, body, el('div', { class: 'row' },
+        el('a', { class: 'btn sm', target: '_blank', rel: 'noopener', href: 'https://mail.google.com/mail/?view=cm&fs=1&' + qs(), onclick: done }, 'Open in Gmail'),
+        el('a', { class: 'btn ghost sm', href: 'mailto:' + l.email + '?subject=' + encodeURIComponent(subj.value) + '&body=' + encodeURIComponent(body.value), onclick: done }, 'Open in mail app'), cp));
+      reply.querySelectorAll('a').forEach((a) => a.addEventListener('mouseenter', () => { if (a.href.startsWith('https://mail.google')) a.href = 'https://mail.google.com/mail/?view=cm&fs=1&' + qs(); else a.href = 'mailto:' + l.email + '?subject=' + encodeURIComponent(subj.value) + '&body=' + encodeURIComponent(body.value); }));
+      tsel.value = '';
     });
     const save = el('button', { class: 'btn', type: 'submit' }, 'Save');
     const form = el('form', { onsubmit: async (e) => {
@@ -259,7 +280,7 @@
       el('div', { class: 'msgtext' }, l.message),
       el('div', { class: 'cols', style: 'margin-top:14px' }, el('div', {}, el('label', {}, 'Status'), status), el('div', {}, el('label', {}, 'Deal value (₹)'), value), el('div', {}, el('label', {}, 'Follow up on'), fu)),
       el('label', {}, 'Notes'), notes,
-      el('div', { class: 'row', style: 'margin-top:14px' }, save, tsel,
+      el('div', { class: 'row', style: 'margin-top:14px' }, save, tsel, el('button', { class: 'btn ghost sm', type: 'button', onclick: () => quoteDialog(l) }, 'Make quote (PDF)'),
         el('a', { class: 'btn ghost sm', href: 'mailto:' + l.email }, 'Email'),
         (() => { const b = el('button', { class: 'btn ghost sm', type: 'button' }, 'Copy email'); b.onclick = () => copy(l.email, b); return b; })(),
         l.client_id ? el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { dlg.close(); go('clients'); } }, 'View client')
@@ -271,16 +292,17 @@
             if (e2) return m.set(e2.message, 'err'); dlg.close(); go('clients');
           } }, 'Convert to client'),
         el('button', { class: 'btn danger sm', type: 'button', onclick: async () => {
-          if (!confirm('Delete the enquiry from ' + l.name + '? This cannot be undone.')) return;
-          const { error } = await sb.from('leads').delete().eq('id', l.id); if (error) return m.set(error.message, 'err');
+          const { error } = await sb.from('leads').update({ deleted_at: nowIso() }).eq('id', l.id); if (error) return m.set(error.message, 'err');
           state.leads = state.leads.filter((x) => x.id !== l.id); dlg.close(); drawLeads();
-        } }, 'Delete')), m);
+          toast('Enquiry moved to Trash', async () => { await sb.from('leads').update({ deleted_at: null }).eq('id', l.id); renderLeads(); });
+        } }, 'Move to Trash')), m);
+    form.append(reply);
     dlg.append(form); dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal();
   }
 
   /* ---------- clients + invoices ---------- */
   async function renderClients() {
-    const [{ data: cl, error }, { data: inv }] = await Promise.all([sb.from('clients').select('*').order('created_at', { ascending: false }), sb.from('invoices').select('*').order('created_at', { ascending: false })]);
+    const [{ data: cl, error }, { data: inv }] = await Promise.all([sb.from('clients').select('*').is('deleted_at', null).order('created_at', { ascending: false }), sb.from('invoices').select('*').order('created_at', { ascending: false })]);
     if (error) return view().replaceChildren(header('Clients'), el('p', { class: 'empty' }, error.message));
     const invs = inv || [];
     const sum = (f) => { const o = {}; invs.filter(f).forEach((i) => (o[i.currency] = (o[i.currency] || 0) + Number(i.amount))); const t = Object.entries(o).map(([c, n]) => money(n, c)).join(' + '); return t || '₹0'; };
@@ -309,9 +331,9 @@
     });
     const del = el('button', { class: 'btn danger', type: 'button', onclick: async () => {
       if (c.__new) return wrap.remove();
-      if (!confirm('Delete client "' + c.name + '" and all their invoices? This cannot be undone.')) return;
-      const { error } = await sb.from('clients').delete().eq('id', c.id); if (error) m.set(error.message, 'err'); else wrap.remove();
-    } }, c.__new ? 'Discard' : 'Delete');
+      const { error } = await sb.from('clients').update({ deleted_at: nowIso() }).eq('id', c.id); if (error) return m.set(error.message, 'err');
+      wrap.remove(); toast('Client moved to Trash', async () => { await sb.from('clients').update({ deleted_at: null }).eq('id', c.id); renderClients(); });
+    } }, c.__new ? 'Discard' : 'Move to Trash');
     wrap.append(el('div', { class: 'cols' }, fs.map(({ c: x }) => x.wrap)), el('div', { class: 'row', style: 'margin-top:14px' }, save, del), m);
     if (!c.__new) wrap.append(invoiceBlock(c, invs));
     return wrap;
@@ -327,7 +349,8 @@
           const { error } = await sb.from('invoices').update(patch).eq('id', i.id); if (error) return m.set(error.message, 'err'); Object.assign(i, patch); draw();
         } }, ['draft', 'sent', 'paid', 'overdue'].map((s) => el('option', { value: s }, s))); st.value = i.status;
         return el('div', { class: 'invrow' }, el('b', {}, i.title), el('span', {}, money(i.amount, i.currency)), el('span', { class: 'meta' }, i.due_on ? 'due ' + i.due_on : ''), st,
-          el('button', { class: 'btn danger sm', type: 'button', onclick: async () => { if (!confirm('Delete invoice "' + i.title + '"?')) return; const { error } = await sb.from('invoices').delete().eq('id', i.id); if (error) return m.set(error.message, 'err'); invs.splice(invs.indexOf(i), 1); draw(); } }, 'Delete'));
+          el('button', { class: 'btn ghost sm', type: 'button', onclick: () => printDoc('Invoice', { client: c, title: i.title, amount: i.amount, currency: i.currency, due: i.due_on, status: i.status, id: i.id }) }, 'PDF'),
+          el('button', { class: 'btn danger sm', type: 'button', onclick: async () => { if (!confirm('Delete invoice "' + i.title + '"?')) return; const keep = { ...i }; const { error } = await sb.from('invoices').delete().eq('id', i.id); if (!error) toast('Invoice deleted', async () => { await sb.from('invoices').insert(keep); go('clients'); }); if (error) return m.set(error.message, 'err'); invs.splice(invs.indexOf(i), 1); draw(); } }, 'Delete'));
       }) : [el('p', { class: 'empty small' }, 'No invoices yet.')]));
     }
     draw();
@@ -427,6 +450,12 @@
       { n: 'enabled', t: 'check', l: 'Show FAQ on the Studio page' }, { n: 'items', t: 'list', l: 'Questions', max: 10, add: 'Add question', sub: [{ n: 'q', l: 'Question', max: 160 }, { n: 'a', t: 'area', l: 'Answer', max: 700 }] }] },
     { key: 'templates', asArray: true, title: 'Email reply templates', sub: 'One-click replies in the lead window. Use {name} and {service} to fill in the lead details. Only you can see these.', fields: [
       { n: 'items', t: 'list', l: 'Templates', max: 8, add: 'Add template', sub: [{ n: 'name', l: 'Name', max: 60 }, { n: 'subject', l: 'Subject', max: 150 }, { n: 'body', t: 'area', l: 'Message', max: 1500 }] }] },
+    { key: 'booking_slots', title: 'Call booking slots (/book page)', sub: 'Visitors pick a free time on the Book a call page. Times are India Standard Time. Untick everything or turn off to pause booking.',
+      fromDb: (v) => ({ ...v, d0: (v.days || []).includes(0), d1: (v.days || []).includes(1), d2: (v.days || []).includes(2), d3: (v.days || []).includes(3), d4: (v.days || []).includes(4), d5: (v.days || []).includes(5), d6: (v.days || []).includes(6) }),
+      toDb: (v) => { const days = [1, 2, 3, 4, 5, 6, 0].filter((d) => v['d' + d]); const o = { enabled: !!v.enabled, days, start: v.start || '11:00', end: v.end || '18:00', duration: Math.max(15, Number(v.duration) || 30), notice_hours: Number(v.notice_hours) || 12, ahead_days: Math.min(60, Number(v.ahead_days) || 21), intro: v.intro || '' }; return o; },
+      fields: [{ n: 'enabled', t: 'check', l: 'Accept bookings on /book' }, { n: 'intro', l: 'Intro line', max: 160 },
+        { n: 'd1', t: 'check', l: 'Monday' }, { n: 'd2', t: 'check', l: 'Tuesday' }, { n: 'd3', t: 'check', l: 'Wednesday' }, { n: 'd4', t: 'check', l: 'Thursday' }, { n: 'd5', t: 'check', l: 'Friday' }, { n: 'd6', t: 'check', l: 'Saturday' }, { n: 'd0', t: 'check', l: 'Sunday' },
+        { n: 'start', l: 'First slot starts (24h, e.g. 11:00)', max: 5 }, { n: 'end', l: 'Last slot ends (24h, e.g. 18:00)', max: 5 }, { n: 'duration', t: 'number', l: 'Minutes per call (multiple of 15)' }, { n: 'notice_hours', t: 'number', l: 'Minimum notice (hours)' }, { n: 'ahead_days', t: 'number', l: 'How many days ahead (max 60)' }] },
     { key: 'featured', title: 'Featured work card (home page)', sub: 'The card beside the home page headline. Turn it on to replace the default Multybyte card with your own.', fields: [
       { n: 'enabled', t: 'check', l: 'Use my own featured card' }, { n: 'label', l: 'Small label', max: 40, p: 'Featured work' }, { n: 'title', l: 'Title', max: 100 },
       { n: 'desc', t: 'area', l: 'Short description', max: 300 }, { n: 'bullets', t: 'lines', l: 'Bullet points (one per line, up to 5)' }, { n: 'link', t: 'url', l: 'Link' }, { n: 'link_label', l: 'Link text', max: 40, p: 'Read the case study' }] },
@@ -437,12 +466,12 @@
     const vals = {}; data.forEach((r) => (vals[r.key] = r.value));
     view().replaceChildren(header('Site content', 'Changes go live on the public site within a few minutes.'),
       el('div', { class: 'grid g2' }, SETTINGS.map((def) => {
-        const fs = def.fields.map((f) => ({ f, c: field(f, def.asArray ? vals[def.key] : (vals[def.key] || {})[f.n]) })); const m = msgBox();
+        const src = def.fromDb ? def.fromDb(vals[def.key] || {}) : (vals[def.key] || {}); const fs = def.fields.map((f) => ({ f, c: field(f, def.asArray ? vals[def.key] : src[f.n]) })); const m = msgBox();
         const save = el('button', { class: 'btn', type: 'submit' }, 'Save');
         const form = el('form', { class: 'card', onsubmit: async (e) => {
           e.preventDefault(); save.disabled = true;
           try {
-            let value = {}; fs.forEach(({ f, c }) => (value[f.n] = c.get())); if (def.asArray) value = value.items;
+            let value = {}; fs.forEach(({ f, c }) => (value[f.n] = c.get())); if (def.asArray) value = value.items; if (def.toDb) value = def.toDb(value);
             const { error: er } = await sb.from('site_settings').upsert({ key: def.key, value }, { onConflict: 'key' });
             m.set(er ? er.message : 'Saved. The site updates within a few minutes.', er ? 'err' : 'ok');
           } catch (er) { m.set(er.message, 'err'); }
@@ -459,6 +488,11 @@
   const UPD = { table: 'updates', title: 'Updates', blurb: 'Short news for the home page: a launch, a new case study, a certification. Pinned updates stay on top.', add: 'Add update', order: [['pinned', false], ['happened_on', false]], blank: { happened_on: new Date().toISOString().slice(0, 10), title: '', body: '', link: '', published: false, pinned: false }, label: (r) => r.title || 'New update', fields: [
     { n: 'happened_on', t: 'date', l: 'Date' }, { n: 'title', l: 'Title', max: 160 }, { n: 'body', t: 'area', l: 'Details (optional)', max: 1000 }, { n: 'link', t: 'url', l: 'Link (optional)' },
     { n: 'pinned', t: 'check', l: 'Pin to top' }, { n: 'published', t: 'check', l: 'Published on the site' }], required: ['title'] };
+
+  const CASES = { table: 'case_studies', title: 'Case studies', blurb: 'Write a project once and it gets its own page at /case?s=your-slug. Published ones can be linked from anywhere. Use a blank line between paragraphs and start a line with ## for a heading.', add: 'Add case study', order: [['sort', true], ['created_at', false]],
+    blank: { slug: '', title: '', summary: '', result: '', body: '', cover_url: '', tags: [], published: false, sort: 0 }, label: (r) => r.title || 'New case study', required: ['slug', 'title'], fields: [
+    { n: 'title', l: 'Title', max: 160 }, { n: 'slug', l: 'Page address (lowercase letters, numbers, dashes)', max: 60, p: 'my-project' }, { n: 'summary', t: 'area', l: 'One-paragraph summary', max: 400 }, { n: 'result', l: 'Result in one line (optional)', max: 200, p: 'On-page SEO score from about 45% to about 95%' },
+    { n: 'body', t: 'area', l: 'Full write-up', max: 20000 }, { n: 'cover_url', t: 'image', l: 'Cover image (optional)' }, { n: 'tags', t: 'lines', l: 'Tags (one per line)' }, { n: 'sort', t: 'number', l: 'Order (smaller shows first)' }, { n: 'published', t: 'check', l: 'Published' }] };
 
   async function crud(C) {
     let q = sb.from(C.table).select('*'); C.order.forEach(([c, asc]) => (q = q.order(c, { ascending: asc })));
@@ -481,7 +515,8 @@
         try {
           const rec = {}; fs.forEach(({ f, c }) => (rec[f.n] = c.get()));
           for (const r of C.required) if (!rec[r]) throw new Error('Please fill in: ' + C.fields.find((f) => f.n === r).l);
-          ['role', 'company', 'image_url', 'body', 'link'].forEach((k) => { if (k in rec && rec[k] === '') rec[k] = null; });
+          if (C.table === 'case_studies') { rec.slug = String(rec.slug).toLowerCase().trim(); if (!/^[a-z0-9][a-z0-9-]{2,60}$/.test(rec.slug)) throw new Error('Page address: 3 to 60 lowercase letters, numbers or dashes.'); rec.tags = (rec.tags || []).map((t) => String(t).trim()).filter(Boolean).slice(0, 8); }
+          ['role', 'company', 'image_url', 'body', 'link', 'summary', 'result', 'cover_url'].forEach((k) => { if (k in rec && rec[k] === '') rec[k] = null; });
           const res = row.__new ? await sb.from(C.table).insert(rec).select().single() : await sb.from(C.table).update(rec).eq('id', row.id).select().single();
           if (res.error) throw res.error;
           wrap.replaceWith(card(res.data));
@@ -493,6 +528,101 @@
     data.forEach((r) => list.append(card(r)));
     view().replaceChildren(header(C.title, C.blurb, addBtn), list.children.length ? list : el('p', { class: 'empty' }, 'Nothing here yet. Click "' + C.add + '" to start.'));
     if (!list.children.length) { view().append(list); }
+  }
+
+  const put = (...k) => view().replaceChildren(...k.flat().filter((x) => x != null));
+  /* ---------- calls (bookings) ---------- */
+  async function renderBookings() {
+    const { data, error } = await sb.from('bookings').select('*').order('slot', { ascending: true }).limit(300);
+    if (error) return put(header('Calls'), el('p', { class: 'empty' }, error.message));
+    const now = Date.now(), up = data.filter((b) => b.status === 'confirmed' && new Date(b.slot) > now), past = data.filter((b) => !up.includes(b)).reverse();
+    const when = (b) => new Date(b.slot).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST';
+    const row = (b) => { const st = el('select', { 'aria-label': 'Call status', onchange: async (e) => { const { error: er } = await sb.from('bookings').update({ status: e.target.value }).eq('id', b.id); if (er) alert(er.message); else renderBookings(); } }, ['confirmed', 'done', 'cancelled'].map((x) => el('option', { value: x }, x))); st.value = b.status;
+      return el('div', { class: 'item' }, el('div', { class: 'lead-top' }, el('div', {}, el('h3', {}, when(b)), el('div', { class: 'meta' }, b.name + ' · ' + b.email)), st), b.note ? el('div', { class: 'msgtext' }, b.note) : null,
+        el('div', { class: 'row' }, el('a', { class: 'btn ghost sm', href: 'mailto:' + b.email + '?subject=' + encodeURIComponent('Our call on ' + when(b)) }, 'Email'))); };
+    put(header('Calls', 'Calls booked on the /book page. Cancelling frees the slot. Change the hours under Site content.', el('a', { class: 'btn ghost sm', href: 'book.html', target: '_blank', rel: 'noopener' }, 'Open /book')),
+      el('h2', { style: 'margin:8px 0' }, 'Upcoming (' + up.length + ')'), up.length ? up.map(row) : el('p', { class: 'empty' }, 'No upcoming calls.'),
+      el('h2', { style: 'margin:22px 0 8px' }, 'Past and cancelled'), past.length ? past.slice(0, 40).map(row) : el('p', { class: 'empty' }, 'Nothing yet.'));
+  }
+
+  /* ---------- activity log ---------- */
+  async function renderActivity() {
+    const { data, error } = await sb.from('activity_log').select('*').order('at', { ascending: false }).limit(150);
+    if (error) return put(header('Activity'), el('p', { class: 'empty' }, error.message));
+    const names = { leads: 'enquiry', clients: 'client', invoices: 'invoice', site_settings: 'setting', testimonials: 'testimonial', updates: 'update', bookings: 'call', case_studies: 'case study', digest: 'weekly summary' };
+    put(header('Activity', 'Who changed what, newest first. Visitors show as "visitor".', el('button', { class: 'btn ghost sm', onclick: renderActivity }, 'Refresh')),
+      data.length ? el('ul', { class: 'list act' }, data.map((a) => { const sm = a.summary || {}; return el('li', {}, el('span', {}, el('b', {}, a.actor + ' '), a.action + ' ' + (names[a.tbl] || a.tbl) + (sm.label ? ' “' + sm.label + '”' : '') + (a.action === 'update' && sm.changed && sm.changed.length ? ' (' + sm.changed.join(', ') + ')' : '')), el('span', { class: 'meta' }, fmt(a.at))); })) : el('p', { class: 'empty' }, 'Nothing yet.'));
+  }
+
+  /* ---------- trash ---------- */
+  async function renderTrash() {
+    const [{ data: ls, error }, { data: cs }] = await Promise.all([sb.from('leads').select('id,name,email,service,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }), sb.from('clients').select('id,name,email,project,deleted_at').not('deleted_at', 'is', null).order('deleted_at', { ascending: false })]);
+    if (error) return put(header('Trash'), el('p', { class: 'empty' }, error.message));
+    const item = (tbl, r, sub) => el('div', { class: 'item' }, el('div', { class: 'lead-top' }, el('div', {}, el('h3', {}, r.name), el('div', { class: 'meta' }, r.email + ' · ' + (sub || '') + ' · deleted ' + fmt(r.deleted_at))),
+      el('div', { class: 'row' }, el('button', { class: 'btn sm', onclick: async () => { const { error: er } = await sb.from(tbl).update({ deleted_at: null }).eq('id', r.id); if (er) alert(er.message); else renderTrash(); } }, 'Restore'),
+        el('button', { class: 'btn danger sm', onclick: async () => { if (!confirm('Delete "' + r.name + '" forever? This cannot be undone.')) return; const { error: er } = await sb.from(tbl).delete().eq('id', r.id); if (er) alert(er.message); else renderTrash(); } }, 'Delete forever'))));
+    put(header('Trash', 'Deleted enquiries and clients stay here for 30 days, then are removed automatically.'),
+      el('h2', { style: 'margin:8px 0' }, 'Enquiries (' + (ls || []).length + ')'), (ls || []).length ? ls.map((r) => item('leads', r, r.service)) : el('p', { class: 'empty' }, 'Empty.'),
+      el('h2', { style: 'margin:22px 0 8px' }, 'Clients (' + (cs || []).length + ')'), (cs || []).length ? cs.map((r) => item('clients', r, r.project)) : el('p', { class: 'empty' }, 'Empty.'));
+  }
+
+  /* ---------- search everything ---------- */
+  function openSearch() {
+    if (document.querySelector('dialog.search')) return;
+    const dlg = el('dialog', { class: 'modal search' }); const out = el('div', { class: 'results' });
+    const inp = el('input', { type: 'text', inputmode: 'search', placeholder: 'Search enquiries, clients and invoices…', 'aria-label': 'Search', maxlength: 80 });
+    let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 200); });
+    async function run() {
+      const q = inp.value.trim().replace(/[%,()*\\]/g, ' ').slice(0, 60); if (q.length < 2) return out.replaceChildren(el('p', { class: 'empty small' }, 'Type at least 2 letters.'));
+      const like = '%' + q + '%';
+      const [a, b, c] = await Promise.all([
+        sb.from('leads').select('*').is('deleted_at', null).or('name.ilike.' + like + ',email.ilike.' + like + ',message.ilike.' + like + ',service.ilike.' + like).limit(8),
+        sb.from('clients').select('id,name,email,project').is('deleted_at', null).or('name.ilike.' + like + ',email.ilike.' + like + ',company.ilike.' + like + ',project.ilike.' + like).limit(8),
+        sb.from('invoices').select('id,title,amount,currency,status').ilike('title', like).limit(6)]);
+      const rows = [];
+      (a.data || []).forEach((l) => rows.push(['Enquiry', l.name + ' · ' + (l.service || l.email), async () => { dlg.close(); await go('leads'); openLead(state.leads.find((x) => x.id === l.id) || l); }]));
+      (b.data || []).forEach((x) => rows.push(['Client', x.name + ' · ' + (x.project || x.email), () => { dlg.close(); go('clients'); }]));
+      (c.data || []).forEach((i) => rows.push(['Invoice', i.title + ' · ' + money(i.amount, i.currency) + ' · ' + i.status, () => { dlg.close(); go('clients'); }]));
+      out.replaceChildren(...(rows.length ? rows.map(([k, txt, fn]) => el('button', { type: 'button', class: 'hit', onclick: fn }, el('span', { class: 'tag' }, k), ' ' + txt)) : [el('p', { class: 'empty small' }, 'No matches.')]));
+    }
+    dlg.append(el('div', { class: 'lead-top' }, inp, el('button', { class: 'btn ghost sm', type: 'button', onclick: () => dlg.close() }, 'Close')), out);
+    dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal(); inp.focus();
+  }
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.user) { e.preventDefault(); openSearch(); } });
+
+  /* ---------- quote / invoice documents (print to PDF) ---------- */
+  function printDoc(kind, d) {
+    const w = window.open('', '_blank'); if (!w) return alert('Please allow pop-ups to create the PDF.');
+    const doc = w.document, today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const num = (kind === 'Quote' ? 'Q-' : 'INV-') + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(d.id || Math.random().toString(36).slice(2, 6)).slice(0, 4).toUpperCase();
+    doc.title = kind + ' ' + num;
+    const st = doc.createElement('style'); st.textContent = '@page{margin:18mm}body{font:15px/1.6 Georgia,serif;color:#181510;max-width:760px;margin:40px auto;padding:0 20px}h1{font-size:34px;margin:0}small,.m{color:#625a4c;font:13px Arial,sans-serif}table{width:100%;border-collapse:collapse;margin:26px 0;font:14px Arial,sans-serif}td,th{padding:10px 8px;border-bottom:1px solid #e3dccd;text-align:left}th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#625a4c}td.r,th.r{text-align:right}.tot{font:700 20px Arial,sans-serif;text-align:right;margin:8px 0 28px}.bar{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #9a4b24;padding-bottom:16px;margin-bottom:24px}.btn{font:14px Arial;padding:8px 14px;border:1px solid #9a4b24;background:#9a4b24;color:#fff;border-radius:8px;cursor:pointer}@media print{.noprint{display:none}}';
+    doc.head.append(st);
+    const h = (tag, txt, cls) => { const n = doc.createElement(tag); if (cls) n.className = cls; n.textContent = txt; return n; };
+    const wrap = doc.createElement('div');
+    const bar = doc.createElement('div'); bar.className = 'bar';
+    const left = doc.createElement('div'); left.append(h('h1', 'marketerr.'), h('small', 'Digital systems · Delhi, India · demonicspirit888@gmail.com'));
+    const right = doc.createElement('div'); right.style.textAlign = 'right'; right.append(h('h1', kind.toUpperCase()), h('small', num + ' · ' + today)); bar.append(left, right);
+    const to = doc.createElement('p'); to.append(h('small', 'PREPARED FOR'), doc.createElement('br'), document.createTextNode(d.client.name + (d.client.company ? ', ' + d.client.company : '')), doc.createElement('br'), h('small', d.client.email || ''));
+    const tbl = doc.createElement('table'); const head = doc.createElement('tr'); head.append(h('th', 'Description'), h('th', 'Amount', 'r')); tbl.append(head);
+    const lines = (d.lines && d.lines.length ? d.lines : [d.title]).filter(Boolean);
+    lines.forEach((ln, i) => { const r = doc.createElement('tr'); r.append(h('td', ln), h('td', i === 0 ? money(d.amount, d.currency) : '', 'r')); tbl.append(r); });
+    const total = h('div', 'Total: ' + money(d.amount, d.currency), 'tot');
+    wrap.append(bar, to, tbl, total);
+    if (kind === 'Invoice') wrap.append(h('p', (d.due ? 'Due on ' + d.due + '. ' : '') + 'Status: ' + (d.status || 'sent') + '. Please ask for payment details by email.', 'm'));
+    else wrap.append(h('p', 'This quote is valid for ' + (d.valid || 14) + ' days from ' + today + '. Work starts after written confirmation.' + (d.notes ? ' ' + d.notes : ''), 'm'));
+    const pb = h('button', 'Print or save as PDF', 'btn noprint'); pb.onclick = () => w.print(); wrap.append(pb);
+    doc.body.append(wrap); w.focus();
+  }
+  function quoteDialog(l) {
+    const dlg = el('dialog', { class: 'modal' });
+    const title = el('input', { type: 'text', value: (l.service || 'Project') + ' for ' + l.name, maxlength: 160 }), amount = el('input', { type: 'number', min: 0, step: 100, placeholder: 'Amount' }), cur = el('select', {}, ['INR', 'EUR', 'USD', 'GBP', 'AED'].map((c) => el('option', { value: c }, c))),
+      scope = el('textarea', { placeholder: 'What is included (one item per line)', rows: 5, maxlength: 1500 }), valid = el('input', { type: 'number', min: 1, max: 90, value: 14 }), notes = el('input', { type: 'text', maxlength: 200, placeholder: 'Extra note (optional)' });
+    const go2 = el('button', { class: 'btn', type: 'button', onclick: () => { if (!(Number(amount.value) > 0)) return alert('Enter an amount.'); dlg.close(); printDoc('Quote', { client: { name: l.name, email: l.email }, title: title.value, lines: [title.value, ...scope.value.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => '• ' + x)], amount: Number(amount.value), currency: cur.value, valid: Number(valid.value) || 14, notes: notes.value, id: l.id }); } }, 'Create quote');
+    dlg.append(el('div', { class: 'lead-top' }, el('h2', {}, 'Quote for ' + l.name), el('button', { class: 'btn ghost sm', type: 'button', onclick: () => dlg.close() }, 'Close')),
+      el('label', {}, 'Title'), title, el('div', { class: 'cols' }, el('div', {}, el('label', {}, 'Amount'), amount), el('div', {}, el('label', {}, 'Currency'), cur), el('div', {}, el('label', {}, 'Valid for (days)'), valid)),
+      el('label', {}, 'Scope'), scope, el('label', {}, 'Note'), notes, el('div', { class: 'row', style: 'margin-top:14px' }, go2));
+    dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal();
   }
 
   /* ---------- media ---------- */

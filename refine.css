@@ -222,3 +222,27 @@ html[data-prince-mode=day] #loader .loader-bar i{background:var(--theme-accent)!
 html[data-prince-mode=day] #loader:before,html[data-prince-mode=day] #loader .loader-grid,html[data-prince-mode=day] #loader .loader-scan{opacity:.07!important;filter:invert(1)}
 html[data-prince-mode=day] #loader .loader-orbit{border-color:rgba(24,21,16,.12)!important;opacity:.5}
 html[data-prince-mode=day] #loader .loader-top,html[data-prince-mode=day] #loader .loader-meta{opacity:.6!important}
+
+/* ---------- calmer motion ---------- */
+html body[data-prince-theme][data-prince-mode] .ui-energy,
+html body[data-prince-theme][data-prince-mode] .cursor,
+html body[data-prince-theme][data-prince-mode] .cursor-dot,
+html body[data-prince-theme][data-prince-mode] .section-story,
+html body[data-prince-theme][data-prince-mode] .ui-counter{display:none!important}
+html body[data-prince-theme][data-prince-mode]::after{animation:none!important;opacity:.04!important}
+html body[data-prince-theme][data-prince-mode] .reveal{transform:translateY(10px)!important;transition:opacity .55s ease,transform .55s ease!important}
+html body[data-prince-theme][data-prince-mode] .reveal.visible{transform:none!important}
+html body[data-prince-theme][data-prince-mode] .hero-cinematic::before,
+html body[data-prince-theme][data-prince-mode] .hero-cinematic::after{animation:none!important}
+@media(hover:hover){html body[data-prince-theme][data-prince-mode] .inner-card:hover,html body[data-prince-theme][data-prince-mode] .project:hover{transform:translateY(-2px)!important}}
+
+/* ---------- print (resume and any page) ---------- */
+@media print{
+  html,body{background:#fff!important;color:#000!important}
+  .theme-dock,.page-bot,.inner-top,header,nav,.site-footer,.mk-wa,.mk-announce,#loader,.mobile-action-bar,.resume-quickbar,.pro-scrollbar,.pro-section-index,.pro-focus-toggle,.nova-context,.cube-scene{display:none!important}
+  *{box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+  a{color:#000!important;text-decoration:none}
+  main,.inner-page{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  .reveal{opacity:1!important;transform:none!important}
+  h1,h2,h3{break-after:avoid} article,.inner-card,.job{break-inside:avoid}
+}

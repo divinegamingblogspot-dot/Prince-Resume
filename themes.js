@@ -72,6 +72,8 @@
   window.PrinceTheme={set:set,toggleMode:toggleMode,get:function(){return theme},mode:function(){return mode},list:LIST.map(function(t){return[t[0],t[1]]})};
   window.PrinceOSTheme={set:set,themes:window.PrinceTheme.list};
   paint();
+  /* Give <body> its theme attributes the moment the parser creates it, i.e. before the first paint (no flash of the unthemed page). */
+  if(!document.body&&window.MutationObserver){var bo=new MutationObserver(function(){if(document.body){paint();bo.disconnect()}});bo.observe(document.documentElement,{childList:true})}
   function ready(){paint();build()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();

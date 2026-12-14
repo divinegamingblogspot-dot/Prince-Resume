@@ -207,3 +207,18 @@ html body[data-prince-theme][data-prince-mode=day] *{text-shadow:none!important}
 html body[data-prince-theme][data-prince-mode=day] .inner-page::before,html body[data-prince-theme][data-prince-mode=day]::after,html body[data-prince-theme][data-prince-mode=day] .ui-energy{background:none!important;display:none!important}
 html body[data-prince-theme][data-prince-mode=day] .short-page-loader{background:var(--theme-bg)!important}
 html body[data-prince-theme][data-prince-mode=day] .short-page-loader::before{opacity:.06!important}
+
+/* ---------- first-paint safety: follow the theme from the very first frame ----------
+   Only the <html> attributes (set in <head> by themes.js) are used here, never <body> ones,
+   so there is no dark flash before the body attribute arrives. */
+html[data-prince-theme]{background:var(--theme-bg)}
+html[data-prince-theme] body{background:var(--theme-bg);color:var(--theme-text)}
+html[data-prince-theme] #loader,html[data-prince-theme] #loader.short-page-loader,html[data-prince-theme] .page-short-loader{background:var(--theme-bg)!important}
+html[data-prince-mode=day] #loader,html[data-prince-mode=day] #loader *,html[data-prince-mode=day] .page-short-loader,html[data-prince-mode=day] .page-short-loader *{color:var(--theme-text)!important;text-shadow:none!important}
+html[data-prince-mode=day] #loader .loader-name span,html[data-prince-mode=day] #loader .loader-status i{color:var(--theme-accent)!important}
+html[data-prince-mode=day] #loader .loader-status i{background:var(--theme-accent)!important}
+html[data-prince-mode=day] #loader .loader-bar{background:rgba(24,21,16,.1)!important}
+html[data-prince-mode=day] #loader .loader-bar i{background:var(--theme-accent)!important}
+html[data-prince-mode=day] #loader:before,html[data-prince-mode=day] #loader .loader-grid,html[data-prince-mode=day] #loader .loader-scan{opacity:.07!important;filter:invert(1)}
+html[data-prince-mode=day] #loader .loader-orbit{border-color:rgba(24,21,16,.12)!important;opacity:.5}
+html[data-prince-mode=day] #loader .loader-top,html[data-prince-mode=day] #loader .loader-meta{opacity:.6!important}

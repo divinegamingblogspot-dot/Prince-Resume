@@ -3,12 +3,13 @@
 (function(){
   if(window.PrinceTheme)return;
   var LIST=[
-    ['violet','Violet','#0E0B1F','#B79CFF',false],['midnight','Midnight','#070B16','#6AA6FF',false],
-    ['aurora','Aurora','#061314','#4FE3C8',false],['cyber','Cyber','#06080F','#22D3EE',false],
-    ['gold','Obsidian Gold','#0A0A0A','#E8C46A',false],['rose','Rose','#150C14','#FF8FC0',false],
-    ['graphite','Graphite','#0F1115','#8FB4FF',false],['pearl','Pearl','#F5F7FB','#2F5FD0',true],
-    ['cream','Cream','#F6F1E8','#B4551B',true]
+    ['violet','Violet','#0E0B1F','#BEACEF',false],['midnight','Midnight','#070B16','#82ABE7',false],
+    ['aurora','Aurora','#061314','#67CBB9',false],['cyber','Cyber','#06080F','#43BBCD',false],
+    ['gold','Obsidian Gold','#0A0A0A','#D4BB7E',false],['rose','Rose','#150C14','#EDA1C2',false],
+    ['graphite','Graphite','#0F1115','#A1BAED',false],['pearl','Pearl','#F5F7FB','#4969B6',true],
+    ['cream','Cream','#F6F1E8','#9C5B33',true]
   ];
+  try{if(sessionStorage.getItem('marketerr:intro')==='1')document.documentElement.classList.add('intro-seen')}catch(e){}
   var DEFAULT='violet',K='princeTheme',MK='princeThemeMode',OLD='prince-os-theme';
   var LEGACY={light:'pearl'};
   function ids(){return LIST.map(function(t){return t[0]})}

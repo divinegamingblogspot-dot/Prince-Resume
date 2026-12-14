@@ -121,3 +121,67 @@ body[data-prince-mode="day"] .hero-meta-link b,body[data-prince-mode="day"] .her
 .bot-chat-input{border-top:1px solid var(--theme-line)!important}
 .bot-chat-input input{background:var(--theme-surface-2)!important;color:var(--theme-text)!important;font-size:13px!important}
 .bot-chat-input button{background:var(--theme-accent)!important;border-color:var(--theme-accent)!important;color:var(--theme-button-text)!important}
+
+/* ===== PROFESSIONAL POLISH (v3): calmer colour, clear hierarchy, no HUD clutter ===== */
+/* 1. Remove decorative HUD / floating system text that overlapped content */
+.site-command-hint,.section-story,.ui-counter,.pro-focus-toggle,.nova-context,.home-core-hud,.pro-system-rail,.current-build,.cursor,.cursor-dot,.pro-section-index,.os-3d-hint,.portfolio-command-side,.console-head,.console-line,.hero:after,.logo small,.inner-logo small,.logo>i,.hero-kicker i{display:none!important}
+body{cursor:auto!important}
+.hero-kicker span:last-child{display:none!important}
+.portfolio-command{grid-template-columns:1fr!important}
+.portfolio-command>div:first-child{max-width:820px}
+/* the small "OS" tag next to the logo */
+.inner-logo:after,.logo:after{content:none!important}
+header .logo~span,.inner-top .inner-logo+span,.inner-top small{display:none!important}
+/* 2. Colour: one calm accent, no neon glows */
+h1 em,h2 em,.home h1 em{text-shadow:none!important;filter:none!important}
+.btn,.inner-cta,.portfolio-cta a,.theme-trigger{box-shadow:none!important;text-shadow:none!important}
+.btn.primary:hover,.portfolio-cta a.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.inner-card small,.portfolio-proof small,.portfolio-signal span,article>small,.inner-label,.portfolio-command-kicker,.home-section-kicker,.inner-kicker{color:var(--theme-muted)!important;letter-spacing:.08em!important;font-weight:600!important;text-transform:uppercase}
+.inner-card,.portfolio-proof article,.project,.detail-card,.home-link-grid>a,.hero-console{box-shadow:none!important;border-radius:14px!important}
+.inner-card:hover,.portfolio-proof article:hover{border-color:color-mix(in srgb,var(--theme-accent) 55%,var(--theme-line))!important;transform:none!important}
+body:before,body:after,.home-final-glow,.hero:before{opacity:.5}
+/* 3. Hierarchy and shape: grown-up, not playful */
+body{font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+h1,.hero h1,.portfolio-command h1,.inner-hero h1{font-weight:600!important;letter-spacing:-.025em!important;line-height:1.1!important}
+.hero h1{font-size:clamp(38px,5vw,66px)!important;max-width:18ch}
+h2{font-weight:600!important;letter-spacing:-.02em!important}
+h3{font-weight:600!important;letter-spacing:-.01em}
+.btn,.inner-cta,.portfolio-cta a,.home-final-actions a{border-radius:10px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;font-size:15px!important}
+.btn.primary,.portfolio-cta a.primary{font-weight:700!important}
+header nav a,.inner-nav a,.pro-footer-links a{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:500!important}
+header,.inner-top{padding-top:14px!important;padding-bottom:14px!important}
+.portfolio-breadcrumb{font-size:13px!important;letter-spacing:.02em!important;text-transform:none!important}
+.chips span,.pro-chip,.eyebrow,.hero-kicker span{letter-spacing:.02em!important;text-transform:none!important;font-size:13px!important}
+.portfolio-map a strong{text-transform:none!important;letter-spacing:0!important}
+.portfolio-map a small,.portfolio-map a span{letter-spacing:.04em!important}
+section.inner-section{padding-top:56px!important;padding-bottom:56px!important}
+.inner-label{margin-bottom:22px!important}
+p{max-width:72ch}
+.hero-actions{gap:12px}
+/* 4. Speed: skip rendering work for off-screen sections */
+main>section,main>.inner-section,.page-footer,footer{content-visibility:auto;contain-intrinsic-size:1px 600px}
+html.intro-seen #loader{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== NOVA v3: chibi proportions (original design): big head, scarf, torso, hands, shoes ===== */
+#pageBot .bot-character{width:76px!important;height:124px!important;left:14px!important}
+#pageBot .bot-antenna{left:20px!important}
+#pageBot .bot-head{left:8px!important;top:12px!important;width:60px!important;height:56px!important}
+#pageBot .bot-hair{left:19px!important}
+#pageBot .bot-eye{top:25px!important}#pageBot .bot-eye.left{left:15px!important}#pageBot .bot-eye.right{right:15px!important}
+#pageBot .bot-blush{top:40px!important}
+#pageBot .bot-mouth{left:26px!important;top:42px!important}
+#pageBot .bot-neck{display:block!important;left:25px!important;top:66px!important;width:26px!important;height:8px!important;border-radius:6px!important;background:var(--theme-accent-2)!important;z-index:6!important;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#pageBot .bot-body{left:21px!important;top:72px!important;width:34px!important;height:30px!important;border-radius:12px 12px 14px 14px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--theme-accent) 62%,var(--theme-surface-2)) 0 62%,color-mix(in srgb,var(--theme-accent) 30%,var(--theme-bg)) 62% 100%)!important}
+#pageBot .bot-core{left:10px!important;top:6px!important}
+#pageBot .bot-arm{top:76px!important;width:8px!important;height:22px!important;border-radius:6px!important;background:color-mix(in srgb,var(--theme-accent) 60%,var(--theme-surface-2))!important}
+#pageBot .bot-arm:after{content:"";position:absolute;left:-1px;bottom:-4px;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--theme-accent) 28%,#fff)}
+#pageBot .bot-arm.left{left:12px!important}#pageBot .bot-arm.right{right:12px!important}
+#pageBot .bot-leg{display:block!important;top:100px!important;width:12px!important;height:14px!important;border:0!important;border-radius:5px 5px 7px 7px!important;background:color-mix(in srgb,var(--theme-accent) 30%,var(--theme-bg))!important}
+#pageBot .bot-leg:after{content:"";position:absolute;left:-2px;bottom:-3px;width:16px;height:7px;border-radius:7px 7px 4px 4px;background:var(--theme-accent-2)}
+#pageBot .bot-leg.left{left:23px!important}#pageBot .bot-leg.right{right:23px!important}
+#pageBot .bot-shadow{left:20px!important;bottom:0!important}
+.spotlight,.ui-energy{display:none!important}
+.hero .eyebrow{margin-bottom:14px!important}.hero-kicker{margin-top:0!important}
+.hero-actions .btn,.hero-actions a,body[data-prince-theme] .hero-actions .btn{border-radius:10px!important;height:auto!important;padding:14px 22px!important}
+@media(max-width:700px){.bot-reaction{display:none!important}.page-bot{bottom:6px!important}}

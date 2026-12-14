@@ -581,7 +581,9 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     const navEntry=performance.getEntriesByType('navigation')[0];
     let cameFromInternalLink=false;
     try { cameFromInternalLink=sessionStorage.getItem('prince:internal-navigation')==='1'; sessionStorage.removeItem('prince:internal-navigation'); } catch(e) {}
-    const homeIntro=/\/(?:index\.html)?$/i.test(location.pathname)&&!cameFromInternalLink&&navEntry?.type!=='back_forward';
+    let introSeen=false;try{introSeen=sessionStorage.getItem('marketerr:intro')==='1'}catch(e){}
+    const homeIntro=/\/(?:index\.html)?$/i.test(location.pathname)&&!cameFromInternalLink&&!introSeen&&navEntry?.type!=='back_forward';
+    if(homeIntro){try{sessionStorage.setItem('marketerr:intro','1')}catch(e){}}
     if(!homeIntro){
       /* Inner pages use the cross-document transition, never a second full-screen loader. */
       loader.classList.add('short-page-loader');
@@ -591,7 +593,7 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     } else {
       document.addEventListener('pointerdown',startAudio,{once:true,passive:true});
       document.addEventListener('keydown',startAudio,{once:true});
-      const duration=2700;
+      const duration=1500;
       const stages=['INITIALIZING SYSTEM','LOADING PORTFOLIO','MAPPING EXPERIENCE','PREPARING SYSTEMS','READY TO EXPLORE'];
       const start=performance.now();
       const frame=now=>{const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),v=Math.round(e*100),idx=Math.min(stages.length-1,Math.floor(p*stages.length));if(bar)bar.style.width=v+'%';if(pct)pct.textContent=String(v).padStart(2,'0')+'%';if(status)status.textContent=stages[idx];if(p<1)requestAnimationFrame(frame)};requestAnimationFrame(frame);

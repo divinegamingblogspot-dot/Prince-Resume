@@ -3,26 +3,26 @@
 > Optional machine-readable context for AI systems and agents. It is not a Google ranking mechanism.
 
 ## Canonical website
-- Portfolio: https://divinegamingblogspot-dot.github.io/Prince-Resume/
-- About: https://divinegamingblogspot-dot.github.io/Prince-Resume/about.html
-- Projects: https://divinegamingblogspot-dot.github.io/Prince-Resume/projects.html
-- Insights: https://divinegamingblogspot-dot.github.io/Prince-Resume/insights.html
-- Blog: https://divinegamingblogspot-dot.github.io/Prince-Resume/blog.html
-- Experience: https://divinegamingblogspot-dot.github.io/Prince-Resume/experience.html
-- Systems: https://divinegamingblogspot-dot.github.io/Prince-Resume/systems.html
-- Skills: https://divinegamingblogspot-dot.github.io/Prince-Resume/skills.html
-- Recruiter: https://divinegamingblogspot-dot.github.io/Prince-Resume/recruiter.html
-- Resume: https://divinegamingblogspot-dot.github.io/Prince-Resume/resume.html
-- Nova: https://divinegamingblogspot-dot.github.io/Prince-Resume/nova.html
-- Contact: https://divinegamingblogspot-dot.github.io/Prince-Resume/contact.html
-- Studio: https://divinegamingblogspot-dot.github.io/Prince-Resume/studio.html
-- Start a project: https://divinegamingblogspot-dot.github.io/Prince-Resume/start-a-project.html
-- Case study — Multybyte operations automation: https://divinegamingblogspot-dot.github.io/Prince-Resume/work/case-multybyte.html
-- Case study — AURELIA storefront: https://divinegamingblogspot-dot.github.io/Prince-Resume/work/case-aurelia.html
-- Case study — Prince.OS portfolio system: https://divinegamingblogspot-dot.github.io/Prince-Resume/work/case-prince-os.html
-- Case study — product image sync: https://divinegamingblogspot-dot.github.io/Prince-Resume/work/case-image-sync.html
-- Case study — product data workflow: https://divinegamingblogspot-dot.github.io/Prince-Resume/work/case-product-data.html
-- Case study — AI/software prototyping: https://divinegamingblogspot-dot.github.io/Prince-Resume/work/case-ai-prototype.html
+- Portfolio: https://marketerr.netlify.app/
+- About: https://marketerr.netlify.app/about.html
+- Projects: https://marketerr.netlify.app/projects.html
+- Insights: https://marketerr.netlify.app/insights.html
+- Blog: https://marketerr.netlify.app/blog.html
+- Experience: https://marketerr.netlify.app/experience.html
+- Systems: https://marketerr.netlify.app/systems.html
+- Skills: https://marketerr.netlify.app/skills.html
+- Recruiter: https://marketerr.netlify.app/recruiter.html
+- Resume: https://marketerr.netlify.app/resume.html
+- Nova: https://marketerr.netlify.app/nova.html
+- Contact: https://marketerr.netlify.app/contact.html
+- Studio: https://marketerr.netlify.app/studio.html
+- Start a project: https://marketerr.netlify.app/start-a-project.html
+- Case study — Multybyte operations automation: https://marketerr.netlify.app/work/case-multybyte.html
+- Case study — AURELIA storefront: https://marketerr.netlify.app/work/case-aurelia.html
+- Case study — Prince.OS portfolio system: https://marketerr.netlify.app/work/case-prince-os.html
+- Case study — product image sync: https://marketerr.netlify.app/work/case-image-sync.html
+- Case study — product data workflow: https://marketerr.netlify.app/work/case-product-data.html
+- Case study — AI/software prototyping: https://marketerr.netlify.app/work/case-ai-prototype.html
 
 ## Person
 Prince Dixit is a Delhi, India-based professional whose portfolio combines e-commerce operations, digital marketing, SEO, website/app troubleshooting, business automation and practical software experiments.
@@ -54,20 +54,20 @@ Delhi, India. This is a broad professional location stated by the portfolio; do 
 The portfolio Blog contains 15 practical field-note articles covering automation workflow design, Google Sheets + Apps Script reliability, e-commerce product data systems, SEO information architecture, contextual AI UX, frontend performance, data integrity, mobile-first portfolio systems, portfolio architecture and reliability engineering.
 
 ### Blog articles
-- Automation Starts With the Workflow — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/automation-starts-with-the-workflow.html
-- Designing Reliable Google Sheets Automation — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/reliable-google-sheets-automation.html
-- Turning Product Data Into an E-commerce System — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/ecommerce-product-data-system.html
-- SEO Is Information Architecture — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/seo-is-information-architecture.html
-- What Makes a Portfolio AI Assistant Useful? — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/contextual-ai-on-a-portfolio.html
-- Performance Without Sacrificing Design — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/performance-without-sacrificing-design.html
-- Protecting Data in Automated Workflows — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/protecting-data-in-automated-workflows.html
-- Why Mobile-First Matters for Interactive Portfolios — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/mobile-first-portfolio-systems.html
-- Building a Portfolio as a System, Not a Single Page — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/building-a-portfolio-as-a-system.html
-- Reliability Is a Feature — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/reliability-is-a-feature.html
+- Automation Starts With the Workflow — https://marketerr.netlify.app/blog/automation-starts-with-the-workflow.html
+- Designing Reliable Google Sheets Automation — https://marketerr.netlify.app/blog/reliable-google-sheets-automation.html
+- Turning Product Data Into an E-commerce System — https://marketerr.netlify.app/blog/ecommerce-product-data-system.html
+- SEO Is Information Architecture — https://marketerr.netlify.app/blog/seo-is-information-architecture.html
+- What Makes a Portfolio AI Assistant Useful? — https://marketerr.netlify.app/blog/contextual-ai-on-a-portfolio.html
+- Performance Without Sacrificing Design — https://marketerr.netlify.app/blog/performance-without-sacrificing-design.html
+- Protecting Data in Automated Workflows — https://marketerr.netlify.app/blog/protecting-data-in-automated-workflows.html
+- Why Mobile-First Matters for Interactive Portfolios — https://marketerr.netlify.app/blog/mobile-first-portfolio-systems.html
+- Building a Portfolio as a System, Not a Single Page — https://marketerr.netlify.app/blog/building-a-portfolio-as-a-system.html
+- Reliability Is a Feature — https://marketerr.netlify.app/blog/reliability-is-a-feature.html
 
 Nova can explain the Blog, list its articles, explain the current article topic and connect articles to Prince's Projects, Systems, SEO, automation and portfolio architecture knowledge.
-- Core Web Vitals for Static Portfolios — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/core-web-vitals-for-static-portfolios.html
-- Accessible Interactions for Animated Websites — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/accessible-interactions-for-animated-sites.html
-- Internal Links as a Knowledge Graph — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/internal-links-as-a-knowledge-graph.html
-- CSS Design Tokens Across Multiple Themes — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/css-design-tokens-across-themes.html
-- Automated Quality Checks for Static Websites — https://divinegamingblogspot-dot.github.io/Prince-Resume/blog/github-actions-for-static-site-quality.html
+- Core Web Vitals for Static Portfolios — https://marketerr.netlify.app/blog/core-web-vitals-for-static-portfolios.html
+- Accessible Interactions for Animated Websites — https://marketerr.netlify.app/blog/accessible-interactions-for-animated-sites.html
+- Internal Links as a Knowledge Graph — https://marketerr.netlify.app/blog/internal-links-as-a-knowledge-graph.html
+- CSS Design Tokens Across Multiple Themes — https://marketerr.netlify.app/blog/css-design-tokens-across-themes.html
+- Automated Quality Checks for Static Websites — https://marketerr.netlify.app/blog/github-actions-for-static-site-quality.html

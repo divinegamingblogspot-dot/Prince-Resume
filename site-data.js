@@ -17,6 +17,15 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function get(path) { return fetch(base + path, { headers: H }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
 
+  /* ---------- where the visit came from (kept in this tab only, sent only if an enquiry is submitted) ---------- */
+  try {
+    if (!sessionStorage.getItem('mk:src')) {
+      var q = new URLSearchParams(location.search), src = (q.get('utm_source') || '').slice(0, 60);
+      if (!src) { try { var ru = new URL(document.referrer); if (ru.hostname && ru.hostname !== location.hostname) src = ru.hostname.replace(/^www\./, '').slice(0, 80); } catch (_) {} }
+      sessionStorage.setItem('mk:src', src || 'direct');
+    }
+  } catch (_) {}
+
   /* ---------- page views ---------- */
   function track() {
     try {
@@ -110,11 +119,42 @@
     });
   }
 
+  function pricing(p) {
+    var slot = document.querySelector('[data-mk-slot="pricing"]'); if (!slot || !p || !p.enabled || !p.items || !p.items.length) return;
+    var grid = el('div', 'mk-grid');
+    p.items.slice(0, 4).forEach(function (it) {
+      var card = el('article', 'mk-card mk-price'); card.append(el('h3', null, it.name || ''));
+      if (it.price) card.append(el('div', 'mk-amt', it.price));
+      if (it.desc) card.append(el('p', null, it.desc));
+      if (it.bullets && it.bullets.length) { var ul = el('ul'); it.bullets.slice(0, 6).forEach(function (b) { ul.append(el('li', null, b)); }); card.append(ul); }
+      var href = pageHref(it.link) || root + 'start-a-project.html'; var a = el('a', 'btn primary', (it.cta || 'Start a project') + ' ↗'); a.href = href; card.append(a);
+      grid.append(card);
+    });
+    section(slot, 'mk-p', p.heading || 'Simple packages', p.note || '', grid);
+  }
+  function faq(f) {
+    var slot = document.querySelector('[data-mk-slot="faq"]'); if (!slot || !f || !f.enabled || !f.items || !f.items.length) return;
+    var wrap = el('div', 'mk-faq'), ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [] };
+    f.items.slice(0, 10).forEach(function (it) {
+      if (!it.q || !it.a) return;
+      var d = el('details'); d.append(el('summary', null, it.q), el('p', null, it.a)); wrap.append(d);
+      ld.mainEntity.push({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } });
+    });
+    if (!ld.mainEntity.length) return;
+    section(slot, 'mk-f', 'Questions before you hire', '', wrap);
+    var sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(ld); document.head.append(sc);
+  }
+  function whatsappFloat(s) {
+    if (!s || !s.wa_float) return; var w = String(s.whatsapp || '').trim(); if (!w) return;
+    var digits = w.replace(/[^\d]/g, ''); var href = /^https?:\/\//i.test(w) ? safeUrl(w) : (digits.length >= 8 ? 'https://wa.me/' + digits : '');
+    if (!href) return; var a = el('a', 'mk-wa', 'Chat on WhatsApp'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Chat on WhatsApp'); document.body.append(a);
+  }
+
   function run() {
     track();
     cached('settings', 'site_settings?select=key,value').then(function (rows) {
       var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
-      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials);
+      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials);
     }).catch(function () {});
     if (document.querySelector('[data-mk-slot="testimonials"]')) cached('testimonials', 'testimonials?select=name,role,company,quote,image_url&published=eq.true&order=sort.asc,created_at.desc&limit=6').then(testimonials).catch(function () {});
     if (document.querySelector('[data-mk-slot="updates"]')) cached('updates', 'updates?select=title,body,link,happened_on&published=eq.true&order=pinned.desc,happened_on.desc&limit=5').then(updates).catch(function () {});

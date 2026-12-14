@@ -1,0 +1,60 @@
+# marketerr: URLs to request indexing for in Google Search Console (URL Inspection > Request indexing).
+# Google allows roughly 10 per day. Start with Day 1.
+
+## Day 1
+https://marketerr.divinegamingblogspot.workers.dev/
+https://marketerr.divinegamingblogspot.workers.dev/about
+https://marketerr.divinegamingblogspot.workers.dev/blog
+https://marketerr.divinegamingblogspot.workers.dev/experience
+https://marketerr.divinegamingblogspot.workers.dev/contact
+https://marketerr.divinegamingblogspot.workers.dev/recruiter
+https://marketerr.divinegamingblogspot.workers.dev/work
+https://marketerr.divinegamingblogspot.workers.dev/skills
+https://marketerr.divinegamingblogspot.workers.dev/start-a-project
+https://marketerr.divinegamingblogspot.workers.dev/studio
+
+## Day 2
+https://marketerr.divinegamingblogspot.workers.dev/blog/accessible-interactions-for-animated-sites
+https://marketerr.divinegamingblogspot.workers.dev/blog/automation-starts-with-the-workflow
+https://marketerr.divinegamingblogspot.workers.dev/blog/building-a-portfolio-as-a-system
+https://marketerr.divinegamingblogspot.workers.dev/blog/contextual-ai-on-a-portfolio
+https://marketerr.divinegamingblogspot.workers.dev/blog/core-web-vitals-for-static-portfolios
+https://marketerr.divinegamingblogspot.workers.dev/blog/css-design-tokens-across-themes
+https://marketerr.divinegamingblogspot.workers.dev/blog/ecommerce-product-data-system
+https://marketerr.divinegamingblogspot.workers.dev/blog/github-actions-for-static-site-quality
+https://marketerr.divinegamingblogspot.workers.dev/blog/internal-links-as-a-knowledge-graph
+https://marketerr.divinegamingblogspot.workers.dev/blog/mobile-first-portfolio-systems
+
+## Day 3
+https://marketerr.divinegamingblogspot.workers.dev/blog/performance-without-sacrificing-design
+https://marketerr.divinegamingblogspot.workers.dev/blog/protecting-data-in-automated-workflows
+https://marketerr.divinegamingblogspot.workers.dev/blog/reliability-is-a-feature
+https://marketerr.divinegamingblogspot.workers.dev/blog/reliable-google-sheets-automation
+https://marketerr.divinegamingblogspot.workers.dev/blog/seo-is-information-architecture
+https://marketerr.divinegamingblogspot.workers.dev/experience/crafts-banaras
+https://marketerr.divinegamingblogspot.workers.dev/experience/multybyte
+https://marketerr.divinegamingblogspot.workers.dev/experience/paraxion
+https://marketerr.divinegamingblogspot.workers.dev/experience/unique-threads
+https://marketerr.divinegamingblogspot.workers.dev/landing-pages/automation
+
+## Day 4
+https://marketerr.divinegamingblogspot.workers.dev/landing-pages/digital-marketing
+https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-operations
+https://marketerr.divinegamingblogspot.workers.dev/landing-pages/seo
+https://marketerr.divinegamingblogspot.workers.dev/nova
+https://marketerr.divinegamingblogspot.workers.dev/resume
+https://marketerr.divinegamingblogspot.workers.dev/systems/ai-software
+https://marketerr.divinegamingblogspot.workers.dev/systems/eyenav-doc
+https://marketerr.divinegamingblogspot.workers.dev/systems/me-n-u
+https://marketerr.divinegamingblogspot.workers.dev/systems/multybyte-automation
+https://marketerr.divinegamingblogspot.workers.dev/systems/operational-spreadsheets
+
+## Day 5
+https://marketerr.divinegamingblogspot.workers.dev/systems/portfolio-system
+https://marketerr.divinegamingblogspot.workers.dev/work/case-ai-prototype
+https://marketerr.divinegamingblogspot.workers.dev/work/case-aurelia
+https://marketerr.divinegamingblogspot.workers.dev/work/case-image-sync
+https://marketerr.divinegamingblogspot.workers.dev/work/case-multybyte
+https://marketerr.divinegamingblogspot.workers.dev/work/case-prince-os
+https://marketerr.divinegamingblogspot.workers.dev/work/case-product-data
+https://marketerr.divinegamingblogspot.workers.dev/privacy

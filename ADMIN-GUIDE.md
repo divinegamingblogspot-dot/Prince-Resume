@@ -20,3 +20,10 @@ Blog posts, case studies and most page text stay as static files on purpose (fas
 
 ## Email alerts for new enquiries
 A database trigger calls the `lead-alert` Edge Function, which emails demonicspirit888@gmail.com through Resend. It needs the `RESEND_API_KEY` secret. Until it is set, enquiries are still saved and visible in /admin.
+
+## v2 additions
+- **Leads board:** drag cards between New / Contacted / Proposal / Won / Lost, or use List view (default on phones). Each lead has deal value, follow-up date, notes, lead source and one-click reply templates. "Convert to client" creates a client and marks the lead won.
+- **Clients:** contacts, project, status, private notes and invoices (draft / sent / paid / overdue) with totals in INR, EUR, USD, GBP or AED.
+- **Site content:** pricing packages and FAQ for the Studio page (FAQ also adds FAQ schema), reply templates, WhatsApp floating button.
+- **Dashboard:** open pipeline, follow-ups due, invoices outstanding. Light/dark Theme toggle.
+- Lead source records the website or campaign a visitor came from, kept in the visitor's tab and sent only if they submit an enquiry.

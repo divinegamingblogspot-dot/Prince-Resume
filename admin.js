@@ -29,8 +29,13 @@
   function msgBox() { const m = el('div', { class: 'msg', role: 'status' }); m.set = (t, cls) => { m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }; return m; }
   async function copy(text, btn) { try { await navigator.clipboard.writeText(text); const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = o), 1200); } catch (_) { prompt('Copy this:', text); } }
 
-  const state = { user: null, tab: 'dashboard', leads: [], filter: 'all', q: '' };
+  let savedView = 'board'; try { savedView = localStorage.getItem('mk:leadview') || (innerWidth < 760 ? 'list' : 'board'); } catch (_) {}
+  const state = { user: null, tab: 'dashboard', leads: [], filter: 'all', q: '', view: savedView, sel: new Set() };
   let routing = 0;
+
+  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); }
+  function toggleTheme() { const n = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; applyTheme(n); try { localStorage.setItem('mk:admin-theme', n); } catch (_) {} }
+  try { applyTheme(localStorage.getItem('mk:admin-theme') || 'dark'); } catch (_) {}
 
   /* ---------- auth ---------- */
   sb.auth.onAuthStateChange((event, session) => {
@@ -83,7 +88,7 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['content', 'Site content'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['account', 'Account']];
+  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['clients', 'Clients'], ['content', 'Site content'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['account', 'Account']];
   let badge;
   function showApp() {
     badge = el('span', { class: 'badge', hidden: true });
@@ -93,29 +98,32 @@
     }));
     app.replaceChildren(
       el('header', { class: 'bar' }, el('div', { class: 'wrap' }, el('a', { class: 'brand', href: './' }, 'marketerr', el('span', {}, '.'), el('small', {}, 'admin')), tabs,
-        el('span', { class: 'who' }, state.user.email), el('button', { class: 'btn ghost sm', onclick: () => sb.auth.signOut() }, 'Sign out'))),
+        el('span', { class: 'who' }, state.user.email), el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Toggle light or dark mode', onclick: toggleTheme }, 'Theme'), el('button', { class: 'btn ghost sm', onclick: () => sb.auth.signOut() }, 'Sign out'))),
       el('main', {}, el('div', { class: 'wrap', id: 'view' })));
     go(state.tab); refreshBadge();
     clearInterval(showApp.t); showApp.t = setInterval(refreshBadge, 90000);
   }
   async function refreshBadge() {
     const { count } = await sb.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new');
+    document.title = (count ? '(' + count + ') ' : '') + 'Admin | marketerr';
     if (!badge) return; badge.textContent = count || 0; badge.hidden = !count;
   }
   function go(tab) {
     state.tab = tab;
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'); v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
-    ({ dashboard, leads: renderLeads, content: renderContent, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, account: renderAccount }[tab])();
+    ({ dashboard, leads: renderLeads, clients: renderClients, content: renderContent, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, account: renderAccount }[tab])();
   }
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
 
   /* ---------- dashboard ---------- */
   async function dashboard() {
-    const [{ data: s, error }, { data: recent }] = await Promise.all([
+    const [{ data: s, error }, { data: recent }, { data: openLeads }, { data: invs }] = await Promise.all([
       sb.rpc('admin_stats'),
-      sb.from('leads').select('*').order('created_at', { ascending: false }).limit(5)]);
+      sb.from('leads').select('*').order('created_at', { ascending: false }).limit(5),
+      sb.from('leads').select('id,name,value,follow_up,status').in('status', OPEN).limit(500),
+      sb.from('invoices').select('amount,currency,status').in('status', ['sent', 'overdue'])]);
     if (error) return view().replaceChildren(header('Dashboard'), el('p', { class: 'empty' }, 'Could not load stats: ' + error.message));
     const stat = (n, l) => el('div', { class: 'card stat' }, el('b', {}, n), el('span', {}, l));
     const max = Math.max(1, ...s.daily.map((d) => d.n));
@@ -123,6 +131,9 @@
     const list = (rows) => rows.length ? el('ul', { class: 'list' }, rows.map((r) => el('li', {}, el('span', { title: r.k }, r.k), el('span', {}, r.n)))) : el('p', { class: 'empty' }, 'No data yet');
     view().replaceChildren(header('Dashboard', 'How the site and your enquiries are doing.', el('button', { class: 'btn ghost sm', onclick: dashboard }, 'Refresh')),
       el('div', { class: 'grid g4' }, stat(s.leads_new, 'New enquiries'), stat(s.leads_total, 'All enquiries'), stat(s.views_today, 'Views today'), stat(s.views_7, 'Views, 7 days'), stat(s.views_30, 'Views, 30 days')),
+      el('div', { class: 'grid g4', style: 'margin-top:14px' }, stat(inr((openLeads || []).reduce((a, l) => a + Number(l.value || 0), 0)), 'Open pipeline'),
+        stat((openLeads || []).filter((l) => l.follow_up && l.follow_up <= todayStr()).length, 'Follow-ups due'),
+        stat((() => { const o = {}; (invs || []).forEach((i) => (o[i.currency] = (o[i.currency] || 0) + Number(i.amount))); return Object.entries(o).map(([c, n]) => money(n, c)).join(' + ') || '₹0'; })(), 'Invoices outstanding')),
       el('div', { class: 'grid g2', style: 'margin-top:14px' },
         el('div', { class: 'card' }, el('h2', {}, 'Page views, last 14 days'), el('p', { class: 'sub' }, 'Your own visits are not counted on this browser.'), bars),
         el('div', { class: 'card' }, el('h2', {}, 'Latest enquiries'), recent && recent.length ? el('ul', { class: 'list' }, recent.map((l) => el('li', {}, el('span', {}, l.name + ' · ' + (l.service || 'no service')), el('span', { class: 'st-' + l.status }, l.status)))) : el('p', { class: 'empty' }, 'None yet'),
@@ -132,54 +143,204 @@
         el('div', { class: 'card' }, el('h2', {}, 'Devices (30 days)'), list(s.devices))));
   }
 
-  /* ---------- leads ---------- */
-  const STATUSES = ['new', 'contacted', 'won', 'lost', 'spam'];
+  /* ---------- leads (board + list) ---------- */
+  const STATUSES = ['new', 'contacted', 'proposal', 'won', 'lost', 'spam'];
+  const BOARD = ['new', 'contacted', 'proposal', 'won', 'lost'];
+  const OPEN = ['new', 'contacted', 'proposal'];
+  const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const money = (n, c) => ({ INR: '₹', EUR: '€', USD: '$', GBP: '£', AED: 'AED ' }[c] || '') + Number(n || 0).toLocaleString('en-IN');
+  let templates = null;
+  async function getTemplates() {
+    if (templates) return templates;
+    const { data } = await sb.from('site_settings').select('value').eq('key', 'templates').maybeSingle();
+    templates = Array.isArray(data && data.value) ? data.value : []; return templates;
+  }
   async function renderLeads() {
     const { data, error } = await sb.from('leads').select('*').order('created_at', { ascending: false }).limit(500);
     if (error) return view().replaceChildren(header('Leads'), el('p', { class: 'empty' }, 'Could not load: ' + error.message));
-    state.leads = data; drawLeads();
+    state.leads = data; state.sel = new Set(); drawLeads();
+  }
+  function visibleLeads() {
+    const q = state.q.toLowerCase();
+    return state.leads.filter((l) => (state.view === 'board' ? l.status !== 'spam' : state.filter === 'all' || l.status === state.filter) && (!q || [l.name, l.email, l.message, l.service, l.source].join(' ').toLowerCase().includes(q)));
   }
   function drawLeads() {
-    const counts = { all: state.leads.length }; STATUSES.forEach((s) => (counts[s] = state.leads.filter((l) => l.status === s).length));
-    const q = state.q.toLowerCase();
-    const rows = state.leads.filter((l) => (state.filter === 'all' || l.status === state.filter) && (!q || [l.name, l.email, l.message, l.service].join(' ').toLowerCase().includes(q)));
-    const chips = el('div', { class: 'chips' }, ['all', ...STATUSES].map((s) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === s), onclick: () => { state.filter = s; drawLeads(); } }, s + ' (' + counts[s] + ')')));
-    const search = el('input', { type: 'text', placeholder: 'Search name, email or message', value: state.q, style: 'max-width:300px', oninput: (e) => { state.q = e.target.value; clearTimeout(search.t); search.t = setTimeout(() => { drawLeads(); const n = document.querySelector('input[placeholder^="Search"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); } });
-    view().replaceChildren(header('Leads', 'Enquiries from the Start a project form.', el('div', { class: 'row' }, search, el('button', { class: 'btn ghost sm', onclick: renderLeads }, 'Refresh'), el('button', { class: 'btn ghost sm', onclick: () => exportLeads(rows) }, 'Export CSV'))), chips,
-      rows.length ? rows.map(leadCard) : el('p', { class: 'empty' }, state.leads.length ? 'No enquiries match this filter.' : 'No enquiries yet. They will appear here the moment someone submits the form.'));
+    const rows = visibleLeads();
+    const viewBtn = (k, l) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.view === k), onclick: () => { state.view = k; try { localStorage.setItem('mk:leadview', k); } catch (_) {} drawLeads(); } }, l);
+    const searchBox = el('input', { type: 'text', id: 'lsearch', placeholder: 'Search name, email, message', value: state.q, style: 'max-width:260px', oninput: (e) => { state.q = e.target.value; clearTimeout(searchBox.t); searchBox.t = setTimeout(() => { drawLeads(); const n = document.getElementById('lsearch'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); } });
+    const open = state.leads.filter((l) => OPEN.includes(l.status));
+    const due = open.filter((l) => l.follow_up && l.follow_up <= todayStr()).length;
+    view().replaceChildren(
+      header('Leads', open.length + ' open · ' + inr(open.reduce((s, l) => s + Number(l.value || 0), 0)) + ' in pipeline' + (due ? ' · ' + due + ' follow-up' + (due > 1 ? 's' : '') + ' due' : ''),
+        el('div', { class: 'row' }, el('div', { class: 'chips', style: 'margin:0' }, viewBtn('board', 'Board'), viewBtn('list', 'List')), searchBox,
+          el('button', { class: 'btn ghost sm', onclick: renderLeads }, 'Refresh'), el('button', { class: 'btn ghost sm', onclick: () => exportLeads(rows) }, 'Export CSV'))),
+      state.view === 'board' ? drawBoard(rows) : drawList(rows));
     refreshBadge();
   }
+  async function setStatus(l, status) {
+    if (l.status === status) return;
+    const { error } = await sb.from('leads').update({ status }).eq('id', l.id);
+    if (error) return alert(error.message);
+    l.status = status; drawLeads();
+  }
+  function drawBoard(rows) {
+    const cols = BOARD.map((s) => {
+      const items = rows.filter((l) => l.status === s);
+      const total = items.reduce((a, l) => a + Number(l.value || 0), 0);
+      const col = el('div', { class: 'kcol', 'data-s': s },
+        el('div', { class: 'khead' }, el('b', { class: 'st-' + s }, s), el('span', {}, items.length + (total ? ' · ' + inr(total) : ''))),
+        items.length ? items.map(kcard) : el('p', { class: 'empty small' }, 'Drop here'));
+      col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('over'); });
+      col.addEventListener('dragleave', () => col.classList.remove('over'));
+      col.addEventListener('drop', (e) => { e.preventDefault(); col.classList.remove('over'); const l = state.leads.find((x) => x.id === e.dataTransfer.getData('text/plain')); if (l) setStatus(l, s); });
+      return col;
+    });
+    return el('div', { class: 'board' }, cols);
+  }
+  function kcard(l) {
+    const overdue = l.follow_up && l.follow_up < todayStr() && OPEN.includes(l.status);
+    const c = el('article', { class: 'kcard' + (l.status === 'new' ? ' new' : ''), draggable: 'true', tabindex: '0', role: 'button', 'aria-label': 'Open lead ' + l.name },
+      el('b', {}, l.name), el('small', {}, l.service || 'No service chosen'),
+      el('div', { class: 'kmeta' }, l.value > 0 ? el('span', { class: 'tag' }, inr(l.value)) : null, l.follow_up ? el('span', { class: 'tag' + (overdue ? ' bad' : '') }, (overdue ? 'Overdue ' : 'Follow up ') + l.follow_up) : null, el('span', { class: 'ago' }, ago(l.created_at))));
+    c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', l.id); e.dataTransfer.effectAllowed = 'move'; });
+    c.addEventListener('click', () => openLead(l));
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter') openLead(l); });
+    return c;
+  }
+  function ago(d) { const m = Math.round((Date.now() - new Date(d)) / 60000); if (m < 60) return Math.max(m, 1) + 'm'; if (m < 1440) return Math.round(m / 60) + 'h'; return Math.round(m / 1440) + 'd'; }
+  function drawList(rows) {
+    const counts = { all: state.leads.length }; STATUSES.forEach((s) => (counts[s] = state.leads.filter((l) => l.status === s).length));
+    const chips = el('div', { class: 'chips' }, ['all', ...STATUSES].map((s) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === s), onclick: () => { state.filter = s; drawLeads(); } }, s + ' (' + counts[s] + ')')));
+    const bulkSel = el('select', { 'aria-label': 'Bulk status' }, STATUSES.map((s) => el('option', { value: s }, 'Mark ' + s)));
+    const bulk = el('div', { class: 'bulk', hidden: !state.sel.size }, el('b', {}, state.sel.size + ' selected'), bulkSel,
+      el('button', { class: 'btn sm', onclick: async () => { const ids = [...state.sel]; const { error } = await sb.from('leads').update({ status: bulkSel.value }).in('id', ids); if (error) return alert(error.message); renderLeads(); } }, 'Apply'),
+      el('button', { class: 'btn danger sm', onclick: async () => { if (!confirm('Delete ' + state.sel.size + ' enquiries? This cannot be undone.')) return; const { error } = await sb.from('leads').delete().in('id', [...state.sel]); if (error) return alert(error.message); renderLeads(); } }, 'Delete'));
+    const list = rows.length ? rows.map((l) => {
+      const cb = el('input', { type: 'checkbox', 'aria-label': 'Select ' + l.name, checked: state.sel.has(l.id), onchange: (e) => { e.target.checked ? state.sel.add(l.id) : state.sel.delete(l.id); bulk.hidden = !state.sel.size; bulk.firstChild.textContent = state.sel.size + ' selected'; } });
+      return el('article', { class: 'lead' + (l.status === 'new' ? ' new' : ''), style: 'cursor:pointer' },
+        el('div', { class: 'lead-top' }, el('label', { class: 'check', onclick: (e) => e.stopPropagation() }, cb), el('div', { style: 'flex:1', onclick: () => openLead(l) }, el('h3', {}, l.name), el('div', { class: 'meta' }, l.email + ' · ' + fmt(l.created_at) + (l.source ? ' · ' + l.source : ''))), el('span', { class: 'st-' + l.status }, l.status)),
+        el('div', { style: 'margin:8px 0 0 30px', onclick: () => openLead(l) }, [l.service, l.timing, l.budget && 'Budget: ' + l.budget, l.value > 0 && inr(l.value)].filter(Boolean).map((t) => el('span', { class: 'tag' }, t)), el('div', { class: 'msgtext' }, l.message)));
+    }) : el('p', { class: 'empty' }, state.leads.length ? 'No enquiries match.' : 'No enquiries yet. They appear here the moment someone submits the form.');
+    return el('div', {}, chips, bulk, list);
+  }
   function exportLeads(rows) {
-    const cols = ['created_at', 'name', 'email', 'service', 'timing', 'budget', 'status', 'message', 'notes'];
+    const cols = ['created_at', 'name', 'email', 'service', 'timing', 'budget', 'status', 'value', 'follow_up', 'source', 'message', 'notes'];
     const q = (v) => { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     const csv = [cols.join(',')].concat(rows.map((r) => cols.map((c) => q(r[c])).join(','))).join('\r\n');
-    const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })), download: 'marketerr-leads-' + new Date().toISOString().slice(0, 10) + '.csv' });
+    const a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })), download: 'marketerr-leads-' + todayStr() + '.csv' });
     document.body.append(a); a.click(); a.remove();
   }
-  function leadCard(l) {
+  function fill(t, l) { return String(t || '').replace(/\{name\}/g, (l.name || '').split(' ')[0] || 'there').replace(/\{service\}/g, l.service || 'your project'); }
+  async function openLead(l) {
     const m = msgBox();
-    const status = el('select', { 'aria-label': 'Status', value: l.status, onchange: async (e) => {
-      const { error } = await sb.from('leads').update({ status: e.target.value }).eq('id', l.id);
-      if (error) { m.set(error.message, 'err'); e.target.value = l.status; return; }
-      l.status = e.target.value; drawLeads();
-    } }, STATUSES.map((s) => el('option', { value: s }, s)));
-    const notes = el('textarea', { placeholder: 'Private notes (only you see these)', maxlength: 4000, onblur: async (e) => {
-      if ((l.notes || '') === e.target.value) return;
-      const { error } = await sb.from('leads').update({ notes: e.target.value }).eq('id', l.id);
-      if (error) m.set(error.message, 'err'); else { l.notes = e.target.value; m.set('Notes saved', 'ok'); setTimeout(() => m.set(''), 1500); }
-    } }); notes.value = l.notes || '';
-    const subject = encodeURIComponent('Re: your enquiry' + (l.service ? ' about ' + l.service : ''));
-    const del = el('button', { class: 'btn danger sm', onclick: async () => {
-      if (!confirm('Delete the enquiry from ' + l.name + '? This cannot be undone.')) return;
-      const { error } = await sb.from('leads').delete().eq('id', l.id);
-      if (error) return m.set(error.message, 'err'); state.leads = state.leads.filter((x) => x.id !== l.id); drawLeads();
-    } }, 'Delete');
-    return el('article', { class: 'lead' + (l.status === 'new' ? ' new' : '') },
-      el('div', { class: 'lead-top' }, el('div', {}, el('h3', {}, l.name), el('div', { class: 'meta' }, l.email + ' · ' + fmt(l.created_at))), status),
-      el('div', { style: 'margin-top:8px' }, [l.service, l.timing, l.budget && 'Budget: ' + l.budget].filter(Boolean).map((t) => el('span', { class: 'tag' }, t))),
-      el('div', { class: 'msgtext' }, l.message), notes,
-      el('div', { class: 'row', style: 'margin-top:12px' }, el('a', { class: 'btn sm', href: 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') + '?subject=' + subject }, 'Reply by email'),
-        (() => { const b = el('button', { class: 'btn ghost sm', type: 'button' }, 'Copy email'); b.onclick = () => copy(l.email, b); return b; })(), del), m);
+    const dlg = el('dialog', { class: 'modal' });
+    const status = el('select', { 'aria-label': 'Status' }, STATUSES.map((s) => el('option', { value: s }, s))); status.value = l.status;
+    const value = el('input', { type: 'number', min: 0, step: 100, placeholder: '0', value: l.value || '' });
+    const fu = el('input', { type: 'date', value: l.follow_up || '' });
+    const notes = el('textarea', { maxlength: 4000, placeholder: 'Private notes (only you see these)' }); notes.value = l.notes || '';
+    const tsel = el('select', { 'aria-label': 'Reply template' }, el('option', { value: '' }, 'Reply with template…'));
+    getTemplates().then((t) => t.forEach((x, i) => tsel.append(el('option', { value: i }, x.name))));
+    tsel.addEventListener('change', async () => {
+      const t = (await getTemplates())[tsel.value]; if (!t) return;
+      location.href = 'mailto:' + l.email + '?subject=' + encodeURIComponent(fill(t.subject, l)) + '&body=' + encodeURIComponent(fill(t.body, l)); tsel.value = '';
+      if (l.status === 'new') { status.value = 'contacted'; m.set('Marked as contacted when you save.', 'ok'); }
+    });
+    const save = el('button', { class: 'btn', type: 'submit' }, 'Save');
+    const form = el('form', { onsubmit: async (e) => {
+      e.preventDefault(); save.disabled = true;
+      const patch = { status: status.value, value: Number(value.value) || 0, follow_up: fu.value || null, notes: notes.value };
+      const { error } = await sb.from('leads').update(patch).eq('id', l.id);
+      save.disabled = false; if (error) return m.set(error.message, 'err');
+      Object.assign(l, patch); dlg.close(); drawLeads();
+    } },
+      el('div', { class: 'lead-top' }, el('div', {}, el('h2', {}, l.name), el('div', { class: 'meta' }, l.email + ' · ' + fmt(l.created_at) + (l.source ? ' · from ' + l.source : ''))), el('button', { class: 'btn ghost sm', type: 'button', onclick: () => dlg.close() }, 'Close')),
+      el('div', { style: 'margin:10px 0' }, [l.service, l.timing, l.budget && 'Budget: ' + l.budget].filter(Boolean).map((t) => el('span', { class: 'tag' }, t))),
+      el('div', { class: 'msgtext' }, l.message),
+      el('div', { class: 'cols', style: 'margin-top:14px' }, el('div', {}, el('label', {}, 'Status'), status), el('div', {}, el('label', {}, 'Deal value (₹)'), value), el('div', {}, el('label', {}, 'Follow up on'), fu)),
+      el('label', {}, 'Notes'), notes,
+      el('div', { class: 'row', style: 'margin-top:14px' }, save, tsel,
+        el('a', { class: 'btn ghost sm', href: 'mailto:' + l.email }, 'Email'),
+        (() => { const b = el('button', { class: 'btn ghost sm', type: 'button' }, 'Copy email'); b.onclick = () => copy(l.email, b); return b; })(),
+        l.client_id ? el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { dlg.close(); go('clients'); } }, 'View client')
+          : el('button', { class: 'btn ghost sm', type: 'button', onclick: async () => {
+            if (!confirm('Create a client from this lead and mark it won?')) return;
+            const { data: c, error } = await sb.from('clients').insert({ name: l.name, email: l.email, project: l.service || null, lead_id: l.id, notes: l.message.slice(0, 1000) }).select().single();
+            if (error) return m.set(error.message, 'err');
+            const { error: e2 } = await sb.from('leads').update({ status: 'won', client_id: c.id }).eq('id', l.id);
+            if (e2) return m.set(e2.message, 'err'); dlg.close(); go('clients');
+          } }, 'Convert to client'),
+        el('button', { class: 'btn danger sm', type: 'button', onclick: async () => {
+          if (!confirm('Delete the enquiry from ' + l.name + '? This cannot be undone.')) return;
+          const { error } = await sb.from('leads').delete().eq('id', l.id); if (error) return m.set(error.message, 'err');
+          state.leads = state.leads.filter((x) => x.id !== l.id); dlg.close(); drawLeads();
+        } }, 'Delete')), m);
+    dlg.append(form); dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal();
+  }
+
+  /* ---------- clients + invoices ---------- */
+  async function renderClients() {
+    const [{ data: cl, error }, { data: inv }] = await Promise.all([sb.from('clients').select('*').order('created_at', { ascending: false }), sb.from('invoices').select('*').order('created_at', { ascending: false })]);
+    if (error) return view().replaceChildren(header('Clients'), el('p', { class: 'empty' }, error.message));
+    const invs = inv || [];
+    const sum = (f) => { const o = {}; invs.filter(f).forEach((i) => (o[i.currency] = (o[i.currency] || 0) + Number(i.amount))); const t = Object.entries(o).map(([c, n]) => money(n, c)).join(' + '); return t || '₹0'; };
+    const monthStart = new Date().toISOString().slice(0, 7);
+    const stat = (n, l) => el('div', { class: 'card stat' }, el('b', {}, n), el('span', {}, l));
+    const list = el('div', {});
+    const addBtn = el('button', { class: 'btn', onclick: () => list.prepend(clientCard({ status: 'active', __new: true }, [])) }, 'Add client');
+    cl.forEach((c) => list.append(clientCard(c, invs.filter((i) => i.client_id === c.id))));
+    view().replaceChildren(header('Clients', 'People you are working with, their projects and invoices.', addBtn),
+      el('div', { class: 'grid g4', style: 'margin-bottom:14px' }, stat(cl.filter((c) => c.status === 'active').length, 'Active clients'), stat(sum((i) => i.status === 'paid' && (i.paid_on || '').startsWith(monthStart)), 'Paid this month'), stat(sum((i) => i.status === 'sent' || i.status === 'overdue'), 'Outstanding'), stat(sum((i) => i.status === 'paid'), 'Paid, all time')),
+      cl.length ? list : el('div', {}, el('p', { class: 'empty' }, 'No clients yet. Convert a won lead, or click Add client.'), list));
+  }
+  function clientCard(c, invs) {
+    const defs = [{ n: 'name', l: 'Name', max: 120 }, { n: 'email', t: 'text', l: 'Email', max: 200 }, { n: 'phone', l: 'Phone', max: 40 }, { n: 'company', l: 'Company', max: 160 }, { n: 'project', l: 'Project', max: 300 }, { n: 'status', t: 'select', l: 'Status', opts: ['active', 'paused', 'done'] }, { n: 'notes', t: 'area', l: 'Notes (private)', max: 4000 }];
+    const fs = defs.map((f) => ({ f, c: field(f, c[f.n]) })); const m = msgBox();
+    const wrap = el('form', { class: 'item' });
+    const save = el('button', { class: 'btn', type: 'submit' }, 'Save');
+    wrap.addEventListener('submit', async (e) => {
+      e.preventDefault(); save.disabled = true;
+      try {
+        const rec = {}; fs.forEach(({ f, c: x }) => (rec[f.n] = x.get())); if (!rec.name) throw new Error('Please enter a name');
+        ['email', 'phone', 'company', 'project', 'notes'].forEach((k) => { if (rec[k] === '') rec[k] = null; });
+        const r = c.__new ? await sb.from('clients').insert(rec).select().single() : await sb.from('clients').update(rec).eq('id', c.id).select().single();
+        if (r.error) throw r.error; wrap.replaceWith(clientCard(r.data, invs));
+      } catch (er) { m.set(er.message, 'err'); save.disabled = false; }
+    });
+    const del = el('button', { class: 'btn danger', type: 'button', onclick: async () => {
+      if (c.__new) return wrap.remove();
+      if (!confirm('Delete client "' + c.name + '" and all their invoices? This cannot be undone.')) return;
+      const { error } = await sb.from('clients').delete().eq('id', c.id); if (error) m.set(error.message, 'err'); else wrap.remove();
+    } }, c.__new ? 'Discard' : 'Delete');
+    wrap.append(el('div', { class: 'cols' }, fs.map(({ c: x }) => x.wrap)), el('div', { class: 'row', style: 'margin-top:14px' }, save, del), m);
+    if (!c.__new) wrap.append(invoiceBlock(c, invs));
+    return wrap;
+  }
+  function invoiceBlock(c, invs) {
+    const box = el('div', { class: 'inv' }, el('h3', {}, 'Invoices'));
+    const body = el('div', {}); box.append(body);
+    const m = msgBox();
+    function draw() {
+      body.replaceChildren(...(invs.length ? invs.map((i) => {
+        const st = el('select', { 'aria-label': 'Invoice status', onchange: async (e) => {
+          const patch = { status: e.target.value, paid_on: e.target.value === 'paid' ? todayStr() : null };
+          const { error } = await sb.from('invoices').update(patch).eq('id', i.id); if (error) return m.set(error.message, 'err'); Object.assign(i, patch); draw();
+        } }, ['draft', 'sent', 'paid', 'overdue'].map((s) => el('option', { value: s }, s))); st.value = i.status;
+        return el('div', { class: 'invrow' }, el('b', {}, i.title), el('span', {}, money(i.amount, i.currency)), el('span', { class: 'meta' }, i.due_on ? 'due ' + i.due_on : ''), st,
+          el('button', { class: 'btn danger sm', type: 'button', onclick: async () => { if (!confirm('Delete invoice "' + i.title + '"?')) return; const { error } = await sb.from('invoices').delete().eq('id', i.id); if (error) return m.set(error.message, 'err'); invs.splice(invs.indexOf(i), 1); draw(); } }, 'Delete'));
+      }) : [el('p', { class: 'empty small' }, 'No invoices yet.')]));
+    }
+    draw();
+    const title = el('input', { type: 'text', placeholder: 'Invoice title, e.g. Website phase 1', maxlength: 200 });
+    const amt = el('input', { type: 'number', min: 0, step: 1, placeholder: 'Amount' });
+    const cur = el('select', { 'aria-label': 'Currency' }, ['INR', 'EUR', 'USD', 'GBP', 'AED'].map((x) => el('option', { value: x }, x)));
+    const due = el('input', { type: 'date', 'aria-label': 'Due date' });
+    box.append(el('form', { class: 'row', style: 'margin-top:10px', onsubmit: async (e) => {
+      e.preventDefault(); if (!title.value.trim()) return m.set('Add a title', 'err');
+      const { data, error } = await sb.from('invoices').insert({ client_id: c.id, title: title.value.trim(), amount: Number(amt.value) || 0, currency: cur.value, due_on: due.value || null }).select().single();
+      if (error) return m.set(error.message, 'err'); invs.unshift(data); title.value = ''; amt.value = ''; due.value = ''; m.set(''); draw();
+    } }, title, amt, cur, due, el('button', { class: 'btn sm', type: 'submit' }, 'Add invoice')), m);
+    return box;
   }
 
   /* ---------- generic form fields ---------- */
@@ -190,6 +351,25 @@
       input = el('input', { type: 'checkbox', id, checked: !!val });
       wrap = el('label', { class: 'check', for: id }, input, def.l);
       return { wrap, get: () => input.checked };
+    }
+    if (def.t === 'select') {
+      input = el('select', { id }, def.opts.map((o) => el('option', { value: o }, o))); input.value = val || def.opts[0];
+      return { wrap: el('div', {}, el('label', { for: id }, def.l), input), get: () => input.value };
+    }
+    if (def.t === 'list') {
+      const rows = []; const box = el('div', { class: 'rep' }); const max = def.max || 6;
+      const add = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => addRow({}) }, def.add || 'Add item');
+      function addRow(v) {
+        if (rows.length >= max) return;
+        const fs = def.sub.map((f) => ({ f, c: field(f, v[f.n]) }));
+        const item = el('div', { class: 'repitem' }, el('div', { class: 'cols' }, fs.map(({ c }) => c.wrap)));
+        const r = { fs, item }; rows.push(r);
+        item.append(el('div', { class: 'row' }, el('button', { class: 'btn danger sm', type: 'button', onclick: () => { rows.splice(rows.indexOf(r), 1); item.remove(); add.hidden = false; } }, 'Remove')));
+        box.append(item); add.hidden = rows.length >= max;
+      }
+      (Array.isArray(val) ? val : []).slice(0, max).forEach(addRow);
+      return { wrap: el('div', {}, el('label', {}, def.l), box, el('div', { class: 'row', style: 'margin-top:8px' }, add)),
+        get: () => rows.map((r) => { const o = {}; r.fs.forEach(({ f, c }) => (o[f.n] = c.get())); return o; }).filter((o) => Object.values(o).some((x) => (Array.isArray(x) ? x.length : x))) };
     }
     if (def.t === 'area' || def.t === 'lines') {
       input = el('textarea', { id, maxlength: def.max || 1200, placeholder: def.p || '' }); input.value = def.t === 'lines' ? (val || []).join('\n') : val || '';
@@ -215,6 +395,7 @@
         const v = input.value.trim();
         if (def.t === 'lines') return v.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 5).map((x) => x.slice(0, 140));
         if (def.t === 'number') return parseInt(v, 10) || 0;
+        if (def.t === 'money') return parseFloat(v) || 0;
         if (def.t === 'url') { const s = safeUrl(v); if (s === null) throw new Error('"' + def.l + '" must be a normal link (https://…, a page like work.html, mailto: or tel:)'); return s; }
         return v;
       },
@@ -238,7 +419,14 @@
     { key: 'booking', title: 'Book a call button', sub: 'Paste a Calendly, Cal.com or Google Calendar booking link. A "Book a call" button then appears on the home page and footer. Leave empty to hide it.', fields: [
       { n: 'url', t: 'url', l: 'Booking link', p: 'https://cal.com/yourname' }, { n: 'label', l: 'Button text', max: 30 }] },
     { key: 'socials', title: 'Social links', sub: 'Shown in the site footer when filled in. WhatsApp can be a phone number with country code or a wa.me link.', fields: [
-      { n: 'linkedin', t: 'url', l: 'LinkedIn URL' }, { n: 'instagram', t: 'url', l: 'Instagram URL' }, { n: 'whatsapp', l: 'WhatsApp number or link', p: '+91 7007479113' }, { n: 'x', t: 'url', l: 'X / Twitter URL' }] },
+      { n: 'linkedin', t: 'url', l: 'LinkedIn URL' }, { n: 'instagram', t: 'url', l: 'Instagram URL' }, { n: 'whatsapp', l: 'WhatsApp number or link', p: '+91 7007479113' }, { n: 'wa_float', t: 'check', l: 'Show a floating WhatsApp button on every page' }, { n: 'x', t: 'url', l: 'X / Twitter URL' }] },
+    { key: 'pricing', title: 'Pricing packages (Studio page)', sub: 'Shown on the Studio page when switched on. Prices are your call; keep them honest and scoped.', fields: [
+      { n: 'enabled', t: 'check', l: 'Show pricing on the Studio page' }, { n: 'heading', l: 'Heading', max: 80 }, { n: 'note', l: 'Note under the heading', max: 200 },
+      { n: 'items', t: 'list', l: 'Packages', max: 4, add: 'Add package', sub: [{ n: 'name', l: 'Name', max: 60 }, { n: 'price', l: 'Price text', max: 40, p: 'From ₹15,000' }, { n: 'desc', t: 'area', l: 'Short description', max: 240 }, { n: 'bullets', t: 'lines', l: 'What is included (one per line)' }, { n: 'cta', l: 'Button text', max: 30, p: 'Start a project' }, { n: 'link', t: 'url', l: 'Button link', p: 'start-a-project.html' }] }] },
+    { key: 'faq', title: 'FAQ (Studio page)', sub: 'Questions people ask before hiring you. Also helps Google show your answers.', fields: [
+      { n: 'enabled', t: 'check', l: 'Show FAQ on the Studio page' }, { n: 'items', t: 'list', l: 'Questions', max: 10, add: 'Add question', sub: [{ n: 'q', l: 'Question', max: 160 }, { n: 'a', t: 'area', l: 'Answer', max: 700 }] }] },
+    { key: 'templates', asArray: true, title: 'Email reply templates', sub: 'One-click replies in the lead window. Use {name} and {service} to fill in the lead details. Only you can see these.', fields: [
+      { n: 'items', t: 'list', l: 'Templates', max: 8, add: 'Add template', sub: [{ n: 'name', l: 'Name', max: 60 }, { n: 'subject', l: 'Subject', max: 150 }, { n: 'body', t: 'area', l: 'Message', max: 1500 }] }] },
     { key: 'featured', title: 'Featured work card (home page)', sub: 'The card beside the home page headline. Turn it on to replace the default Multybyte card with your own.', fields: [
       { n: 'enabled', t: 'check', l: 'Use my own featured card' }, { n: 'label', l: 'Small label', max: 40, p: 'Featured work' }, { n: 'title', l: 'Title', max: 100 },
       { n: 'desc', t: 'area', l: 'Short description', max: 300 }, { n: 'bullets', t: 'lines', l: 'Bullet points (one per line, up to 5)' }, { n: 'link', t: 'url', l: 'Link' }, { n: 'link_label', l: 'Link text', max: 40, p: 'Read the case study' }] },
@@ -249,12 +437,12 @@
     const vals = {}; data.forEach((r) => (vals[r.key] = r.value));
     view().replaceChildren(header('Site content', 'Changes go live on the public site within a few minutes.'),
       el('div', { class: 'grid g2' }, SETTINGS.map((def) => {
-        const fs = def.fields.map((f) => ({ f, c: field(f, (vals[def.key] || {})[f.n]) })); const m = msgBox();
+        const fs = def.fields.map((f) => ({ f, c: field(f, def.asArray ? vals[def.key] : (vals[def.key] || {})[f.n]) })); const m = msgBox();
         const save = el('button', { class: 'btn', type: 'submit' }, 'Save');
         const form = el('form', { class: 'card', onsubmit: async (e) => {
           e.preventDefault(); save.disabled = true;
           try {
-            const value = {}; fs.forEach(({ f, c }) => (value[f.n] = c.get()));
+            let value = {}; fs.forEach(({ f, c }) => (value[f.n] = c.get())); if (def.asArray) value = value.items;
             const { error: er } = await sb.from('site_settings').upsert({ key: def.key, value }, { onConflict: 'key' });
             m.set(er ? er.message : 'Saved. The site updates within a few minutes.', er ? 'err' : 'ok');
           } catch (er) { m.set(er.message, 'err'); }

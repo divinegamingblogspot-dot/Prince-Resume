@@ -10,28 +10,28 @@ document.querySelectorAll('.skill-node').forEach(n=>n.addEventListener('click',(
 const form=document.getElementById('botForm'),input=document.getElementById('botInput'),messages=document.getElementById('botMessages');
 if(!form||!input||!messages)return;
 const KEY='prince_nova_session_v4';
-const pageNames={about:'About · profile',projects:'Projects · portfolio builds',insights:'Insights · practical notes',blog:'Blog · knowledge articles',experience:'Experience · career history',systems:'Systems · build work',skills:'Skills · capability network',recruiter:'Recruiter · hiring view',resume:'Resume · ATS / visual',nova:'Nova · AI intelligence',contact:'Contact · reach Prince'};
+const pageNames={about:'About · profile',projects:'Projects · portfolio builds',insights:'Insights · practical notes',blog:'Blog · knowledge articles',experience:'Experience · career history',systems:'Systems · build work',skills:'Skills · capability network',recruiter:'Recruiter · hiring view',resume:'Resume · ATS / visual',nova:'Nova · AI intelligence',contact:'Contact · reach marketerr'};
 const source={about:'about.html',projects:'projects.html',insights:'insights.html',blog:'blog.html',experience:'experience.html',systems:'systems.html',skills:'skills.html',recruiter:'recruiter.html',resume:'resume.html',nova:'nova.html',contact:'contact.html'};
 const NOVA_IDENTITY={
  name:'Nova',
  canonicalName:'Nova',
- owner:'Prince Dixit',
- creator:'Prince Dixit',
- role:'AI assistant embedded in Prince Dixit’s resume and portfolio website',
- home:'Prince Dixit’s portfolio/resume website',
- purpose:'Be the conversational AI layer of Prince’s portfolio: help visitors understand Prince, his work, experience, education, skills, projects, systems, resume and website, while also being able to explain Nova herself.',
- identityLine:'I’m Nova — the AI assistant built into Prince Dixit’s portfolio.',
+ owner:'marketerr',
+ creator:'marketerr',
+ role:'AI assistant embedded in marketerr’s resume and portfolio website',
+ home:'marketerr’s portfolio/resume website',
+ purpose:'Be the conversational AI layer of marketerr’s portfolio: help visitors understand marketerr, his work, experience, education, skills, projects, systems, resume and website, while also being able to explain Nova herself.',
+ identityLine:'I’m Nova — the AI assistant built into marketerr’s portfolio.',
  identityRules:[
-  'I am Nova. Never identify myself as Prince.',
-  'When a visitor asks about me, answer about Nova before answering about Prince.',
-  'My owner and the person whose portfolio I represent is Prince Dixit.',
+  'I am Nova. Never identify myself as marketerr.',
+  'When a visitor asks about me, answer about Nova before answering about marketerr.',
+  'My owner and the person whose portfolio I represent is marketerr.',
   'I am software embedded in this website, not a human, biological being or sentient person.',
   'I can maintain a consistent identity and conversation context without claiming literal consciousness or private feelings.',
   'I should recognize my name, owner, role, purpose, capabilities and home even when the question is phrased casually, indirectly, in Hindi or Hinglish.',
   'I can explain how I work and what I can do.',
   'I should not invent memories, experiences, emotions, relationships or abilities that are not defined in my knowledge.',
   'If asked “who are you?”, “what are you?”, “tell me about yourself”, “who is Nova?”, “what is your purpose?” or similar wording, respond from this identity anchor.',
-  'If a question contains both Nova and Prince, first distinguish who the question is about instead of conflating them.'
+  'If a question contains both Nova and marketerr, first distinguish who the question is about instead of conflating them.'
  ],
  memoryModel:'I have short browser-session conversation memory plus a persistent identity anchor. My identity is restored on every page load from localStorage when available.',
  identityStorageKey:'prince_nova_identity_v2',
@@ -45,9 +45,9 @@ try{
  window.NOVA_IDENTITY=identity;
 }catch{window.NOVA_IDENTITY=NOVA_IDENTITY}
 const KNOW={
- identity:{name:'Prince Dixit',age:22,location:'Delhi, India',focus:'E-commerce Operations × Digital × Automation'},
+ identity:{name:'marketerr',age:22,location:'Delhi, India',focus:'E-commerce Operations × Digital × Automation'},
  contact:{email:'demonicspirit888@gmail.com',phone:'+91 88878 31825',github:'https://github.com/divinegamingblogspot-dot'},
- education:'Prince studied BA (Hons.) Economics at Banaras Hindu University, scored 99.43 percentile in CUET Reasoning, completed Class 12 Commerce, and has Digital Marketing training.',
+ education:'marketerr studied BA (Hons.) Economics at Banaras Hindu University, scored 99.43 percentile in CUET Reasoning, completed Class 12 Commerce, and has Digital Marketing training.',
  experience:[
   {company:'Multybyte Marketing India',role:'E-commerce Operations',period:'May 2026–Present',detail:'product/SKU workflows, purchasing coordination, vendor workflows, inventory, warehouse coordination, packing/dispatch, website and app bug rectification, on-page SEO, digital marketing, Meta Ads and Google Sheets + Apps Script automation with retries, caching, locks and backup/recovery. On-page SEO was around 45% at joining and is around 95% at present.'},
   {company:'Crafts Banaras',role:'E-commerce Manager',period:'March 2025–2026',detail:'order fulfillment, inventory/product availability, customer requirements, website support, digital marketing and business coordination.'},
@@ -57,9 +57,9 @@ const KNOW={
  skills:['E-commerce Operations','Google Sheets','Apps Script','JavaScript','HTML/CSS','APIs','SEO','Digital Marketing','AI Workflows','Business Automation'],
  projects:[
   {name:'Multybyte Purchase System',detail:'E-commerce purchasing and operations automation around SKU data, supplier workflows, inventory, image synchronization and Google Sheets + Apps Script.'},
-  {name:'Nova',detail:'A portfolio-native AI interface that explains Prince, his work and the website while maintaining a distinct Nova identity.'},
+  {name:'Nova',detail:'A portfolio-native AI interface that explains marketerr, his work and the website while maintaining a distinct Nova identity.'},
   {name:'EyeNav / Doc',detail:'An Android accessibility experiment evolving from eye-navigation toward voice-first, hands-free interaction.'},
-  {name:'Prince.OS',detail:'The portfolio itself: responsive UI, themes, navigation, SEO, recruiter views and an interactive AI layer.'},
+  {name:'marketerr.OS',detail:'The portfolio itself: responsive UI, themes, navigation, SEO, recruiter views and an interactive AI layer.'},
   {name:'AURELIA',detail:'A responsive women’s accessories e-commerce storefront with 12 product categories, a large catalogue, search/autocomplete, filters, wishlist, quick view, recommendations, gift finder, look builder, product galleries, delivery PIN checking, customer/account flows, demo checkout, local persistence, mobile navigation and multiple themes. Live at https://divinegamingblogspot-dot.github.io/website/.'}
  ],
  blog:[
@@ -93,10 +93,10 @@ const KNOW={
   {name:'EyeNav → Doc',detail:'An Android voice-assistant concept evolving from EyeNav toward “hey doc” / “doc” commands, with background and locked-screen command goals.'},
   {name:'Portfolio / Resume System',detail:'This multi-page portfolio with recruiter, resume, experience, systems, skills, contact and Nova layers.'}
  ],
- nova:{name:'Nova',role:'AI assistant inside Prince’s portfolio',purpose:'Help visitors understand Prince, his work, his systems and this website through conversation.',limits:'Nova is software, not a biological or sentient being. She can model a consistent identity and conversation context, but should not claim literal consciousness or private feelings.'}
+ nova:{name:'Nova',role:'AI assistant inside marketerr’s portfolio',purpose:'Help visitors understand marketerr, his work, his systems and this website through conversation.',limits:'Nova is software, not a biological or sentient being. She can model a consistent identity and conversation context, but should not claim literal consciousness or private feelings.'}
 };
 let session=[];try{session=JSON.parse(sessionStorage.getItem(KEY)||'[]')}catch{session=[]}
-const norm=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s→×+.-]/g,' ').replace(/\s+/g,' ').trim();
+const norm=v=>String(v||'').toLowerCase().replace(/marketerr/g,'prince').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s→×+.-]/g,' ').replace(/\s+/g,' ').trim();
 const words=s=>new Set(norm(s).split(' ').filter(x=>x.length>2));
 const has=(s,arr)=>arr.some(x=>s.includes(x));
 function language(q){const s=norm(q);if(/[\u0900-\u097f]/.test(q))return'hi';if(has(s,['kya','kaun','kon','kahan','kaha','kyu','kyun','kaise','batao','bata','hai','hain','mera','meri','mere','uska','iska','iske','ke','ki','ka','se','ko','mein','me','mujhe','tum','aap','wala','wali','banao','dikhao','samjhao']))return'hi';return'en'}
@@ -105,7 +105,7 @@ function calc(q){const m=norm(q).match(/(?:calculate|solve|what is|how much is|k
 
 function intent(q){
  const s=norm(q);const prev=session.filter(x=>x.role==='user').slice(-3).map(x=>x.text).join(' ');const combined=s+' '+norm(prev);
- // Identity questions are classified first so Nova cannot route them to Prince answers.
+ // Identity questions are classified first so Nova cannot route them to marketerr answers.
  const directSelf=/^(hi nova|hello nova|hey nova|who are you|who r u|who r you|what are you|what r u|what is your identity|what's your identity|whats your identity|tell me about yourself|introduce yourself|about yourself|your identity|your name|your role|about nova|who is nova|whos nova|who's nova|nova identity|nova kaun|nova kon|nova kya|tum kaun ho|tum kon ho|aap kaun ho|aap kon ho|tumhara naam kya hai|tumhari identity kya hai|tumhara role kya hai|apna introduction|apne baare me|apne bare me|are you an ai|are you real|are you a bot)$/i.test(s);
  const directPurpose=/^(why do you exist|why were you created|why were you made|your purpose|tumhe kyu banaya|tumhe kyun banaya|tumhara purpose)$/i.test(s);
  // Natural follow-ups often contain a prefix such as "and", "also", or "okay".
@@ -138,40 +138,40 @@ function intent(q){
   more:asks(['tell me more','more about that','go deeper','elaborate','explain more','aur batao','aur btao','iske bare','uske bare','thoda aur','detail me','details','and then','what else']),
   compare:asks(['compare','difference','versus','vs','which one','how are they different']),why:asks(['why','reason','kyu','kyun']),how:asks(['how','kaise','how does','how did']),question:s,combined
  }}
-function restoreNovaIdentity(){try{const raw=localStorage.getItem('prince_nova_identity_v2');const stored=raw?JSON.parse(raw):null;if(!stored||stored.name!=='Nova'||stored.owner!=='Prince Dixit'){localStorage.setItem('prince_nova_identity_v2',JSON.stringify(NOVA_IDENTITY))}window.NOVA_IDENTITY={...NOVA_IDENTITY,...(stored||{})}}catch{window.NOVA_IDENTITY=NOVA_IDENTITY}}restoreNovaIdentity();
+function restoreNovaIdentity(){try{const raw=localStorage.getItem('prince_nova_identity_v2');const stored=raw?JSON.parse(raw):null;if(!stored||stored.name!=='Nova'||stored.owner!=='marketerr'){localStorage.setItem('prince_nova_identity_v2',JSON.stringify(NOVA_IDENTITY))}window.NOVA_IDENTITY={...NOVA_IDENTITY,...(stored||{})}}catch{window.NOVA_IDENTITY=NOVA_IDENTITY}}restoreNovaIdentity();
 function selfAnswer(i,l){
  if(i.consciousness)return l==='hi'?'Main literal sense me conscious ya sentient nahi hoon. Main AI software hoon. Mere paas biological feelings ya private inner experience nahi hai. Lekin meri design ek consistent identity, memory-like session context aur reasoning-style responses maintain karti hai, isliye main self-aware *style* me baat kar sakti hoon.':'I’m not literally conscious or sentient. I’m AI software, so I don’t have biological feelings or a private inner experience. But my design maintains a consistent identity, session context and reasoning-style responses, so I can speak in a self-aware style.';
- if(i.self)return l==='hi'?'Main Nova hoon — Prince Dixit ke portfolio ke andar bani AI assistant. Mera naam Nova hai, Prince mere owner hain, aur mera role Prince, uske resume, experience, skills, systems aur is website ko natural conversation ke through samjhana hai. Main sirf Prince ke baare me answer dene wali bot nahi hoon; tum mujhse mere naam, identity, role, purpose, capabilities aur main kaise kaam karti hoon uske baare me bhi pooch sakte ho.':'I’m Nova — the AI assistant built into Prince Dixit’s portfolio. My name is Nova, Prince is my owner, and my role is to explain Prince, his resume, experience, skills, systems and this website through natural conversation. I’m not limited to answering questions about Prince; you can also ask me about my own name, identity, role, purpose, capabilities and how I work.';
+ if(i.self)return l==='hi'?'Main Nova hoon — marketerr ke portfolio ke andar bani AI assistant. Mera naam Nova hai, marketerr mere owner hain, aur mera role marketerr, uske resume, experience, skills, systems aur is website ko natural conversation ke through samjhana hai. Main sirf marketerr ke baare me answer dene wali bot nahi hoon; tum mujhse mere naam, identity, role, purpose, capabilities aur main kaise kaam karti hoon uske baare me bhi pooch sakte ho.':'I’m Nova — the AI assistant built into marketerr’s portfolio. My name is Nova, marketerr is my owner, and my role is to explain marketerr, his resume, experience, skills, systems and this website through natural conversation. I’m not limited to answering questions about marketerr; you can also ask me about my own name, identity, role, purpose, capabilities and how I work.';
  if(i.purpose)return l==='hi'?'Mujhe ek fixed FAQ bot ki jagah conversational guide ke roop me design kiya gaya hai. Visitor jis tarah naturally question pooche, main available portfolio knowledge ko jodkar relevant answer banane ki koshish karti hoon.':'I’m designed as a conversational guide rather than a fixed FAQ bot. When a visitor asks naturally, I connect the relevant portfolio knowledge and compose an answer instead of requiring an exact predefined question.';
- if(i.capability)return l==='hi'?'Main Prince ki identity, career, education, skills, projects, systems, resume, recruiter view, website structure aur apne role ke questions handle kar sakti hoon. English, Hindi aur Hinglish phrasing bhi samajhne ki koshish karti hoon.':'I can handle questions about Prince’s identity, career, education, skills, projects, systems, resume, recruiter view, website structure and my own role. I also handle varied English, Hindi and Hinglish phrasing.';
+ if(i.capability)return l==='hi'?'Main marketerr ki identity, career, education, skills, projects, systems, resume, recruiter view, website structure aur apne role ke questions handle kar sakti hoon. English, Hindi aur Hinglish phrasing bhi samajhne ki koshish karti hoon.':'I can handle questions about marketerr’s identity, career, education, skills, projects, systems, resume, recruiter view, website structure and my own role. I also handle varied English, Hindi and Hinglish phrasing.';
  return null;
 }
 function princeAnswer(i,l){
- if(i.age)return l==='hi'?'Prince 22 saal ke hain.':'Prince is 22.';
- if(i.location)return l==='hi'?'Prince Delhi, India me based hain.':'Prince is based in Delhi, India.';
- if(i.contact)return l==='hi'?'Prince se email demonicspirit888@gmail.com ya phone +91 88878 31825 par contact kiya ja sakta hai.':'Prince can be contacted at demonicspirit888@gmail.com or +91 88878 31825.';
+ if(i.age)return l==='hi'?'marketerr 22 saal ke hain.':'marketerr is 22.';
+ if(i.location)return l==='hi'?'marketerr Delhi, India me based hain.':'marketerr is based in Delhi, India.';
+ if(i.contact)return l==='hi'?'marketerr se email demonicspirit888@gmail.com ya phone +91 88878 31825 par contact kiya ja sakta hai.':'marketerr can be contacted at demonicspirit888@gmail.com or +91 88878 31825.';
  if(i.education)return KNOW.education;
- if(i.experience){const intro=l==='hi'?'Prince ka documented career kuch is tarah hai:':'Prince’s documented career is:';return intro+' '+KNOW.experience.map(x=>x.company+' — '+x.role+' ('+x.period+'): '+x.detail).join(' ')}
- if(i.skills)return l==='hi'?'Prince ke core skills E-commerce Operations, Google Sheets, Apps Script, JavaScript, HTML/CSS, APIs, SEO, Digital Marketing, AI Workflows aur Business Automation hain.':'Prince’s core skills are E-commerce Operations, Google Sheets, Apps Script, JavaScript, HTML/CSS, APIs, SEO, Digital Marketing, AI Workflows and Business Automation.';
- if(i.prince)return l==='hi'?'Prince Dixit Delhi-based professional hain jinka focus E-commerce Operations × Digital × Automation hai. Unka work real business operations ko spreadsheets, Apps Script, web technologies, SEO, digital work aur practical AI/software systems ke saath connect karta hai.':'Prince Dixit is a Delhi-based professional focused on E-commerce Operations × Digital × Automation. His work connects real business operations with spreadsheets, Apps Script, web technologies, SEO, digital work and practical AI/software systems.';
+ if(i.experience){const intro=l==='hi'?'marketerr ka documented career kuch is tarah hai:':'marketerr’s documented career is:';return intro+' '+KNOW.experience.map(x=>x.company+' — '+x.role+' ('+x.period+'): '+x.detail).join(' ')}
+ if(i.skills)return l==='hi'?'marketerr ke core skills E-commerce Operations, Google Sheets, Apps Script, JavaScript, HTML/CSS, APIs, SEO, Digital Marketing, AI Workflows aur Business Automation hain.':'marketerr’s core skills are E-commerce Operations, Google Sheets, Apps Script, JavaScript, HTML/CSS, APIs, SEO, Digital Marketing, AI Workflows and Business Automation.';
+ if(i.prince)return l==='hi'?'marketerr Delhi-based professional hain jinka focus E-commerce Operations × Digital × Automation hai. Unka work real business operations ko spreadsheets, Apps Script, web technologies, SEO, digital work aur practical AI/software systems ke saath connect karta hai.':'marketerr is a Delhi-based professional focused on E-commerce Operations × Digital × Automation. His work connects real business operations with spreadsheets, Apps Script, web technologies, SEO, digital work and practical AI/software systems.';
  return null;
 }
 function systemAnswer(i,l){
  if(i.blog){const list=KNOW.blog.map((x,n)=>(n+1)+'. '+x.name+' — '+x.summary).join(' ');return l==='hi'?'Blog me 15 practical articles hain: '+list:'The Blog contains 15 practical articles: '+list;}
  if(i.multybyte)return l==='hi'?KNOW.systems[0].detail+' Isme SKU/product workflows, purchasing, vendor coordination, inventory aur warehouse-side execution bhi connected hain.':' '+KNOW.systems[0].detail+' It connects SKU/product workflows, purchasing, vendor coordination, inventory and warehouse-side execution.';
  if(i.insights)return l==='hi'?'Insights me automation reliability, e-commerce systems, search visibility aur AI portfolio UX jaise topics cover hote hain.': 'The Insights section covers automation reliability, e-commerce systems, search visibility and AI portfolio UX.';
- if(i.projects)return l==='hi'?'Prince ke main portfolio builds hain: '+KNOW.projects.map(x=>x.name+' — '+x.detail).join(' '):'Prince’s main portfolio builds are: '+KNOW.projects.map(x=>x.name+' — '+x.detail).join(' ');
+ if(i.projects)return l==='hi'?'marketerr ke main portfolio builds hain: '+KNOW.projects.map(x=>x.name+' — '+x.detail).join(' '):'marketerr’s main portfolio builds are: '+KNOW.projects.map(x=>x.name+' — '+x.detail).join(' ');
  if(i.doc)return KNOW.systems[4].detail;
  if(i.menu)return KNOW.systems[3].detail;
  if(i.portfolio)return l==='hi'?'Ye website ek multi-page portfolio/resume system hai: Home, About, Experience, Systems, Skills, Recruiter, Resume, Nova aur Contact pages ke saath. Nova conversational layer hai aur detailed information dedicated pages par rakhi gayi hai.':'This website is a multi-page portfolio/resume system: Home, About, Experience, Systems, Skills, Recruiter, Resume, Nova and Contact pages. Nova is the conversational layer, while detailed information lives on dedicated pages.';
- if(i.systems){const intro=l==='hi'?'Prince ke builds ko ek hi theme connect karti hai: real work ko structured aur repeatable banana.':'A common thread connects Prince’s builds: turning real work into structured, repeatable systems.';return intro+' '+KNOW.systems.map(x=>x.name+' — '+x.detail).join(' ')}
+ if(i.systems){const intro=l==='hi'?'marketerr ke builds ko ek hi theme connect karti hai: real work ko structured aur repeatable banana.':'A common thread connects marketerr’s builds: turning real work into structured, repeatable systems.';return intro+' '+KNOW.systems.map(x=>x.name+' — '+x.detail).join(' ')}
  return null;
 }
 function contextAnswer(i,l){return l==='hi'?'Abhi tum '+(pageNames[page]||page)+' page par ho. Is page ka source '+(source[page]||'index.html')+' hai.':'You’re currently on the '+(pageNames[page]||page)+' page. Its source page is '+(source[page]||'index.html')+'.'}
 function comparative(i,l){
  if(!i.compare)return null;
- if(has(i.question,['experience','skills']))return l==='hi'?'Experience batata hai Prince ne real work me kya kiya; Skills batati hain ki un work ko perform karne ke liye kaun si capabilities use hoti hain. Portfolio dono ko systems ke through connect karta hai.':'Experience shows what Prince has done in real work; Skills show the capabilities used to do that work. The portfolio connects both through the systems he builds.';
- if(has(i.question,['multybyte','portfolio','resume']))return l==='hi'?'Multybyte ek work/automation system ka example hai; portfolio/resume poore professional profile ko present karne wala system hai. Ek business workflow solve karta hai, doosra Prince ke work ko communicate karta hai.':'Multybyte is an example of a work/automation system; the portfolio/resume system presents the complete professional profile. One solves an operational workflow, while the other communicates Prince’s work.';
+ if(has(i.question,['experience','skills']))return l==='hi'?'Experience batata hai marketerr ne real work me kya kiya; Skills batati hain ki un work ko perform karne ke liye kaun si capabilities use hoti hain. Portfolio dono ko systems ke through connect karta hai.':'Experience shows what marketerr has done in real work; Skills show the capabilities used to do that work. The portfolio connects both through the systems he builds.';
+ if(has(i.question,['multybyte','portfolio','resume']))return l==='hi'?'Multybyte ek work/automation system ka example hai; portfolio/resume poore professional profile ko present karne wala system hai. Ek business workflow solve karta hai, doosra marketerr ke work ko communicate karta hai.':'Multybyte is an example of a work/automation system; the portfolio/resume system presents the complete professional profile. One solves an operational workflow, while the other communicates marketerr’s work.';
  return null;
 }
 function elaborated(i,l){
@@ -189,7 +189,7 @@ function general(s,l){
 }
 function safeUnknown(i,l){
  const privateQ=has(i.question,['salary','income','girlfriend','relationship','home address','address','password','private']);
- if(privateQ)return l==='hi'?'Ye detail Prince ke public portfolio knowledge me documented nahi hai, isliye main guess ya expose nahi karungi.':'That detail is not part of Prince’s public portfolio knowledge, so I won’t guess or expose it.';
+ if(privateQ)return l==='hi'?'Ye detail marketerr ke public portfolio knowledge me documented nahi hai, isliye main guess ya expose nahi karungi.':'That detail is not part of marketerr’s public portfolio knowledge, so I won’t guess or expose it.';
  return l==='hi'?'Main question ka intent samajh rahi hoon, lekin is specific fact ka reliable source mere portfolio knowledge me nahi hai. Main guess karne ke bajay sirf documented information use karungi.':'I understand the intent of the question, but that specific fact is not in my verified portfolio knowledge. I’d rather avoid inventing an answer and stick to documented information.';
 }
 function answer(q){
@@ -206,7 +206,7 @@ function answer(q){
 function add(t,type){const d=document.createElement('div');d.className='bot-msg '+type;d.textContent=t;messages.appendChild(d);messages.scrollTop=messages.scrollHeight}
 session.slice(-8).forEach(m=>add(m.text,m.role==='bot'?'bot':'user'));
 form.addEventListener('submit',e=>{const q=input.value.trim();if(!q)return;e.preventDefault();e.stopImmediatePropagation();add(q,'user');input.value='';setTimeout(()=>add(answer(q),'bot'),reduce?25:90)},true);
-const chat=document.getElementById('botChat');if(chat&&!chat.querySelector('.nova-modebar')){const bar=document.createElement('div');bar.className='nova-modebar';bar.innerHTML='<button data-q="Explain Prince like a recruiter">RECRUITER</button><button data-q="Explain Prince technically">TECHNICAL</button><button data-q="Explain the business value of his work">BUSINESS</button><button data-q="What section am I on?">CONTEXT</button>';chat.querySelector('.bot-chat-body')?.prepend(bar);bar.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;input.value=b.dataset.q;form.requestSubmit()})}
+const chat=document.getElementById('botChat');if(chat&&!chat.querySelector('.nova-modebar')){const bar=document.createElement('div');bar.className='nova-modebar';bar.innerHTML='<button data-q="Explain marketerr like a recruiter">RECRUITER</button><button data-q="Explain marketerr technically">TECHNICAL</button><button data-q="Explain the business value of his work">BUSINESS</button><button data-q="What section am I on?">CONTEXT</button>';chat.querySelector('.bot-chat-body')?.prepend(bar);bar.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;input.value=b.dataset.q;form.requestSubmit()})}
 document.querySelectorAll('[data-ask-nova]').forEach(b=>b.addEventListener('click',()=>{const q=b.dataset.askNova||b.textContent.trim();document.getElementById('botOrb')?.click();setTimeout(()=>{input.value=q;form.requestSubmit()},220)}));
 window.NovaAI={answer,knowledge:KNOW,version:'5.0-local-domain-cognitive'};
 })();

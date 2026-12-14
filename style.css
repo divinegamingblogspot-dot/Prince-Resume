@@ -755,7 +755,7 @@ body.page-exit{opacity:0;transform:translateY(5px);transition:opacity .15s ease,
 /* HERO 2.0 */
 .hero{position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;inset:-20%;z-index:-3;background:radial-gradient(circle at 20% 25%,rgba(183,255,82,.09),transparent 28%),radial-gradient(circle at 78% 42%,rgba(168,85,247,.13),transparent 32%),radial-gradient(circle at 55% 90%,rgba(255,59,92,.07),transparent 25%);animation:heroAmbient 11s ease-in-out infinite alternate}
-.hero:after{content:"PRINCE.OS";position:absolute;z-index:-2;right:-4vw;top:22%;font:800 clamp(90px,18vw,270px)/.8 Space Grotesk;color:rgba(255,255,255,.018);letter-spacing:-.08em;white-space:nowrap;pointer-events:none}
+.hero:after{content:"MARKETERR.OS";position:absolute;z-index:-2;right:-4vw;top:22%;font:800 clamp(90px,18vw,270px)/.8 Space Grotesk;color:rgba(255,255,255,.018);letter-spacing:-.08em;white-space:nowrap;pointer-events:none}
 .hero h1{position:relative}.hero h1:after{content:"";position:absolute;left:0;bottom:-20px;width:clamp(90px,12vw,180px);height:2px;background:linear-gradient(90deg,var(--ui-lime),var(--ui-violet),transparent);box-shadow:0 0 18px rgba(183,255,82,.18)}
 .hero-console{position:relative;overflow:hidden;border-color:rgba(183,255,82,.18)!important;box-shadow:0 30px 100px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04)!important}
 .hero-console:before{content:"";position:absolute;left:0;top:0;width:2px;height:100%;background:linear-gradient(var(--ui-lime),var(--ui-violet),var(--ui-red));box-shadow:0 0 20px rgba(183,255,82,.25)}
@@ -1006,7 +1006,7 @@ footer{color:#747d89;border-top-color:#2b323d}
 }
 
 
-/* ===== PRINCE MORPH INTRO — LOKI-INSPIRED TYPOGRAPHIC LOADER ===== */
+/* ===== MARKETERR MORPH INTRO — LOKI-INSPIRED TYPOGRAPHIC LOADER ===== */
 #loader{
   background:
     radial-gradient(circle at 50% 45%,rgba(183,255,82,.055),transparent 25%),
@@ -1146,7 +1146,7 @@ footer{color:#747d89;border-top-color:#2b323d}
 }
 
 
-/* ===== PRINCE INTRO — SLOWER TYPOGRAPHIC PHASES ===== */
+/* ===== MARKETERR INTRO — SLOWER TYPOGRAPHIC PHASES ===== */
 #loader .loader-name-morph .morph-letter{animation-duration:5.2s!important}
 #loader .loader-name-morph .morph-p{animation-delay:-.02s!important}
 #loader .loader-name-morph .morph-r{animation-delay:-1.05s!important}
@@ -1273,7 +1273,7 @@ body.page-exit{
   }
 }
 
-/* ===== ULTRA-SMOOTH PRINCE MORPH + INSTANT PAGE FEEL ===== */
+/* ===== ULTRA-SMOOTH MARKETERR MORPH + INSTANT PAGE FEEL ===== */
 /* Slower, softer typography morph: give each font phase room to breathe. */
 #loader .loader-name-morph .morph-letter{animation-name:princeMorphUltraSmooth!important;animation-duration:8.2s!important;animation-timing-function:cubic-bezier(.42,0,.58,1)!important;animation-iteration-count:infinite!important;will-change:opacity,transform,filter;backface-visibility:hidden;transform:translateZ(0)}
 @keyframes princeMorphUltraSmooth{

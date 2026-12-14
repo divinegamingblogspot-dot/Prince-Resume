@@ -1,4 +1,4 @@
-/* Prince.OS 3D object suite — physical-feeling interactions. */
+/* marketerr.OS 3D object suite — physical-feeling interactions. */
 (()=>{if(window.__prince3DObjects)return;window.__prince3DObjects=true;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const q=(s,r=document)=>r.querySelector(s);

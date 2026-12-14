@@ -1,4 +1,4 @@
-# Prince Dixit — Portfolio
+# marketerr — Portfolio
 
 Premium static portfolio focused on e-commerce operations, digital marketing, SEO, spreadsheet automation, AI workflows, GitHub projects and business systems.
 
@@ -27,9 +27,9 @@ Earlier experience:
 
 
 ## Portfolio + studio
-- **Prince Digital Systems Studio** — independent, Prince-led service positioning for practical websites, technical SEO, e-commerce experiences and workflow automation.
+- **marketerr Digital Systems Studio** — independent, marketerr-led service positioning for practical websites, technical SEO, e-commerce experiences and workflow automation.
 - **Project enquiry** — client-reviewed email brief; no server-side collection or CRM submission is implied.
-- **Case studies** — AURELIA storefront, Multybyte operations automation, Prince.OS, image synchronisation, product-data workflow and AI/software prototyping. Each describes scope and constraints without inventing business-impact metrics.
+- **Case studies** — AURELIA storefront, Multybyte operations automation, marketerr.OS, image synchronisation, product-data workflow and AI/software prototyping. Each describes scope and constraints without inventing business-impact metrics.
 
 ## Expanded systems portfolio
 - **Multybyte China Purchase / Image Automation** — Google Sheets + Apps Script workflow for SKU/product data, vendor purchasing, URL extraction, image discovery, retries, caching, locks and backup sync.

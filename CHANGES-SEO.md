@@ -8,7 +8,7 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 - Projects page: the "VIEW PROJECTS" button linked to its own page; it now opens Work ("VIEW ALL WORK").
 - Experience and Systems detail pages: added the missing favicon link (stopped a /favicon.ico 404).
 - Duplicate stub pages (experience/paraxion.html, experience/unique-threads.html) now point their canonical to the full pages.
-- Loader text ("PRINCE.OS 00% / INITIALIZING") is marked `data-nosnippet` so it cannot appear in Google snippets.
+- Loader text ("MARKETERR.OS 00% / INITIALIZING") is marked `data-nosnippet` so it cannot appear in Google snippets.
 
 ## SEO
 - New `images/og-image.png` (1200x630). SVG images are not shown by WhatsApp, LinkedIn, X or Facebook.
@@ -31,6 +31,6 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 1. Verify https://prince-resume.divinegamingblogspot.workers.dev in Google Search Console (URL-prefix property) and submit `sitemap.xml`; then "Request indexing" for the home page, About, Resume and Studio.
 2. Bing Webmaster Tools: import from Search Console.
 3. Link to the site from LinkedIn, GitHub profile + repo README, Naukri, Instagram, Behance/Medium, and any client or employer page you are allowed to.
-4. Use the same name, headline and site URL everywhere ("Prince Dixit - E-commerce Operations, SEO & Automation, Delhi").
+4. Use the same name, headline and site URL everywhere ("marketerr - E-commerce Operations, SEO & Automation, Delhi").
 5. Publish a new Blog/Insights post regularly; link back to the matching service page.
 6. A custom domain (e.g. a .com/.in) is stronger for ranking and trust than a workers.dev address.

@@ -1,4 +1,4 @@
-/* Prince.OS Blog — additive styles only */
+/* marketerr.OS Blog — additive styles only */
 .blog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
 .blog-card{display:block;overflow:hidden;border:1px solid rgba(183,255,82,.14);background:linear-gradient(145deg,#11151c,#090c12);border-radius:16px;transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease;color:inherit;text-decoration:none}
 .blog-card:hover{transform:translateY(-7px);border-color:rgba(183,255,82,.42);box-shadow:0 25px 70px rgba(0,0,0,.34)}

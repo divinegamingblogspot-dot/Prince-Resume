@@ -1,4 +1,4 @@
-/* PRINCE.OS PRO LAYER — additive only. */
+/* MARKETERR.OS PRO LAYER — additive only. */
 :root{--pro-radius:18px;--pro-max:1280px;--pro-shadow:0 22px 70px rgba(0,0,0,.16);--pro-ease:cubic-bezier(.22,1,.36,1)}
 body{--pro-accent:var(--theme-accent,var(--theme-accent));--pro-bg:var(--theme-bg,#08090d);--pro-surface:var(--theme-surface,#0e1016);--pro-text:var(--theme-text,#f4f4f2);--pro-muted:var(--theme-muted,#8e9099);--pro-line:var(--theme-line,#292b33)}
 html{scroll-behavior:smooth}.pro-ready{background:var(--pro-bg);color:var(--pro-text)}
@@ -108,7 +108,7 @@ body{overscroll-behavior-x:none;-webkit-font-smoothing:antialiased;text-renderin
 
 
 /* ============================================================
-   PRINCE OS 2.0 SELECTED UPGRADES
+   MARKETERR OS 2.0 SELECTED UPGRADES
    Additive layer — preserves existing homepage intro and hooks.
    ============================================================ */
 :root{

@@ -5,8 +5,8 @@ const proofData={
  'E-commerce Operations':['MULTYBYTE PURCHASE SYSTEM','Product/SKU workflows, purchasing coordination, inventory, vendor workflows, warehouse execution and fulfillment.','systems.html'],
  'Google Sheets':['OPERATIONAL SPREADSHEET SYSTEMS','Structured product, SKU, supplier and inventory data with controlled formulas and automation.','systems.html'],
  'Apps Script':['MULTYBYTE IMAGE-SYNC','URL discovery, validation, retries, caching, locks, formula writes and backup/recovery.','systems.html'],
- 'JavaScript':['PRINCE.OS + SOFTWARE EXPERIMENTS','Portfolio interaction, automation logic, APIs and practical software experiments.','projects.html'],
- 'Web + SEO + Digital Marketing':['PRINCE.OS + DIGITAL WORK','Website building, technical fixes, metadata, information architecture, on-page SEO and digital growth workflows.','work.html'],
+ 'JavaScript':['MARKETERR.OS + SOFTWARE EXPERIMENTS','Portfolio interaction, automation logic, APIs and practical software experiments.','projects.html'],
+ 'Web + SEO + Digital Marketing':['MARKETERR.OS + DIGITAL WORK','Website building, technical fixes, metadata, information architecture, on-page SEO and digital growth workflows.','work.html'],
  'AI + Voice':['NOVA + DOC / EYENAV','Portfolio-native AI interaction plus voice-first Android accessibility experiments.','projects.html'],
  'Supabase Backend':['SUPABASE-BACKED PRIVATE WEBSITE','Authentication, PostgreSQL, Storage and Row Level Security supporting an authenticated admin/media workflow.','systems.html']
 };

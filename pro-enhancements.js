@@ -1,4 +1,4 @@
-/* PRINCE.OS PRO INTERACTION LAYER — additive and defensive. */
+/* MARKETERR.OS PRO INTERACTION LAYER — additive and defensive. */
 (()=>{if(window.__princeProLayer)return;window.__princeProLayer=true;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.body.classList.add('pro-ready');
@@ -25,7 +25,7 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
   else if(parts[0]==='systems')active='systems';
   const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','career.html'],['systems','Systems','systems.html'],['blog','Blog','blog.html'],['profile','Profile','profile.html'],['contact','Contact','contact.html']];
   const logo=document.createElement('a');
-  logo.className='inner-logo';logo.href=route('index.html');logo.setAttribute('aria-label','Prince Dixit home');logo.innerHTML='PD<span>.</span>';
+  logo.className='inner-logo';logo.href=route('index.html');logo.setAttribute('aria-label','marketerr home');logo.innerHTML='M<span>.</span>';
   const menu=document.createElement('button');
   menu.className='inner-menu';menu.type='button';menu.setAttribute('aria-label','Open navigation');menu.setAttribute('aria-expanded','false');menu.innerHTML='<span></span><span></span><span></span>';
   const nav=document.createElement('nav');nav.className='inner-nav';nav.setAttribute('aria-label','Main navigation');
@@ -60,10 +60,10 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
   const path=location.pathname;
   const canonicalPath=path.replace(/\/index\.html$/i,'/');
   const canonical=siteRoot.replace(/\/$/,'')+(canonicalPath.startsWith('/Prince-Resume')?canonicalPath:'/'+canonicalPath.replace(/^\//,''));
-  const pageTitle=(document.querySelector('h1')?.textContent||document.title||'Prince Dixit Portfolio').replace(/\\s+/g,' ').trim();
+  const pageTitle=(document.querySelector('h1')?.textContent||document.title||'marketerr Portfolio').replace(/\\s+/g,' ').trim();
   const existingDesc=document.querySelector('meta[name="description"]')?.content?.trim();
   const bodyText=(document.querySelector('main')?.innerText||document.body.innerText||'').replace(/\\s+/g,' ').trim();
-  const desc=(existingDesc&&existingDesc.length>=70&&existingDesc.length<=180)?existingDesc:bodyText.slice(0,155).replace(/\\s+\\S*$/,'')||'Prince Dixit portfolio covering e-commerce operations, digital marketing, SEO, automation, practical software systems and AI interfaces.';
+  const desc=(existingDesc&&existingDesc.length>=70&&existingDesc.length<=180)?existingDesc:bodyText.slice(0,155).replace(/\\s+\\S*$/,'')||'marketerr portfolio covering e-commerce operations, digital marketing, SEO, automation, practical software systems and AI interfaces.';
   const ensureMeta=(name,content)=>{
     let m=document.querySelector('meta[name="'+name+'"]');
     if(!m){m=document.createElement('meta');m.name=name;document.head.appendChild(m)}
@@ -80,7 +80,7 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
     c.href=canonical;
   }
   ensureMeta('description',desc);
-  ensureMeta('author','Prince Dixit');
+  ensureMeta('author','marketerr');
   ensureMeta('robots',noindex?'noindex,follow':'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
   ensureMeta('theme-color','#08090d');
   const imageNode=document.querySelector('.article-hero img,main img[alt],img[alt]');
@@ -89,9 +89,9 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
   ensureProp('og:title',pageTitle);
   ensureProp('og:description',desc);
   ensureProp('og:url',canonical);
-  ensureProp('og:site_name','Prince Dixit Portfolio');
+  ensureProp('og:site_name','marketerr Portfolio');
   ensureProp('og:image',image);
-  ensureProp('og:image:alt',imageNode?.alt||'Prince Dixit portfolio');
+  ensureProp('og:image:alt',imageNode?.alt||'marketerr portfolio');
   ensureMeta('twitter:card','summary_large_image');
   ensureMeta('twitter:title',pageTitle);
   ensureMeta('twitter:description',desc);
@@ -100,7 +100,7 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
 
   document.documentElement.lang=document.documentElement.lang||'en';
   document.querySelectorAll('img').forEach((img,i)=>{
-    if(!img.hasAttribute('alt'))img.alt='Prince Dixit portfolio visual';
+    if(!img.hasAttribute('alt'))img.alt='marketerr portfolio visual';
     if(!img.hasAttribute('decoding'))img.decoding='async';
     if(i>0&&!img.hasAttribute('loading'))img.loading='lazy';
   });
@@ -115,18 +115,18 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
   };
   addJSON('person',{
     '@context':'https://schema.org','@type':'Person','@id':siteRoot+'#prince-dixit',
-    name:'Prince Dixit',url:siteRoot+'about.html',jobTitle:'E-commerce Operations & Digital Automation Professional',
+    name:'marketerr',url:siteRoot+'about.html',jobTitle:'E-commerce Operations & Digital Automation Professional',
     description:'E-commerce operations, digital marketing, SEO, business automation and practical software systems.',
     homeLocation:{'@type':'Place',name:'Delhi, India'},sameAs:['https://github.com/divinegamingblogspot-dot']
   });
-  addJSON('webpage',{'@context':'https://schema.org','@type':'WebPage','@id':canonical+'#webpage',name:pageTitle,url:canonical,description:desc,isPartOf:{'@type':'WebSite','@id':siteRoot+'#website',name:'Prince Dixit Portfolio',url:siteRoot},about:{'@id':siteRoot+'#prince-dixit'}});
+  addJSON('webpage',{'@context':'https://schema.org','@type':'WebPage','@id':canonical+'#webpage',name:pageTitle,url:canonical,description:desc,isPartOf:{'@type':'WebSite','@id':siteRoot+'#website',name:'marketerr Portfolio',url:siteRoot},about:{'@id':siteRoot+'#prince-dixit'}});
   const crumbs=[...document.querySelectorAll('.portfolio-breadcrumb a,.portfolio-breadcrumb span')].map((el,i)=>({name:el.textContent.trim(),item:el.href||canonical,position:i+1})).filter(x=>x.name);
   if(crumbs.length)addJSON('breadcrumbs',{'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':crumbs.map(x=>({'@type':'ListItem',position:x.position,name:x.name,item:x.item}))});
   const article=document.querySelector('.article-shell');
   if(article){
     const headline=article.querySelector('h1')?.textContent.trim()||pageTitle;
     const articleImage=article.querySelector('img')?new URL(article.querySelector('img').getAttribute('src'),location.href).href:image;
-    addJSON('article',{'@context':'https://schema.org','@type':'BlogPosting','headline':headline,image:[articleImage],author:{'@type':'Person','name':'Prince Dixit','url':siteRoot+'about.html'},mainEntityOfPage:{'@type':'WebPage','@id':canonical},description:desc});
+    addJSON('article',{'@context':'https://schema.org','@type':'BlogPosting','headline':headline,image:[articleImage],author:{'@type':'Person','name':'marketerr','url':siteRoot+'about.html'},mainEntityOfPage:{'@type':'WebPage','@id':canonical},description:desc});
   }
 })();
 /* Preserve authored skip links; do not run a document-wide MutationObserver for UI cleanup. */
@@ -152,13 +152,13 @@ addEventListener('resize',requestTick,{passive:true});
 requestTick();
 if(!reduce&&matchMedia('(pointer:fine)').matches){[...document.querySelectorAll('.inner-card,.portfolio-proof article,.portfolio-insights a')].slice(0,8).forEach(el=>el.classList.add('pro-3d'))}
 const page=document.body.dataset.page||'',main=document.querySelector('main');
-if(page==='now'&&main&&!main.querySelector('.pro-now-grid')){const g=document.createElement('section');g.className='pro-now-grid';g.innerHTML='<article class="pro-now-card"><span class="pro-now-stamp">NOW / CURRENT FOCUS</span><h2>Building useful systems, not just pages.</h2><div class="pro-now-list"><div class="pro-now-item"><small>01</small><div><b>Portfolio</b><p>Refining Prince.OS into a clearer portfolio of projects, systems, insights and recruiter context.</p></div></div><div class="pro-now-item"><small>02</small><div><b>Automation</b><p>Exploring dependable e-commerce workflows, product data, image synchronization and operational tooling.</p></div></div><div class="pro-now-item"><small>03</small><div><b>AI</b><p>Developing Nova as a contextual portfolio interface rather than a generic chat box.</p></div></div><div class="pro-now-item"><small>04</small><div><b>Learning</b><p>Connecting digital marketing, SEO, JavaScript and business operations into practical systems.</p></div></div></div></article><aside class="pro-now-card"><span class="pro-now-stamp">STATUS</span><h3>Prince.OS / Online</h3><p>Last updated: September 30, 2026.</p><div class="pro-divider"></div><p>Focus areas</p><div class="pro-chip">E-commerce</div> <div class="pro-chip">Automation</div> <div class="pro-chip">SEO</div> <div class="pro-chip">AI UX</div></aside></section>';main.appendChild(g)}
+if(page==='now'&&main&&!main.querySelector('.pro-now-grid')){const g=document.createElement('section');g.className='pro-now-grid';g.innerHTML='<article class="pro-now-card"><span class="pro-now-stamp">NOW / CURRENT FOCUS</span><h2>Building useful systems, not just pages.</h2><div class="pro-now-list"><div class="pro-now-item"><small>01</small><div><b>Portfolio</b><p>Refining marketerr.OS into a clearer portfolio of projects, systems, insights and recruiter context.</p></div></div><div class="pro-now-item"><small>02</small><div><b>Automation</b><p>Exploring dependable e-commerce workflows, product data, image synchronization and operational tooling.</p></div></div><div class="pro-now-item"><small>03</small><div><b>AI</b><p>Developing Nova as a contextual portfolio interface rather than a generic chat box.</p></div></div><div class="pro-now-item"><small>04</small><div><b>Learning</b><p>Connecting digital marketing, SEO, JavaScript and business operations into practical systems.</p></div></div></div></article><aside class="pro-now-card"><span class="pro-now-stamp">STATUS</span><h3>marketerr.OS / Online</h3><p>Last updated: September 30, 2026.</p><div class="pro-divider"></div><p>Focus areas</p><div class="pro-chip">E-commerce</div> <div class="pro-chip">Automation</div> <div class="pro-chip">SEO</div> <div class="pro-chip">AI UX</div></aside></section>';main.appendChild(g)}
 if(page==='contact'&&main&&!main.querySelector('.pro-contact-panel')){const s=document.createElement('section');s.className='pro-contact-panel';s.innerHTML='<div class="pro-contact-grid"><article class="pro-contact-card"><small>OPPORTUNITIES</small><h3>Have a role or project?</h3><p>Use the direct contact options on this page and include the role, project or problem you want to discuss.</p></article><article class="pro-contact-card"><small>PORTFOLIO CONTEXT</small><h3>Want the technical story?</h3><p>Start with Projects and Systems, then use Nova for a conversational route through the portfolio.</p></article></div>';main.appendChild(s)}
-if(main&&page!=='now'){const n=document.createElement('div');n.className='pro-entity-line';n.innerHTML='<strong>Prince Dixit portfolio</strong> · E-commerce operations · Digital marketing · SEO · Automation · Practical software systems · AI interfaces';main.appendChild(n)}
+if(main&&page!=='now'){const n=document.createElement('div');n.className='pro-entity-line';n.innerHTML='<strong>marketerr portfolio</strong> · E-commerce operations · Digital marketing · SEO · Automation · Practical software systems · AI interfaces';main.appendChild(n)}
 })();
 
 /* ============================================================
-   PRINCE OS 2.0 SELECTED UPGRADES
+   MARKETERR OS 2.0 SELECTED UPGRADES
    Additive, defensive and performance-conscious.
    ============================================================ */
 (()=>{if(window.__princeOS20)return;window.__princeOS20=true;
@@ -223,7 +223,7 @@ function addBlogMeta(card){
   const words=Math.max(1,text.split(/\s+/).length);
   const minutes=Math.max(2,Math.round(words/190));
   const meta=document.createElement('div');meta.className='pro-blog-meta';
-  meta.innerHTML='<span>'+minutes+' min read</span><span>PRINCE.OS / BLOG</span>';
+  meta.innerHTML='<span>'+minutes+' min read</span><span>MARKETERR.OS / BLOG</span>';
   card.appendChild(meta);
 }
 if(isBlogIndex){
@@ -293,7 +293,7 @@ if(isArticle){
     const related=document.createElement('section');related.className='pro-blog-related';related.innerHTML='<h2>Keep reading</h2><div class="pro-blog-related-grid"></div>';
     const grid=qs('.pro-blog-related-grid',related),current=slugFor(path);
     blogTitles.filter(x=>x[0]!==current).slice(0,3).forEach(([file,title])=>{
-      const a=document.createElement('article');a.innerHTML='<a href="'+file+'">'+title+'</a><small>Prince.OS / Blog</small>';grid.appendChild(a);
+      const a=document.createElement('article');a.innerHTML='<a href="'+file+'">'+title+'</a><small>marketerr.OS / Blog</small>';grid.appendChild(a);
     });
     shell.parentElement.appendChild(related);
   }
@@ -304,15 +304,15 @@ const nova=qs('#pageBot'),messages=qs('#botMessages',nova||document);
 if(nova&&messages){
   const contextMap={
     work:['This page / Work','Show me the projects','What systems are behind these builds?','Explain the insights'],
-    career:['This page / Career','Summarize Prince’s experience','What does he do now?','Which skills support his work?'],
-    profile:['This page / Profile','Give me the recruiter summary','What is Prince’s stack?','Open the resume'],
+    career:['This page / Career','Summarize marketerr’s experience','What does he do now?','Which skills support his work?'],
+    profile:['This page / Profile','Give me the recruiter summary','What is marketerr’s stack?','Open the resume'],
     blog:['This page / Blog','What should I read first?','Explain the latest article','Show me automation articles'],
-    contact:['This page / Contact','How can I contact Prince?','What roles fit his background?','Show me the recruiter view'],
-    now:['This page / Now','What is Prince focused on?','What is he building?','Ask about his systems'],
-    projects:['This page / Projects','What are Prince’s main projects?','Tell me about Multybyte','Tell me about Nova']
+    contact:['This page / Contact','How can I contact marketerr?','What roles fit his background?','Show me the recruiter view'],
+    now:['This page / Now','What is marketerr focused on?','What is he building?','Ask about his systems'],
+    projects:['This page / Projects','What are marketerr’s main projects?','Tell me about Multybyte','Tell me about Nova']
   };
   const key=page||((isBlogIndex||isArticle)?'blog':'');
-  const cfg=contextMap[key]||['This page / Prince.OS','Who is Prince?','What does he build?','Show me his experience'];
+  const cfg=contextMap[key]||['This page / marketerr.OS','Who is marketerr?','What does he build?','Show me his experience'];
   let strip=qs('.nova-context-strip',messages);
   if(!strip){strip=document.createElement('div');strip.className='nova-context-strip';messages.insertBefore(strip,messages.firstChild)}
   strip.innerHTML='<b>NOVA CONTEXT</b><span>'+cfg[0]+'</span><i>contextual</i>';
@@ -380,24 +380,24 @@ qsa('nav a').forEach(a=>{
   if(!a.getAttribute('aria-current')&&(href===location.pathname.split('/').pop()||((href==='index.html'||href==='#home')&&isHome)))a.setAttribute('aria-current','page');
 });
 qsa('img').forEach(img=>{
-  if(!img.alt)img.alt=img.closest('.article-hero')?'Article illustration':'Prince Dixit portfolio visual';
+  if(!img.alt)img.alt=img.closest('.article-hero')?'Article illustration':'marketerr portfolio visual';
   if(!img.hasAttribute('decoding'))img.decoding='async';
 });
 if(!qs('script[data-os20-schema="website"]')){
   const s=document.createElement('script');s.type='application/ld+json';s.dataset.os20Schema='website';
-  s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'WebSite','name':'Prince Dixit Portfolio','url':siteRoot,'publisher':{'@type':'Person','name':'Prince Dixit','url':siteRoot+'about.html'},'inLanguage':'en-IN'});
+  s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'WebSite','name':'marketerr Portfolio','url':siteRoot,'publisher':{'@type':'Person','name':'marketerr','url':siteRoot+'about.html'},'inLanguage':'en-IN'});
   document.head.appendChild(s);
 }
 if(isArticle&&!qs('script[data-os20-schema="article"]')){
   const h=safeText(qs('h1')?.textContent||document.title);
   const s=document.createElement('script');s.type='application/ld+json';s.dataset.os20Schema='article';
-  s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'BlogPosting','headline':h,'mainEntityOfPage':location.href,'author':{'@type':'Person','name':'Prince Dixit','url':siteRoot+'about.html'},'publisher':{'@type':'Person','name':'Prince Dixit'},'dateModified':document.lastModified});
+  s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'BlogPosting','headline':h,'mainEntityOfPage':location.href,'author':{'@type':'Person','name':'marketerr','url':siteRoot+'about.html'},'publisher':{'@type':'Person','name':'marketerr'},'dateModified':document.lastModified});
   document.head.appendChild(s);
 }
 /* Add a machine-readable breadcrumb on every non-home indexable route, including article routes where visible breadcrumbs are intentionally absent. */
 if(!isHome&&!noindex&&!qs('script[data-os20-schema="breadcrumb"]')){
   const parts=path.replace(/^\/Prince-Resume\/?/,'').split('/').filter(Boolean);
-  const items=[{'@type':'ListItem',position:1,name:'Prince.OS',item:siteRoot}];
+  const items=[{'@type':'ListItem',position:1,name:'marketerr.OS',item:siteRoot}];
   if(parts.length){
     let item=siteRoot;
     parts.forEach((part,i)=>{item+=part+(part.includes('.')?'':'/');items.push({'@type':'ListItem',position:i+2,name:safeText(part.replace(/\.html$/,'').replace(/[-_]/g,' ')),item})});
@@ -409,7 +409,7 @@ if(page==='404'){
   const main=qs('main');
   if(main&&!qs('.pro-404-panel',main)){
     const panel=document.createElement('section');panel.className='pro-404-panel';
-    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / PRINCE.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="index.html">HOME ↗</a><a href="work.html">WORK ↗</a><a href="career.html">CAREER ↗</a><a href="profile.html">PROFILE ↗</a><a href="blog.html">BLOG ↗</a></div>';
+    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / MARKETERR.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="index.html">HOME ↗</a><a href="work.html">WORK ↗</a><a href="career.html">CAREER ↗</a><a href="profile.html">PROFILE ↗</a><a href="blog.html">BLOG ↗</a></div>';
     main.appendChild(panel);
   }
 }
@@ -420,7 +420,7 @@ function openPalette(){if(!backdrop){buildPalette()}backdrop.classList.add('open
 function closePalette(){backdrop?.classList.remove('open');palette?.setAttribute('aria-hidden','true')}
 function buildPalette(){
   backdrop=document.createElement('div');backdrop.className='pro-command-backdrop';backdrop.addEventListener('click',e=>{if(e.target===backdrop)closePalette()});
-  palette=document.createElement('section');palette.className='pro-command-panel';palette.setAttribute('role','dialog');palette.setAttribute('aria-modal','true');palette.setAttribute('aria-label','Prince.OS command palette');palette.setAttribute('aria-hidden','true');
+  palette=document.createElement('section');palette.className='pro-command-panel';palette.setAttribute('role','dialog');palette.setAttribute('aria-modal','true');palette.setAttribute('aria-label','marketerr.OS command palette');palette.setAttribute('aria-hidden','true');
   const head=document.createElement('div');head.className='pro-command-head';
   searchInput=document.createElement('input');searchInput.type='search';searchInput.placeholder='Jump, search or change theme…';searchInput.setAttribute('aria-label','Command palette search');
   const k=document.createElement('span');k.className='pro-command-kbd';k.textContent='ESC';
@@ -430,7 +430,7 @@ function buildPalette(){
     ['⌂','Home','Open the portfolio home','index.html'],['W','Work','Projects + Insights','work.html'],['S','Studio','Websites, SEO and workflow automation','studio.html'],
     ['C','Career','Experience + current direction','career.html'],['B','Blog','Read portfolio articles','blog.html'],
     ['P','Profile','Recruiter + Resume','profile.html'],['N','Nova','Open the portfolio assistant','nova.html'],
-    ['↗','Start a project','Share a project brief','start-a-project.html'],['✉','Contact','Reach Prince directly','contact.html'],['R','Resume','Open the resume','resume.html']
+    ['↗','Start a project','Share a project brief','start-a-project.html'],['✉','Contact','Reach marketerr directly','contact.html'],['R','Resume','Open the resume','resume.html']
   ];
   commands.forEach(([icon,title,desc,href])=>{const a=document.createElement('a');a.className='pro-command-item';a.href=href;a.innerHTML='<i>'+icon+'</i><span><b>'+title+'</b><small>'+desc+'</small></span><small>↗</small>';list.appendChild(a)});
   const themeRow=document.createElement('div');themeRow.className='pro-command-themes';
@@ -460,7 +460,7 @@ document.addEventListener('keydown',e=>{
 qsa('footer').forEach(footer=>{
   if(qs('.pro-footer-upgrade',footer))return;
   const wrap=document.createElement('div');wrap.className='pro-footer-upgrade';
-  wrap.innerHTML='<nav class="pro-footer-links" aria-label="Footer navigation"><a href="work.html">WORK</a><a href="studio.html">STUDIO</a><a href="start-a-project.html">START A PROJECT</a><a href="career.html">CAREER</a><a href="profile.html">PROFILE</a><a href="blog.html">BLOG</a><a href="nova.html">NOVA</a><a href="contact.html">CONTACT</a></nav><span class="pro-footer-status"><i></i> PRINCE.OS / ONLINE · CTRL+K</span>';
+  wrap.innerHTML='<nav class="pro-footer-links" aria-label="Footer navigation"><a href="work.html">WORK</a><a href="studio.html">STUDIO</a><a href="start-a-project.html">START A PROJECT</a><a href="career.html">CAREER</a><a href="profile.html">PROFILE</a><a href="blog.html">BLOG</a><a href="nova.html">NOVA</a><a href="contact.html">CONTACT</a></nav><span class="pro-footer-status"><i></i> MARKETERR.OS / ONLINE · CTRL+K</span>';
   footer.appendChild(wrap);
 });
 
@@ -485,7 +485,7 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
   const sec=document.createElement('section');sec.className='pro-blog-related pro-connected-panel';
   sec.innerHTML='<h2>Continue through the system</h2><div class="pro-blog-related-grid"></div>';
   const g=qs('.pro-blog-related-grid',sec);
-  relatedByPage[page].forEach(href=>{const a=document.createElement('article');const name=href.replace('.html','').replace(/-/g,' ');a.innerHTML='<a href="'+href+'">'+name+'</a><small>Connected Prince.OS route ↗</small>';g.appendChild(a)});
+  relatedByPage[page].forEach(href=>{const a=document.createElement('article');const name=href.replace('.html','').replace(/-/g,' ');a.innerHTML='<a href="'+href+'">'+name+'</a><small>Connected marketerr.OS route ↗</small>';g.appendChild(a)});
   upgradeMain.appendChild(sec);
 }
 
@@ -548,8 +548,8 @@ setTheme(body.dataset.princeTheme||'midnight');
   const hasPerson=jsonNodes.some(n=>n['@type']==='Person'||(Array.isArray(n['@graph'])&&n['@graph'].some(x=>x['@type']==='Person')));
   if(!hasPerson){
     const graph={'@context':'https://schema.org','@graph':[
-      {'@type':'Person','@id':root+'#prince','name':'Prince Dixit','url':root,'email':'mailto:demonicspirit888@gmail.com','sameAs':['https://github.com/divinegamingblogspot-dot']},
-      {'@type':'WebSite','@id':root+'#website','url':root,'name':'Prince Dixit Portfolio','publisher':{'@id':root+'#prince'},'inLanguage':'en-IN'},
+      {'@type':'Person','@id':root+'#prince','name':'marketerr','url':root,'email':'mailto:demonicspirit888@gmail.com','sameAs':['https://github.com/divinegamingblogspot-dot']},
+      {'@type':'WebSite','@id':root+'#website','url':root,'name':'marketerr Portfolio','publisher':{'@id':root+'#prince'},'inLanguage':'en-IN'},
       {'@type':'WebPage','@id':canonical+'#webpage','url':canonical,'name':safe($('h1')?.innerText||document.title),'isPartOf':{'@id':root+'#website'},'about':{'@id':root+'#prince'},'inLanguage':'en-IN'}
     ]};
     const s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify(graph);document.head.appendChild(s);
@@ -576,10 +576,10 @@ setTheme(body.dataset.princeTheme||'midnight');
   const chat=$('#botChat'),form=$('#botForm'),input=$('#botInput');
   if(chat&&form&&input&&!$('.pro-nova-prompts',chat)){
     const prompts=document.createElement('div');prompts.className='pro-nova-prompts';prompts.setAttribute('aria-label','Suggested questions for Nova');
-    const suggestions=page==='blog'||location.pathname.includes('/blog/')?['Explain this article','How does this connect to Prince’s projects?','Show related articles']:
+    const suggestions=page==='blog'||location.pathname.includes('/blog/')?['Explain this article','How does this connect to marketerr’s projects?','Show related articles']:
       page==='work'||page==='projects'?['Explain AURELIA','Explain Multybyte automation','Which skills connect to these projects?']:
-      page==='skills'?['Show projects using these skills','What should I highlight to recruiters?','Explain Prince’s strongest systems']:
-      ['Summarize Prince for a recruiter','Show the strongest projects','Explain Prince.OS'];
+      page==='skills'?['Show projects using these skills','What should I highlight to recruiters?','Explain marketerr’s strongest systems']:
+      ['Summarize marketerr for a recruiter','Show the strongest projects','Explain marketerr.OS'];
     suggestions.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.addEventListener('click',()=>{input.value=q;form.requestSubmit()});prompts.appendChild(b)});
     const body=$('#botMessages',chat);if(body)chat.insertBefore(prompts,body);
   }

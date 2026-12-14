@@ -7,7 +7,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://divinegamingblogspot-dot.github.io/Prince-Resume/"
+BASE = "https://marketerr.netlify.app/"
 HTML_FILES = sorted(ROOT.rglob("*.html"))
 BROKEN, WARNINGS = [], []
 TOTAL_LINKS = 0

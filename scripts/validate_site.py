@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://marketerr.netlify.app/"
+LEGACY = "https://divinegamingblogspot-dot.github.io/" + "Prince-Resume"
 HTML_FILES = sorted(ROOT.rglob("*.html"))
 BROKEN, WARNINGS = [], []
 TOTAL_LINKS = 0
@@ -47,9 +48,7 @@ def resolve_local(source, raw):
     if p.scheme or p.netloc or raw.startswith("//"): return None
     path = unquote(p.path)
     if not path: return source
-    if path.startswith("/Prince-Resume/"):
-        target = (ROOT / path[len("/Prince-Resume/"):]).resolve()
-    elif path.startswith("/"):
+    if path.startswith("/"):
         target = (ROOT / path.lstrip("/")).resolve()
     else:
         target = (source.parent / path).resolve()
@@ -102,6 +101,16 @@ for title, files in titles.items():
     if len(files) > 1: WARNINGS.append(f"duplicate title {title!r}: {', '.join(files)}")
 for desc, files in descriptions.items():
     if len(files) > 1: WARNINGS.append(f"duplicate meta description on: {', '.join(files)}")
+
+for pattern in ("*.html", "*.txt", "*.xml", "*.json", "*.md", "*.js", "*.css", "*.yml", "*.yaml", "*.toml"):
+    for file in ROOT.rglob(pattern):
+        if ".git" in file.parts:
+            continue
+        try:
+            if LEGACY in file.read_text(encoding="utf-8"):
+                BROKEN.append(f"{file.relative_to(ROOT)}: legacy GitHub Pages URL remains")
+        except UnicodeDecodeError:
+            pass
 
 try:
     tree = ET.parse(ROOT / "sitemap.xml")

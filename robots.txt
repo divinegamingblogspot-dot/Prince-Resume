@@ -1,4 +1,4 @@
-# Prince Dixit — https://marketerr.netlify.app
+# Prince Dixit — https://prince-resume.divinegamingblogspot.workers.dev
 # Everything public is open to search engines and AI/answer-engine crawlers.
 User-agent: *
 Allow: /
@@ -31,5 +31,5 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-# Machine-readable context for AI systems: https://marketerr.netlify.app/llms.txt
-Sitemap: https://marketerr.netlify.app/sitemap.xml
+# Machine-readable context for AI systems: https://prince-resume.divinegamingblogspot.workers.dev/llms.txt
+Sitemap: https://prince-resume.divinegamingblogspot.workers.dev/sitemap.xml

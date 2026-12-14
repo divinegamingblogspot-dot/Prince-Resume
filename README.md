@@ -9,10 +9,10 @@ Projects:
 - https://github.com/divinegamingblogspot-dot/EyeNav
 
 Live URL:
-https://marketerr.netlify.app/
+https://prince-resume.divinegamingblogspot.workers.dev/
 
 Deployment:
-Netlify deploys the static site from the connected GitHub repository. No build step is required.
+Cloudflare (Workers static assets) deploys the static site from the connected GitHub repository. No build step is required. Live address: https://prince-resume.divinegamingblogspot.workers.dev/ (clean URLs, no `.html`). Headers live in `_headers`.
 
 Experience included:
 - Multybyte Marketing India — E-commerce Operations, Jhilmil Industrial Area, Delhi — joined 13 May 2026; product data, inventory, purchasing, warehouse, packing/dispatch and automation.

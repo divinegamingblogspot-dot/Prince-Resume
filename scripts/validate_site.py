@@ -7,7 +7,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://marketerr.netlify.app/"
+BASE = "https://prince-resume.divinegamingblogspot.workers.dev/"
 LEGACY = "https://divinegamingblogspot-dot.github.io/" + "Prince-Resume"
 HTML_FILES = sorted(ROOT.rglob("*.html"))
 BROKEN, WARNINGS = [], []
@@ -79,11 +79,13 @@ for file in HTML_FILES:
         elif not scan.canonical.startswith(BASE):
             WARNINGS.append(f"{rel}: canonical is outside the portfolio URL")
         else:
-            expected = BASE + ("" if rel == "index.html" else rel)
+            # Cloudflare serves clean URLs (no .html), so canonicals omit the extension.
+            clean = rel[:-5] if rel.endswith(".html") else rel
+            expected = BASE + ("" if rel == "index.html" else clean)
             # Stub pages intentionally canonicalise to their fuller sibling page.
             STUB_CANON = {
-                "experience/paraxion.html": BASE + "experience/paraxion-management-consultant-pvt-ltd-.html",
-                "experience/unique-threads.html": BASE + "experience/unique-threads-sarees.html",
+                "experience/paraxion.html": BASE + "experience/paraxion-management-consultant-pvt-ltd-",
+                "experience/unique-threads.html": BASE + "experience/unique-threads-sarees",
             }
             if rel in STUB_CANON: expected = STUB_CANON[rel]
             if scan.canonical.rstrip("/") != expected.rstrip("/"):
@@ -125,7 +127,7 @@ try:
     if len(locs) != len(set(locs)): BROKEN.append("sitemap.xml: duplicate <loc> entries")
     loc_set = set(locs)
     for path in sorted(SITEMAP_PATHS):
-        url = BASE + path
+        url = BASE + (path[:-5] if path.endswith(".html") else path)
         if url not in loc_set: BROKEN.append(f"sitemap.xml: required case/studio URL missing: {url}")
     for url in locs:
         if not url.startswith(BASE):
@@ -134,6 +136,7 @@ try:
         rel = url[len(BASE):]
         target = ROOT / (rel if rel else "index.html")
         if target.is_dir(): target = target / "index.html"
+        if not target.exists() and (ROOT / (rel + ".html")).exists(): target = ROOT / (rel + ".html")
         if not target.exists(): BROKEN.append(f"sitemap.xml: URL has no local file: {url}")
     print(f"PASS: sitemap XML parsed; {len(locs)} unique URL(s) checked.")
 except Exception as e:

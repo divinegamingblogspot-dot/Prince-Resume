@@ -25,12 +25,12 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 ## Not changed (your decision)
 - The loader runs ~5 s before the page is revealed on desktop. It is part of the design, but a shorter intro helps bounce rate and Core Web Vitals.
 - Contact email is still a personal Gmail address.
-- Pages still use `.html` URLs (matches canonicals and sitemap). Adding clean-URL redirects can cause redirect loops on Netlify if done wrongly, so it was left alone.
+- Canonicals, sitemap and structured data use clean URLs (no `.html`), matching how Cloudflare serves pages. `_headers` replaces the netlify.toml headers.
 
 ## Off-page checklist (only you can do these)
-1. Verify https://marketerr.netlify.app in Google Search Console (URL-prefix property) and submit `sitemap.xml`; then "Request indexing" for the home page, About, Resume and Studio.
+1. Verify https://prince-resume.divinegamingblogspot.workers.dev in Google Search Console (URL-prefix property) and submit `sitemap.xml`; then "Request indexing" for the home page, About, Resume and Studio.
 2. Bing Webmaster Tools: import from Search Console.
 3. Link to the site from LinkedIn, GitHub profile + repo README, Naukri, Instagram, Behance/Medium, and any client or employer page you are allowed to.
 4. Use the same name, headline and site URL everywhere ("Prince Dixit - E-commerce Operations, SEO & Automation, Delhi").
 5. Publish a new Blog/Insights post regularly; link back to the matching service page.
-6. A custom domain (e.g. a .com/.in) is stronger for ranking and trust than a netlify.app address.
+6. A custom domain (e.g. a .com/.in) is stronger for ranking and trust than a workers.dev address.

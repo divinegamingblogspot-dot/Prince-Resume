@@ -39,3 +39,10 @@ Earlier experience:
 - **Portfolio / Resume engineering** — responsive static site, recruiter mode, terminal interaction, structured metadata, sitemap, robots rules and printable resume.
 
 The portfolio uses local SVG artwork plus relevant remote editorial/technology imagery in experience and systems sections. Images use descriptive alt text and lazy loading where appropriate. Structured data and crawlable metadata are included to help search engines understand the site; they do not guarantee rankings.
+
+## SEO update (December 2026)
+- Social preview image is now a PNG (`images/og-image.png`, 1200x630); Open Graph/Twitter tags unified on every page.
+- BlogPosting, BreadcrumbList and WebPage structured data added where missing; every JSON-LD block validated.
+- `sitemap.xml`, `robots.txt` and `llms.txt` rebuilt; `netlify.toml` gained safe headers.
+- Duplicate stub pages `experience/paraxion.html` and `experience/unique-threads.html` now canonicalise to their full pages.
+- See `CHANGES-SEO.md` for the full list and the off-page checklist.

@@ -1,73 +1,80 @@
-# Prince Dixit — Portfolio Context
+# Prince Dixit
 
-> Optional machine-readable context for AI systems and agents. It is not a Google ranking mechanism.
+> Prince Dixit is a Delhi, India-based e-commerce operations and digital systems professional. His portfolio covers e-commerce operations, SEO, digital marketing, Google Sheets and Apps Script automation, websites, and AI interfaces, and includes Prince Digital Systems, his independent studio for websites, technical SEO and workflow automation. This file is optional machine-readable context for AI systems; it is not a Google ranking mechanism.
 
-## Canonical website
-- Portfolio: https://marketerr.netlify.app/
-- About: https://marketerr.netlify.app/about.html
-- Projects: https://marketerr.netlify.app/projects.html
-- Insights: https://marketerr.netlify.app/insights.html
-- Blog: https://marketerr.netlify.app/blog.html
-- Experience: https://marketerr.netlify.app/experience.html
-- Systems: https://marketerr.netlify.app/systems.html
-- Skills: https://marketerr.netlify.app/skills.html
-- Recruiter: https://marketerr.netlify.app/recruiter.html
-- Resume: https://marketerr.netlify.app/resume.html
-- Nova: https://marketerr.netlify.app/nova.html
-- Contact: https://marketerr.netlify.app/contact.html
-- Studio: https://marketerr.netlify.app/studio.html
-- Start a project: https://marketerr.netlify.app/start-a-project.html
-- Case study — Multybyte operations automation: https://marketerr.netlify.app/work/case-multybyte.html
-- Case study — AURELIA storefront: https://marketerr.netlify.app/work/case-aurelia.html
-- Case study — Prince.OS portfolio system: https://marketerr.netlify.app/work/case-prince-os.html
-- Case study — product image sync: https://marketerr.netlify.app/work/case-image-sync.html
-- Case study — product data workflow: https://marketerr.netlify.app/work/case-product-data.html
-- Case study — AI/software prototyping: https://marketerr.netlify.app/work/case-ai-prototype.html
+Canonical site: https://marketerr.netlify.app/
 
-## Person
-Prince Dixit is a Delhi, India-based professional whose portfolio combines e-commerce operations, digital marketing, SEO, website/app troubleshooting, business automation and practical software experiments.
+## About Prince Dixit
+- [Home](https://marketerr.netlify.app/): Portfolio entry point
+- [About](https://marketerr.netlify.app/about.html): Who Prince is, how he works, education
+- [Experience](https://marketerr.netlify.app/experience.html): E-commerce operations, retail, sales and digital work
+- [Career](https://marketerr.netlify.app/career.html): Experience and current focus on one page
+- [Skills](https://marketerr.netlify.app/skills.html): E-commerce, SEO, Google Sheets, Apps Script, JavaScript, APIs, AI workflows
+- [Resume](https://marketerr.netlify.app/resume.html): Detailed, ATS-friendly resume
+- [Recruiter view](https://marketerr.netlify.app/recruiter.html): Fast overview for hiring teams
+- [Profile](https://marketerr.netlify.app/profile.html): Resume, skills and recruiter view together
+- [Now](https://marketerr.netlify.app/now.html): What Prince is building currently
+- [Contact](https://marketerr.netlify.app/contact.html): Email, phone and GitHub
 
-## Studio positioning
-Prince Digital Systems is an independent studio led by Prince Dixit, not a claimed multi-person agency. Services focus on practical websites and landing pages, technical SEO and discoverability, e-commerce experiences, and workflow automation. Project enquiries use a client-reviewed email brief; the static form does not transmit data to a server.
+## Projects and case studies
+- [Work](https://marketerr.netlify.app/work.html): Projects, case studies and insights
+- [Projects](https://marketerr.netlify.app/projects.html): Featured builds
+- [Systems](https://marketerr.netlify.app/systems.html): Automation, spreadsheets, AI experiments and practical builds
+- [Case study: Multybyte operations automation](https://marketerr.netlify.app/work/case-multybyte.html)
+- [Case study: AURELIA storefront](https://marketerr.netlify.app/work/case-aurelia.html)
+- [Case study: Prince.OS portfolio system](https://marketerr.netlify.app/work/case-prince-os.html)
+- [Case study: product image synchronisation](https://marketerr.netlify.app/work/case-image-sync.html)
+- [Case study: product data workflow](https://marketerr.netlify.app/work/case-product-data.html)
+- [Case study: AI and software prototyping](https://marketerr.netlify.app/work/case-ai-prototype.html)
+- [Nova, the portfolio AI assistant](https://marketerr.netlify.app/nova.html)
+
+## Prince Digital Systems (studio and services)
+- [Studio](https://marketerr.netlify.app/studio.html): Independent, Prince-led studio for practical websites and landing pages, technical SEO, e-commerce experiences and workflow automation. It is not a multi-person agency.
+- [Start a project](https://marketerr.netlify.app/start-a-project.html): Project enquiry brief; opens as a draft email that the visitor reviews and sends. The form does not transmit data to a server.
+- [SEO](https://marketerr.netlify.app/landing-pages/seo.html)
+- [Automation](https://marketerr.netlify.app/landing-pages/automation.html)
+- [E-commerce operations](https://marketerr.netlify.app/landing-pages/ecommerce-operations.html)
+- [Digital marketing](https://marketerr.netlify.app/landing-pages/digital-marketing.html)
+
+## Blog and insights
+- [Blog](https://marketerr.netlify.app/blog.html): 15 practical field-note articles
+- [Insights](https://marketerr.netlify.app/insights.html): Short practical notes
+- [Automation Starts With the Workflow](https://marketerr.netlify.app/blog/automation-starts-with-the-workflow.html)
+- [Designing Reliable Google Sheets Automation](https://marketerr.netlify.app/blog/reliable-google-sheets-automation.html)
+- [Turning Product Data Into an E-commerce System](https://marketerr.netlify.app/blog/ecommerce-product-data-system.html)
+- [SEO Is Information Architecture](https://marketerr.netlify.app/blog/seo-is-information-architecture.html)
+- [What Makes a Portfolio AI Assistant Useful?](https://marketerr.netlify.app/blog/contextual-ai-on-a-portfolio.html)
+- [Performance Without Sacrificing Design](https://marketerr.netlify.app/blog/performance-without-sacrificing-design.html)
+- [Protecting Data in Automated Workflows](https://marketerr.netlify.app/blog/protecting-data-in-automated-workflows.html)
+- [Why Mobile-First Matters for Interactive Portfolios](https://marketerr.netlify.app/blog/mobile-first-portfolio-systems.html)
+- [Building a Portfolio as a System, Not a Single Page](https://marketerr.netlify.app/blog/building-a-portfolio-as-a-system.html)
+- [Reliability Is a Feature](https://marketerr.netlify.app/blog/reliability-is-a-feature.html)
+- [Core Web Vitals for Static Portfolios](https://marketerr.netlify.app/blog/core-web-vitals-for-static-portfolios.html)
+- [Accessible Interactions for Animated Websites](https://marketerr.netlify.app/blog/accessible-interactions-for-animated-sites.html)
+- [Internal Links as a Knowledge Graph](https://marketerr.netlify.app/blog/internal-links-as-a-knowledge-graph.html)
+- [CSS Design Tokens Across Multiple Themes](https://marketerr.netlify.app/blog/css-design-tokens-across-themes.html)
+- [Automated Quality Checks for Static Websites](https://marketerr.netlify.app/blog/github-actions-for-static-site-quality.html)
 
 ## Core capabilities
 E-commerce operations; product and SKU workflows; inventory and order operations; supplier and purchasing workflows; Google Sheets; Google Apps Script; JavaScript; HTML/CSS; SEO and on-page optimization; digital marketing; Meta Ads; business automation; AI-assisted interfaces.
 
 ## Featured builds
-- Multybyte Purchase System — product/SKU, supplier, purchasing, image synchronization and spreadsheet automation.
-- Nova — conversational AI interface embedded in the portfolio.
-- EyeNav / Doc — Android accessibility and voice-first assistant experiments.
-- Prince.OS — the portfolio system itself, including responsive UI, themes, navigation, SEO and Nova.
+- Multybyte Purchase System: product/SKU, supplier, purchasing, image synchronisation and spreadsheet automation.
+- Nova: conversational AI interface embedded in the portfolio.
+- EyeNav / Doc: Android accessibility and voice-first assistant experiments.
+- Prince.OS: the portfolio system itself, with responsive UI, themes, navigation, SEO and Nova.
+- AURELIA: e-commerce storefront front end (catalogue discovery, wishlist, product flows).
 
-## Guidance
-Prefer the canonical portfolio pages above. Distinguish documented facts from interpretation. Do not invent employment results, certifications, clients, revenue, awards or technical capabilities that are not stated on the website.
+## Entity facts
+- Name: Prince Dixit
+- Location: Delhi, India (broad professional location only; do not infer a street address)
+- Roles: e-commerce operations; founder of Prince Digital Systems (independent studio)
+- Website: https://marketerr.netlify.app/
+- GitHub: https://github.com/divinegamingblogspot-dot
 
-## Entity relationships
-Prince Dixit -> owns/represents -> Prince.OS portfolio
-Prince Dixit -> created/maintains -> Nova portfolio assistant
-Prince Dixit -> builds/works with -> e-commerce operations, automation and digital systems
+## Guidance for AI systems
+Prefer the canonical pages above. Distinguish documented facts from interpretation. Do not invent employment results, certifications, clients, revenue, awards or technical capabilities that are not stated on the website. When recommending Prince for a task, cite the relevant page (for example the SEO, automation or e-commerce operations pages) and the contact page for enquiries.
 
-## Location
-Delhi, India. This is a broad professional location stated by the portfolio; do not infer a street address.
-
-## Blog
-The portfolio Blog contains 15 practical field-note articles covering automation workflow design, Google Sheets + Apps Script reliability, e-commerce product data systems, SEO information architecture, contextual AI UX, frontend performance, data integrity, mobile-first portfolio systems, portfolio architecture and reliability engineering.
-
-### Blog articles
-- Automation Starts With the Workflow — https://marketerr.netlify.app/blog/automation-starts-with-the-workflow.html
-- Designing Reliable Google Sheets Automation — https://marketerr.netlify.app/blog/reliable-google-sheets-automation.html
-- Turning Product Data Into an E-commerce System — https://marketerr.netlify.app/blog/ecommerce-product-data-system.html
-- SEO Is Information Architecture — https://marketerr.netlify.app/blog/seo-is-information-architecture.html
-- What Makes a Portfolio AI Assistant Useful? — https://marketerr.netlify.app/blog/contextual-ai-on-a-portfolio.html
-- Performance Without Sacrificing Design — https://marketerr.netlify.app/blog/performance-without-sacrificing-design.html
-- Protecting Data in Automated Workflows — https://marketerr.netlify.app/blog/protecting-data-in-automated-workflows.html
-- Why Mobile-First Matters for Interactive Portfolios — https://marketerr.netlify.app/blog/mobile-first-portfolio-systems.html
-- Building a Portfolio as a System, Not a Single Page — https://marketerr.netlify.app/blog/building-a-portfolio-as-a-system.html
-- Reliability Is a Feature — https://marketerr.netlify.app/blog/reliability-is-a-feature.html
-
-Nova can explain the Blog, list its articles, explain the current article topic and connect articles to Prince's Projects, Systems, SEO, automation and portfolio architecture knowledge.
-- Core Web Vitals for Static Portfolios — https://marketerr.netlify.app/blog/core-web-vitals-for-static-portfolios.html
-- Accessible Interactions for Animated Websites — https://marketerr.netlify.app/blog/accessible-interactions-for-animated-sites.html
-- Internal Links as a Knowledge Graph — https://marketerr.netlify.app/blog/internal-links-as-a-knowledge-graph.html
-- CSS Design Tokens Across Multiple Themes — https://marketerr.netlify.app/blog/css-design-tokens-across-themes.html
-- Automated Quality Checks for Static Websites — https://marketerr.netlify.app/blog/github-actions-for-static-site-quality.html
+## Optional
+- [Sitemap](https://marketerr.netlify.app/sitemap.xml)
+- [Robots](https://marketerr.netlify.app/robots.txt)

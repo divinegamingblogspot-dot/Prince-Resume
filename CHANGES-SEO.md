@@ -1,0 +1,36 @@
+# Changes made in this update (14 Dec 2026)
+
+Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and all page content are unchanged.
+
+## Bug fixes
+- Hero headline: the rotating word "automation" now reads "automations" so the sentence is grammatical ("I build automations that make business move").
+- Heading order: on About, Contact, Experience, Projects, Recruiter, Resume, Skills and Systems an H2 appeared before the page H1. The top box heading is now a styled div (`.pc-title`), so the H1 is first. Looks identical (pixel-compared).
+- Projects page: the "VIEW PROJECTS" button linked to its own page; it now opens Work ("VIEW ALL WORK").
+- Experience and Systems detail pages: added the missing favicon link (stopped a /favicon.ico 404).
+- Duplicate stub pages (experience/paraxion.html, experience/unique-threads.html) now point their canonical to the full pages.
+- Loader text ("PRINCE.OS 00% / INITIALIZING") is marked `data-nosnippet` so it cannot appear in Google snippets.
+
+## SEO
+- New `images/og-image.png` (1200x630). SVG images are not shown by WhatsApp, LinkedIn, X or Facebook.
+- Every page: one consistent set of Open Graph + Twitter tags (summary_large_image), robots directive with max-image-preview:large, og:locale en_IN.
+- Rewritten titles/descriptions: Home, Career, Work, Profile, Start a Project, Nova, Now; shorter descriptions for About, Contact, Systems, Studio.
+- Structured data: BlogPosting + BreadcrumbList on all 15 blog posts; BreadcrumbList/WebPage on Work, Career, Profile, Projects, Studio, Start a Project, Now, case studies; Home WebPage and richer Person (image, worksFor, address).
+- Home page: new "What I do" section linking to the four service landing pages (they were only linked from Studio and Work) and a short "Quick answers" block. Section "NEXT MOVE" renumbered 12 -> 13.
+- `sitemap.xml` rebuilt (53 canonical URLs, correct lastmod); stub pages excluded.
+- `robots.txt`: search + AI crawlers explicitly allowed, sitemap listed.
+- `llms.txt`: rewritten in the llms.txt format (summary, grouped links with descriptions, services, entity facts, guidance).
+- `netlify.toml`: X-Content-Type-Options, Referrer-Policy, 1-day cache for images.
+- `scripts/validate_site.py`: knows about the two intentional stub canonicals. Passes with 0 warnings, 0 errors.
+
+## Not changed (your decision)
+- The loader runs ~5 s before the page is revealed on desktop. It is part of the design, but a shorter intro helps bounce rate and Core Web Vitals.
+- Contact email is still a personal Gmail address.
+- Pages still use `.html` URLs (matches canonicals and sitemap). Adding clean-URL redirects can cause redirect loops on Netlify if done wrongly, so it was left alone.
+
+## Off-page checklist (only you can do these)
+1. Verify https://marketerr.netlify.app in Google Search Console (URL-prefix property) and submit `sitemap.xml`; then "Request indexing" for the home page, About, Resume and Studio.
+2. Bing Webmaster Tools: import from Search Console.
+3. Link to the site from LinkedIn, GitHub profile + repo README, Naukri, Instagram, Behance/Medium, and any client or employer page you are allowed to.
+4. Use the same name, headline and site URL everywhere ("Prince Dixit - E-commerce Operations, SEO & Automation, Delhi").
+5. Publish a new Blog/Insights post regularly; link back to the matching service page.
+6. A custom domain (e.g. a .com/.in) is stronger for ranking and trust than a netlify.app address.

@@ -162,3 +162,10 @@ body[data-prince-theme] .portfolio-cta a{border-color:var(--theme-line)!importan
 @media(prefers-reduced-motion:reduce){
   .portfolio-map a:before{transition:none}
 }
+
+/* SEO: command-box heading is a div so the page <h1> is the first heading. Same look as before. */
+.portfolio-command .pc-title{margin:8px 0 10px;color:#f4f6f8;font:800 clamp(28px,4vw,52px)/.98 "Space Grotesk";letter-spacing:-.04em}
+.portfolio-command .pc-title em{font-style:normal;color:var(--p-accent)}
+@media(max-width:600px){.portfolio-command .pc-title{font-size:clamp(32px,11vw,48px)}}
+body[data-prince-theme] .portfolio-command .pc-title em{color:var(--theme-accent)!important}
+body[data-prince-theme] .portfolio-command .pc-title{color:var(--theme-text)!important}

@@ -1,4 +1,4 @@
-name: Deploy portfolio to GitHub Pages
+name: Validate portfolio
 
 on:
   push:
@@ -6,23 +6,12 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
-  repository_dispatch:
-    types: [deploy-pages]
 
-concurrency:
-  # Use a repository-specific group; the generic `pages` group can collide with GitHub's Pages workflow.
-  group: prince-os-deploy-${{ github.ref }}
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 jobs:
-  deploy:
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,14 +19,5 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find . -type f -name "*.js" -not -path "./.git/*" -print0 | xargs -0 -n1 node --check
-      - name: Validate local links and SEO metadata
+      - name: Validate SEO files and production URLs
         run: python3 scripts/validate_site.py
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4

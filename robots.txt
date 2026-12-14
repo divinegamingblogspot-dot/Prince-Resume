@@ -1,4 +1,4 @@
-# Prince Dixit — https://prince-resume.divinegamingblogspot.workers.dev
+# Prince Dixit - https://prince-resume.divinegamingblogspot.workers.dev
 # Everything public is open to search engines and AI/answer-engine crawlers.
 User-agent: *
 Allow: /

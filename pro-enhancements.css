@@ -169,14 +169,6 @@ button,a,input,textarea,select{accent-color:var(--os-accent)}
 .pro-theme-swatch{border:1px solid var(--os-line);background:var(--os-surface-2);color:var(--os-text);border-radius:8px;padding:8px 10px;font:700 12px Inter,sans-serif}
 .pro-theme-swatch:hover,.pro-theme-swatch.active{border-color:var(--os-accent);color:var(--os-accent)}
 /* Theme system — only the shared visual layer is overridden; homepage intro structure/timing remains unchanged. */
-body[data-prince-theme="midnight"]{--theme-bg:#070B16;--theme-surface:#0E1526;--theme-surface-2:#152036;--theme-text:#F2F5FB;--theme-muted:#A6B2C9;--theme-line:#25314A;--theme-accent:#6AA6FF}
-body[data-prince-theme="graphite"]{--theme-bg:#0F1115;--theme-surface:#171A20;--theme-surface-2:#1F232B;--theme-text:#F1F3F6;--theme-muted:#AAB1BC;--theme-line:#323844;--theme-accent:#8FB4FF}
-body[data-prince-theme="pearl"]{--theme-bg:#F5F7FB;--theme-surface:#FFFFFF;--theme-surface-2:#ECF0F7;--theme-text:#101828;--theme-muted:#536079;--theme-line:#D5DCE8;--theme-accent:#2F5FD0}
-body[data-prince-theme="cream"]{--theme-bg:#F6F1E8;--theme-surface:#FFFBF3;--theme-surface-2:#EFE6D6;--theme-text:#1E1A14;--theme-muted:#6C6253;--theme-line:#DDD1BC;--theme-accent:#B4551B}
-body[data-prince-theme="rose"]{--theme-bg:#150C14;--theme-surface:#1F121D;--theme-surface-2:#2A1827;--theme-text:#FFF1F7;--theme-muted:#CDAFC0;--theme-line:#4A2B44;--theme-accent:#FF8FC0}
-body[data-prince-theme="aurora"]{--theme-bg:#061314;--theme-surface:#0B1E20;--theme-surface-2:#102A2C;--theme-text:#E9FFFC;--theme-muted:#93BDBA;--theme-line:#1F4446;--theme-accent:#4FE3C8}
-body[data-prince-theme="cyber"]{--theme-bg:#08071A;--theme-surface:#110F2B;--theme-surface-2:#19163D;--theme-text:#F4F2FF;--theme-muted:#B0AAD6;--theme-line:#342F66;--theme-accent:#A99BFF}
-body[data-prince-theme="minimal"]{--theme-bg:#0E0F12;--theme-surface:#16181C;--theme-surface-2:#1E2025;--theme-text:#EDEEF0;--theme-muted:#A2A5AD;--theme-line:#30333A;--theme-accent:#E5E7EB}
 body[data-prince-theme^="pearl"] .pro-system-rail,
 body[data-prince-theme^="cream"] .pro-system-rail{color:var(--os-muted)}
 body[data-prince-theme] .pro-system-rail,

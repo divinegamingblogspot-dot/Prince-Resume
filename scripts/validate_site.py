@@ -84,8 +84,8 @@ for file in HTML_FILES:
             expected = BASE + ("" if rel == "index.html" else clean)
             # Stub pages intentionally canonicalise to their fuller sibling page.
             STUB_CANON = {
-                "experience/paraxion.html": BASE + "experience/paraxion-management-consultant-pvt-ltd-",
-                "experience/unique-threads.html": BASE + "experience/unique-threads-sarees",
+                "experience/paraxion.html": BASE + "experience/paraxion",
+                "experience/unique-threads.html": BASE + "experience/unique-threads",
             }
             if rel in STUB_CANON: expected = STUB_CANON[rel]
             if scan.canonical.rstrip("/") != expected.rstrip("/"):

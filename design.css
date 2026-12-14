@@ -88,3 +88,36 @@ body[data-prince-mode="day"] .hero-console small,body[data-prince-mode="day"] .c
 body[data-prince-mode="day"] .hero-meta-link,body[data-prince-mode="day"] .hero-meta-link small{color:#536079!important}
 body[data-prince-mode="day"] .hero-meta-link b,body[data-prince-mode="day"] .hero-meta-link strong{color:#101828!important}
 .inner-card>.inner-cta,.inner-card>a.inner-cta,.inner-card>button.inner-cta{margin-top:14px}
+
+/* ===== NOVA v2 - original "glass spirit" look (themed; keeps all expression/walk hooks) ===== */
+#pageBot .bot-character{filter:none}
+#pageBot .bot-hair{left:17px!important;top:20px!important;width:20px!important;height:9px!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.6)!important;transform:rotate(-26deg)!important;z-index:8!important;filter:blur(.3px)}
+#pageBot .bot-antenna{left:17px!important;top:1px!important;width:36px!important;height:9px!important;border:2px solid var(--theme-accent)!important;border-radius:50%!important;background:transparent!important;box-shadow:0 0 12px color-mix(in srgb,var(--theme-accent) 60%,transparent),inset 0 0 6px color-mix(in srgb,var(--theme-accent) 40%,transparent)!important;animation:novaHalo 3.2s ease-in-out infinite}
+#pageBot .bot-antenna:after{display:none!important}
+#pageBot .bot-head{left:7px!important;top:12px!important;width:56px!important;height:54px!important;border:0!important;border-radius:50%!important;background:radial-gradient(circle at 34% 28%,#fff 0,color-mix(in srgb,var(--theme-accent) 32%,#fff) 20%,color-mix(in srgb,var(--theme-accent) 78%,var(--theme-surface)) 100%)!important;box-shadow:inset 0 -9px 14px color-mix(in srgb,var(--theme-accent) 45%,#000),0 8px 22px color-mix(in srgb,var(--theme-accent) 38%,transparent)!important}
+#pageBot .bot-ear{display:none!important}
+#pageBot .bot-eye{top:23px!important;width:10px!important;height:15px!important;border-radius:50%!important;background:color-mix(in srgb,var(--theme-accent) 18%,#05030f)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--theme-accent) 35%,transparent)!important}
+#pageBot .bot-eye.left{left:14px!important}#pageBot .bot-eye.right{right:14px!important}
+#pageBot .bot-eye b{width:4px!important;height:4px!important;margin:3px 0 0 4px!important;background:#fff!important}
+#pageBot .bot-blush{top:38px!important;width:9px!important;height:5px!important;background:color-mix(in srgb,var(--theme-accent-2) 55%,transparent)!important}
+#pageBot .bot-blush.left{left:6px!important}#pageBot .bot-blush.right{right:6px!important}
+#pageBot .bot-mouth{left:24px!important;top:40px!important;width:8px!important;height:4px!important;border-bottom:2px solid color-mix(in srgb,var(--theme-accent) 18%,#05030f)!important}
+#pageBot .bot-neck,#pageBot .bot-leg{display:none!important}
+#pageBot .bot-body{left:19px!important;top:67px!important;width:32px!important;height:42px!important;border:0!important;border-radius:48% 48% 50% 50%/34% 34% 66% 66%!important;background:linear-gradient(170deg,color-mix(in srgb,var(--theme-accent) 70%,var(--theme-surface-2)),color-mix(in srgb,var(--theme-accent) 22%,var(--theme-bg)))!important;box-shadow:inset 0 -8px 12px rgba(0,0,0,.28),0 8px 18px color-mix(in srgb,var(--theme-accent) 22%,transparent)!important}
+#pageBot .bot-core{left:9px!important;top:9px!important;width:14px!important;height:14px!important;border:0!important;background:color-mix(in srgb,var(--theme-accent) 18%,#05030f)!important;color:color-mix(in srgb,var(--theme-accent) 70%,#fff)!important;font:800 10px/14px "Space Grotesk",sans-serif!important;box-shadow:0 0 12px color-mix(in srgb,var(--theme-accent) 70%,transparent)!important}
+#pageBot .bot-arm{top:76px!important;width:7px!important;height:26px!important;border:0!important;border-radius:6px!important;background:color-mix(in srgb,var(--theme-accent) 62%,var(--theme-surface-2))!important}
+#pageBot .bot-arm.left{left:11px!important}#pageBot .bot-arm.right{right:11px!important}
+#pageBot .bot-shadow{background:color-mix(in srgb,var(--theme-accent) 35%,#000)!important;opacity:.55!important}
+@keyframes novaHalo{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-2px) scaleX(1.06)}}
+/* chat panel + bubble follow the theme */
+.bot-chat{border-radius:22px!important;border:1px solid var(--theme-line)!important;background:color-mix(in srgb,var(--theme-surface) 97%,transparent)!important;box-shadow:0 30px 90px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--theme-accent) 14%,transparent)!important}
+.bot-chat-head{height:52px!important;border-bottom:1px solid var(--theme-line)!important;background:linear-gradient(90deg,color-mix(in srgb,var(--theme-accent) 16%,transparent),transparent)!important;color:var(--theme-text)!important;letter-spacing:.08em!important}
+.bot-chat-head button{color:var(--theme-muted)!important}
+.bot-reaction{border:1px solid var(--theme-line)!important;background:var(--theme-surface)!important;color:var(--theme-text)!important;border-radius:14px 14px 4px 14px!important}
+.bot-msg.bot{background:var(--theme-surface-2)!important;border:1px solid var(--theme-line)!important;color:var(--theme-text)!important}
+.bot-msg.user{background:color-mix(in srgb,var(--theme-accent) 20%,transparent)!important;border:1px solid color-mix(in srgb,var(--theme-accent) 40%,transparent)!important;color:var(--theme-text)!important}
+.bot-suggestions button{border:1px solid var(--theme-line)!important;background:var(--theme-surface-2)!important;color:var(--theme-muted)!important;font-size:12px!important}
+.bot-suggestions button:hover{border-color:var(--theme-accent)!important;color:var(--theme-text)!important}
+.bot-chat-input{border-top:1px solid var(--theme-line)!important}
+.bot-chat-input input{background:var(--theme-surface-2)!important;color:var(--theme-text)!important;font-size:13px!important}
+.bot-chat-input button{background:var(--theme-accent)!important;border-color:var(--theme-accent)!important;color:var(--theme-button-text)!important}

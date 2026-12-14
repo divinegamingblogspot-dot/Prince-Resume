@@ -1,0 +1,15 @@
+# Old URLs kept alive after page merges (301 = permanent, passes SEO value)
+/career                 /experience  301
+/career.html            /experience  301
+/now                    /experience  301
+/now.html               /experience  301
+/insights               /blog        301
+/insights.html          /blog        301
+/profile                /recruiter   301
+/profile.html           /recruiter   301
+/projects               /work        301
+/projects.html          /work        301
+/experience/paraxion-management-consultant-pvt-ltd-       /experience/paraxion        301
+/experience/paraxion-management-consultant-pvt-ltd-.html  /experience/paraxion        301
+/experience/unique-threads-sarees       /experience/unique-threads  301
+/experience/unique-threads-sarees.html  /experience/unique-threads  301

@@ -39,3 +39,8 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 - New ink-blue palette across all themes, Space Grotesk + Inter self-hosted in `/fonts` (no Google Fonts request).
 - `design.css` (loaded last on every page): type scale, readable minimum text size (12px), buttons, cards, focus states, day-mode contrast.
 - 3D cube, Nova, loader and layouts unchanged. Headings reworded where they were unclear.
+
+## Merge, theme system v2 and Nova v2 (Dec 2026)
+- Overlapping pages merged, old URLs 301-redirect via `_redirects` (nothing breaks): career + now -> /experience, insights -> /blog, profile -> /recruiter, projects -> /work, duplicate experience detail pages -> /experience/paraxion and /experience/unique-threads. Unique content (3D career orbit, current focus, field notes, recruiter cards, "how I show work") moved into the surviving pages. Internal links, nav labels, sitemap and llms.txt updated.
+- Theme system rewritten: `themes.css` (all tokens, one block per theme) + `themes.js` (single controller, applied before first paint). Removed the old controller in script.js, the legacy block in pro-enhancements.js/css and the inline bootstrap in index.html. 9 themes (Violet default, Midnight, Aurora, Cyber, Obsidian Gold, Rose, Graphite, Pearl, Cream) plus Day/Night. Storage keys unchanged (`princeTheme`, `princeThemeMode`); old saved values migrate automatically.
+- Nova redesigned as an original themed "glass spirit" (CSS skin in design.css; all expression/walk hooks and the chat logic are untouched).

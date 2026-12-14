@@ -11,7 +11,7 @@ const form=document.getElementById('botForm'),input=document.getElementById('bot
 if(!form||!input||!messages)return;
 const KEY='prince_nova_session_v4';
 const pageNames={about:'About · profile',projects:'Projects · portfolio builds',insights:'Insights · practical notes',blog:'Blog · knowledge articles',experience:'Experience · career history',systems:'Systems · build work',skills:'Skills · capability network',recruiter:'Recruiter · hiring view',resume:'Resume · ATS / visual',nova:'Nova · AI intelligence',contact:'Contact · reach marketerr'};
-const source={about:'about.html',projects:'projects.html',insights:'insights.html',blog:'blog.html',experience:'experience.html',systems:'systems.html',skills:'skills.html',recruiter:'recruiter.html',resume:'resume.html',nova:'nova.html',contact:'contact.html'};
+const source={about:'about.html',projects:'work.html',insights:'blog.html',blog:'blog.html',experience:'experience.html',systems:'systems.html',skills:'skills.html',recruiter:'recruiter.html',resume:'resume.html',nova:'nova.html',contact:'contact.html'};
 const NOVA_IDENTITY={
  name:'Nova',
  canonicalName:'Nova',

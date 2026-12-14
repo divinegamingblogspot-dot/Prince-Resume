@@ -9,18 +9,14 @@ Canonical site: https://prince-resume.divinegamingblogspot.workers.dev/
 ## About marketerr
 - [Home](https://prince-resume.divinegamingblogspot.workers.dev/): Portfolio entry point
 - [About](https://prince-resume.divinegamingblogspot.workers.dev/about): Who marketerr is, how he works, education
-- [Experience](https://prince-resume.divinegamingblogspot.workers.dev/experience): E-commerce operations, retail, sales and digital work
-- [Career](https://prince-resume.divinegamingblogspot.workers.dev/career): Experience and current focus on one page
+- [Experience](https://prince-resume.divinegamingblogspot.workers.dev/experience): E-commerce operations, retail, sales and digital work, plus current focus
 - [Skills](https://prince-resume.divinegamingblogspot.workers.dev/skills): E-commerce, SEO, Google Sheets, Apps Script, JavaScript, APIs, AI workflows
 - [Resume](https://prince-resume.divinegamingblogspot.workers.dev/resume): Detailed, ATS-friendly resume
 - [Recruiter view](https://prince-resume.divinegamingblogspot.workers.dev/recruiter): Fast overview for hiring teams
-- [Profile](https://prince-resume.divinegamingblogspot.workers.dev/profile): Resume, skills and recruiter view together
-- [Now](https://prince-resume.divinegamingblogspot.workers.dev/now): What marketerr is building currently
 - [Contact](https://prince-resume.divinegamingblogspot.workers.dev/contact): Email, phone and GitHub
 
 ## Projects and case studies
 - [Work](https://prince-resume.divinegamingblogspot.workers.dev/work): Projects, case studies and insights
-- [Projects](https://prince-resume.divinegamingblogspot.workers.dev/projects): Featured builds
 - [Systems](https://prince-resume.divinegamingblogspot.workers.dev/systems): Automation, spreadsheets, AI experiments and practical builds
 - [Case study: Multybyte operations automation](https://prince-resume.divinegamingblogspot.workers.dev/work/case-multybyte)
 - [Case study: AURELIA storefront](https://prince-resume.divinegamingblogspot.workers.dev/work/case-aurelia)
@@ -39,8 +35,7 @@ Canonical site: https://prince-resume.divinegamingblogspot.workers.dev/
 - [Digital marketing](https://prince-resume.divinegamingblogspot.workers.dev/landing-pages/digital-marketing)
 
 ## Blog and insights
-- [Blog](https://prince-resume.divinegamingblogspot.workers.dev/blog): 15 practical field-note articles
-- [Insights](https://prince-resume.divinegamingblogspot.workers.dev/insights): Short practical notes
+- [Blog](https://prince-resume.divinegamingblogspot.workers.dev/blog): 15 practical field-note articles plus short insight notes
 - [Automation Starts With the Workflow](https://prince-resume.divinegamingblogspot.workers.dev/blog/automation-starts-with-the-workflow)
 - [Designing Reliable Google Sheets Automation](https://prince-resume.divinegamingblogspot.workers.dev/blog/reliable-google-sheets-automation)
 - [Turning Product Data Into an E-commerce System](https://prince-resume.divinegamingblogspot.workers.dev/blog/ecommerce-product-data-system)

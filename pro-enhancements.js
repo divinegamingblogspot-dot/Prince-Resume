@@ -23,7 +23,7 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
   else if(file==='start-a-project'||parts[0]==='landing-pages')active='studio';
   else if(parts[0]==='blog')active='blog';
   else if(parts[0]==='systems')active='systems';
-  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','career.html'],['systems','Systems','systems.html'],['blog','Blog','blog.html'],['profile','Profile','profile.html'],['contact','Contact','contact.html']];
+  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','experience.html'],['systems','Systems','systems.html'],['blog','Blog','blog.html'],['profile','Profile','recruiter.html'],['contact','Contact','contact.html']];
   const logo=document.createElement('a');
   logo.className='inner-logo';logo.href=route('index.html');logo.setAttribute('aria-label','marketerr home');logo.innerHTML='M<span>.</span>';
   const menu=document.createElement('button');
@@ -329,19 +329,9 @@ if(nova&&messages){
   if(!reduce){let idleTimer;const wake=()=>{nova.classList.add('nova-attentive');clearTimeout(idleTimer);idleTimer=setTimeout(()=>nova.classList.remove('nova-attentive'),1800)};document.addEventListener('pointerdown',wake,{passive:true});}
 }
 
-/* ---------- 7 / theme system ---------- */
-const themes=[
-  ['midnight','Midnight'],['graphite','Graphite'],['pearl','Pearl'],['cream','Cream'],
-  ['rose','Rose'],['aurora','Aurora'],['cyber','Cyber'],['minimal','Minimal']
-];
-const saved=localStorage.getItem('prince-os-theme')||'midnight';
-body.dataset.princeTheme=themes.some(t=>t[0]===saved)?saved:'midnight';
-function setTheme(name){
-  if(!themes.some(t=>t[0]===name))return;
-  body.dataset.princeTheme=name;localStorage.setItem('prince-os-theme',name);
-  qsa('.pro-theme-swatch').forEach(b=>b.classList.toggle('active',b.dataset.theme===name));
-}
-window.PrinceOSTheme={set:setTheme,themes:themes};
+/* ---------- 7 / theme system: handled by themes.js ---------- */
+const themes=(window.PrinceTheme&&window.PrinceTheme.list)||[['violet','Violet']];
+const setTheme=n=>window.PrinceTheme&&window.PrinceTheme.set(n);
 
 /* ---------- 9 / micro interactions ---------- */
 if(fine&&!reduce){
@@ -409,7 +399,7 @@ if(page==='404'){
   const main=qs('main');
   if(main&&!qs('.pro-404-panel',main)){
     const panel=document.createElement('section');panel.className='pro-404-panel';
-    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / MARKETERR.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="index.html">HOME ↗</a><a href="work.html">WORK ↗</a><a href="career.html">CAREER ↗</a><a href="profile.html">PROFILE ↗</a><a href="blog.html">BLOG ↗</a></div>';
+    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / MARKETERR.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="index.html">HOME ↗</a><a href="work.html">WORK ↗</a><a href="experience.html">CAREER ↗</a><a href="recruiter.html">PROFILE ↗</a><a href="blog.html">BLOG ↗</a></div>';
     main.appendChild(panel);
   }
 }
@@ -428,8 +418,8 @@ function buildPalette(){
   const list=document.createElement('div');list.className='pro-command-list';
   const commands=[
     ['⌂','Home','Open the portfolio home','index.html'],['W','Work','Projects + Insights','work.html'],['S','Studio','Websites, SEO and workflow automation','studio.html'],
-    ['C','Career','Experience + current direction','career.html'],['B','Blog','Read portfolio articles','blog.html'],
-    ['P','Profile','Recruiter + Resume','profile.html'],['N','Nova','Open the portfolio assistant','nova.html'],
+    ['C','Career','Experience + current direction','experience.html'],['B','Blog','Read portfolio articles','blog.html'],
+    ['P','Profile','Recruiter + Resume','recruiter.html'],['N','Nova','Open the portfolio assistant','nova.html'],
     ['↗','Start a project','Share a project brief','start-a-project.html'],['✉','Contact','Reach marketerr directly','contact.html'],['R','Resume','Open the resume','resume.html']
   ];
   commands.forEach(([icon,title,desc,href])=>{const a=document.createElement('a');a.className='pro-command-item';a.href=href;a.innerHTML='<i>'+icon+'</i><span><b>'+title+'</b><small>'+desc+'</small></span><small>↗</small>';list.appendChild(a)});
@@ -450,7 +440,7 @@ document.addEventListener('keydown',e=>{
     if(!window.__princeGKey)window.__princeGKey=0;
     if(key==='g'){window.__princeGKey=Date.now();return}
     if(Date.now()-window.__princeGKey<900){
-      const map={w:'work.html',c:'career.html',b:'blog.html',p:'profile.html'};
+      const map={w:'work.html',c:'experience.html',b:'blog.html',p:'recruiter.html'};
       if(map[key]){window.__princeGKey=0;location.href=map[key]}
     }
   }
@@ -460,7 +450,7 @@ document.addEventListener('keydown',e=>{
 qsa('footer').forEach(footer=>{
   if(qs('.pro-footer-upgrade',footer))return;
   const wrap=document.createElement('div');wrap.className='pro-footer-upgrade';
-  wrap.innerHTML='<nav class="pro-footer-links" aria-label="Footer navigation"><a href="work.html">WORK</a><a href="studio.html">STUDIO</a><a href="start-a-project.html">START A PROJECT</a><a href="career.html">CAREER</a><a href="profile.html">PROFILE</a><a href="blog.html">BLOG</a><a href="nova.html">NOVA</a><a href="contact.html">CONTACT</a></nav><span class="pro-footer-status"><i></i> MARKETERR.OS / ONLINE · CTRL+K</span>';
+  wrap.innerHTML='<nav class="pro-footer-links" aria-label="Footer navigation"><a href="work.html">WORK</a><a href="studio.html">STUDIO</a><a href="start-a-project.html">START A PROJECT</a><a href="experience.html">CAREER</a><a href="recruiter.html">PROFILE</a><a href="blog.html">BLOG</a><a href="nova.html">NOVA</a><a href="contact.html">CONTACT</a></nav><span class="pro-footer-status"><i></i> MARKETERR.OS / ONLINE · CTRL+K</span>';
   footer.appendChild(wrap);
 });
 
@@ -472,13 +462,13 @@ qsa('img').forEach(img=>{
 
 /* ---------- 20 / connected portfolio graph ---------- */
 const relatedByPage={
-  work:['studio.html','career.html','systems.html','blog.html'],
-  career:['work.html','profile.html','systems.html','contact.html'],
-  profile:['career.html','work.html','resume.html','contact.html'],
+  work:['studio.html','experience.html','systems.html','blog.html'],
+  career:['work.html','recruiter.html','systems.html','contact.html'],
+  profile:['experience.html','work.html','resume.html','contact.html'],
   blog:['work.html','systems.html','nova.html'],
-  contact:['studio.html','start-a-project.html','profile.html','work.html'],
-  now:['career.html','systems.html','work.html','nova.html'],
-  projects:['work.html','systems.html','career.html','nova.html']
+  contact:['studio.html','start-a-project.html','recruiter.html','work.html'],
+  now:['experience.html','systems.html','work.html','nova.html'],
+  projects:['work.html','systems.html','experience.html','nova.html']
 };
 const upgradeMain=qs('main');
 if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
@@ -490,7 +480,6 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
 }
 
 /* Theme controls are deliberately outside the cinematic intro DOM. */
-setTheme(body.dataset.princeTheme||'midnight');
 })();
 
 /* ===== PERFORMANCE GUARD =====
@@ -512,15 +501,7 @@ setTheme(body.dataset.princeTheme||'midnight');
   const safe=(s)=>String(s||'').replace(/\s+/g,' ').trim();
   const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  /* Universal theme bridge: synchronize old and OS token names without replacing theme logic. */
-  const syncTheme=()=>{
-    const cs=getComputedStyle(document.documentElement);
-    const pairs={'--os-bg':'--theme-bg','--os-surface':'--theme-surface','--os-text':'--theme-text','--os-muted':'--theme-muted','--os-line':'--theme-line','--os-accent':'--theme-accent'};
-    Object.entries(pairs).forEach(([to,from])=>{const v=cs.getPropertyValue(from).trim();if(v&&cs.getPropertyValue(to).trim()!==v)document.documentElement.style.setProperty(to,v)});
-    const activeTheme=document.documentElement.dataset.princeTheme||document.body.dataset.princeTheme||'midnight';if(document.body.dataset.princeTheme!==activeTheme)document.body.dataset.princeTheme=activeTheme;
-  };
-  syncTheme();
-  new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-prince-theme']});
+  
 
   /* Focus mode: user-controlled, persisted, keyboard-accessible, no content hidden. */
   if(!$('#proFocusToggle')){
@@ -557,11 +538,11 @@ setTheme(body.dataset.princeTheme||'midnight');
 
   /* Skill map: turn existing skill labels into cross-linked, keyboard-operable project connections. */
   const skillLinks={
-    'seo':['blog.html','work.html','systems.html'],'marketing':['career.html','work.html','blog.html'],
+    'seo':['blog.html','work.html','systems.html'],'marketing':['experience.html','work.html','blog.html'],
     'automation':['systems.html','blog.html','work.html'],'google sheets':['systems.html','blog.html'],
     'e-commerce':['work.html','systems.html'],'ecommerce':['work.html','systems.html'],
     'javascript':['work.html','systems.html'],'ai':['nova.html','systems.html','blog.html'],
-    'design':['work.html','skills.html'],'operations':['career.html','systems.html']
+    'design':['work.html','skills.html'],'operations':['experience.html','systems.html']
   };
   $$('main .skill,main [data-skill],main .skill-card').forEach(el=>{
     if(el.dataset.skillLinksAdded)return;

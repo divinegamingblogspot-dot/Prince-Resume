@@ -174,3 +174,5 @@ html body[data-prince-theme][data-prince-mode] .mobile-action-bar a,html body[da
 html body[data-prince-theme][data-prince-mode] .mobile-action-bar a:first-child{background:var(--theme-accent)!important;color:#fff!important}
 html body[data-prince-theme][data-prince-mode] .mobile-action-bar button:last-child{color:var(--theme-accent)!important}
 }
+
+.bot-msg.typing{opacity:.7;font-style:italic}

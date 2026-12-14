@@ -145,9 +145,16 @@
     const rows = state.leads.filter((l) => (state.filter === 'all' || l.status === state.filter) && (!q || [l.name, l.email, l.message, l.service].join(' ').toLowerCase().includes(q)));
     const chips = el('div', { class: 'chips' }, ['all', ...STATUSES].map((s) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === s), onclick: () => { state.filter = s; drawLeads(); } }, s + ' (' + counts[s] + ')')));
     const search = el('input', { type: 'text', placeholder: 'Search name, email or message', value: state.q, style: 'max-width:300px', oninput: (e) => { state.q = e.target.value; clearTimeout(search.t); search.t = setTimeout(() => { drawLeads(); const n = document.querySelector('input[placeholder^="Search"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); } });
-    view().replaceChildren(header('Leads', 'Enquiries from the Start a project form.', el('div', { class: 'row' }, search, el('button', { class: 'btn ghost sm', onclick: renderLeads }, 'Refresh'))), chips,
+    view().replaceChildren(header('Leads', 'Enquiries from the Start a project form.', el('div', { class: 'row' }, search, el('button', { class: 'btn ghost sm', onclick: renderLeads }, 'Refresh'), el('button', { class: 'btn ghost sm', onclick: () => exportLeads(rows) }, 'Export CSV'))), chips,
       rows.length ? rows.map(leadCard) : el('p', { class: 'empty' }, state.leads.length ? 'No enquiries match this filter.' : 'No enquiries yet. They will appear here the moment someone submits the form.'));
     refreshBadge();
+  }
+  function exportLeads(rows) {
+    const cols = ['created_at', 'name', 'email', 'service', 'timing', 'budget', 'status', 'message', 'notes'];
+    const q = (v) => { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const csv = [cols.join(',')].concat(rows.map((r) => cols.map((c) => q(r[c])).join(','))).join('\r\n');
+    const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })), download: 'marketerr-leads-' + new Date().toISOString().slice(0, 10) + '.csv' });
+    document.body.append(a); a.click(); a.remove();
   }
   function leadCard(l) {
     const m = msgBox();

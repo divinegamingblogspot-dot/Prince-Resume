@@ -17,7 +17,6 @@ Canonical site: https://prince-resume.divinegamingblogspot.workers.dev/
 
 ## Projects and case studies
 - [Work](https://prince-resume.divinegamingblogspot.workers.dev/work): Projects, case studies and insights
-- [Systems](https://prince-resume.divinegamingblogspot.workers.dev/systems): Automation, spreadsheets, AI experiments and practical builds
 - [Case study: Multybyte operations automation](https://prince-resume.divinegamingblogspot.workers.dev/work/case-multybyte)
 - [Case study: AURELIA storefront](https://prince-resume.divinegamingblogspot.workers.dev/work/case-aurelia)
 - [Case study: marketerr.OS portfolio system](https://prince-resume.divinegamingblogspot.workers.dev/work/case-prince-os)

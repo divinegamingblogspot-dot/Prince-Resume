@@ -23,7 +23,7 @@ const siteRoot='https://prince-resume.divinegamingblogspot.workers.dev/';
   else if(file==='start-a-project'||parts[0]==='landing-pages')active='studio';
   else if(parts[0]==='blog')active='blog';
   else if(parts[0]==='systems')active='systems';
-  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','experience.html'],['systems','Systems','systems.html'],['blog','Blog','blog.html'],['profile','Profile','recruiter.html'],['contact','Contact','contact.html']];
+  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','experience.html'],['blog','Blog','blog.html'],['profile','Profile','recruiter.html'],['contact','Contact','contact.html']];
   const logo=document.createElement('a');
   logo.className='inner-logo';logo.href=route('index.html');logo.setAttribute('aria-label','marketerr home');logo.innerHTML='M<span>.</span>';
   const menu=document.createElement('button');
@@ -304,15 +304,15 @@ const nova=qs('#pageBot'),messages=qs('#botMessages',nova||document);
 if(nova&&messages){
   const contextMap={
     work:['This page / Work','Show me the projects','What systems are behind these builds?','Explain the insights'],
-    career:['This page / Career','Summarize marketerr’s experience','What does he do now?','Which skills support his work?'],
+    career:['This page / Career','Summarize marketerr’s experience','What does marketerr do now?','Which skills support marketerr’s work?'],
     profile:['This page / Profile','Give me the recruiter summary','What is marketerr’s stack?','Open the resume'],
     blog:['This page / Blog','What should I read first?','Explain the latest article','Show me automation articles'],
-    contact:['This page / Contact','How can I contact marketerr?','What roles fit his background?','Show me the recruiter view'],
-    now:['This page / Now','What is marketerr focused on?','What is he building?','Ask about his systems'],
+    contact:['This page / Contact','How can I contact marketerr?','What roles fit marketerr’s background?','Show me the recruiter view'],
+    now:['This page / Now','What is marketerr focused on?','What is marketerr building?','Ask about marketerr’s systems'],
     projects:['This page / Projects','What are marketerr’s main projects?','Tell me about Multybyte','Tell me about Nova']
   };
   const key=page||((isBlogIndex||isArticle)?'blog':'');
-  const cfg=contextMap[key]||['This page / marketerr.OS','Who is marketerr?','What does he build?','Show me his experience'];
+  const cfg=contextMap[key]||['This page / marketerr.OS','Who is marketerr?','What does marketerr build?','Show me marketerr’s experience'];
   let strip=qs('.nova-context-strip',messages);
   if(!strip){strip=document.createElement('div');strip.className='nova-context-strip';messages.insertBefore(strip,messages.firstChild)}
   strip.innerHTML='<b>NOVA CONTEXT</b><span>'+cfg[0]+'</span><i>contextual</i>';
@@ -457,13 +457,13 @@ qsa('img').forEach(img=>{
 
 /* ---------- 20 / connected portfolio graph ---------- */
 const relatedByPage={
-  work:['studio.html','experience.html','systems.html','blog.html'],
-  career:['work.html','recruiter.html','systems.html','contact.html'],
+  work:['studio.html','experience.html','work.html#systems','blog.html'],
+  career:['work.html','recruiter.html','work.html#systems','contact.html'],
   profile:['experience.html','work.html','resume.html','contact.html'],
-  blog:['work.html','systems.html','nova.html'],
+  blog:['work.html','work.html#systems','nova.html'],
   contact:['studio.html','start-a-project.html','recruiter.html','work.html'],
-  now:['experience.html','systems.html','work.html','nova.html'],
-  projects:['work.html','systems.html','experience.html','nova.html']
+  now:['experience.html','work.html#systems','work.html','nova.html'],
+  projects:['work.html','work.html#systems','experience.html','nova.html']
 };
 const upgradeMain=qs('main');
 if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
@@ -533,11 +533,11 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
 
   /* Skill map: turn existing skill labels into cross-linked, keyboard-operable project connections. */
   const skillLinks={
-    'seo':['blog.html','work.html','systems.html'],'marketing':['experience.html','work.html','blog.html'],
-    'automation':['systems.html','blog.html','work.html'],'google sheets':['systems.html','blog.html'],
-    'e-commerce':['work.html','systems.html'],'ecommerce':['work.html','systems.html'],
-    'javascript':['work.html','systems.html'],'ai':['nova.html','systems.html','blog.html'],
-    'design':['work.html','skills.html'],'operations':['experience.html','systems.html']
+    'seo':['blog.html','work.html','work.html#systems'],'marketing':['experience.html','work.html','blog.html'],
+    'automation':['work.html#systems','blog.html','work.html'],'google sheets':['work.html#systems','blog.html'],
+    'e-commerce':['work.html','work.html#systems'],'ecommerce':['work.html','work.html#systems'],
+    'javascript':['work.html','work.html#systems'],'ai':['nova.html','work.html#systems','blog.html'],
+    'design':['work.html','skills.html'],'operations':['experience.html','work.html#systems']
   };
   $$('main .skill,main [data-skill],main .skill-card').forEach(el=>{
     if(el.dataset.skillLinksAdded)return;
@@ -585,3 +585,6 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
   }
   if(reduce)document.documentElement.classList.add('pro-reduced-motion');
 })();
+
+/* Nova quick actions: resume + enquiry shortcuts in the first suggestion row */
+(()=>{const add=()=>{document.querySelectorAll('.bot-chat .bot-suggestions').forEach((box,i)=>{if(i||box.querySelector('.nova-link'))return;[['View resume','/resume'],['Start a project','/start-a-project']].forEach(([t,h])=>{const a=document.createElement('a');a.className='nova-link';a.href=h;a.textContent=t;box.appendChild(a)})})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();setTimeout(add,1500)})();

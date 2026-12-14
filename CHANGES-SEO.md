@@ -50,3 +50,9 @@ Nothing was removed. The 3D cube, Nova, resume, themes, loader, animations and a
 - BlogPosting JSON-LD on all 15 posts, RSS feed (feed.xml) linked from blog pages.
 - Studio FAQ + FAQPage schema; unified footer with service links on every page.
 - Home/inner card grids now fill the row; tighter section rhythm.
+
+## Pass: fewer pages, stronger home
+- Systems merged into Work (/systems -> /work#systems, 301); Work has a sub-nav.
+- Home hero: status box replaced by a featured-work card; clear CTAs (See my work / Hire the studio / Resume).
+- Proof strip on home using only documented facts (roles, case studies, articles, CUET percentile).
+- Nova: neutral "marketerr" wording, fixed routing for "What does marketerr build?", quick buttons "View resume" and "Start a project".

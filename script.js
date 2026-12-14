@@ -137,28 +137,28 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     }
   });
   const replies=[
-    [/who is prince|about prince|tell me about prince/i,'marketerr is 22 and based in Delhi, India. He works at the intersection of e-commerce operations, digital work, automation and practical software.'],
-    [/name|full name/i,'His name is marketerr.'],
+    [/who is prince|about prince|tell me about prince/i,'marketerr is 22 and based in Delhi, India. marketerr works at the intersection of e-commerce operations, digital work, automation and practical software.'],
+    [/name|full name/i,'marketerr’s name is marketerr.'],
     [/age|how old/i,'marketerr is 22 years old.'],
     [/where.*(from|live)|location|delhi/i,'marketerr is based in Delhi, India.'],
-    [/why|purpose|motivation|what drives/i,'marketerr likes building useful things that solve real problems. He moved toward Delhi for personal and career reasons and has focused on turning business work into better systems, automation and digital workflows.'],
-    [/experience|work|job|career/i,'He has worked across e-commerce operations, management, telesales, orders and inventory — including Multybyte, Crafts Banaras, Paraxion and Unique Threads.'],
+    [/why|purpose|motivation|what drives/i,'marketerr likes building useful things that solve real problems. marketerr moved toward Delhi for personal and career reasons and has focused on turning business work into better systems, automation and digital workflows.'],
+    [/experience|work|job|career/i,'marketerr has worked across e-commerce operations, management, telesales, orders and inventory — including Multybyte, Crafts Banaras, Paraxion and Unique Threads.'],
     [/multybyte|current job|current work/i,'At Multybyte, marketerr works around wholesale e-commerce operations, product and SKU data, inventory, purchasing coordination, vendor workflows, warehouse coordination, packing/dispatch and website/data issues.'],
     [/crafts|banaras/i,'At Crafts Banaras, marketerr handled e-commerce management, daily operations, team coordination, customer service, digital marketing, social media, orders, inventory and website work.'],
-    [/education|bhu|degree|study|college|school/i,'marketerr studied BA (Hons.) Economics at BHU and completed Class 12 in Commerce. His CUET Reasoning percentile was 99.43%. He also completed training in SEO, website building and social media marketing.'],
-    [/skill|stack|technology|tech|know/i,'His toolkit includes Google Sheets, Google Apps Script, JavaScript, HTML/CSS, APIs, SEO, social media marketing, e-commerce operations, inventory, fulfillment, website management, AI workflows and business automation.'],
-    [/project|system|build|portfolio/i,'His main systems include Multybyte automation, EyeNav → Doc, the private ME N U companion, and this portfolio/resume website.'],
+    [/education|bhu|degree|study|college|school/i,'marketerr studied BA (Hons.) Economics at BHU and completed Class 12 in Commerce. marketerr’s CUET Reasoning percentile was 99.43%. marketerr also completed training in SEO, website building and social media marketing.'],
+    [/skill|stack|technology|tech|know/i,'marketerr’s toolkit includes Google Sheets, Google Apps Script, JavaScript, HTML/CSS, APIs, SEO, social media marketing, e-commerce operations, inventory, fulfillment, website management, AI workflows and business automation.'],
+    [/project|system|build|portfolio/i,'marketerr’s main systems include Multybyte automation, EyeNav → Doc, the private ME N U companion, and this portfolio/resume website.'],
     [/multybyte.*automation|automation|sheet|apps script/i,'marketerr builds practical automation with Google Sheets, Apps Script, JavaScript and APIs — especially for product, image, purchasing, inventory and vendor workflows.'],
     [/eyenav|doc|voice|android/i,'EyeNav evolved into Doc, an Android voice-assistant experiment focused on voice commands and hands-free interaction.'],
     [/me n u|relationship companion|spreadsheet/i,'ME N U is a private relationship companion system marketerr built as a zero-cost personal project, with memories, tasks, coins, questions and an AI-style assistant.'],
-    [/ai|artificial intelligence|assistant|nova/i,'marketerr is interested in practical AI and software experiments. Nova is the portfolio assistant built to explain his work, personality, skills, projects and background.'],
-    [/like|likes|favorite|hobby|interests|enjoy/i,'marketerr likes technology, automation, AI experiments, building websites and useful systems, gaming, bikes and creative digital projects. He also enjoys Brawl Stars, Mortal Kombat and exploring games and anime-style entertainment.'],
-    [/bike|gt650|royal enfield/i,'One of marketerr’s bike goals is a Royal Enfield GT 650. He has tied that goal to growing his monthly income and savings.'],
+    [/ai|artificial intelligence|assistant|nova/i,'marketerr is interested in practical AI and software experiments. Nova is the portfolio assistant built to explain marketerr’s work, personality, skills, projects and background.'],
+    [/like|likes|favorite|hobby|interests|enjoy/i,'marketerr likes technology, automation, AI experiments, building websites and useful systems, gaming, bikes and creative digital projects. marketerr also enjoys Brawl Stars, Mortal Kombat and exploring games and anime-style entertainment.'],
+    [/bike|gt650|royal enfield/i,'One of marketerr’s bike goals is a Royal Enfield GT 650. marketerr has tied that goal to growing marketerr’s monthly income and savings.'],
     [/gaming|game|games/i,'marketerr plays games including Brawl Stars and Mortal Kombat, and has also played Genshin Impact.'],
     [/relationship|girlfriend|love|partner/i,'marketerr values close relationships and has built personal digital projects around memories, tasks and shared experiences. Nova keeps personal relationship details intentionally general rather than exposing private conversations.'],
-    [/personality|kind of person|character/i,'marketerr tends to be hands-on, ambitious and systems-focused. He likes turning an idea into something working instead of stopping at a concept.'],
+    [/personality|kind of person|character/i,'marketerr tends to be hands-on, ambitious and systems-focused. marketerr likes turning an idea into something working instead of stopping at a concept.'],
     [/contact|email|hire|reach/i,'You can reach marketerr at demonicspirit888@gmail.com or use the Contact section.'],
-    [/hello|hi|hey|hii/i,'Heyyy ✦ I’m Nova. Ask me about marketerr, what he likes, what he builds, his work, education, skills, projects or goals.']
+    [/hello|hi|hey|hii/i,'Heyyy ✦ I’m Nova. Ask me about marketerr, what marketerr likes, what marketerr builds, marketerr’s work, education, skills, projects or goals.']
   ];
   function answer(q){
     const raw=String(q||'').trim();
@@ -166,7 +166,7 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     const s=raw.toLowerCase().replace(/marketerr/g,'prince').replace(/^(?:and|also|okay|ok|so|hey|hi|hello)\\s+/i,'').replace(/\\s+/g,' ').trim();
     // Nova self-identity must be checked before marketerr/topic rules.
     if(/^(?:who are you|who r u|what are you|what is your identity|what's your identity|whats your identity|tell me about yourself|introduce yourself|about yourself|who is nova|who's nova|whos nova|what is nova|nova identity|nova kaun|nova kon|nova kya|tum kaun ho|tum kon ho|aap kaun ho|aap kon ho|tumhara naam kya hai|tumhari identity kya hai|tumhara role kya hai)(?:\\s+nova)?[?!., ]*$/i.test(s)){
-      return 'I’m Nova — the AI assistant built into marketerr’s portfolio. My name is Nova, and my role is to help visitors understand marketerr, his resume, experience, skills, systems, projects and this website through conversation. You can also ask me about my own identity, purpose, capabilities and how I work.';
+      return 'I’m Nova — the AI assistant built into marketerr’s portfolio. My name is Nova, and my role is to help visitors understand marketerr, marketerr’s resume, experience, skills, systems, projects and this website through conversation. You can also ask me about my own identity, purpose, capabilities and how I work.';
     }
     if(/^(are you an ai|are you real|are you a bot|are you conscious|are you sentient)$/i.test(s)){
       return 'I’m Nova, an AI software assistant inside marketerr’s portfolio. I’m not a biological or sentient being and I don’t have private feelings or a human inner experience, but I maintain a consistent identity and conversational context.';
@@ -530,7 +530,7 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
   }
   function princeContext(q){
     if(!/prince|dixit/i.test(q)) return '';
-    return ' If you mean marketerr specifically, I can also connect the answer to his work, skills, projects or portfolio.';
+    return ' If you mean marketerr specifically, I can also connect the answer to marketerr’s work, skills, projects or portfolio.';
   }
   function enhance(){
     const originalForm=form; if(!originalForm)return;
@@ -606,7 +606,7 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
   if(hero&&!document.querySelector('.current-build')){const t=document.createElement('div');t.className='current-build';t.innerHTML='<span>CURRENTLY BUILDING <b>✦</b> DOC ANDROID VOICE ASSISTANT <b>✦</b> BUSINESS AUTOMATION <b>✦</b> AI WORKFLOWS <b>✦</b> PORTFOLIO SYSTEM <b>✦</b> CURRENTLY BUILDING <b>✦</b> DOC ANDROID VOICE ASSISTANT <b>✦</b></span>';hero.appendChild(t)}
   const h=document.querySelector('.hero h1 em');
   if(h&&!h.dataset.cycle){h.dataset.cycle='1';const roles=['systems','automations','workflows','digital systems'];let i=0;if(!reduce)setInterval(()=>{h.style.opacity='0';setTimeout(()=>{h.textContent=roles[++i%roles.length];h.style.opacity='1'},180)},3800)}
-  const commands=[['01','Home','Portfolio landing','index.html'],['02','About','How marketerr thinks','about.html'],['03','Experience','Career history','experience.html'],['04','Systems','Builds and architecture','systems.html'],['05','Skills','Capability network','skills.html'],['06','Recruiter','Hiring dashboard','recruiter.html'],['07','Resume','ATS / recruiter / detailed','resume.html'],['08','Nova','AI portfolio intelligence','nova.html'],['09','Contact','Reach marketerr','contact.html'],['10','GitHub','Open GitHub profile','https://github.com/divinegamingblogspot-dot']];
+  const commands=[['01','Home','Portfolio landing','index.html'],['02','About','How marketerr thinks','about.html'],['03','Experience','Career history','experience.html'],['05','Skills','Capability network','skills.html'],['06','Recruiter','Hiring dashboard','recruiter.html'],['07','Resume','ATS / recruiter / detailed','resume.html'],['08','Nova','AI portfolio intelligence','nova.html'],['09','Contact','Reach marketerr','contact.html'],['10','GitHub','Open GitHub profile','https://github.com/divinegamingblogspot-dot']];
   let palette=document.getElementById('commandPalette');
   if(!palette){palette=document.createElement('div');palette.id='commandPalette';palette.className='command-backdrop';palette.setAttribute('role','dialog');palette.setAttribute('aria-modal','true');palette.innerHTML='<div class="command-box"><div class="command-head"><input id="commandInput" aria-label="Search commands" placeholder="Search portfolio…"><kbd>ESC</kbd></div><div class="command-list" id="commandList"></div><div class="command-footer">↑ ↓ NAVIGATE · ENTER OPEN · CTRL/CMD K TO TOGGLE</div></div>';document.body.appendChild(palette)}
   const ci=palette.querySelector('#commandInput'),cl=palette.querySelector('#commandList');const render=f=>{cl.innerHTML='';commands.filter(c=>(c[1]+' '+c[2]).toLowerCase().includes((f||'').toLowerCase())).forEach((c,n)=>{const b=document.createElement('button');b.className='command-item'+(n===0?' active':'');b.innerHTML='<b>'+c[0]+'</b><span>'+c[1]+'<small> — '+c[2]+'</small></span><small>↵</small>';b.dataset.action=c[3];cl.appendChild(b)})};render('');

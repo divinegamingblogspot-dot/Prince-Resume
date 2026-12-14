@@ -1,4 +1,6 @@
 # Old URLs kept alive after page merges (301 = permanent, passes SEO value)
+/systems               /work        301
+/systems.html          /work        301
 /career                 /experience  301
 /career.html            /experience  301
 /now                    /experience  301

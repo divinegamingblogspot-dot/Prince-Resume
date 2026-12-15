@@ -10,7 +10,7 @@ Contact: demonicspirit888@gmail.com
 ### 3D Elements: Interactive CSS 3D Models
 URL: https://marketerr.divinegamingblogspot.workers.dev/3d-elements
 Detailed interactive 3D models drawn in plain CSS with no 3D engine: space, science, geometry and machines. Each one explained in a line, from marketerr.
-Sections: All the 3D models available; Space; Science; Geometry; Machines; Networks & Cities; Megastructures; Nature
+Sections: All the 3D models available; Space 6; Science 4; Geometry 5; Machines 6; Networks & Cities 4; Megastructures 8; Nature 1
 
 ### About marketerr | E-commerce & Automation Professional
 URL: https://marketerr.divinegamingblogspot.workers.dev/about

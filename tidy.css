@@ -100,3 +100,21 @@ html[data-3d-off~="dna"] .dna-stage,html[data-3d-off~="gyro"] [data-mk3d-builtin
 
 /* ---- estimate card button row ---- */
 .est-card-btn{margin:12px 0 0 10px}
+
+/* header "More" menu (Studio, Career, Profile, 3D Elements) */
+body > header.inner-top nav.inner-nav .nav-more{position:relative;display:inline-flex;align-items:center}
+body > header.inner-top nav.inner-nav .nav-more-btn{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:10px 0!important;border:0!important;background:transparent!important;color:var(--theme-muted,#a9abb4)!important;font:700 12px/1 "Space Grotesk",Inter,system-ui,sans-serif!important;letter-spacing:.1em!important;text-transform:uppercase;cursor:pointer}
+body > header.inner-top nav.inner-nav .nav-more-btn i{width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s}
+body > header.inner-top nav.inner-nav .nav-more-btn:hover,body > header.inner-top nav.inner-nav .nav-more-btn.active,body > header.inner-top nav.inner-nav .nav-more.open .nav-more-btn{color:var(--theme-accent,#6AA6FF)!important}
+body > header.inner-top nav.inner-nav .nav-more.open .nav-more-btn i{transform:rotate(225deg) translateY(-2px)}
+body > header.inner-top nav.inner-nav .nav-more-menu{position:absolute;top:100%;right:-14px;min-width:190px;display:none;flex-direction:column;padding:8px;margin-top:6px;background:var(--theme-surface,#0B0F24);border:1px solid var(--theme-line,#222945);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.22);z-index:60}
+body > header.inner-top nav.inner-nav .nav-more.open .nav-more-menu{display:flex}
+@media(hover:hover) and (min-width:981px){body > header.inner-top nav.inner-nav .nav-more:hover .nav-more-menu{display:flex}body > header.inner-top nav.inner-nav .nav-more:hover .nav-more-btn{color:var(--theme-accent,#6AA6FF)!important}}
+body > header.inner-top nav.inner-nav .nav-more-menu a{display:flex!important;justify-content:flex-start!important;padding:11px 12px!important;border-radius:9px!important;border-bottom:0!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
+body > header.inner-top nav.inner-nav .nav-more-menu a:hover{background:color-mix(in srgb,var(--theme-accent,#6AA6FF) 12%,transparent)!important}
+@media(max-width:980px){
+ body > header.inner-top nav.inner-nav .nav-more{display:block;width:100%;border-bottom:1px solid var(--theme-line,#222945)}
+ body > header.inner-top nav.inner-nav .nav-more-btn{width:100%;justify-content:space-between;padding:14px 0!important}
+ body > header.inner-top nav.inner-nav .nav-more-menu{position:static;display:none;min-width:0;margin:0 0 10px;padding:0 0 0 14px;border:0;border-left:2px solid var(--theme-line,#222945);border-radius:0;background:transparent;box-shadow:none}
+ body > header.inner-top nav.inner-nav .nav-more-menu a{padding:12px 6px!important}
+}

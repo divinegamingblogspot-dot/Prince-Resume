@@ -57,3 +57,14 @@
     document.body.appendChild(cb);
   } catch (_) {}
 })();
+
+/* header "More" menu: open/close (click, Escape, click outside); delegated so it survives header rebuilds */
+(function () {
+  function closeAll(except) { document.querySelectorAll('.nav-more.open').forEach(function (m) { if (m === except) return; m.classList.remove('open'); var b = m.querySelector('.nav-more-btn'); if (b) b.setAttribute('aria-expanded', 'false'); }); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.nav-more-btn');
+    if (!b) { if (!(e.target.closest && e.target.closest('.nav-more'))) closeAll(); return; }
+    var m = b.closest('.nav-more'), o = !m.classList.contains('open'); closeAll(m); m.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o));
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.nav-more.open .nav-more-btn'); closeAll(); if (o) o.focus(); } });
+})();

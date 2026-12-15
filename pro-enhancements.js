@@ -23,13 +23,18 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   else if(file==='start-a-project'||parts[0]==='landing-pages')active='studio';
   else if(parts[0]==='blog')active='blog';
   else if(parts[0]==='systems')active='systems';
-  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','experience.html'],['blog','Blog','blog.html'],['profile','Profile','recruiter.html'],['contact','Contact','contact.html']];
+  if(file==='3d-elements')active='3d';
+  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','experience.html'],['profile','Profile','recruiter.html'],['3d','3D Elements','3d-elements.html'],['blog','Blog','blog.html'],['contact','Contact','contact.html']];
+  const GROUP=['studio','career','profile','3d'];
+  const link=([key,label,href])=>'<a href="'+route(href)+'"'+(key===active?' class="active" aria-current="page"':'')+'>'+label+'</a>';
+  const navHTML=()=>{const by=Object.fromEntries(items.map(i=>[i[0],i]));
+    return ['home','about','work'].map(k=>link(by[k])).join('')+'<div class="nav-more"><button type="button" class="nav-more-btn'+(GROUP.includes(active)?' active':'')+'" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button><div class="nav-more-menu">'+GROUP.map(k=>link(by[k])).join('')+'</div></div>'+['blog','contact'].map(k=>link(by[k])).join('')};
   const logo=document.createElement('a');
   logo.className='inner-logo';logo.href=route('index.html');logo.setAttribute('aria-label','marketerr home');logo.innerHTML='M<span>.</span>';
   let menu=document.createElement('button');
   menu.className='inner-menu';menu.type='button';menu.setAttribute('aria-label','Open navigation');menu.setAttribute('aria-expanded','false');menu.innerHTML='<span></span><span></span><span></span>';
   let nav=document.createElement('nav');nav.className='inner-nav';nav.setAttribute('aria-label','Main navigation');
-  nav.innerHTML=items.map(([key,label,href])=>'<a href="'+route(href)+'"'+(key===active?' class="active" aria-current="page"':'')+'>'+label+'</a>').join('');
+  nav.innerHTML=navHTML();
   /* The page already ships this exact header. Rebuilding it made it flash twice, so reuse it when it matches and only add behaviour. */
   const sig=n=>[...n.querySelectorAll('a')].map(a=>a.getAttribute('href')).join('|');
   const ctaHref=route('start-a-project.html');
@@ -41,9 +46,10 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
     const cleanNav=existingNav.cloneNode(true),cleanMenu=existingMenu.cloneNode(true);
     existingNav.replaceWith(cleanNav);existingMenu.replaceWith(cleanMenu);
     cleanNav.querySelectorAll('a').forEach(a=>{a.classList.remove('active');a.removeAttribute('aria-current')});
-    const idx=items.findIndex(i=>i[0]===active);
-    const link=idx>-1&&cleanNav.querySelectorAll('a')[idx];
-    if(link){link.classList.add('active');link.setAttribute('aria-current','page')}
+    const cur=items.find(i=>i[0]===active);
+    const hit=cur&&[...cleanNav.querySelectorAll('a')].find(a=>a.getAttribute('href')===route(cur[2]));
+    if(hit){hit.classList.add('active');hit.setAttribute('aria-current','page')}
+    cleanNav.querySelectorAll('.nav-more-btn').forEach(b=>b.classList.toggle('active',GROUP.includes(active)));
     nav=cleanNav;menu=cleanMenu;
   }else{
     const cta=document.createElement('a');cta.className='nav-cta';cta.href=ctaHref;cta.textContent='Start a project';nav.appendChild(cta);

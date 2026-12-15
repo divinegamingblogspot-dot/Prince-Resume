@@ -74,3 +74,15 @@ html.mk-paused .hero *,html.mk-paused .hero *:before,html.mk-paused .hero *:afte
 #loader[style*="display: none"]{display:none!important}
 /* Nova: never show the previous character while the new one loads */
 #pageBot .bot-character>*:not(.ng){display:none!important}
+
+/* a11y: contrast fixes */
+body .article-hero .article-kicker{color:color-mix(in srgb,var(--theme-accent,#1d4ed8) 62%,var(--theme-text,#111))!important}
+body .article-tags span{color:var(--theme-muted,#4b5563)!important;border-color:color-mix(in srgb,var(--theme-muted,#4b5563) 55%,transparent)!important}
+body .home-path a>span{color:color-mix(in srgb,var(--theme-accent,#c2410c) 55%,#fff)!important}
+/* user-controlled calm mode (motion off) */
+html.mk-calm *,html.mk-calm *:before,html.mk-calm *:after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.mk-calm-btn{position:fixed;left:16px;bottom:62px;z-index:60;border:1px solid var(--theme-line,#ccc);background:var(--theme-surface,#fff);color:var(--theme-text,#111);border-radius:99px;padding:8px 14px;font:600 13px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.mk-calm-btn:focus-visible{outline:3px solid var(--theme-accent,#2563eb);outline-offset:2px}
+@media(max-width:700px){.mk-calm-btn{left:10px;bottom:110px;padding:7px 11px;font-size:12px}}
+body .article-back{color:color-mix(in srgb,var(--theme-accent,#1d4ed8) 62%,var(--theme-text,#111))!important}
+body .blog-filter span,body .blog-card span{color:var(--theme-muted,#4b5563)!important}

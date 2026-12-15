@@ -17,4 +17,13 @@
     var hero = document.querySelector('.hero, .inner-hero');
     if (hero && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { document.documentElement.classList.toggle('mk-paused', !es[0].isIntersecting); }).observe(hero);
   } catch (_) {}
+  /* calm mode: visitors can switch all motion off (remembered); also respects the OS setting */
+  try {
+    var calm = localStorage.getItem('mkCalm') === '1';
+    if (calm) document.documentElement.classList.add('mk-calm');
+    var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'mk-calm-btn';
+    cb.setAttribute('aria-pressed', String(calm)); cb.textContent = calm ? 'Motion: off' : 'Motion: on'; cb.setAttribute('aria-label', 'Turn page animations ' + (calm ? 'on' : 'off'));
+    cb.onclick = function () { try { localStorage.setItem('mkCalm', calm ? '0' : '1'); } catch (_) {} location.reload(); };
+    document.body.appendChild(cb);
+  } catch (_) {}
 })();

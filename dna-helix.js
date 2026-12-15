@@ -10,7 +10,7 @@
   function run2d() {
   stage.classList.add('dna-2d');
   var cv = document.createElement('canvas'); cv.setAttribute('role','img'); cv.setAttribute('aria-label','A blue and red DNA double helix rotating in 3D'); stage.insertBefore(cv, stage.firstChild); var cx = cv.getContext('2d');
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (function () { try { return localStorage.getItem('mkCalm') === '1'; } catch (_) { return false; } })();
   var BLUE = [47, 123, 255], RED = [255, 59, 78];
   var W = 0, H = 0, DPR = 1, sprites = {};
 

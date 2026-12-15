@@ -73,7 +73,7 @@ function stickerName(n){for(const f of FACE_NAMES){const d=DIRS[f];if(d[0]===n[0
 function cubieMarkup(c,id){
  const el=document.createElement('div');el.className='os-rubik-cubie';el.dataset.id=id;el.style.transform='translate3d('+(c.p[0]*51)+'px,'+(-c.p[1]*51)+'px,'+(c.p[2]*51)+'px)';
  const faces=[['front',[0,0,1]],['back',[0,0,-1]],['right',[1,0,0]],['left',[-1,0,0]],['top',[0,1,0]],['bottom',[0,-1,0]]];
- faces.forEach(([name,n])=>{const s=c.stickers.find(v=>v.n[0]===n[0]&&v.n[1]===n[1]&&v.n[2]===n[2]);if(!s)return;const f=document.createElement('i');f.className='os-rubik-sticker '+name;f.dataset.face=stickerName(s.n);f.style.background=COLORS[s.c];f.setAttribute('aria-label',f.dataset.face+' sticker');el.appendChild(f)});return el;
+ faces.forEach(([name,n])=>{const s=c.stickers.find(v=>v.n[0]===n[0]&&v.n[1]===n[1]&&v.n[2]===n[2]);if(!s)return;const f=document.createElement('i');f.className='os-rubik-sticker '+name;f.dataset.face=stickerName(s.n);f.style.background=COLORS[s.c];f.setAttribute('aria-hidden','true');el.appendChild(f)});return el;
 }
 function rubik(){
  const wrap=q('.os-rubik-wrap'),old=q('.os-rubik');if(!wrap||!old)return;

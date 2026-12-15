@@ -68,3 +68,19 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.nav-more.open .nav-more-btn'); closeAll(); if (o) o.focus(); } });
 })();
+
+/* hero tabs: Hire me / Start a project / Ask Nova */
+(function () {
+  var box = document.querySelector('[data-tabs]'); if (!box) return;
+  var tabs = Array.prototype.slice.call(box.querySelectorAll('[role=tab]'));
+  function pick(t, focus) { tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; var p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !on; }); if (focus) t.focus(); }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pick(t); });
+    t.addEventListener('keydown', function (e) { var k = e.key, n = k === 'ArrowRight' ? i + 1 : k === 'ArrowLeft' ? i - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : null; if (n === null) return; e.preventDefault(); pick(tabs[(n + tabs.length) % tabs.length], true); });
+  });
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ask-nova]'); if (!b) return;
+    var orb = document.getElementById('botOrb'); if (orb) orb.click();
+    setTimeout(function () { var i = document.getElementById('botInput'), f = document.getElementById('botForm'); if (i && f) { i.value = b.dataset.askNova; f.requestSubmit(); } }, 260);
+  });
+})();

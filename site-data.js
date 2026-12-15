@@ -69,7 +69,7 @@
     }
   }
   function featured(f) {
-    var card = document.querySelector('.hero-feature'); if (!card || !f || !f.enabled || !f.title) return;
+    var card = document.querySelector('.hero-feature'); if (!card || card.hasAttribute('data-tabs') || !f || !f.enabled || !f.title) return;
     var set = function (sel, v) { var n = card.querySelector(sel); if (n && v) n.textContent = v; };
     set('.hf-tag', f.label); set('h2', f.title);
     var p = card.querySelector('p'); if (p) { if (f.desc) p.textContent = f.desc; else p.remove(); }

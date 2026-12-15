@@ -54,7 +54,7 @@ Sections: Six steps from hello to handover.; Say hello; Understand; Scope and wr
 ### marketerr | E-commerce Operations & Automation, Delhi
 URL: https://marketerr.divinegamingblogspot.workers.dev/
 Delhi-based e-commerce operations and automation professional. Google Sheets & Apps Script automation, technical SEO, websites and AI-assisted workflows.
-Sections: Multybyte purchase automation; At a glance; Services and free tools; Notes from the work.; Proof over promises.; Hire me, or hire the studio.; Find your way around.; Operations, SEO and automation.; Choose whereto go next.; marketerr — E-commerce Operations, SEO, Digital Marketing & Automation
+Sections: E-commerce operations, SEO and automation; Start with something free; Ask Nova, my AI assistant; At a glance; Services and free tools; Notes from the work.; Proof over promises.; Hire me, or hire the studio.; Find your way around.; Operations, SEO and automation.
 
 ### Privacy Policy
 URL: https://marketerr.divinegamingblogspot.workers.dev/privacy

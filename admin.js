@@ -469,13 +469,15 @@
   function field(def, val) {
     const id = 'f' + Math.random().toString(36).slice(2, 8);
     let input, wrap;
+    if (def.t === 'hidden') return { wrap: el('span', { hidden: true }), get: () => val || '' };
     if (def.t === 'check') {
       input = el('input', { type: 'checkbox', id, checked: !!val });
       wrap = el('label', { class: 'check', for: id }, input, def.l);
       return { wrap, get: () => input.checked };
     }
     if (def.t === 'select') {
-      input = el('select', { id }, def.opts.map((o) => el('option', { value: o }, o))); input.value = val || def.opts[0];
+      const O = def.opts.map((o) => (Array.isArray(o) ? o : [o, o]));
+      input = el('select', { id }, O.map(([v, t]) => el('option', { value: v }, t))); input.value = val || O[0][0];
       return { wrap: el('div', {}, el('label', { for: id }, def.l), input), get: () => input.value };
     }
     if (def.t === 'list') {
@@ -692,7 +694,7 @@
 
   /* ---------- client portals (private status page per client) ---------- */
   const PORTAL_CLIENTS = { byLabel: {}, byId: {}, labels: ['(not linked to a client)'] };
-  const PORTALS = { table: 'portals', title: 'Client portals', blurb: 'A private page for one client: progress, milestones, files, invoices and things for them to approve. Share the secret link only with that client. Nothing shows until "Published" is ticked.', add: 'Add portal', order: [['created_at', false]],
+  const PORTALS = { table: 'portals', title: 'Client portals', blurb: 'One private page per client with progress, milestones, files and approvals. Share the private link only with that client. A portal stays hidden until it is published.', add: 'New portal', order: [['created_at', false]],
     blank: { title: '', client_name: '', status: 'planning', progress: 0, summary: '', milestones: [], updates: [], files: [], approvals: [], show_invoices: true, published: false },
     label: (r) => r.title || 'New portal', required: ['title'],
     async load(rows) {
@@ -714,15 +716,36 @@
       const b = el('button', { class: 'btn ghost sm', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(url); b.textContent = 'Copied ✓'; } catch (e) { prompt('Copy this private link:', url); } } }, 'Copy private link');
       return el('div', { class: 'row', style: 'margin-top:12px' }, b, el('a', { class: 'btn ghost sm', href: url, target: '_blank', rel: 'noopener' }, 'Open portal'));
     },
+    sections: [
+      { h: 'Project', f: ['title', 'client_name', 'client_label', 'status', 'progress', 'summary'], wide: ['summary'] },
+      { h: 'Milestones', hint: 'The steps the client sees on their timeline. Tick Done as each one finishes.', f: ['milestones'] },
+      { h: 'Updates', hint: 'Short progress notes, newest first. Write them for the client, in plain words.', f: ['updates'] },
+      { h: 'Files and links', f: ['files'] },
+      { h: 'Client approvals', hint: 'Things the client answers from their private page. Their reply appears here after they respond.', f: ['approvals'] },
+      { h: 'Visibility', f: ['show_invoices', 'published'] }],
+    head(r) {
+      const ST = { planning: 'Planning', in_progress: 'In progress', review: 'In review', delivered: 'Delivered', paused: 'Paused' };
+      const ms = r.milestones || [], ap = r.approvals || [], wait = ap.filter((a) => (a.status || 'waiting') === 'waiting').length, pr = Math.max(0, Math.min(100, Number(r.progress) || 0));
+      const bits = [ms.length ? ms.filter((m) => m.done === true || m.done === 'true').length + ' of ' + ms.length + ' milestones' : 'No milestones yet', (r.files || []).length + ' file' + ((r.files || []).length === 1 ? '' : 's')];
+      return el('div', { class: 'ph' },
+        el('div', { class: 'ph-main' }, el('strong', {}, r.title || 'New portal'), el('span', { class: 'meta' }, r.client_name ? 'Prepared for ' + r.client_name : 'No client name yet')),
+        el('div', { class: 'ph-prog', title: pr + '% complete' }, el('div', { class: 'bar' }, el('i', { style: 'width:' + pr + '%' })), el('span', { class: 'meta' }, pr + '% · ' + bits.join(' · '))),
+        el('div', { class: 'ph-tags' }, el('span', { class: 'pill st-' + (r.status || 'planning') }, ST[r.status] || 'Planning'), wait ? el('span', { class: 'pill warn' }, wait + ' awaiting reply') : null, el('span', { class: 'pill ' + (r.published ? 'ok' : 'draft') }, r.published ? 'Published' : 'Draft')));
+    },
+    bar(rows) {
+      const pub = rows.filter((r) => r.published).length, wait = rows.reduce((n, r) => n + (r.approvals || []).filter((a) => (a.status || 'waiting') === 'waiting').length, 0), act = rows.filter((r) => r.status === 'in_progress' || r.status === 'review').length;
+      const st = (n, l) => el('div', { class: 'pstat' }, el('b', {}, String(n)), el('span', {}, l));
+      return el('div', { class: 'pstats' }, st(rows.length, 'Portals'), st(act, 'Active projects'), st(pub, 'Published'), st(wait, 'Approvals waiting'));
+    },
     fields: [
-      { n: 'title', l: 'Project title (client sees this)', max: 160 }, { n: 'client_name', l: 'Client name (shown as "Prepared for")', max: 120 },
+      { n: 'title', l: 'Project title (the client sees this)', max: 160 }, { n: 'client_name', l: 'Client name ("Prepared for")', max: 120 },
       { n: 'client_label', t: 'select', l: 'Link to a client (shows their invoices)', get opts() { return PORTAL_CLIENTS.labels; } },
-      { n: 'status', t: 'select', l: 'Status', opts: ['planning', 'in_progress', 'review', 'delivered', 'paused'] }, { n: 'progress', t: 'number', l: 'Progress % (0-100)' },
+      { n: 'status', t: 'select', l: 'Status', opts: [['planning', 'Planning'], ['in_progress', 'In progress'], ['review', 'In review'], ['delivered', 'Delivered'], ['paused', 'Paused']] }, { n: 'progress', t: 'number', l: 'Progress (0 to 100 %)' },
       { n: 'summary', t: 'area', l: 'Short summary for the client', max: 1000 },
       { n: 'milestones', t: 'list', l: 'Milestones', add: 'Add milestone', max: 30, sub: [{ n: 'title', l: 'Milestone', max: 120 }, { n: 'date', t: 'date', l: 'Target date' }, { n: 'done', t: 'check', l: 'Done' }] },
       { n: 'updates', t: 'list', l: 'Updates (newest first)', add: 'Add update', max: 60, sub: [{ n: 'date', t: 'date', l: 'Date' }, { n: 'text', t: 'area', l: 'What happened', max: 500 }] },
       { n: 'files', t: 'list', l: 'Files and links', add: 'Add file', max: 30, sub: [{ n: 'name', l: 'Name', max: 120 }, { n: 'url', t: 'url', l: 'Link (Drive, Figma, upload URL…)' }] },
-      { n: 'approvals', t: 'list', l: 'Things for the client to approve', add: 'Add approval request', max: 20, sub: [{ n: 'title', l: 'What needs approval', max: 160 }, { n: 'status', t: 'select', l: 'Answer', opts: ['waiting', 'approved', 'changes'] }, { n: 'note', t: 'area', l: 'Client note (their reply)', max: 500, rows: 2 }, { n: 'id', l: 'Item code (leave empty, made for you)', max: 40 }] },
+      { n: 'approvals', t: 'list', l: 'Things for the client to approve', add: 'Add approval request', max: 20, sub: [{ n: 'title', l: 'What needs approval', max: 160 }, { n: 'status', t: 'select', l: 'Status', opts: [['waiting', 'Waiting for client'], ['approved', 'Approved'], ['changes', 'Changes requested']] }, { n: 'note', t: 'area', l: 'Client note (their reply)', max: 500, rows: 2 }, { n: 'id', t: 'hidden' }] },
       { n: 'show_invoices', t: 'check', l: 'Show this client\'s sent and paid invoices' }, { n: 'published', t: 'check', l: 'Published (link works)' }] };
 
   /* ---------- testimonials + updates (generic list editor) ---------- */
@@ -753,13 +776,15 @@
     const addBtn = el('button', { class: 'btn', onclick: () => list.prepend(card({ ...C.blank, __new: true })) }, C.add);
     function card(row) {
       const fs = C.fields.map((f) => ({ f, c: field(f, row[f.n]) })); const m = msgBox();
-      const wrap = el('form', { class: 'item' + (row.published ? '' : ' off') });
+      const wrap = el('form', { class: C.head ? 'pform' : 'item' + (row.published ? '' : ' off') });
+      const byName = {}; fs.forEach(({ f, c }) => (byName[f.n] = c));
+      const root = C.head ? el('details', { class: 'item pcard' + (row.published ? '' : ' off'), open: !!row.__new }) : wrap;
       const save = el('button', { class: 'btn', type: 'submit' }, 'Save');
       const del = el('button', { class: 'btn danger', type: 'button', onclick: async () => {
-        if (row.__new) return wrap.remove();
+        if (row.__new) return root.remove();
         if (!confirm('Delete "' + C.label(row) + '"? This cannot be undone.')) return;
         const { error: er } = await sb.from(C.table).delete().eq('id', row.id);
-        if (er) m.set(er.message, 'err'); else wrap.remove();
+        if (er) m.set(er.message, 'err'); else root.remove();
       } }, row.__new ? 'Discard' : 'Delete');
       wrap.addEventListener('submit', async (e) => {
         e.preventDefault(); save.disabled = true;
@@ -772,14 +797,17 @@
           ['role', 'company', 'image_url', 'body', 'link', 'summary', 'result', 'cover_url', 'category', 'meta_title'].forEach((k) => { if (k in rec && rec[k] === '') rec[k] = null; });
           const res = row.__new ? await sb.from(C.table).insert(rec).select().single() : await sb.from(C.table).update(rec).eq('id', row.id).select().single();
           if (res.error) throw res.error;
-          wrap.replaceWith(card(res.data));
+          const nc = card(res.data); if (C.head) nc.open = true; root.replaceWith(nc);
         } catch (er) { m.set(er.message, 'err'); save.disabled = false; }
       });
-      wrap.append(el('div', { class: 'cols' }, fs.map(({ c }) => c.wrap)), C.extra ? C.extra(row) : null, el('div', { class: 'row', style: 'margin-top:14px' }, save, del), m);
-      return wrap;
+      const body = C.sections ? C.sections.map((sc) => el('fieldset', { class: 'sec' }, el('legend', {}, sc.h), sc.hint ? el('p', { class: 'sub' }, sc.hint) : null,
+        el('div', { class: 'cols' }, sc.f.map((n) => { const w = byName[n].wrap; if ((sc.wide || []).includes(n)) w.style.gridColumn = '1 / -1'; return w; })))) : [el('div', { class: 'cols' }, fs.map(({ c }) => c.wrap))];
+      wrap.append(...body, C.extra ? C.extra(row) : null, el('div', { class: 'row', style: 'margin-top:14px' }, save, del), m);
+      if (!C.head) return wrap;
+      root.append(el('summary', {}, C.head(row)), wrap); return root;
     }
     data.forEach((r) => list.append(card(r)));
-    view().replaceChildren(header(C.title, C.blurb, addBtn), list.children.length ? list : el('p', { class: 'empty' }, 'Nothing here yet. Click "' + C.add + '" to start.'));
+    view().replaceChildren(...[header(C.title, C.blurb, addBtn), C.bar ? C.bar(data) : null, list.children.length ? list : el('p', { class: 'empty' }, 'Nothing here yet. Click "' + C.add + '" to start.')].filter(Boolean));
     if (!list.children.length) { view().append(list); }
   }
 

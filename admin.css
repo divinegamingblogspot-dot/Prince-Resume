@@ -238,3 +238,22 @@ small,.empty{font-size:14px}
 .kmove{margin-top:8px;width:100%;font-size:12px;padding:5px 6px;border-radius:8px;border:1px solid var(--line,#ddd);background:transparent;color:inherit}
 .th-acts{display:flex;gap:6px;align-items:center}
 .th-row{grid-template-columns:70px 1fr 170px 110px auto}
+
+/* client portals */
+.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:0 0 18px}
+.pstat{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:12px 16px}.pstat b{display:block;font-size:26px;line-height:1.1}.pstat span{font-size:13px;color:var(--mute)}
+.pcard{padding:0}.pcard>summary{list-style:none;cursor:pointer;padding:16px 18px;display:block}.pcard>summary::-webkit-details-marker{display:none}
+.pcard>summary:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}.pcard[open]>summary{border-bottom:1px solid var(--line)}
+.ph{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px 22px;align-items:center}
+.ph-main strong{display:block;font-size:16px}.ph-main .meta{font-size:13px}
+.ph .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:5px}.ph .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.ph-prog .meta{font-size:12.5px}.ph-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.pill.ok{color:#14653a;border-color:#9fd3b4;background:#eaf7ef}.pill.draft{color:var(--mute)}.pill.warn{color:#8a5200;border-color:#e8c27a;background:#fdf3de}
+.pill.st-in_progress,.pill.st-review{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}.pill.st-delivered{color:#14653a}
+.pform{padding:6px 18px 18px}.sec{border:0;border-bottom:1px solid var(--line);padding:16px 0;margin:0;min-width:0}.sec:last-of-type{border-bottom:0}
+.sec legend{font-weight:700;font-size:15px;padding:0;float:left;width:100%;margin-bottom:4px}.sec legend+*{clear:both}.sec .sub{margin:0 0 12px;font-size:13.5px}
+.pform .cols{margin-top:6px}
+@media(max-width:760px){.ph{grid-template-columns:1fr}.ph-tags{justify-content:flex-start}.pcard>summary{padding:14px}.pform{padding:4px 14px 16px}}
+.sec .cols>div>label:not([for]):not(.check){display:none}
+.sec .repitem>.row{margin-top:10px}

@@ -34,6 +34,8 @@
 
   function clamp(s, n) { return String(s == null ? '' : s).trim().slice(0, n); }
 
+  window.MKLeads = { send: send, clamp: clamp, live: live, track: track };
+
   /* ---------- quote estimator ---------- */
   /* Prices are edited in /admin > Site content > "Cost estimator prices". The numbers below are only the
      fallback shown if the saved prices cannot be loaded. Ranges are in INR and are a guide, not a quote. */

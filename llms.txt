@@ -28,6 +28,7 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 ## marketerr Digital Systems (studio and services)
 - [Studio](https://marketerr.divinegamingblogspot.workers.dev/studio): Independent, marketerr-led studio for practical websites and landing pages, technical SEO, e-commerce experiences and workflow automation. It is not a multi-person agency.
 - [Cost estimator](https://marketerr.divinegamingblogspot.workers.dev/quote-estimator): Interactive estimated price range in INR for websites, SEO and automation; a guide, not a fixed quote.
+- [Free demo builder](https://marketerr.divinegamingblogspot.workers.dev/demo-builder): Enter a business name and industry to preview a free sample website with a sample logo. Preview only, not downloadable.
 - [Free audit](https://marketerr.divinegamingblogspot.workers.dev/free-audit): Request a short written website and SEO review.
 - [Start a project](https://marketerr.divinegamingblogspot.workers.dev/start-a-project): Project enquiry brief. Submissions are stored securely and answered by email.
 - [SEO](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/seo)

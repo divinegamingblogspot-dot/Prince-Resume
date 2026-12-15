@@ -15,7 +15,7 @@ TOTAL_LINKS = 0
 SITEMAP_PATHS = {
     "work/case-multybyte.html", "work/case-aurelia.html", "work/case-prince-os.html",
     "work/case-image-sync.html", "work/case-product-data.html", "work/case-ai-prototype.html",
-    "studio.html", "start-a-project.html", "quote-estimator.html", "free-audit.html",
+    "studio.html", "start-a-project.html", "quote-estimator.html", "free-audit.html", "demo-builder.html",
 }
 
 class Scanner(HTMLParser):

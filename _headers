@@ -31,9 +31,14 @@
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-store
 /admin.js
-  Cache-Control: no-store
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, immutable
 /admin.css
-  Cache-Control: no-store
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, immutable
+/vendor/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, immutable
 
 /portal
   X-Robots-Tag: noindex, nofollow, noarchive

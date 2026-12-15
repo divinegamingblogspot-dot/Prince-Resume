@@ -182,7 +182,7 @@
     },
     gyro: function (o) {
       var x = '', rings = o.rings || [[160, 9, 'none'], [130, 7, 'rotateX(62deg)'], [100, 5, 'rotateY(90deg) rotateX(62deg)']];
-      rings.forEach(function (g, i) { x += G(F(g[0], g[0], 'none', 'c gr', '', ';animation:k3y ' + g[1] + 's linear infinite' + (i % 2 ? ' reverse' : '') + ';' + (o.arcs ? 'border-width:5px;background:none;border-color:var(--a) transparent var(--b) transparent' : '')), 'transform:' + g[2]); });
+      rings.forEach(function (g, i) { x += G(F(g[0], g[0], 'none', 'c gr', '', ';animation:k3y ' + g[1] + 's linear infinite' + (i % 2 ? ' reverse' : '') + ';' + (o.arcs ? 'border-width:5px;background:none;border-color:var(--a) var(--b) var(--a) var(--b)' : '')), 'transform:' + g[2]); });
       x += DOT(18, 'translate3d(0,0,0)', 'b2');
       return { h: x, an: 'no', tx: -22 };
     },
@@ -199,7 +199,7 @@
     ripple: function (o) {
       var n = o.n || 5, x = '', i;
       for (i = 0; i < n; i++) x += F(150, 150, 'rotateX(90deg)', (o.sq ? 'q' : 'c') + ' rip', '', ';animation-delay:-' + r(i * 4 / n) + 's');
-      return { h: x, an: o.sq ? 'z' : 'no', tx: o.sq ? -52 : -34, rs: o.sq ? '--sp:40s' : '' };
+      return { h: x, an: o.sq ? 'y' : 'no', tx: o.sq ? -46 : -40, rs: o.sq ? '--sp:40s' : '' };
     },
     tower: function (o) {
       var n = o.n || 16, S = o.S || 90, H = o.H || 170, step = o.step || 9, tp = o.taper || 0, sh = o.shape || 'q', x = '', i, t, s, y;
@@ -220,12 +220,12 @@
       return { h: x, an: 'no', rs: 'transform:rotateY(-38deg)', tx: -26 };
     },
     tunnel: function (o) {
-      var n = o.n || 9, S = o.S || 112, x = '', i, sh = o.shape || 'q';
+      var n = o.n || 9, S = o.S || 92, x = '', i, sh = o.shape || 'q';
       for (i = 0; i < n; i++) {
         var ex = ';animation-delay:-' + r(i * 4.5 / n) + 's;transform:none';
         x += sh === 'c' ? F(S, S, 'none', 'c k3-fw', '', ex) : sh === 'q' ? F(S, S, 'none', 'q k3-fw', '', ex) : P(S, S, 'none', ngon(6, 0), ex + ';').replace('class="k3-f p"', 'class="k3-f p k3-fw"');
       }
-      return { h: x, an: 'sw2', rs: '--sp:9s', tx: -8 };
+      return { h: x, an: 'sw2', rs: '--sp:9s', tx: -6 };
     },
     coin: function (o) {
       var x = '', i, g = o.g || '₹';
@@ -233,7 +233,7 @@
       return { h: x, an: 'y', tx: -10, rs: '--sp:7s' };
     },
     wave: function (o) {
-      var g = o.g || 6, c = o.c || 26, x = '', i, j, d;
+      var g = o.g || 6, c = o.c || 21, x = '', i, j, d;
       for (i = 0; i < g; i++) for (j = 0; j < g; j++) {
         d = Math.sqrt(Math.pow(i - (g - 1) / 2, 2) + Math.pow(j - (g - 1) / 2, 2));
         x += o.bars ? '<i class="k3-bar" style="left:calc(50% + ' + r((i - (g - 1) / 2) * c) + 'px);top:50%;width:9px;height:70px;margin:-70px 0 0 -4px;border-radius:5px;background:linear-gradient(var(--b),var(--a));animation-delay:-' + r(d * .22) + 's;translate:0 0 ' + r((j - (g - 1) / 2) * c) + 'px"></i>'
@@ -243,7 +243,7 @@
     },
     chain: function (o) {
       var N = o.N || 7, x = '', i;
-      for (i = 0; i < N; i++) x += F(66, 36, 'translateX(' + r((i - (N - 1) / 2) * (o.gap || 29)) + 'px)' + (i % 2 ? ' rotateX(90deg)' : ''), 'st', '', i % 2 ? ';border-color:var(--b)' : '');
+      for (i = 0; i < N; i++) x += F(54, 32, 'translateX(' + r((i - (N - 1) / 2) * (o.gap || 29)) + 'px)' + (i % 2 ? ' rotateX(90deg)' : ''), 'st', '', i % 2 ? ';border-color:var(--b)' : '');
       return { h: x, an: 'y', tx: -18, rs: '--sp:20s' };
     },
     mobius: function (o) {
@@ -344,9 +344,13 @@
       return { h: x, an: 'y', tx: -30, rs: '--sp:' + (o.sp || 24) + 's' };
     },
     shell: function (o) {
-      var N = o.N || 22, x = '', i, a, rr, sz;
-      for (i = 0; i < N; i++) { a = i * .58; rr = 5 * Math.pow(1.118, i); sz = rr * .95; x += PNT([Math.cos(a) * rr * .8 - 14, 34 - i * 1.3, Math.sin(a) * rr * .8], sz, i % 2 ? 'b2' : ''); }
-      return { h: x, an: 'y', tx: -26 };
+      var N = o.N || 17, x = '', i, a, rr, pr, px, py, k;
+      for (i = 0; i < N; i++) {
+        a = i * .52; rr = 3 * Math.pow(1.15, i); pr = 5.2 * Math.pow(1.15, i);
+        px = Math.cos(a) * pr - 8; py = -Math.sin(a) * pr;
+        for (k = -1; k <= 1; k++) x += F(rr * 2, rr * 2, 'translate3d(' + r(px) + 'px,' + r(py) + 'px,' + (k * 7) + 'px)', 'c' + (k ? ' tf' : ''));
+      }
+      return { h: x, an: 'y', tx: -14, rs: '--sp:22s' };
     },
     gears: function (o) {
       function gear(Z, Rr, th, cls) {
@@ -425,13 +429,13 @@
   v('Wire Globe', R_, 'globe', { N: 8, lat: [-60, -30, 0, 30, 60] }, 'ocean', 'wire', 16); v('Meridian Globe', R_, 'globe', { N: 14 }, 'th', 'glass', 14); v('Latitude Globe', R_, 'globe', { N: 0, lat: [-75, -55, -35, -15, 0, 15, 35, 55, 75] }, 'violet', 'wire', 16); v('Neon Globe', R_, 'globe', { N: 10, lat: [-45, 0, 45] }, 'mint', 'neon', 14); v('Globe with Dots', R_, 'globe', { N: 6, lat: [0], dots: 36 }, 'dna', 'wire', 18);
   v('Gyroscope', R_, 'gyro', {}, 'th', 'glass', 10); v('Neon Gyroscope', R_, 'gyro', {}, 'violet', 'neon', 10); v('Arc Gyroscope', R_, 'gyro', { arcs: 1 }, 'ocean', 'wire', 10);
   v('Mobius Glass', R_, 'mobius', {}, 'th', 'glass', 16); v('Mobius Gradient', R_, 'mobius', {}, 'sunset', 'solid', 16); v('Mobius Wire', R_, 'mobius', {}, 'mint', 'wire', 16); v('Double Twist Band', R_, 'mobius', { tw: 2 }, 'violet', 'glass', 18);
-  v('Chain Links', R_, 'chain', { N: 5, gap: 30 }, 'th', 'glass', 20); v('Long Chain', R_, 'chain', { N: 7, gap: 20 }, 'sunset', 'glass', 22);
+  v('Chain Links', R_, 'chain', { N: 5, gap: 25 }, 'th', 'glass', 20); v('Long Chain', R_, 'chain', { N: 7, gap: 16 }, 'sunset', 'glass', 22);
   v('Solar System', SP, 'orbits', { sun: 32, planets: [[44, 10, 6], [70, 14, 10], [96, 12, 15]] }, 'sunset', 'wire', 10); v('Binary Stars', SP, 'orbits', { sun: 26, planets: [[40, 20, 5], [66, 9, 8]] }, 'ocean', 'wire', 10); v('Moon and Planet', SP, 'orbits', { sun: 54, planets: [[76, 14, 7]] }, 'ice', 'wire', 10);
   v('Saturn', SP, 'saturn', {}, 'gold', 'glass', 24); v('Neon Saturn', SP, 'saturn', { moon: 1 }, 'violet', 'neon', 20); v('Atom', SP, 'atom', {}, 'th', 'wire', 26); v('Neon Atom', SP, 'atom', { n: 4 }, 'ocean', 'neon', 26);
   v('Galaxy Spiral', SP, 'galaxy', {}, 'violet', 'glass', 24); v('Dense Galaxy', SP, 'galaxy', { arms: 3, n: 36, turn: 3 }, 'ice', 'glass', 28);
   v('DNA Blue-red', DN, 'helix', { rungs: 2, N: 26, turns: 2.1 }, 'dna', 'glass', 12); v('DNA Theme', DN, 'helix', { rungs: 2, N: 26, turns: 2.1 }, 'th', 'glass', 12); v('DNA Neon', DN, 'helix', { rungs: 3, N: 30, turns: 2.4, sz: 9 }, 'ocean', 'glass', 11);
   v('DNA Sunset', DN, 'helix', { rungs: 2, N: 24, turns: 1.8, sz: 13 }, 'sunset', 'glass', 13); v('Triple Helix', DN, 'helix', { off: [0, 120, 240], N: 22, turns: 2, sz: 10 }, 'violet', 'glass', 12);
-  v('Spring Coil', DN, 'helix', { off: [0], N: 34, turns: 5, R: 38, sz: 9, H: 150 }, 'mint', 'glass', 10); v('Spiral Stairs', DN, 'helix', { stairs: 1, N: 14, turns: 1.4, R: 52, H: 150 }, 'ocean', 'solid', 16); v('Wide Helix', DN, 'helix', { N: 20, turns: 1.5, R: 60, H: 140, sz: 12 }, 'rose', 'glass', 14);
+  v('Spring Coil', DN, 'helix', { off: [0], N: 34, turns: 5, R: 38, sz: 9, H: 150 }, 'mint', 'glass', 10); v('Spiral Stairs', DN, 'helix', { stairs: 1, N: 20, turns: 1.5, R: 56, H: 150 }, 'ocean', 'solid', 16); v('Wide Helix', DN, 'helix', { N: 20, turns: 1.5, R: 60, H: 140, sz: 12 }, 'rose', 'glass', 14);
   v('Dot Sphere', PT, 'dots', { n: 54 }, 'th', 'glass', 16); v('Dense Dot Sphere', PT, 'dots', { n: 96, sz: 7 }, 'ocean', 'glass', 18); v('Duo Dot Sphere', PT, 'dots', { n: 70, duo: 1 }, 'dna', 'glass', 16);
   v('Particle Cloud', PT, 'cloud', {}, 'th', 'glass', 20); v('Swirling Cloud', PT, 'cloud', { an: 'xy', n: 52, seed: 5 }, 'violet', 'glass', 22); v('Sea Urchin', PT, 'burst', {}, 'ocean', 'glass', 14); v('Starburst', PT, 'burst', { n: 40, L: 70, tip: 6 }, 'sunset', 'glass', 12);
   v('Card Carousel', UI, 'carousel', { n: 6 }, 'th', 'solid', 14); v('Glass Carousel', UI, 'carousel', { n: 8, cw: 44, ch: 64 }, 'ocean', 'glass', 16); v('Poster Wheel', UI, 'carousel', { n: 7, cw: 48, ch: 90 }, 'violet', 'solid', 16);

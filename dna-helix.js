@@ -99,5 +99,5 @@
   resize(); rot = 0.6; frame(); start();
   }
   var ok = false; try { var t = document.createElement('canvas'); ok = !!(window.WebGLRenderingContext && (t.getContext('webgl2') || t.getContext('webgl'))); } catch (e) {}
-  if (ok) import('./vendor/dna-three.js?v=4').then(function (m) { m.init(stage, run2d); }).catch(run2d); else run2d();
+  if (ok) import('./vendor/dna-three.js?v=5').then(function (m) { m.init(stage, run2d); }).catch(run2d); else run2d();
 })();

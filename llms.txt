@@ -23,7 +23,7 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 - [Case study: product image synchronisation](https://marketerr.divinegamingblogspot.workers.dev/work/case-image-sync)
 - [Case study: product data workflow](https://marketerr.divinegamingblogspot.workers.dev/work/case-product-data)
 - [Case study: AI and software prototyping](https://marketerr.divinegamingblogspot.workers.dev/work/case-ai-prototype)
-- [Nova, the portfolio AI assistant](https://marketerr.divinegamingblogspot.workers.dev/nova)
+- [Nova AI: free AI chat assistant by Prince Dixit (marketerr)](https://marketerr.divinegamingblogspot.workers.dev/nova)
 
 ## marketerr Digital Systems (studio and services)
 - [Studio](https://marketerr.divinegamingblogspot.workers.dev/studio): Independent, marketerr-led studio for practical websites and landing pages, technical SEO, e-commerce experiences and workflow automation. It is not a multi-person agency.

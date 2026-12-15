@@ -10,6 +10,7 @@ Contact: demonicspirit888@gmail.com
 ### 3D Elements: Interactive CSS 3D Models
 URL: https://marketerr.divinegamingblogspot.workers.dev/3d-elements
 Detailed interactive 3D models drawn in plain CSS with no 3D engine: space, science, geometry and machines. Each one explained in a line, from marketerr.
+Sections: All the 3D models available; Space; Science; Geometry; Machines; Networks & Cities; Megastructures; Nature
 
 ### About marketerr | E-commerce & Automation Professional
 URL: https://marketerr.divinegamingblogspot.workers.dev/about
@@ -28,7 +29,7 @@ Book a short call with marketerr to talk about your website, SEO or automation p
 ### Contact marketerr | Hire in Delhi for E-commerce & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/contact
 Contact marketerr by email or phone for e-commerce operations, automation, SEO or website work. Based in Delhi, India and open to opportunities.
-Sections: demonicspirit888@gmail.com; Message on WhatsApp ↗; +91 88878 31825; GitHub profile ↗
+Sections: demonicspirit888@gmail.com; Message on WhatsApp ↗; +91 88878 31825; GitHub profile ↗; Contact a Delhi-based e-commerce, SEO and automation specialist; For a project; For a free review; For a role or collaboration
 
 ### Free Website Demo Builder
 URL: https://marketerr.divinegamingblogspot.workers.dev/demo-builder
@@ -43,6 +44,7 @@ Sections: Multybyte Marketing India ↗; Crafts Banaras ↗; Paraxion Management
 ### Free Website & SEO Audit
 URL: https://marketerr.divinegamingblogspot.workers.dev/free-audit
 Request a free written website and SEO audit from marketerr Digital Systems, Delhi. Find out what is holding your site back and what to fix first.
+Sections: What the free audit looks at; Search visibility; Speed and mobile; Enquiries and structure; Shop and listing data; What I need and what to expect; What to send; What you will not get; After the audit
 
 ### How a project works
 URL: https://marketerr.divinegamingblogspot.workers.dev/how-i-work
@@ -62,6 +64,7 @@ Sections: What this site collects; How it is used; Analytics; Nova, the chat ass
 ### Cost Estimator: Website, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/quote-estimator
 Get an instant estimated price range in INR for a website, technical SEO, automation or e-commerce data project from marketerr Digital Systems, Delhi.
+Sections: What changes the price of a website, SEO or automation project; Scope; Design and content; Features and database; SEO and upkeep; From a rough range to a written quote; Send the estimate; Share a brief; Questions first
 
 ### Recruiter Profile
 URL: https://marketerr.divinegamingblogspot.workers.dev/recruiter
@@ -81,6 +84,7 @@ Sections: E-commerce → Sheets → Apps Script; SEO → Websites → Content �
 ### Start a Project | Website, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/start-a-project
 Tell marketerr Digital Systems about your website, SEO, e-commerce or automation project. Share scope, timeline and budget range and get a clear reply.
+Sections: What to put in your brief; The outcome; The situation today; Pages, features and content; Timing and budget; What happens after you send it; You get a reply by email; A written scope and quote; Work in stages
 
 ### Digital Systems Studio | Websites, SEO & Automation Delhi
 URL: https://marketerr.divinegamingblogspot.workers.dev/studio
@@ -183,29 +187,29 @@ Sections: Deep dive; Role overview; Core responsibilities; Operational foundatio
 ### Business Workflow & Spreadsheet Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/automation
 Google Sheets and Apps Script automation for product data, image sync and operations, built with safeguards. See the documented work.
-Sections: Workflow-first design; Spreadsheet reliability; Product data workflows; Common questions
+Sections: Workflow-first design; Spreadsheet reliability; Product data workflows; Google Sheets and Apps Script automation for business workflows; Product and SKU data; Purchasing and orders; Controlled writes; Retries, locks and backups; Imports and exports; Simple dashboards
 
 ### Digital Marketing & Content Systems
 URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/digital-marketing
 Digital marketing experience across SEO, website structure, content, Meta Ads, customer messaging and e-commerce journeys.
-Sections: Landing-page relevance; Content and discoverability; Marketing connected to operations; Common questions
+Sections: Landing-page relevance; Content and discoverability; Marketing connected to operations; Digital marketing support built around useful pages; Landing pages; On-page SEO; Content planning; Paid campaign set-up; Measurement with consent; Joined-up with operations
 
 ### E-commerce Operations & Product Data
 URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-operations
 E-commerce operations work: SKU and supplier workflows, catalogue experience, inventory, order fulfillment and shopping UX.
-Sections: AURELIA storefront; Product data operations; Operations experience; Common questions
+Sections: AURELIA storefront; Product data operations; Operations experience; E-commerce operations and product data support; Catalogue and SKU data; Images and listings; Orders and inventory; Vendors and purchasing; Website and on-page SEO; Storefront experience
 
 ### SEO & Website Discoverability
 URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/seo
 Practical technical SEO: page structure, internal linking, metadata and structured data, shown through real portfolio projects and notes.
-Sections: Technical foundations; Content architecture; Structured data; Common questions
+Sections: Technical foundations; Content architecture; Structured data; Technical SEO for small business websites in Delhi and across India; Crawling and indexing; Titles, headings and snippets; Speed and mobile; Local signals; Internal links; Who it suits, and how the work runs
 
 ## Blog articles
 
 ### Accessible Interactions for Animated Websites
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/accessible-interactions-for-animated-sites
 Keyboard, focus, contrast and reduced-motion patterns for animated, interactive portfolio websites that still work for everyone.
-Sections: 1. Keyboard access is a first-class path; 2. Respect reduced motion; 3. Design for contrast and clarity; 4. Test the real journey
+Sections: 1. Keyboard access is a first-class path; 2. Respect reduced motion; 3. Design for contrast and clarity; 4. Test the real journey; A ten-minute checklist; Common mistakes
 
 ### Automation Starts With the Workflow
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/automation-starts-with-the-workflow
@@ -225,12 +229,12 @@ Sections: 1. Context beats a blank chatbot; 2. Identity matters; 3. Knowledge sh
 ### Core Web Vitals for Static Portfolios
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/core-web-vitals-for-static-portfolios
 A practical approach to improving loading, responsiveness and visual stability on a multi-page static portfolio.
-Sections: 1. Measure the real bottleneck; 2. Keep the first view lightweight; 3. Protect responsiveness; 4. Prevent layout movement
+Sections: 1. Measure the real bottleneck; 2. Keep the first view lightweight; 3. Protect responsiveness; 4. Prevent layout movement; What counts as good; Quick wins for a static site
 
 ### CSS Design Tokens Across Multiple Themes
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/css-design-tokens-across-themes
 A maintainable way to coordinate colors, surfaces, text, borders and focus states across a multi-theme website.
-Sections: 1. Define semantic tokens; 2. Make components consume tokens; 3. Prevent first-paint flashes; 4. Verify every state
+Sections: 1. Define semantic tokens; 2. Make components consume tokens; 3. Prevent first-paint flashes; 4. Verify every state; A starter set of tokens; Common mistakes
 
 ### Turning Product Data Into an E-commerce System
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/ecommerce-product-data-system
@@ -240,7 +244,7 @@ Sections: 1. The fields have jobs; 2. Data ownership prevents accidental damage;
 ### Automated Quality Checks for Static Sites
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/github-actions-for-static-site-quality
 Use continuous integration to catch broken links, missing SEO metadata and JavaScript errors before you publish a static website.
-Sections: 1. Check the source before deployment; 2. Verify local assets; 3. Treat SEO checks as a report; 4. Keep the pipeline proportional
+Sections: 1. Check the source before deployment; 2. Verify local assets; 3. Treat SEO checks as a report; 4. Keep the pipeline proportional; A minimal workflow; Common mistakes
 
 ### Google Sheets or Custom Software? How to Choose
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/google-sheets-vs-custom-software-for-small-business
@@ -260,7 +264,7 @@ Sections: Why a brief matters; 1. Start with the goal; 2. Describe your audience
 ### Internal Links as a Knowledge Graph
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/internal-links-as-a-knowledge-graph
 How related pages, projects, skills and articles can help people and search engines understand a portfolio.
-Sections: 1. Link relationships, not just destinations; 2. Build topic clusters; 3. Use descriptive link text; 4. Keep the graph honest
+Sections: 1. Link relationships, not just destinations; 2. Build topic clusters; 3. Use descriptive link text; 4. Keep the graph honest; A practical linking checklist; Common mistakes
 
 ### Local SEO for Delhi Businesses: Beginner's Guide
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/local-seo-for-delhi-businesses

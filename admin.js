@@ -579,27 +579,28 @@
     function paintMine() {
       const a = list(); warn.hidden = a.length < 4; warn.textContent = a.length >= MAX ? 'This page has the maximum of ' + MAX + ' elements. Remove one to add another.' : 'More than 3 elements can slow older phones. Phones only show the first 3.';
       mine.replaceChildren(...(a.length ? a.map((x, i) => {
-        const prev = el('div', { class: 'th-prev sm' }); prev.append(window.MK3D.build(x.id, { scale: .42 }));
+        const prev = el('div', { class: 'th-prev sm' }, thumb(x.id));
         return el('div', { class: 'th-row' }, prev, el('div', { class: 'th-name' }, el('b', {}, byId[x.id].name), el('small', {}, byId[x.id].cat)),
           sel([['banner', 'Banner on page'], ['left', 'Bottom-left corner'], ['right', 'Bottom-right corner']], x.p, (v) => { x.p = v; touch(); }, 'Placement'),
           sel([[1, 'Small'], [2, 'Medium'], [3, 'Large']], x.s, (v) => { x.s = +v; touch(); }, 'Size'),
           el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { a.splice(i, 1); touch(); paint(); } }, 'Remove'));
       }) : [el('p', { class: 'empty' }, 'Nothing added to this page yet. Pick elements from the library below.')]));
     }
-    let io;
+    const thumb = (id) => el('img', { src: 'images/3d/' + id + '.png', alt: '', width: 120, height: 120, loading: 'lazy', decoding: 'async' });
+    /* previews are small pictures; the live 3D model is only built while the pointer or keyboard is on the card */
+    function live(card, id) { if (card.querySelector('.k3-box')) return; const bx = window.MK3D.build(id, { scale: .5 }); card.querySelector('.th-prev').append(bx); card.classList.add('live'); }
+    function still(card) { const bx = card.querySelector('.k3-box'); if (bx) bx.remove(); card.classList.remove('live'); }
     function paintLib() {
-      if (io) io.disconnect();
-      io = new IntersectionObserver((es) => es.forEach((en) => { if (!en.isIntersecting) return; const t = en.target; io.unobserve(t); const bx = window.MK3D.build(t.dataset.id, { scale: .5 }); bx.classList.add('k3-pause'); t.append(bx); }), { rootMargin: '200px' });
       const a = list(), have = new Set(a.map((x) => x.id));
       const items = window.MK3D.list.filter((e) => (cat === 'All' || e.cat === cat) && (!q || (e.name + ' ' + e.cat).toLowerCase().includes(q)));
       lib.replaceChildren(...(items.length ? items.map((e) => {
-        const prev = el('div', { class: 'th-prev', 'data-id': e.id }); io.observe(prev);
+        const prev = el('div', { class: 'th-prev', 'data-id': e.id }, thumb(e.id));
         const on = have.has(e.id), btn = el('button', { class: 'btn sm' + (on ? ' ghost' : ''), type: 'button', onclick: () => {
           const arr = list(); const ix = arr.findIndex((x) => x.id === e.id);
           if (ix > -1) arr.splice(ix, 1); else { if (arr.length >= MAX) { toast('Maximum ' + MAX + ' elements per page. Remove one first.'); return; } arr.push({ id: e.id, p: 'banner', s: 2 }); }
           touch(); paint();
         } }, on ? 'Remove' : 'Add');
-        return el('div', { class: 'th-card' + (on ? ' on' : ''), onmouseenter: (ev) => ev.currentTarget.querySelector('.k3-box') && ev.currentTarget.querySelector('.k3-box').classList.remove('k3-pause'), onmouseleave: (ev) => ev.currentTarget.querySelector('.k3-box') && ev.currentTarget.querySelector('.k3-box').classList.add('k3-pause') }, prev, el('b', {}, e.name), el('small', {}, e.cat), btn);
+        return el('div', { class: 'th-card' + (on ? ' on' : ''), tabindex: -1, onmouseenter: (ev) => live(ev.currentTarget, e.id), onmouseleave: (ev) => still(ev.currentTarget), onfocusin: (ev) => live(ev.currentTarget, e.id), onfocusout: (ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) still(ev.currentTarget); }}, prev, el('b', {}, e.name), el('small', {}, e.cat), btn);
       }) : [el('p', { class: 'empty' }, 'No elements match.')]));
     }
     function paint() { paintMine(); paintLib(); }

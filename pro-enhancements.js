@@ -28,7 +28,7 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   const GROUP=['studio','career','profile','3d'];
   const link=([key,label,href])=>'<a href="'+route(href)+'"'+(key===active?' class="active" aria-current="page"':'')+'>'+label+'</a>';
   const navHTML=()=>{const by=Object.fromEntries(items.map(i=>[i[0],i]));
-    return ['home','about','work'].map(k=>link(by[k])).join('')+'<div class="nav-more"><button type="button" class="nav-more-btn'+(GROUP.includes(active)?' active':'')+'" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button><div class="nav-more-menu">'+GROUP.map(k=>link(by[k])).join('')+'</div></div>'+['blog','contact'].map(k=>link(by[k])).join('')};
+    return ['home','about','work','blog','contact'].map(k=>link(by[k])).join('')+'<div class="nav-more"><button type="button" class="nav-more-btn'+(GROUP.includes(active)?' active':'')+'" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button><div class="nav-more-menu">'+GROUP.map(k=>link(by[k])).join('')+'</div></div>'};
   const logo=document.createElement('a');
   logo.className='inner-logo';logo.href=route('index.html');logo.setAttribute('aria-label','marketerr home');logo.innerHTML='M<span>.</span>';
   let menu=document.createElement('button');

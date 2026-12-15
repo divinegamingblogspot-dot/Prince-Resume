@@ -668,7 +668,6 @@
     var hosts = {}, small = window.matchMedia && matchMedia('(max-width:700px)').matches, n = 0;
     list.slice(0, MAX).forEach(function (it) {
       var kind = it.p === 'left' || it.p === 'right' ? it.p : 'banner', b;
-      if (small && n >= 3) return;
       b = build(it.id, { size: it.s >= 1 && it.s <= 4 ? Math.round(it.s) : 3 }); if (!b) return;
       if (!hosts[kind]) { hosts[kind] = host(kind); HOSTS.push(hosts[kind]); }
       hosts[kind].appendChild(b); BOXES.push(b); n++; watch(b);

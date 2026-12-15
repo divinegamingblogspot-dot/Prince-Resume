@@ -2,7 +2,7 @@
    Everything animates with transform/opacity only, pauses off-screen, and is static under prefers-reduced-motion. */
 .k3-box{--s:1;position:relative;flex:none;width:calc(200px*var(--s));height:calc(200px*var(--s));pointer-events:none;contain:layout style;user-select:none}
 .k3-box .k3{position:absolute;left:0;top:0;width:200px;height:200px;perspective:760px;transform-origin:0 0;transform:scale(var(--s))}
-.k3-box.k3-off .k3{display:none}
+.k3-box.k3-off .k3 *{animation-play-state:paused!important}
 .k3-box.k3-pause .k3 *{animation-play-state:paused!important}
 .k3-t{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--tx,-22deg)) rotateZ(var(--tz,0deg))}
 .k3-r{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;animation:k3y var(--sp,16s) linear infinite;will-change:transform}

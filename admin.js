@@ -603,8 +603,8 @@
   function loadThreeLib() {
     if (window.MK3D) return Promise.resolve();
     if (!threeLibP) threeLibP = new Promise((ok, no) => {
-      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=8' }); document.head.append(l);
-      const s = el('script', { src: '3d-lib.js?v=8' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
+      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=9' }); document.head.append(l);
+      const s = el('script', { src: '3d-lib.js?v=9' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
     });
     return threeLibP;
   }
@@ -636,7 +636,7 @@
     const chips = el('div', { class: 'chips' }, ['All'].concat(window.MK3D.cats).map((c) => el('button', { type: 'button', class: 'chip', 'aria-pressed': c === cat, onclick: (e) => { cat = c; chips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); paintLib(); } }, c)));
     const sel = (opts, val, on, label) => el('select', { 'aria-label': label, onchange: (e) => on(e.target.value) }, opts.map(([v, l]) => el('option', { value: v, selected: String(v) === String(val) }, l)));
     function paintMine() {
-      const a = list(); const ev = 0; warn.hidden = a.length < 4 && !ev; warn.textContent = (ev && a.length < 4) ? 'Note: ' + ev + ' piece(s) set to "Every page" also show here. Switch the page list to "Every page" to remove them.' : a.length >= MAX ? 'The 3D Elements page has the maximum of ' + MAX + ' elements. Remove one to add another.' : 'More than 3 elements can slow older phones. Phones only show the first 3.';
+      const a = list(); const ev = 0; warn.hidden = a.length < 4 && !ev; warn.textContent = (ev && a.length < 4) ? 'Note: ' + ev + ' piece(s) set to "Every page" also show here. Switch the page list to "Every page" to remove them.' : a.length >= MAX ? 'The 3D Elements page has the maximum of ' + MAX + ' elements. Remove one to add another.' : 'More than 3 big elements can slow older phones.';
       mine.replaceChildren(...(a.length ? a.map((x, i) => {
         const prev = el('div', { class: 'th-prev sm' }, thumb(x.id));
         return el('div', { class: 'th-row' }, prev, el('div', { class: 'th-name' }, el('b', {}, byId[x.id].name), el('small', {}, byId[x.id].cat)),
@@ -665,12 +665,21 @@
       }) : [el('p', { class: 'empty' }, 'No elements match.')]));
     }
     function paint() { paintMine(); paintLib(); }
+    let saving = false, again = false;
     saveBtn.onclick = async () => {
-      saveBtn.disabled = true; const value = { v: 1, off: cfg.off, pages: {} };
-      [page].forEach((k) => { if ((cfg.pages[k] || []).length) value.pages[k] = cfg.pages[k].slice(0, MAX).map((x) => ({ id: x.id, p: x.p, s: x.s })); });
+      if (saving) { again = true; return; }
+      saving = true; saveBtn.disabled = true; dot.hidden = false; dot.textContent = 'Saving...';
+      const value = { v: 1, off: cfg.off, pages: {} };
+      [page].forEach((k) => { if ((cfg.pages[k] || []).length) value.pages[k] = cfg.pages[k].slice(0, MAX).map((x) => ({ id: x.id, p: 'banner', s: x.s })); });
       const { error: er } = await sb.from('site_settings').upsert({ key: 'three_d', value }, { onConflict: 'key' });
-      if (er) { m.set(er.message, 'err'); dot.textContent = 'Not saved'; dot.hidden = false; saveBtn.disabled = false; return; }
-      dirty = false; dot.hidden = true; dot.textContent = 'Unsaved changes'; try { localStorage.setItem('mk:3d', JSON.stringify(value)); sessionStorage.removeItem('mk:c:settings'); } catch (_) {} m.set('Saved automatically. Refresh the page to see it.', 'ok');
+      let n = -1;
+      if (!er) { const { data: back } = await sb.from('site_settings').select('value').eq('key', 'three_d').maybeSingle(); n = back && back.value && back.value.pages && back.value.pages[page] ? back.value.pages[page].length : 0; }
+      saving = false;
+      if (er) { m.set('Not saved: ' + er.message, 'err'); dot.textContent = 'Not saved'; saveBtn.disabled = false; return; }
+      if (again) { again = false; return saveBtn.onclick(); }
+      dirty = false; dot.hidden = true; dot.textContent = 'Unsaved changes';
+      try { localStorage.setItem('mk:3d', JSON.stringify(value)); sessionStorage.removeItem('mk:c:settings'); } catch (_) {}
+      m.set('Saved ✓ ' + n + ' piece' + (n === 1 ? '' : 's') + ' on the 3D Elements page. Refresh that page to see it.', 'ok');
     };
     view().replaceChildren(
       header('3D elements', '3D pieces live on one page only: the 3D Elements page. Add, remove, resize or reorder them here. Every change saves automatically. Pages with none load none of the 3D code, so speed is unchanged.', el('div', { class: 'row' }, dot, saveBtn)), m,

@@ -114,3 +114,8 @@ html{overflow-x:clip}
   html body[data-prince-theme][data-prince-mode] main.inner-page,html body[data-page] main.inner-page{padding-top:88px!important}
   html body main:not([class]){padding-top:30px!important}
 }
+
+/* review fix: the Work page jump links (Projects / Case studies / Systems / Insights) were invisible on phones */
+@media(max-width:760px){
+  nav.work-subnav{opacity:1!important;visibility:visible!important;pointer-events:auto!important;background:transparent!important;height:auto!important;position:static!important;transform:none!important;display:flex!important;flex-direction:row!important;align-items:flex-start!important;flex-wrap:wrap;justify-content:flex-start;gap:8px!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 0 10px!important;left:auto!important;right:auto!important;top:auto!important;grid-template-columns:none!important}
+}

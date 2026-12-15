@@ -107,3 +107,12 @@
 @keyframes k3thr{0%{translate:0 -78px 0;opacity:0}15%{opacity:1}85%{opacity:1}100%{translate:0 78px 0;opacity:0}}
 .k3-pw{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:k3pw 3s ease-in-out infinite alternate}
 @keyframes k3pw{from{transform:translate3d(var(--px,0),var(--py,0),0) rotateZ(-24deg)}to{transform:translate3d(var(--px,0),var(--py,0),0) rotateZ(24deg)}}
+.k3-d.bh{background:radial-gradient(circle at 36% 30%,#3a3a5a 0,#05050c 52%,#000 100%)}
+.k3-d.bm{animation:k3bm 1.8s linear infinite}.k3-d.jt{animation:k3jt 2.2s linear infinite}.k3-d.jd{animation:k3jd 2.2s linear infinite}.k3-d.el{animation:k3el 4s ease-in-out infinite alternate}
+.k3-f.c.vx{border:0;background:conic-gradient(from 0deg,var(--a),transparent 22%,var(--b),transparent 55%,var(--a) 78%,transparent);opacity:.9}
+.k3-f.c.dk{border:0;background:conic-gradient(from 0deg,var(--a),var(--b),var(--a),var(--b),var(--a));opacity:.62;-webkit-mask:radial-gradient(circle,transparent var(--h,24%),#000 calc(var(--h,24%) + 1%));mask:radial-gradient(circle,transparent var(--h,24%),#000 calc(var(--h,24%) + 1%))}
+.k3-f.c.rg.t2{border-width:2.4px}
+@keyframes k3bm{0%{translate:0 0 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{translate:62px 0 0;opacity:0}}
+@keyframes k3jt{0%{translate:0 0 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{translate:0 -70px 0;opacity:0}}
+@keyframes k3jd{0%{translate:0 0 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{translate:0 70px 0;opacity:0}}
+@keyframes k3el{from{translate:0 0 0}to{translate:27px 0 0}}

@@ -1,4 +1,4 @@
-/* marketerr: 3D element library. 20 advanced CSS-only 3D elements (no WebGL, no images, no dependencies).
+/* marketerr: 3D element library. 26 advanced CSS-only 3D elements (no WebGL, no images, no dependencies).
    Loaded on demand by site-data.js only on pages where an element is switched on in /admin > 3D elements.
    API: MK3D.list, MK3D.cats, MK3D.build(id,{size|scale}), MK3D.mount([{id,p,s}]), MK3D.unmount(). */
 (function () {
@@ -91,6 +91,8 @@
   }
 
   /* ---------- families: each returns {h: html, an: spin class, tx, tz} ---------- */
+  function COL(a, b, inner) { return G(inner, '--a:' + a + ';--b:' + b + ';--ff:color-mix(in srgb,' + a + ' 20%,transparent);--sc:' + a); }
+  var CL = { sun: ['#ffd23f', '#ff7b1c'], gold: ['#fbbf24', '#f59e0b'], fire: ['#ff7a18', '#ff2d6f'], rose: ['#fb7185', '#f97316'], violet: ['#a78bfa', '#ec4899'], cyan: ['#22d3ee', '#3b82f6'], blue: ['#3b82f6', '#1d4ed8'], mint: ['#34d399', '#a3e635'], ice: ['#7dd3fc', '#c4b5fd'] };
   function sph(i, n) { var y = 1 - 2 * (i + .5) / n, rr = Math.sqrt(1 - y * y), a = i * GOLD; return [rr * Math.cos(a), y, rr * Math.sin(a)]; }
   function T3(p) { return 'translate3d(' + r(p[0]) + 'px,' + r(p[1]) + 'px,' + r(p[2]) + 'px)'; }
   function RG(R, t, cls) { return F(2 * R, 2 * R, t || 'none', 'c rg' + (cls ? ' ' + cls : '')); }
@@ -363,6 +365,102 @@
       }
       var x = SPIN(ring(8, 70, 24, .4) + DOT(11, 'translate3d(70px,0,0)', 'b2') + DOT(11, 'translate3d(-70px,0,0)', ''), 'y', 26) + SPIN(ring(6, 40, 16, .5) + DOT(8, 'translate3d(40px,0,0)', 'b2'), 'y', 16, 1) + SPIN(cube(24, 'q pn') + DOT(12, 'none', 'b2'), 'xy', 10);
       return { h: x, an: 'no', tx: -26 };
+    },
+    /* ===== megastructures: every part carries its own colours (COL) ===== */
+    /* a star wrapped in four nested computing shells, hot gold inside to cool blue outside */
+    matrioshka: function () {
+      var c = ico(28), d = dual(ico(1), 46), g = subdiv(ico(64), 64), o = ico(86), a = '', b = '', e = '', f = '', i;
+      c.F.forEach(function (q) { a += FACE(q.map(function (k) { return c.V[k]; }), 'pf'); });
+      d.forEach(function (q, k) { b += FACE(q, k % 2 ? 'pf' : ''); });
+      g.F.forEach(function (q, k) { e += FACE(q.map(function (m) { return g.V[m]; }), k % 7 ? '' : 'pf'); });
+      for (i = 0; i < 8; i++) f += F(172, 172, 'rotateY(' + i * 22.5 + 'deg)', 'c rg');
+      o.V.forEach(function (q) { f += PNT(q, 6, 'b2'); });
+      return { h: COL(CL.sun[0], CL.sun[1], DOT(46, 'none', '', ';opacity:.28') + DOT(22, 'none', 'b2')) + COL(CL.gold[0], CL.fire[1], SPIN(a, 'xy', 7, 1)) + COL(CL.fire[0], CL.fire[1], SPIN(b, 'y', 11)) + COL(CL.violet[0], CL.violet[1], SPIN(e, 'xy', 17, 1)) + COL(CL.cyan[0], CL.cyan[1], SPIN(f, 'y', 26)), an: 'no', tx: -22 };
+    },
+    /* a living world lifted inside a pylon-held shell, with a habitat belt round its equator */
+    birch: function () {
+      var rnd = rng(21), i, pl = '', L = '', pyl = '', sh = '', belt = '', ic = ico(1), g = subdiv(ico(86), 86), n = 40, Rb = 58;
+      pl += DOT(78, 'none', '', ';opacity:.2') + DOT(62, 'none', '');
+      [-40, 0, 40].forEach(function (la) { var rr = 31 * Math.cos(la * D); pl += F(2 * rr, 2 * rr, 'translateY(' + r(-31 * Math.sin(la * D)) + 'px) rotateX(90deg)', 'c rg'); });
+      for (i = 0; i < 4; i++) pl += F(62, 62, 'rotateY(' + i * 45 + 'deg)', 'c rg');
+      for (i = 0; i < 26; i++) L += PNT(vmul(sph(i, 26), 32.5), 3.4, i % 3 ? '' : 'b2');
+      ic.V.forEach(function (v) { var u = vnorm(v); pyl += EDGE(vmul(u, 32), vmul(u, 86), 2.6, vnorm(vcross(u, [0, 1, .3]))) + PNT(vmul(u, 33), 7, 'b2'); });
+      g.F.forEach(function (q, k) { sh += FACE(q.map(function (m) { return g.V[m]; }), k % 9 ? '' : 'pf'); });
+      for (i = 0; i < n; i++) belt += F(2 * Rb * Math.sin(Math.PI / n) + .6, 9, 'rotateY(' + i * 360 / n + 'deg) translateZ(' + Rb + 'px)', i % 4 ? 'q' : 'q pn');
+      belt += RG(Rb, 'translateY(-4.5px) rotateX(90deg)') + RG(Rb, 'translateY(4.5px) rotateX(90deg)', 'rb');
+      return { h: COL(CL.cyan[0], CL.blue[1], SPIN(pl, 'y', 34)) + COL(CL.gold[0], CL.gold[1], SPIN(L, 'y', 34)) + COL(CL.ice[0], CL.ice[1], pyl) + COL(CL.violet[0], CL.violet[1], SPIN(sh, 'y', 60, 1)) + COL(CL.gold[0], CL.fire[1], SPIN(belt, 'y', 20)), an: 'no', tx: -20 };
+    },
+    /* a dish of mirror sails around a star focusing its light into a beam aimed at a distant world */
+    ndbeam: function () {
+      var R = 58, th = [20, 40, 60, 80, 100, 120], seg = [7, 10, 13, 16, 19], pal = [CL.sun, CL.gold, CL.fire, CL.rose, CL.violet], x = '', i, j, k;
+      function Pt(a, f) { a *= D; f *= D; return [-R * Math.cos(a), R * Math.sin(a) * Math.cos(f), R * Math.sin(a) * Math.sin(f)]; }
+      for (i = 0; i < 5; i++) {
+        var q = '';
+        for (j = 0; j < seg[i]; j++) {
+          var f0 = j * 360 / seg[i], f1 = (j + 1) * 360 / seg[i], P4 = [Pt(th[i], f0), Pt(th[i], f1), Pt(th[i + 1], f1), Pt(th[i + 1], f0)], c = cen(P4);
+          q += FACE(P4.map(function (p) { return vadd(c, vmul(vsub(p, c), .84)); }), j % 2 ? 'pf' : '');
+        }
+        x += COL(pal[i][0], pal[i][1], q);
+      }
+      x += COL(CL.sun[0], CL.sun[1], DOT(28, 'none', 'b2') + DOT(50, 'none', '', ';opacity:.22'));
+      var bm = '';
+      for (k = 0; k < 9; k++) { var xx = 32 + k * 7, dd = 44 - k * 4.2; bm += F(dd, dd, 'translateX(' + xx + 'px) rotateY(90deg)', 'c rg t2'); }
+      bm += EDGE([30, 0, 0], [96, 0, 0], 4, [0, 1, 0]) + EDGE([30, 0, 0], [96, 0, 0], 4, [0, 0, 1]);
+      for (k = 0; k < 5; k++) bm += DOT(7, 'translate3d(30px,0,0)', 'b2 bm', ';animation-delay:' + r(-k * .36) + 's');
+      x += COL('#e0f2fe', CL.cyan[0], bm) + COL(CL.mint[0], CL.blue[1], DOT(20, T3([102, 0, 0]), '') + F(34, 34, 'translateX(102px) rotateX(70deg)', 'c rg'));
+      return { h: G(x, 'transform:translate3d(-22px,0,0)'), an: 'sw', tx: -12 };
+    },
+    /* a black hole with a fiery accretion disc, blue jets, a lensing halo and a civilisation of habitats */
+    blackhole: function () {
+      var x = '', i, k, s, rn = rng(9);
+      x += DOT(34, 'none', 'bh');
+      x += COL(CL.sun[0], CL.fire[1], SPIN(F(120, 120, 'rotateX(90deg)', 'c dk', '', ';--h:30%'), 'y', 5)) + COL(CL.fire[0], CL.violet[1], SPIN(F(168, 168, 'rotateX(90deg)', 'c dk', '', ';--h:52%;opacity:.5'), 'y', 9, 1));
+      [[36, CL.sun], [44, CL.gold], [52, CL.fire], [60, CL.rose], [68, CL.violet]].forEach(function (q) { x += COL(q[1][0], q[1][1], F(2 * q[0], 2 * q[0], 'rotateX(90deg)', 'c rg t2')); });
+      [[40, 3.5, CL.sun, 0], [54, 5.5, CL.fire, 1], [68, 8, CL.violet, 0]].forEach(function (q) { var d = ''; for (i = 0; i < 14; i++) d += DOT(3.4, 'rotateY(' + r(i * 360 / 14 + rn() * 12) + 'deg) translate3d(' + q[0] + 'px,' + r((rn() - .5) * 3) + 'px,0)', i % 2 ? 'b2' : ''); x += COL(q[2][0], q[2][1], SPIN(d, 'y', q[1], q[3])); });
+      var jet = '';
+      for (s = -1; s <= 1; s += 2) {
+        for (k = 0; k < 8; k++) jet += F(8 + k * 3.2, 8 + k * 3.2, 'translateY(' + s * (24 + k * 9) + 'px) rotateX(90deg)', 'c rg');
+        jet += EDGE([0, s * 24, 0], [0, s * 96, 0], 2.6, [1, 0, 0]) + EDGE([0, s * 24, 0], [0, s * 96, 0], 2.6, [0, 0, 1]);
+        for (k = 0; k < 4; k++) jet += DOT(4.5, 'translate3d(0,' + s * 24 + 'px,0)', 'b2 ' + (s < 0 ? 'jt' : 'jd'), ';animation-delay:' + r(-k * .55) + 's');
+      }
+      x += COL('#e0f2fe', CL.cyan[1], jet);
+      x += COL(CL.gold[0], CL.gold[1], F(86, 86, 'none', 'c rg t2') + F(86, 86, 'rotateY(90deg)', 'c rg'));
+      var hab = '', cb = function (sz, tt) { var o = '', m; for (m = 0; m < 4; m++) o += F(sz, sz, 'rotateY(' + m * 90 + 'deg) translateZ(' + sz / 2 + 'px)', 'q'); return G(o + F(sz, sz, 'rotateX(90deg) translateZ(' + sz / 2 + 'px)', 'q') + F(sz, sz, 'rotateX(-90deg) translateZ(' + sz / 2 + 'px)', 'q'), 'transform:' + tt); };
+      for (i = 0; i < 10; i++) hab += cb(7, 'rotateY(' + i * 36 + 'deg) translateX(84px)') + (i % 2 ? '' : DOT(3.4, 'rotateY(' + (i * 36 + 18) + 'deg) translate3d(84px,0,0)', 'b2'));
+      hab += F(168, 168, 'rotateX(90deg)', 'c rg');
+      x += G(COL(CL.mint[0], CL.cyan[0], SPIN(hab, 'y', 24)), 'transform:rotateX(-16deg) rotateZ(8deg)');
+      var sw = ''; for (k = 0; k < 3; k++) { var dd = ''; for (i = 0; i < 6; i++) dd += DOT(3.6, 'rotateY(' + i * 60 + 'deg) translate3d(' + (76 + k * 4) + 'px,0,0)', 'b2'); sw += G(SPIN(dd, 'y', 14 + k * 5, k % 2), 'transform:rotateX(' + (k * 55 + 20) + 'deg) rotateZ(' + k * 40 + 'deg)'); }
+      x += COL(CL.mint[0], CL.gold[0], sw);
+      return { h: x, an: 'no', tx: -24 };
+    },
+    /* a planet with a spinning ring habitat above the equator, space-elevator tethers and a crossing ring */
+    oring: function () {
+      var Rp = 33, Rr = 64, n = 48, i, pl = '', tet = '', rg = '', cr = '', lights = '';
+      pl += DOT(2 * Rp + 12, 'none', '', ';opacity:.2') + DOT(2 * Rp, 'none', '');
+      for (i = 0; i < 5; i++) pl += F(2 * Rp, 2 * Rp, 'rotateY(' + i * 36 + 'deg)', 'c rg');
+      [-45, -20, 20, 45].forEach(function (la) { var q = Rp * Math.cos(la * D); pl += F(2 * q, 2 * q, 'translateY(' + r(-Rp * Math.sin(la * D)) + 'px) rotateX(90deg)', 'c rg'); });
+      for (i = 0; i < 22; i++) pl += PNT(vmul(sph(i, 22), Rp + .6), 3.4, i % 3 ? '' : 'b2');
+      for (i = 0; i < 4; i++) { var a = i * 90 * D, c = [Math.cos(a), 0, Math.sin(a)]; tet += EDGE(vmul(c, Rp), vmul(c, Rr), 2, [0, 1, 0]) + EDGE(vmul(c, Rp), vmul(c, Rr), 2, [-c[2], 0, c[0]]) + G(DOT(7, T3([Rp + 4, 0, 0]), 'b2 el', ';animation-delay:' + r(-i * 1.1) + 's'), 'transform:rotateY(' + -i * 90 + 'deg)'); }
+      for (i = 0; i < n; i++) rg += F(2 * Rr * Math.sin(Math.PI / n) + .6, 9, 'rotateY(' + i * 360 / n + 'deg) translateZ(' + Rr + 'px)', i % 8 ? 'q' : 'q pn');
+      rg += RG(Rr, 'translateY(-4.5px) rotateX(90deg)') + RG(Rr, 'translateY(4.5px) rotateX(90deg)', 'rb');
+      for (i = 0; i < 16; i++) lights += DOT(3.4, 'rotateY(' + i * 22.5 + 'deg) translate3d(' + (Rr + 2) + 'px,0,0)', i % 2 ? 'b2' : '');
+      var Rc = 80, cn = 36, cp = '';
+      for (i = 0; i < cn; i++) cp += F(2 * Rc * Math.sin(Math.PI / cn) + .5, 6, 'rotateY(' + i * 360 / cn + 'deg) translateZ(' + Rc + 'px)', i % 6 ? 'q' : 'q pn');
+      for (i = 0; i < 4; i++) cp += DOT(6, 'rotateY(' + i * 90 + 'deg) translate3d(' + Rc + 'px,0,0)', 'b2');
+      return { h: COL(CL.cyan[0], CL.blue[1], SPIN(pl + tet, 'y', 36)) + COL(CL.gold[0], CL.fire[0], SPIN(rg + lights, 'y', 16, 1)) + G(COL(CL.violet[0], CL.violet[1], SPIN(cp, 'y', 22)), 'transform:rotateZ(62deg) rotateX(8deg)'), an: 'no', tx: -24 };
+    },
+    /* a ring gate holding a swirling portal, with a tunnel receding behind it */
+    gate: function () {
+      var n = 24, Rm = 64, i, k, gt = '', pt = '', tu = '', sw = '', x = '', discs = [[108, CL.violet, 7, 0], [88, CL.cyan, 6, 1], [68, CL.rose, 5, 0], [50, CL.gold, 4, 1], [34, CL.mint, 3.2, 0], [20, CL.sun, 2.4, 1]];
+      for (i = 0; i < n; i++) { var a = i * 360 / n, L = 2 * Math.PI * Rm / n + .4; gt += F(14, L, 'rotateZ(' + a + 'deg) translateX(' + Rm + 'px) translateZ(6px)', i % 3 ? 'q' : 'q pn') + F(14, L, 'rotateZ(' + a + 'deg) translateX(' + Rm + 'px) translateZ(-6px)', i % 3 ? 'q' : 'q pn'); }
+      gt += RG(71, 'translateZ(6px)') + RG(71, 'translateZ(-6px)', 'rb') + RG(57, 'translateZ(6px)', 'rb') + RG(57, 'translateZ(-6px)');
+      for (i = 0; i < 9; i++) { var b = i * 40 * D; gt += DOT(9, T3([78 * Math.cos(b), 78 * Math.sin(b), 0]), 'b2'); }
+      discs.forEach(function (q, j) { pt += COL(q[1][0], q[1][1], G(SPIN(F(q[0], q[0], 'none', 'c vx'), 'z', q[2], q[3]), 'transform:translateZ(' + r(-j * .6) + 'px)')); });
+      for (k = 1; k <= 8; k++) { var dd = 112 - k * 12; tu += F(dd, dd, 'translateZ(' + -k * 11 + 'px)', 'c rg' + (k % 2 ? '' : ' rb')); }
+      for (i = 0; i < 8; i++) { var an = i * 45 * D; tu += EDGE([54 * Math.cos(an), 54 * Math.sin(an), -8], [10 * Math.cos(an), 10 * Math.sin(an), -96], 1.6, [Math.cos(an), Math.sin(an), 0]); }
+      for (i = 0; i < 12; i++) sw += DOT(3.8, 'rotateZ(' + i * 30 + 'deg) translate3d(' + (22 + (i % 3) * 11) + 'px,0,-4px)', i % 2 ? 'b2' : '');
+      x = COL(CL.gold[0], CL.fire[1], gt) + pt + COL(CL.violet[0], CL.cyan[0], tu) + COL(CL.sun[0], CL.violet[1], SPIN(sw, 'z', 5, 1)) + COL('#ffffff', CL.cyan[0], DOT(16, 'translate3d(0,0,-2px)', 'b2'));
+      return { h: G(x, 'transform:translateZ(44px)'), an: 'sw', tx: -10 };
     }
   };
 
@@ -391,6 +489,13 @@
   v('Gear Train', MA, 'gears', {}, 'sunset', 'solid', 20);
   v('Pendulum Wave', MA, 'pendulum', {}, 'rose', 'glass', 30);
   v('Fractal Tree', 'Nature', 'fractree', {}, 'mint', 'glass', 30);
+  var MG = 'Megastructures';
+  v('Matrioshka Brain', MG, 'matrioshka', {}, 'sunset', 'glass', 40);
+  v('Birch Planet', MG, 'birch', {}, 'ocean', 'glass', 40);
+  v('Nicoll-Dyson Beam', MG, 'ndbeam', {}, 'sunset', 'glass', 40);
+  v('Black Hole Civilization', MG, 'blackhole', {}, 'violet', 'glass', 40);
+  v('Orbital Ring', MG, 'oring', {}, 'ocean', 'glass', 40);
+  v('Wormhole Gate', MG, 'gate', {}, 'violet', 'glass', 40);
 
   var CATS = []; LIST.forEach(function (e) { if (CATS.indexOf(e.cat) < 0) CATS.push(e.cat); });
 

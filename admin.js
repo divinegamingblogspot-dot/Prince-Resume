@@ -603,8 +603,8 @@
   function loadThreeLib() {
     if (window.MK3D) return Promise.resolve();
     if (!threeLibP) threeLibP = new Promise((ok, no) => {
-      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=9' }); document.head.append(l);
-      const s = el('script', { src: '3d-lib.js?v=9' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
+      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=11' }); document.head.append(l);
+      const s = el('script', { src: '3d-lib.js?v=10' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
     });
     return threeLibP;
   }

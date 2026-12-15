@@ -634,6 +634,7 @@
   v('Dyson Swarm Pulsar', MG, 'dysonp', {}, 'sunset', 'glass', 40);
   v('Space Elevator', MG, 'elevator', {}, 'ocean', 'glass', 30);
 
+  var DESC = {"quantum-atom": "A stylised atom: a dense nucleus ringed by electron shells. Real electrons sit in probability clouds, so tidy orbits are a simplification.", "spiral-galaxy": "Billions of stars arranged in spiral arms around a bright central bulge, the shape of galaxies like our Milky Way.", "solar-system-orrery": "An orrery is a mechanical model of the planets circling the Sun, each moving at its own speed.", "wormhole-funnel": "A theoretical tunnel through spacetime joining two distant points, drawn as a funnel. No wormhole has ever been observed.", "orbital-station": "A space station concept with a rotating habitat ring and solar panels, circling a planet.", "crystal-geode": "Crystals grow in clusters from mineral-rich water. A geode is a hollow rock lined with them.", "diamond-lattice": "The repeating crystal structure of diamond: every carbon atom bonds to four neighbours, which makes it extremely hard.", "mobius-ribbon": "A surface with only one side and one edge, made by giving a strip a half twist and joining its ends.", "hyperboloid-tower": "A curved tower built entirely from straight lines. The shape is strong and is used in cooling towers and some landmark buildings.", "nested-polytope-core": "Regular solid shapes nested inside one another, a classic picture of how shapes relate in geometry.", "sierpinski-pyramid": "A fractal made by removing the middle of a tetrahedron again and again, leaving smaller copies of itself.", "gimbal-engine": "Rings on pivots that keep an object level however the frame turns. Used in gyroscopes, compasses and camera stabilisers.", "turbine-core": "A bladed rotor that spins as air or fluid flows through it. It is the heart of jet engines and power plants.", "neural-network-sphere": "Layers of connected nodes: the structure behind artificial neural networks that learn patterns from data.", "holo-city": "A glowing city model with towers on a grid, a stylised picture of a connected smart city.", "data-globe": "A globe with data points and links across it, a way to picture worldwide connections and traffic.", "blockchain-ring": "Blocks linked in a ring, each pointing to the one before it, as in a blockchain ledger.", "gear-train": "Meshing gears pass motion and force along while changing speed and torque. The basis of clocks, cars and machines.", "pendulum-wave": "A row of pendulums with slightly different lengths drift in and out of step, making flowing wave patterns.", "fractal-tree": "A tree made from one repeating rule: every branch splits into smaller branches, so the parts resemble the whole.", "matrioshka-brain": "A hypothetical set of nested shells around a star that would use nearly all its energy for computing. Theoretical only.", "birch-planet": "A hypothetical engineered world: a shell built over a planet to multiply the living area. Theoretical only.", "nicoll-dyson-beam": "A hypothetical beam in which a swarm of solar collectors focuses the power of a whole star into one narrow stream. Theoretical only.", "black-hole-civilization": "A speculative idea of a civilization living around a black hole and drawing energy from the glowing disk of matter falling in.", "orbital-ring": "A hypothetical ring built in orbit around a planet that could carry structures and cables down to the ground. Theoretical only.", "wormhole-gate": "A speculative gateway where a wormhole would link two places in space. Purely theoretical.", "rocket-launch": "A rocket lifts off by burning fuel and throwing exhaust downward. The curve shows its path toward orbit.", "neutron-star": "The ultra-dense core left when a massive star collapses. A teaspoon of it would weigh billions of tonnes.", "radar-sweep": "A rotating beam that finds objects by bouncing radio waves off them, used in aviation, shipping and weather.", "double-pendulum": "A pendulum hung from another pendulum. Its motion is chaotic and never settles into a simple repeating pattern.", "menger-sponge": "A fractal cube with holes cut at every scale. In the limit it has infinite surface area but no volume.", "dna-double-helix": "Two strands twisting around each other, joined by base pairs: the shape of DNA, which carries genetic information.", "dyson-swarm-pulsar": "A hypothetical swarm of energy collectors orbiting a pulsar, a fast-spinning neutron star. Theoretical only.", "space-elevator": "A theoretical cable from the ground to a station in orbit, with climbers carrying cargo up. Not yet buildable."};
   var CATS = []; LIST.forEach(function (e) { if (CATS.indexOf(e.cat) < 0) CATS.push(e.cat); });
 
   /* ---------- build / mount ---------- */
@@ -658,10 +659,16 @@
     var h;
     if (kind === 'banner') {
       var main = document.querySelector('main') || document.body, ref = main.querySelector('.inner-hero') || main.querySelector('section');
-      h = document.createElement('section'); h.className = 'k3-banner'; h.setAttribute('aria-hidden', 'true');
+      h = document.createElement('section'); h.className = 'k3-banner'; h.setAttribute('aria-label', '3D models');
       if (ref && ref.parentNode) ref.parentNode.insertBefore(h, ref.nextSibling); else main.insertBefore(h, main.firstChild);
     } else { h = document.createElement('div'); h.className = 'k3-corner ' + (kind === 'right' ? 'r' : 'l'); h.setAttribute('aria-hidden', 'true'); document.body.appendChild(h); }
     return h;
+  }
+  function card(it, b) {
+    var e = BY[it.id], c = document.createElement('article'), st = document.createElement('div'), inf = document.createElement('div'), h = document.createElement('h2'), t = document.createElement('span'), d = document.createElement('p');
+    c.className = 'k3-card c' + (it.s >= 1 && it.s <= 4 ? Math.round(it.s) : 3); st.className = 'k3-stage'; inf.className = 'k3-info';
+    h.textContent = e.name; t.className = 'k3-tag'; t.textContent = e.cat; d.textContent = DESC[e.id] || '';
+    st.appendChild(b); inf.appendChild(t); inf.appendChild(h); inf.appendChild(d); c.appendChild(st); c.appendChild(inf); return c;
   }
   function mount(list) {
     unmount(); if (!list || !list.length) return;
@@ -670,8 +677,8 @@
       var kind = it.p === 'left' || it.p === 'right' ? it.p : 'banner', b;
       b = build(it.id, { size: it.s >= 1 && it.s <= 4 ? Math.round(it.s) : 3 }); if (!b) return;
       if (!hosts[kind]) { hosts[kind] = host(kind); HOSTS.push(hosts[kind]); }
-      hosts[kind].appendChild(b); BOXES.push(b); n++; watch(b);
+      if (kind === 'banner') hosts[kind].appendChild(card(it, b)); else hosts[kind].appendChild(b); BOXES.push(b); n++; watch(b);
     });
   }
-  window.MK3D = { list: LIST.map(function (e) { return { id: e.id, name: e.name, cat: e.cat }; }), cats: CATS, build: build, mount: mount, unmount: unmount, max: MAX };
+  window.MK3D = { list: LIST.map(function (e) { return { id: e.id, name: e.name, cat: e.cat, desc: DESC[e.id] || '' }; }), cats: CATS, build: build, mount: mount, unmount: unmount, max: MAX };
 })();

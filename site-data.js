@@ -179,8 +179,8 @@
     if (window.MK3D) { window.MK3D.mount(list); return; }
     if (threeLoading) return; threeLoading = true;
     var go = function () {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + '3d-lib.css?v=9'; document.head.append(l);
-      var sc = document.createElement('script'); sc.src = root + '3d-lib.js?v=9'; sc.async = true;
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + '3d-lib.css?v=11'; document.head.append(l);
+      var sc = document.createElement('script'); sc.src = root + '3d-lib.js?v=10'; sc.async = true;
       sc.onload = function () { if (window.MK3D) window.MK3D.mount(threeFor(k3p ? cfg : (JSON.parse(localStorage.getItem('mk:3d') || 'null') || cfg))); };
       document.head.append(sc);
     };

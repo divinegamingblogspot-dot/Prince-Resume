@@ -26,11 +26,11 @@
   var SB = sprite(BLUE, 'b'), SR = sprite(RED, 'r');
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2); var r = stage.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.75); var r = stage.getBoundingClientRect();
     W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
 
-  var N = 120, TURNS = 3.2, RUNG = 4;           // points per strand, turns, rung every N points
+  var N = window.innerWidth < 700 ? 84 : 120, TURNS = 3.2, RUNG = 4;           // points per strand, turns, rung every N points
   var rot = 0, vel = 0.012, dragging = false, lastX = 0, boost = 0;
   var TILT = 0.2, cT = Math.cos(TILT), sT = Math.sin(TILT);
 
@@ -94,7 +94,7 @@
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('keydown', function () {});
   window.addEventListener('resize', function () { resize(); frame(); });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }, { threshold: .05 }).observe(stage);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }, { threshold: .12 }).observe(stage);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
   resize(); rot = 0.6; frame(); start();
   }

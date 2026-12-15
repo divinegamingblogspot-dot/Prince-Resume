@@ -97,9 +97,9 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
-  const GROUPS = [['Overview', ['dashboard']], ['Inbox', ['leads', 'bookings', 'clients']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
-  const ICONS = { dashboard: '▦', leads: '✉', bookings: '☎', clients: '☺', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
+  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
+  const GROUPS = [['Overview', ['dashboard', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
+  const ICONS = { dashboard: '▦', analytics: '◔', leads: '✉', bookings: '☎', clients: '☺', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
   let badge;
   function showApp() {
     badge = el('span', { class: 'badge', hidden: true });
@@ -125,7 +125,7 @@
     state.tab = tab; const cr = document.getElementById('crumb'); if (cr) cr.textContent = (Object.fromEntries(TABS)[tab] || '');
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'); v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
-    return ({ dashboard, leads: renderLeads, clients: renderClients, bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
+    return ({ dashboard, analytics: renderAnalytics, leads: renderLeads, clients: renderClients, bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
   }
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
@@ -156,6 +156,38 @@
         el('div', { class: 'card' }, el('h2', {}, 'Devices (30 days)'), list(s.devices)),
         el('div', { class: 'card' }, el('h2', {}, 'Where enquiries come from (90 days)'), el('p', { class: 'sub' }, 'Source and how many became clients.'), list((s.lead_sources || []).map((r) => ({ k: r.k + (r.won ? ' \u00b7 ' + r.won + ' won' : ''), n: r.n })))),
         el('div', { class: 'card' }, el('h2', {}, 'Pages that bring enquiries (90 days)'), el('p', { class: 'sub' }, 'The first page a visitor landed on before enquiring.'), list(s.lead_pages || []))));
+  }
+
+
+  /* ---------- analytics (Google Analytics 4 + own page counter) ---------- */
+  const GA_DEFAULT = { enabled: true, ga_id: 'G-RTMJSHCSL8', property: 'a420688555p569949454', report_url: '' };
+  async function renderAnalytics() {
+    const [{ data: row }, { data: st }] = await Promise.all([sb.from('site_settings').select('value').eq('key', 'analytics').maybeSingle(), sb.rpc('admin_stats')]);
+    const v = Object.assign({}, GA_DEFAULT, (row && row.value) || {}), m = msgBox();
+    const en = el('input', { type: 'checkbox' }); en.checked = !!v.enabled;
+    const id = el('input', { type: 'text', value: v.ga_id, placeholder: 'G-XXXXXXXXXX', maxlength: 20, autocomplete: 'off' });
+    const prop = el('input', { type: 'text', value: v.property, placeholder: 'a420688555p569949454', maxlength: 40, autocomplete: 'off' });
+    const rep = el('input', { type: 'url', value: v.report_url || '', placeholder: 'https://lookerstudio.google.com/embed/reporting/…' });
+    const form = el('form', { class: 'card', onsubmit: async (e) => {
+      e.preventDefault();
+      const gid = id.value.trim().toUpperCase(), pr = prop.value.trim(), url = rep.value.trim();
+      if (!/^G-[A-Z0-9]{6,14}$/.test(gid)) return m.set('The Measurement ID looks like G-AB12CD34EF.', 'err');
+      if (pr && !/^a\d+p\d+$/.test(pr)) return m.set('The property code looks like a420688555p569949454 (copy it from the Analytics address bar).', 'err');
+      if (url && !/^https:\/\/lookerstudio\.google\.com\//.test(url)) return m.set('Only a lookerstudio.google.com embed link is accepted.', 'err');
+      const { error } = await sb.from('site_settings').upsert({ key: 'analytics', value: { enabled: en.checked, ga_id: gid, property: pr, report_url: url } }, { onConflict: 'key' });
+      m.set(error ? error.message : 'Saved. Visitors pick up the change within a few minutes.', error ? 'err' : 'ok'); if (!error) setTimeout(renderAnalytics, 600);
+    } }, el('h2', {}, 'Google Analytics'), el('p', { class: 'sub' }, 'Tracking only runs for visitors who press Accept on the cookie banner.'),
+      el('label', { class: 'check' }, en, ' Track visitors who accept'), el('label', {}, 'GA4 Measurement ID'), id,
+      el('label', {}, 'Property code (for the shortcut buttons)'), prop, el('label', {}, 'Looker Studio embed link (optional)'), rep, el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { class: 'btn', type: 'submit' }, 'Save')), m);
+    const base = 'https://analytics.google.com/analytics/web/#/' + (v.property || '');
+    const link = (t, path) => el('a', { class: 'btn ghost sm', href: base + path, target: '_blank', rel: 'noopener' }, t);
+    const links = el('div', { class: 'card' }, el('h2', {}, 'Open in Google Analytics'), el('p', { class: 'sub' }, 'Opens your Marketerr property in a new tab. You need to be signed in to the right Google account.'),
+      v.property ? el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px' }, link('Realtime', '/realtime/overview'), link('Reports home', '/reports/intelligenthome'), link('Acquisition', '/reports/explorer?params=_u..nav%3Dmaui&r=lifecycle-acquisition-overview'), link('Events', '/admin/events'), link('Key events', '/admin/conversions')) : el('p', { class: 'empty' }, 'Add the property code to get shortcut buttons.'),
+      el('p', { class: 'sub', style: 'margin-top:12px' }, 'Reports fill in 24–48 hours after the first visit. Realtime is instant. Tracked actions: generate_lead (enquiry sent), book_click, nova_book_click, cta_start_project.'));
+    const list = (rows) => rows && rows.length ? el('ul', { class: 'list' }, rows.map((r) => el('li', {}, el('span', {}, r.path || r.name || r.k || '-'), el('b', {}, String(r.n || r.views || r.count || 0))))) : el('p', { class: 'empty' }, 'No data yet.');
+    const own = el('div', { class: 'card' }, el('h2', {}, 'Your own counter (no cookies)'), el('p', { class: 'sub' }, 'Counts every visit, including people who decline the banner. Views today: ' + ((st && st.views_today) || 0) + ' · last 7 days: ' + ((st && st.views_7) || 0)), el('h3', {}, 'Top pages, 30 days'), list(st && st.top_pages));
+    const embed = v.report_url && /^https:\/\/lookerstudio\.google\.com\//.test(v.report_url) ? el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Your report'), el('iframe', { src: v.report_url, title: 'Looker Studio report', style: 'width:100%;height:640px;border:0;border-radius:12px', loading: 'lazy', referrerpolicy: 'no-referrer', sandbox: 'allow-scripts allow-same-origin allow-popups' })) : null;
+    view().replaceChildren(header('Analytics', 'Google Analytics 4 plus your own cookie-free counter.'), el('div', { class: 'grid g2' }, form, links), el('div', { style: 'margin-top:14px' }, own), embed);
   }
 
   /* ---------- leads (board + list) ---------- */

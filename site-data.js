@@ -183,7 +183,7 @@
     track(); threeCached();
     cached('settings', 'site_settings?select=key,value').then(function (rows) {
       var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
-      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); threeFresh(s.three_d);
+      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); threeFresh(s.three_d); try { if (s.analytics && typeof s.analytics === 'object') localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(s.analytics.ga_id || ''), enabled: s.analytics.enabled !== false })); } catch (_) {}
     }).catch(function () {});
     if (document.querySelector('[data-mk-slot="testimonials"]')) cached('testimonials', 'testimonials?select=name,role,company,quote,image_url&published=eq.true&order=sort.asc,created_at.desc&limit=6').then(testimonials).catch(function () {});
     if (document.querySelector('[data-mk-slot="updates"]')) cached('updates', 'updates?select=title,body,link,happened_on&published=eq.true&order=pinned.desc,happened_on.desc&limit=5').then(updates).catch(function () {});

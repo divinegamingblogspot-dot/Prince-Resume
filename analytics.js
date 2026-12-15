@@ -4,7 +4,8 @@
    Events are sent straight to GA4 with gtag(); no Tag Manager setup is needed. */
 (function () {
   'use strict';
-  var GA = 'G-RTMJSHCSL8', KEY = 'mkConsent';
+  var GA = 'G-RTMJSHCSL8', KEY = 'mkConsent', OFF = false;
+  try { var cf = JSON.parse(localStorage.getItem('mk:ga') || 'null'); if (cf) { if (/^G-[A-Z0-9]{6,14}$/.test(cf.ga_id || '')) GA = cf.ga_id; if (cf.enabled === false) OFF = true; } } catch (_) {}
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
@@ -13,7 +14,7 @@
   function set(v) { try { localStorage.setItem(KEY, v); } catch (_) {} }
   var loaded = false;
   function load() {
-    if (loaded || dnt) return; loaded = true;
+    if (loaded || dnt || OFF) return; loaded = true;
     gtag('consent', 'update', { analytics_storage: 'granted' });
     gtag('js', new Date()); gtag('config', GA, { anonymize_ip: true });
     var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(s);
@@ -32,6 +33,8 @@
     a.onclick = function () { try { localStorage.removeItem(KEY); } catch (_) {} banner(); };
     f.appendChild(a);
   }
+  /* called by site-data.js with the admin 'Analytics' setting; applies on the next page load */
+  window.MKAnalytics = { configure: function (c) { if (!c || typeof c !== 'object') return; try { localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(c.ga_id || ''), enabled: c.enabled !== false })); } catch (_) {} } };
   function init() {
     footerLink();
     var c = get();

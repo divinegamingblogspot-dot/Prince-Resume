@@ -90,3 +90,11 @@ body .blog-filter span,body .blog-card span{color:var(--theme-muted,#4b5563)!imp
 .bot-links{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
 .bot-links a{display:inline-block;max-width:100%;padding:6px 11px;border-radius:99px;border:1px solid var(--theme-line,#d7d2c7);background:var(--theme-surface,#fff);color:var(--theme-text,#111);font:600 12px/1.2 system-ui,sans-serif;text-decoration:none}
 .bot-links a:hover,.bot-links a:focus-visible{border-color:var(--theme-accent,#2563eb);color:var(--theme-accent,#2563eb)}
+/* analytics consent banner */
+#mkConsent{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;width:min(560px,calc(100vw - 24px));display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:14px 16px;border-radius:14px;border:1px solid var(--theme-line,#d7d2c7);background:var(--theme-surface,#fff);color:var(--theme-text,#111);box-shadow:0 12px 36px rgba(0,0,0,.2);font:500 14px/1.45 system-ui,sans-serif}
+#mkConsent p{margin:0;flex:1 1 260px}#mkConsent a{color:var(--theme-accent,#2563eb);font-weight:700}
+#mkConsent button{border:0;border-radius:99px;padding:9px 16px;font:700 13px system-ui,sans-serif;cursor:pointer;background:var(--theme-accent,#2563eb);color:var(--theme-button-text,#fff)}
+#mkConsent button.alt{background:transparent;color:var(--theme-text,#111);border:1px solid var(--theme-line,#bbb);margin-left:6px}
+#mkConsent button:focus-visible,.mk-consent-link:focus-visible{outline:3px solid var(--theme-accent,#2563eb);outline-offset:2px}
+.mk-consent-link{display:block;margin:10px auto 0;background:none;border:0;color:var(--theme-muted,#4b5563);font:600 12px system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+@media(max-width:700px){#mkConsent{bottom:96px}}

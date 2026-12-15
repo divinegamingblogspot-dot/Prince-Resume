@@ -1,5 +1,5 @@
 /* marketerr: free demo website builder (template-based, runs entirely in the browser).
-   The visitor enters a brand and industry; a small multi-page sample site with a monogram logo is built in a
+   The visitor enters a brand and industry; an 8-page sample site with a monogram logo is built in a
    sandboxed preview. Nothing is downloadable and every page carries a "demo preview" ribbon.
    The brief is saved as a lead (through lead-forms.js) so it appears in /admin > Leads. */
 (function () {
@@ -100,21 +100,117 @@
       'form{display:grid;gap:12px;max-width:520px}input,textarea{font:inherit;padding:12px;border:1px solid #ccc;border-radius:var(--r);width:100%}footer{background:var(--dark);color:#fff;padding:30px 20px;text-align:center;font-size:14px;margin-bottom:46px}' +
       '.ribbon{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#111;color:#fff;text-align:center;font:600 12px/1 system-ui,Arial;padding:14px 10px;letter-spacing:.02em}.ribbon b{color:#ffd166}' +
       '.pg{display:none}.pg.on{display:block}@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.art{margin:0 auto;max-width:220px}nav{margin-left:0;width:100%}}';
+    css += 'nav{gap:2px}nav a{padding:7px 10px;font-size:13px}section.blk.alt{background:var(--soft)}.lead{color:#555;max-width:62ch;margin:-.2em 0 1.2em;font-size:17px}' +
+      '.stats{background:var(--dark);color:#fff}.stats .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding-top:22px;padding-bottom:22px;text-align:center}.stats b{display:block;font:800 clamp(22px,3.4vw,32px) ' + hf + '}.stats span{font-size:13px;opacity:.8}' +
+      '.more{font-weight:700;color:var(--c1);text-decoration:none;cursor:pointer}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}.step{position:relative;padding:22px;border:1px solid rgba(0,0,0,.1);border-radius:var(--r);background:#fff}.step b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c1);color:var(--on);margin-bottom:10px;font-family:' + hf + '}.step h3{font-size:17px}.step p{margin:0;color:#555;font-size:15px}' +
+      '.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.tile{margin:0;aspect-ratio:4/3;border-radius:var(--r);display:grid;place-items:center;position:relative;overflow:hidden;color:#fff}.tile span{font-size:46px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}.tile figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.5))}' +
+      '.rev p{font-style:italic;color:#444;margin:0 0 12px}.rev b{display:block}.rev small{color:#777}.tm{text-align:center}.av{width:70px;height:70px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--mid)}' +
+      'ol.tl{list-style:none;margin:0;padding:0 0 0 22px;border-left:3px solid var(--c1)}ol.tl li{position:relative;padding:0 0 22px 18px}ol.tl li:before{content:"";position:absolute;left:-31px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--c1);border:3px solid #fff}ol.tl b{display:block;font-size:18px}ol.tl span{color:#555}' +
+      '.faq details{border:1px solid rgba(0,0,0,.12);border-radius:var(--r);padding:14px 18px;margin-bottom:10px;background:#fff}.faq summary{cursor:pointer;font-weight:700}.faq details p{margin:10px 0 0;color:#555}' +
+      '.post .pimg{height:120px;border-radius:var(--r);display:grid;place-items:center;font-size:40px;margin-bottom:12px}.post small{color:var(--c1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:11px}.post h3{margin-top:6px}' +
+      '.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-items:stretch}.plan{position:relative;display:flex;flex-direction:column}.plan.pop{border:2px solid var(--c1);box-shadow:0 16px 40px rgba(0,0,0,.1)}.plan em{position:absolute;top:-12px;left:20px;background:var(--c1);color:var(--on);font:700 11px system-ui;padding:4px 10px;border-radius:99px;font-style:normal;letter-spacing:.06em;text-transform:uppercase}.pr{font:800 30px ' + hf + ';margin:6px 0 12px}.pr small{font:500 12px system-ui;color:#777}.plan ul{list-style:none;padding:0;margin:0 0 18px;flex:1}.plan li{padding:8px 0;border-bottom:1px solid rgba(0,0,0,.07);font-size:15px}.plan li:before{content:"✓ ";color:var(--c1);font-weight:800}.plan .btn{text-align:center;margin:0}' +
+      '.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.cgrid form{max-width:none}.map{min-height:300px;border-radius:var(--r);display:grid;place-content:center;text-align:center;gap:4px;background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 12px,var(--mid) 12px,var(--mid) 24px);border:1px solid rgba(0,0,0,.1)}.map span{font-size:42px}.map small{color:#555}' +
+      'footer.site{text-align:left;padding:44px 0 0}.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:26px}footer.site h4{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}footer.site a{display:block;padding:3px 0;color:#fff;text-decoration:none;opacity:.9;cursor:pointer;font-size:14px}footer.site .brand{display:flex;margin-bottom:8px}footer.site p{opacity:.85;margin:0;font-size:14px}.nl{display:flex;gap:8px;margin-top:12px}.nl input{flex:1;min-width:0}.nl .btn{margin:0}.nl.c{max-width:420px;margin:12px auto 0}.copy{margin-top:30px;padding:16px 20px;border-top:1px solid rgba(255,255,255,.15);opacity:.7;font-size:13px}' +
+      '@media(max-width:800px){.cgrid{grid-template-columns:1fr}.fg{grid-template-columns:1fr 1fr}}@media(max-width:480px){.fg{grid-template-columns:1fr}}.pg.on{animation:pgin .35s ease}@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
     var js = 'var pages=document.querySelectorAll(".pg"),links=document.querySelectorAll("nav a");function show(n){pages.forEach(function(p){p.classList.toggle("on",p.id==="p-"+n)});links.forEach(function(a){a.classList.toggle("on",a.dataset.p===n)});window.scrollTo(0,0)}' +
       'document.addEventListener("click",function(e){var a=e.target.closest("[data-p]");if(a){e.preventDefault();show(a.dataset.p);parent.postMessage({mkTab:a.dataset.p},"*")}else if(e.target.closest("a,button")){e.preventDefault()}});' +
       'window.addEventListener("message",function(e){if(e.data&&e.data.mkShow)show(e.data.mkShow)});show("' + esc(c.page || 'home') + '");';
-    var nav = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['contact', 'Contact']].map(function (x) { return '<a data-p="' + x[0] + '" href="#">' + x[1] + '</a>'; }).join('');
+    var nav = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['gallery', 'Gallery'], ['pricing', 'Pricing'], ['blog', 'Blog'], ['faq', 'FAQ'], ['contact', 'Contact']].map(function (x) { return '<a data-p="' + x[0] + '" href="#">' + x[1] + '</a>'; }).join('');
     var where = city ? ' in ' + city : '';
+    var SV = ind.services, svName = function (i) { return esc((SV[i % SV.length] || SV[0])[1]); };
+    var label = esc(ind.label.split(' / ')[0].toLowerCase());
+    var place = city || 'Your city';
+    function hero(t, sub, icon, btns) { return '<section class="hero"><div class="wrap"><div><h1>' + t + '</h1><p>' + sub + '</p>' + (btns || '') + '</div><div class="art" aria-hidden="true">' + icon + '</div></div></section>'; }
+    function sec(t, lead, body, alt) { return '<section class="blk' + (alt ? ' alt' : '') + '"><div class="wrap"><h2>' + t + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + body + '</div></section>'; }
+    function band(t, p) { return '<div class="band"><h2>' + t + '</h2>' + (p ? '<p>' + p + '</p>' : '') + '<a class="btn" data-p="contact" href="#">' + cta + '</a></div>'; }
+    function faqList(n) { return FAQS.slice(0, n).map(function (q) { return '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join(''); }
+    var FAQS = [
+      ['How do I get started with ' + brand + '?', 'Send us a short message or call. We will listen to what you need and suggest the best next step. (Sample answer: replace with your own.)'],
+      ['What do you offer?', brand + ' offers ' + what + '. Our main services are ' + SV.slice(0, 3).map(function (x) { return esc(x[1].toLowerCase()); }).join(', ') + '.'],
+      ['Where are you located?', city ? 'We are based in ' + city + '. Visit the Contact page for our address and opening hours. (Sample address.)' : 'Our address and opening hours are on the Contact page. (Sample details.)'],
+      ['What are your opening hours?', 'Sample hours: Monday to Saturday, 10 am to 7 pm. Your final website will show your real timings.'],
+      ['Can I get a custom plan or quote?', 'Yes. Tell us what you need and we will prepare an option that fits. (Sample answer.)'],
+      ['How quickly will you reply?', 'We aim to reply to every message as soon as we can, usually within one working day. (Sample answer.)'],
+      ['How can I pay?', 'Common options such as cash, UPI, cards and bank transfer can be listed here. (Sample answer.)'],
+      ['Do you offer ' + svName(0).toLowerCase() + '?', 'Yes, this is one of our core services. See the Services page for the full list.']
+    ];
+    var reasons = [['✅', 'Clear communication', 'We explain things simply and keep you updated.'], ['🎯', 'Focused on you', 'Every plan starts from what you actually need.'], ['⏱️', 'Respect for your time', 'Quick replies and well-organised work.'], ['🔍', 'Attention to detail', 'Small things done right add up to a better result.'], ['💬', 'Easy to reach', 'Call, message or visit, whichever suits you.'], ['🤝', 'Fair and honest', 'Straightforward advice with no pressure.']]
+      .map(function (x) { return '<article class="card"><div class="ic">' + x[0] + '</div><h3>' + x[1] + '</h3><p>' + x[2] + '</p></article>'; }).join('');
+    var steps = [['Get in touch', 'Tell us what you need. A short message or call is enough.'], ['We plan together', 'We suggest the right option and explain it in plain words.'], ['We deliver', 'Your order, visit or project is handled with care.'], ['We follow up', 'We check that you are happy and stay available for questions.']]
+      .map(function (x, i) { return '<div class="step"><b>' + (i + 1) + '</b><h3>' + x[0] + '</h3><p>' + x[1] + '</p></div>'; }).join('');
+    var stats = [[SV.length + '+', 'Services offered'], ['Mon–Sat', 'Open every week (sample)'], [city ? esc(city) : 'Local', 'Where to find us'], ['1 day', 'Typical reply time (sample)']]
+      .map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+    function tiles(n) { var o = ''; for (var i = 0; i < n; i++) { o += '<figure class="tile" style="background:linear-gradient(135deg,' + hsl(h + (i % 5) * 9 - 18, Math.min(s + 8, 85), 52 - (i % 3) * 5) + ',' + hsl(h + 34 + (i % 4) * 8, Math.min(s, 75), 40 + (i % 4) * 4) + ')"><span>' + ind.icon + '</span><figcaption>Sample photo ' + (i + 1) + '</figcaption></figure>'; } return o; }
+    var reviews = [1, 2, 3].map(function (i) { return '<article class="card rev"><p>“This is a placeholder for a real customer review. Your genuine reviews will appear here.”</p><b>Customer name ' + i + '</b><small>Sample review, not a real customer</small></article>'; }).join('');
+    var team = ['Founder', 'Manager', 'Lead specialist', 'Customer care'].map(function (r) { return '<article class="card tm"><div class="av">👤</div><h3>Team member</h3><p>' + r + ' (sample)</p></article>'; }).join('');
+    var values = [['🎯', 'Our mission', 'To provide ' + what + ' that people can rely on, every time.'], ['🔭', 'Our vision', 'To be the first name people think of for ' + label + ' services' + where + '.'], ['💎', 'Our values', 'Honesty, care, consistency and respect for every customer.']]
+      .map(function (x) { return '<article class="card"><div class="ic">' + x[0] + '</div><h3>' + x[1] + '</h3><p>' + x[2] + '</p></article>'; }).join('');
+    var journey = [['The beginning', 'A short note about how ' + brand + ' started and why.'], ['Growing step by step', 'Early milestones, new services and the people who helped.'], ['Today', 'What we do now and the standards we hold ourselves to.'], ['What is next', 'Where we are heading and how customers will benefit.']]
+      .map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('');
+    var posts = [['Getting started with ' + svName(0).toLowerCase(), 'A simple first-time guide to what to expect and how to prepare.'], ['5 questions to ask before you choose ' + svName(1).toLowerCase(), 'A short checklist that helps you compare your options.'], ['Behind the scenes at ' + brand, 'A look at how we work and the people involved.'], ['How to get the most from ' + svName(2).toLowerCase(), 'Practical tips from our team, in plain language.'], ['A simple guide for first-time visitors', 'Where to find us, what to bring and what happens next.'], ['What is new at ' + brand, 'Updates, new services and seasonal offers in one place.']]
+      .map(function (x, i) { return '<article class="card post"><div class="pimg" style="background:linear-gradient(135deg,' + hsl(h + (i % 4) * 10 - 12, 60, 55) + ',' + hsl(h + 40 + (i % 3) * 10, 55, 42) + ')">' + ind.icon + '</div><small>Sample post</small><h3>' + x[0] + '</h3><p>' + x[1] + '</p><a class="more" data-p="blog" href="#">Read more →</a></article>'; }).join('');
+    var plans = [['Starter', SV.slice(0, 2)], ['Standard', SV.slice(0, 4), 1], ['Premium', SV]]
+      .map(function (p) { return '<article class="card plan' + (p[2] ? ' pop' : '') + '">' + (p[2] ? '<em>Most popular</em>' : '') + '<h3>' + p[0] + '</h3><div class="pr">₹ ---<small> sample price</small></div><ul>' + p[1].map(function (x) { return '<li>' + esc(x[1]) + '</li>'; }).join('') + (p[0] === 'Premium' ? '<li>Priority support</li>' : '<li>Friendly support</li>') + '</ul><a class="btn' + (p[2] ? '' : ' o') + '" data-p="contact" href="#">Choose ' + p[0] + '</a></article>'; }).join('');
+    var infos = [['📍', 'Visit us', place + ' (sample address)'], ['📞', 'Call us', '+91 00000 00000 (sample)'], ['✉️', 'Email us', esc(email) + ' (sample)'], ['🕘', 'Opening hours', 'Mon to Sat, 10 am to 7 pm (sample)']]
+      .map(function (x) { return '<article class="card"><div class="ic">' + x[0] + '</div><h3>' + x[1] + '</h3><p>' + x[2] + '</p></article>'; }).join('');
+    var included = ['Friendly, professional service', 'Clear pricing and no surprises', 'Support before and after', 'Flexible options for your needs', 'Quality checked at every step', 'Easy ways to get in touch'].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    var foot = '<footer class="site"><div class="wrap fg"><div><a class="brand" data-p="home" href="#">' + logo + '<span>' + brand + '</span></a><p>' + brand + ' offers ' + what + where + '. This footer is sample text.</p></div>' +
+      '<div><h4>Pages</h4>' + [['about', 'About'], ['services', 'Services'], ['gallery', 'Gallery'], ['pricing', 'Pricing']].map(function (x) { return '<a data-p="' + x[0] + '" href="#">' + x[1] + '</a>'; }).join('') + '</div>' +
+      '<div><h4>Help</h4>' + [['blog', 'Blog'], ['faq', 'FAQ'], ['contact', 'Contact']].map(function (x) { return '<a data-p="' + x[0] + '" href="#">' + x[1] + '</a>'; }).join('') + '<a href="#">Privacy (sample)</a></div>' +
+      '<div><h4>Stay in touch</h4><p>📍 ' + place + '<br>📞 +91 00000 00000<br>✉️ ' + esc(email) + '</p><div class="nl"><input placeholder="Your email" aria-label="Email for updates"><button class="btn" type="button">Join</button></div></div></div><div class="wrap copy">© ' + brand + ' · Sample website for preview</div></footer>';
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + brand + ' (demo)</title><style>' + css + '</style></head><body>' +
       '<header><div class="bar"><a class="brand" data-p="home" href="#">' + logo + '<span>' + brand + '</span></a><nav>' + nav + '</nav></div></header>' +
-      '<div class="pg" id="p-home"><section class="hero"><div class="wrap"><div><h1>' + tag + '</h1><p>' + brand + ' offers ' + what + where + '. Replace this line with your own welcome message.</p><a class="btn" data-p="contact" href="#">' + cta + '</a><a class="btn o" data-p="services" href="#">Our services</a></div><div class="art" aria-hidden="true">' + ind.icon + '</div></div></section>' +
-      '<section class="blk"><div class="wrap"><h2>What we do</h2><div class="grid">' + cards3 + '</div></div></section>' +
-      '<section class="blk" style="padding-top:0"><div class="wrap"><ul class="pts">' + pts + '</ul></div></section>' +
-      '<div class="band"><h2>Ready to get started?</h2><a class="btn" data-p="contact" href="#">' + cta + '</a></div></div>' +
-      '<div class="pg" id="p-about"><section class="hero"><div class="wrap"><div><h1>About ' + brand + '</h1><p>The story behind the brand, told simply.</p></div><div class="art" aria-hidden="true">' + ind.icon + '</div></div></section><section class="blk"><div class="wrap"><h2>Who we are</h2><p style="max-width:62ch">' + brand + ' is a ' + esc(ind.label.split(' / ')[0].toLowerCase()) + ' business' + where + ', focused on ' + what + '. This is sample text: your final website will carry your real story, team and values, written with you.</p><h2 style="margin-top:1.4em">What we stand for</h2><ul class="pts">' + pts + '</ul></div></section></div>' +
-      '<div class="pg" id="p-services"><section class="hero"><div class="wrap"><div><h1>Our services</h1><p>Everything ' + brand + ' can do for you, in one place.</p></div><div class="art" aria-hidden="true">' + ind.icon + '</div></div></section><section class="blk"><div class="wrap"><div class="grid">' + cards + '</div></div></section><div class="band"><h2>Not sure what you need?</h2><a class="btn" data-p="contact" href="#">' + cta + '</a></div></div>' +
-      '<div class="pg" id="p-contact"><section class="hero"><div class="wrap"><div><h1>Contact ' + brand + '</h1><p>' + (city ? 'Find us in ' + city + ' or send a message.' : 'Send us a message and we will reply.') + '</p></div><div class="art" aria-hidden="true">✉️</div></div></section><section class="blk"><div class="wrap grid"><div><h2>Get in touch</h2><p>📍 ' + (city || 'Your city') + ' (sample address)<br>📞 +91 00000 00000 (sample)<br>✉️ ' + esc(email) + ' (sample)<br>🕘 Mon to Sat, 10 am to 7 pm (sample)</p></div><form><input placeholder="Your name" aria-label="Your name"><input placeholder="Your email" aria-label="Your email"><textarea rows="4" placeholder="How can we help?" aria-label="Message"></textarea><button class="btn" type="button">Send message</button></form></div></section></div>' +
-      '<footer>© ' + brand + ' · Sample website for preview</footer><div class="ribbon"><b>DEMO PREVIEW</b> by marketerr · sample content · not a final design</div><script>' + js + '</scr' + 'ipt></body></html>';
+      /* HOME */
+      '<div class="pg" id="p-home">' + hero(tag, brand + ' offers ' + what + where + '. Replace this line with your own welcome message.', ind.icon, '<a class="btn" data-p="contact" href="#">' + cta + '</a><a class="btn o" data-p="services" href="#">Our services</a>') +
+      '<div class="stats"><div class="wrap">' + stats + '</div></div>' +
+      sec('What we do', 'A quick look at how ' + brand + ' can help.', '<div class="grid">' + cards3 + '</div><p style="margin-top:18px"><a class="more" data-p="services" href="#">See all services →</a></p>') +
+      sec('Why choose ' + brand, 'Six reasons customers feel comfortable with us (sample text).', '<div class="grid">' + reasons + '</div>', 1) +
+      sec('How it works', 'Getting started is simple.', '<div class="steps">' + steps + '</div>') +
+      sec('From our gallery', 'A glimpse of our work and space (sample images).', '<div class="gal">' + tiles(6) + '</div><p style="margin-top:18px"><a class="more" data-p="gallery" href="#">View the full gallery →</a></p>', 1) +
+      sec('What customers say', 'Real reviews will be shown here.', '<div class="grid">' + reviews + '</div>') +
+      sec('Quick answers', null, '<div class="faq">' + faqList(4) + '</div><p style="margin-top:14px"><a class="more" data-p="faq" href="#">More questions →</a></p>', 1) +
+      sec('Latest from our blog', 'News, tips and updates.', '<div class="grid">' + posts.split('</article>').slice(0, 3).join('</article>') + '</article></div>') +
+      band('Ready to get started?', 'Talk to ' + brand + ' today. It only takes a minute.') + '</div>' +
+      /* ABOUT */
+      '<div class="pg" id="p-about">' + hero('About ' + brand, 'The story behind the brand, told simply.', ind.icon) +
+      sec('Who we are', null, '<p style="max-width:66ch">' + brand + ' is a ' + label + ' business' + where + ', focused on ' + what + '. This is sample text: your final website will carry your real story, team and values, written with you.</p><p style="max-width:66ch">Add a second paragraph here about your experience, your approach and what makes your customers come back.</p>') +
+      sec('Mission, vision and values', null, '<div class="grid">' + values + '</div>', 1) +
+      sec('Our journey', 'Key moments in our story (sample).', '<ol class="tl">' + journey + '</ol>') +
+      sec('What we stand for', null, '<ul class="pts">' + pts + '</ul>', 1) +
+      sec('Meet the team', 'The people behind ' + brand + ' (sample).', '<div class="grid">' + team + '</div>') +
+      band('Want to know more?', 'We would love to hear from you.') + '</div>' +
+      /* SERVICES */
+      '<div class="pg" id="p-services">' + hero('Our services', 'Everything ' + brand + ' can do for you, in one place.', ind.icon) +
+      sec('What we offer', null, '<div class="grid">' + cards + '</div>') +
+      sec('What is included', 'Every service comes with the basics done well.', '<ul class="pts">' + included + '</ul>', 1) +
+      sec('How we work', null, '<div class="steps">' + steps + '</div>') +
+      sec('Questions about our services', null, '<div class="faq">' + faqList(4) + '</div>', 1) +
+      band('Not sure what you need?', 'Tell us a little and we will point you in the right direction.') + '</div>' +
+      /* GALLERY */
+      '<div class="pg" id="p-gallery">' + hero('Gallery', 'A look at our work, our space and our people (sample images).', '🖼️') +
+      sec('Featured', 'Your real photos will replace these sample tiles.', '<div class="gal">' + tiles(12) + '</div>') +
+      sec('Share your own', 'Add as many photos, albums or videos as you like in the final website.', '<ul class="pts"><li>Photo albums by category</li><li>Before and after images</li><li>Video highlights</li></ul>', 1) +
+      band('Like what you see?', 'Get in touch and let us talk about your needs.') + '</div>' +
+      /* PRICING */
+      '<div class="pg" id="p-pricing">' + hero('Pricing', 'Simple plans that are easy to compare. Prices below are placeholders.', '💳') +
+      sec('Choose a plan', 'Sample plans for preview. Your real prices and packages go here.', '<div class="plans">' + plans + '</div>') +
+      sec('Every plan includes', null, '<ul class="pts">' + included + '</ul>', 1) +
+      sec('Pricing questions', null, '<div class="faq">' + faqList(8).split('</details>').slice(4, 8).join('</details>') + '</details></div>') +
+      band('Need something custom?', 'Ask for a tailored quote.') + '</div>' +
+      /* BLOG */
+      '<div class="pg" id="p-blog">' + hero('Blog and news', 'Tips, updates and stories from ' + brand + ' (sample posts).', '📰') +
+      sec('Latest posts', 'Fresh content helps visitors and search engines find you.', '<div class="grid">' + posts + '</div>') +
+      '<div class="band"><h2>Never miss an update</h2><p>Join our list for news and offers.</p><div class="nl c"><input placeholder="Your email" aria-label="Email for updates"><button class="btn" type="button">Subscribe</button></div></div></div>' +
+      /* FAQ */
+      '<div class="pg" id="p-faq">' + hero('Frequently asked questions', 'Quick answers about ' + brand + ' (sample text).', '❓') +
+      sec('Common questions', null, '<div class="faq">' + faqList(8) + '</div>') +
+      band('Still have a question?', 'Send us a message and we will reply.') + '</div>' +
+      /* CONTACT */
+      '<div class="pg" id="p-contact">' + hero('Contact ' + brand, city ? 'Find us in ' + city + ' or send a message.' : 'Send us a message and we will reply.', '✉️') +
+      sec('Reach us', null, '<div class="grid">' + infos + '</div>') +
+      sec('Send a message', 'Fill in the form and we will get back to you.', '<div class="cgrid"><form><input placeholder="Your name" aria-label="Your name"><input placeholder="Your email" aria-label="Your email"><input placeholder="Phone (optional)" aria-label="Phone"><textarea rows="5" placeholder="How can we help?" aria-label="Message"></textarea><button class="btn" type="button">Send message</button></form><div class="map" aria-hidden="true"><span>📍</span><b>' + place + '</b><small>Map placeholder</small></div></div>', 1) +
+      sec('Before you write', null, '<div class="faq">' + faqList(3) + '</div>') + '</div>' +
+      foot + '<div class="ribbon"><b>DEMO PREVIEW</b> by marketerr · sample content · not a final design</div><script>' + js + '</scr' + 'ipt></body></html>';
   }
 
   /* ---------- page wiring ---------- */

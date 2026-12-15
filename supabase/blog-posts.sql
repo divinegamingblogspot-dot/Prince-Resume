@@ -1,5 +1,5 @@
 -- marketerr: blog posts you write from /admin -> Blog.
--- Run ONCE in Supabase > SQL Editor (safe to run again). Uses the same public.is_admin() as the rest of the admin.
+-- (Already applied to the marketerr project on 2026-12-15.) Run ONCE in Supabase > SQL Editor (safe to run again). Uses the same public.is_admin() as the rest of the admin.
 
 create table if not exists public.posts (
   id           uuid primary key default gen_random_uuid(),
@@ -17,7 +17,7 @@ create table if not exists public.posts (
   published    boolean not null default false
 );
 
-create or replace function public.posts_touch() returns trigger language plpgsql as $$
+create or replace function public.posts_touch() returns trigger language plpgsql set search_path = '' as $$
 begin new.updated_at = now(); return new; end $$;
 drop trigger if exists posts_touch on public.posts;
 create trigger posts_touch before update on public.posts for each row execute function public.posts_touch();

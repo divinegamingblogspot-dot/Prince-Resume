@@ -1,5 +1,5 @@
 -- marketerr: client portal. A private status page per client, opened with a long secret link: /portal?t=<token>
--- NOT YET APPLIED. Run ONCE in Supabase > SQL Editor (safe to run again). Uses the same public.is_admin() as the rest of the admin.
+-- (Already applied to the marketerr project on 2026-12-15.) Run ONCE in Supabase > SQL Editor (safe to run again). Uses the same public.is_admin() as the rest of the admin.
 -- Visitors can never list or read the table: they only call portal_get(token) and portal_decide(...) below.
 
 create table if not exists public.portals (

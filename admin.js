@@ -124,9 +124,15 @@
   function go(tab) {
     state.tab = tab; const cr = document.getElementById('crumb'); if (cr) cr.textContent = (Object.fromEntries(TABS)[tab] || '');
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
-    const v = document.getElementById('view'); v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
-    return ({ dashboard, analytics: renderAnalytics, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
+    const v = document.getElementById('view'), hit = TAB_CACHE[tab] && Date.now() - TAB_CACHE[tab].t < 600000;
+    /* revisiting a tab shows the last view at once and refreshes it in the background */
+    if (hit) v.replaceChildren(...TAB_CACHE[tab].nodes); else v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
+    const done = () => { if (state.tab === tab && !NO_CACHE.has(tab) && v.firstElementChild && !v.querySelector(':scope > p.empty:only-child')) TAB_CACHE[tab] = { t: Date.now(), nodes: [...v.childNodes] }; };
+    const out = ({ dashboard, analytics: renderAnalytics, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
+    Promise.resolve(out).then(done, () => {});
+    return out;
   }
+  const TAB_CACHE = {}, NO_CACHE = new Set(['content', 'three', 'account', 'trash']);
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
 

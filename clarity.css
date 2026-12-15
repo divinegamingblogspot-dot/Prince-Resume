@@ -119,3 +119,6 @@ html{overflow-x:clip}
 @media(max-width:760px){
   nav.work-subnav{opacity:1!important;visibility:visible!important;pointer-events:auto!important;background:transparent!important;height:auto!important;position:static!important;transform:none!important;display:flex!important;flex-direction:row!important;align-items:flex-start!important;flex-wrap:wrap;justify-content:flex-start;gap:8px!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 0 10px!important;left:auto!important;right:auto!important;top:auto!important;grid-template-columns:none!important}
 }
+
+/* the page loader is only an intro on the home page; once marked short it must not keep animating */
+#loader.short-page-loader,#loader.short-page-loader *{display:none!important;animation:none!important}

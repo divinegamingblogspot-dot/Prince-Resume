@@ -20,6 +20,26 @@
     n.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
     document.addEventListener('click', function (e) { if (!h.contains(e.target)) set(false); });
   })();
+  /* instant navigation: fetch the pages a visitor is about to open, ahead of the click */
+  (function () {
+    try {
+      var c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+      if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        var sp = document.createElement('script'); sp.type = 'speculationrules';
+        sp.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/admin*', '/portal*', '/sw.js', '/*.pdf', '/*.xml', '/*.txt'] } }] }, eagerness: 'moderate' }] });
+        document.head.appendChild(sp); return;
+      }
+      var seen = {}, n = 0;
+      var pf = function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || a.origin !== location.origin || a.target === '_blank' || /^\/(admin|portal)/.test(a.pathname)) return;
+        if (/\.[a-z0-9]+$/i.test(a.pathname) && !/\.html$/i.test(a.pathname)) return;
+        var u = a.pathname + a.search; if (seen[u] || n >= 10 || u === location.pathname + location.search) return;
+        seen[u] = 1; n++; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l);
+      };
+      document.addEventListener('pointerover', pf, { passive: true }); document.addEventListener('touchstart', pf, { passive: true });
+    } catch (_) {}
+  })();
   add(); document.addEventListener('DOMContentLoaded', add); window.addEventListener('load', add);
   var n = 0, t = setInterval(function () { add(); if (++n > 8) clearInterval(t); }, 400);
   /* decorative hero animations only run while the hero is on screen */

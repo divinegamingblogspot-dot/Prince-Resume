@@ -4,9 +4,11 @@
   'use strict';
   var anchor = document.querySelector('.work-subnav') || document.querySelector('#projects'); if (!anchor) return;
   var stage = document.createElement('section'); stage.className = 'dna-stage'; stage.setAttribute('aria-label', 'Rotating 3D double helix model');
-  stage.innerHTML = '<div class="dna-cap"><small>DOUBLE HELIX · 3D</small><b>Structure behind every build.</b><span>Two strands, one system: operations and code, connected rung by rung.</span></div><canvas role="img" aria-label="A blue and red DNA double helix rotating in 3D"></canvas><div class="dna-hint">Drag to spin</div><div class="dna-key"><span><i class="b"></i>Strand A</span><span><i class="r"></i>Strand B</span></div>';
+  stage.innerHTML = '<div class="dna-cap"><small>DOUBLE HELIX · 3D</small><b>Structure behind every build.</b><span>Two strands, one system: operations and code, connected rung by rung.</span></div><div class="dna-hint">Drag to spin</div><div class="dna-key"><span><i class="b"></i>Strand A</span><span><i class="r"></i>Strand B</span></div>';
   anchor.parentNode.insertBefore(stage, anchor);
-  var cv = stage.querySelector('canvas'), cx = cv.getContext('2d');
+  function run2d() {
+  stage.classList.add('dna-2d');
+  var cv = document.createElement('canvas'); cv.setAttribute('role','img'); cv.setAttribute('aria-label','A blue and red DNA double helix rotating in 3D'); stage.insertBefore(cv, stage.firstChild); var cx = cv.getContext('2d');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var BLUE = [47, 123, 255], RED = [255, 59, 78];
   var W = 0, H = 0, DPR = 1, sprites = {};
@@ -94,4 +96,7 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }, { threshold: .05 }).observe(stage);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
   resize(); rot = 0.6; frame(); start();
+  }
+  var ok = false; try { var t = document.createElement('canvas'); ok = !!(window.WebGLRenderingContext && (t.getContext('webgl2') || t.getContext('webgl'))); } catch (e) {}
+  if (ok) import('./vendor/dna-three.js?v=4').then(function (m) { m.init(stage, run2d); }).catch(run2d); else run2d();
 })();

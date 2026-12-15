@@ -1,5 +1,5 @@
 /* marketerr: 3D double helix stage on the Work page */
-.dna-stage{position:relative;margin:clamp(18px,3vw,36px) 0;border-radius:28px;overflow:hidden;border:1px solid rgba(120,150,255,.22);background:radial-gradient(ellipse at 50% 50%,#101a3a 0%,#080d22 55%,#04060f 100%);height:clamp(520px,86vh,760px);box-shadow:0 30px 80px rgba(8,14,40,.35)}
+.dna-stage{position:relative;margin:clamp(18px,3vw,36px) 0;border-radius:28px;overflow:hidden;border:1px solid rgba(40,60,120,.14);background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#f3f5fa 55%,#e3e8f2 100%);height:clamp(520px,86vh,760px);box-shadow:0 30px 70px rgba(30,45,100,.16)}
 .dna-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
 .dna-stage canvas.drag{cursor:grabbing}
 .dna-cap{position:absolute;left:clamp(18px,3vw,36px);top:clamp(16px,3vw,32px);z-index:2;pointer-events:none;color:#e8eeff;max-width:min(300px,60%)}
@@ -11,3 +11,13 @@
 .dna-key .b{background:#2f7bff;box-shadow:0 0 10px #2f7bff}.dna-key .r{background:#ff3b4e;box-shadow:0 0 10px #ff3b4e}
 .dna-hint{position:absolute;left:clamp(18px,3vw,36px);bottom:clamp(14px,2.4vw,26px);z-index:2;font:500 12px Inter,sans-serif;color:#8d9bd0;pointer-events:none}
 @media(max-width:600px){.dna-stage{height:min(78vh,620px);border-radius:20px}.dna-cap span{display:none}}
+
+/* light studio look (WebGL render); soft floor shadow like the reference */
+.dna-stage:after{content:"";position:absolute;left:50%;bottom:6%;width:min(46%,340px);height:7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(25,35,80,.32),transparent 70%);filter:blur(6px);pointer-events:none;z-index:1}
+.dna-cap{color:#10172e}.dna-cap small{color:#2f52d6}.dna-cap span{color:#4d5878}
+.dna-key{color:#333d5c}.dna-hint{color:#66708f}
+.dna-key .b{background:#0a1670;box-shadow:none}.dna-key .r{background:#b30c18;box-shadow:none}
+.dna-stage.dna-2d{background:radial-gradient(ellipse at 50% 50%,#101a3a 0%,#080d22 55%,#04060f 100%)}
+.dna-stage.dna-2d:after{display:none}
+.dna-stage.dna-2d .dna-cap{color:#e8eeff}.dna-stage.dna-2d .dna-cap small{color:#8fb0ff}.dna-stage.dna-2d .dna-cap span,.dna-stage.dna-2d .dna-key{color:#aab8e6}.dna-stage.dna-2d .dna-hint{color:#8d9bd0}
+@media(max-width:600px){.dna-cap{display:none}}

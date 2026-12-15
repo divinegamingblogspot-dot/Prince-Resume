@@ -133,6 +133,15 @@ function intent(q){
   portfolio:asks(['portfolio','website','resume system','github portfolio','this website','this site']),
   blog:asks(['blog','article','articles','field notes','knowledge article','read blog','blog post','latest article','this article','these articles']),
   systems:asks(['what does marketerr build','what has marketerr built','what marketerr builds','focused on','currently building','what does marketerr do','projects','systems','what did he build','what has he built','builds','what has prince made','automation','what did prince create','what does he build']),
+  howwork:asks(['how do you work','how does marketerr work','your process','work process','how i work','how does it work with a client','what happens after i enquire','what happens after i send','steps to work']),
+  estimator:asks(['estimator','estimate','cost calculator','how much will','how much does','quote','pricing','price','kitna lagega']),
+  audit:asks(['free audit','website audit','seo audit','audit my']),
+  demo:asks(['demo builder','free demo','website demo','concept website']),
+  booking:asks(['book a call','book a meeting','schedule a call','free call','book call']),
+  feedback:asks(['leave feedback','give feedback','share feedback','testimonial','leave a review']),
+  portal:asks(['client portal','track my project','project status','approve a design']),
+  three:asks(['3d element','3d elements','3d page','3d model','3d models']),
+  privacy:asks(['privacy','data collected','what data','cookies','analytics']),
   recruiter:asks(['recruiter','hiring','hire','candidate','job application']),resume:asks(['resume','cv','ats']),
   context:asks(['what section','where am i','current page','which page']),
   more:asks(['tell me more','more about that','go deeper','elaborate','explain more','aur batao','aur btao','iske bare','uske bare','thoda aur','detail me','details','and then','what else']),
@@ -156,12 +165,26 @@ function princeAnswer(i,l){
  if(i.prince)return l==='hi'?'marketerr Delhi-based professional hain jinka focus E-commerce Operations × Digital × Automation hai. Unka work real business operations ko spreadsheets, Apps Script, web technologies, SEO, digital work aur practical AI/software systems ke saath connect karta hai.':'marketerr is a Delhi-based professional focused on E-commerce Operations × Digital × Automation. marketerr’s work connects real business operations with spreadsheets, Apps Script, web technologies, SEO, digital work and practical AI/software systems.';
  return null;
 }
+function siteAnswer(i,l){
+ const hi=l==='hi';
+ if(i.howwork)return hi?'Kaam 6 steps me hota hai: Say hello, Understand, Scope and written quote, Build in stages, Verify and hand over, After launch. Poora process /how-i-work par hai. Brief /start-a-project se bhej sakte ho.':'Projects follow six steps: Say hello, Understand, Scope and written quote, Build in stages, Verify and hand over, and After launch. The full step-by-step process is at /how-i-work, and you can start with a brief at /start-a-project.';
+ if(i.estimator)return hi?'/quote-estimator par service, size aur options choose karke ek indicative price range aur timing mil jaati hai. Aap uska PDF ya share-card image bana sakte ho (ye aapke browser me banta hai, naam/email nahi jaata). Final quote brief ke baad milta hai.':'The cost estimator at /quote-estimator gives an indicative price range and timing from the service, size and options you pick. You can save it as a PDF or a share-card image, which is built in your browser and carries no name or email. A final quote comes after a brief.';
+ if(i.audit)return hi?'/free-audit par apni website ka free website aur SEO audit maang sakte ho.':'You can request a free website and SEO audit at /free-audit.';
+ if(i.demo)return hi?'/demo-builder par apne brand ka free demo website dekh sakte ho.':'The free demo builder at /demo-builder lets you see a concept of your brand online before committing.';
+ if(i.booking)return hi?'Free call /book par book karo.':'You can book a free call at /book.';
+ if(i.feedback)return hi?'Pichhle clients apna feedback ek private link se bhejte hain. Feedback tabhi publish hota hai jab client permission tick kare.':'Past clients share feedback through a private link, and words are only published when the client ticks permission. If you worked together, ask for the link by email.';
+ if(i.portal)return hi?'Har client ko ek private portal page milta hai jisme progress, milestones, files, invoices aur approve karne wali cheezein hoti hain. Link sirf us client ke saath share hota hai.':'Each client can get a private portal page showing progress, milestones, files, invoices and items to approve. The secret link is shared only with that client.';
+ if(i.three)return hi?'/3d-elements page par CSS se bane detailed 3D models dikhte hain.':'The /3d-elements page shows detailed interactive 3D models drawn with plain CSS, with no 3D engine.';
+ if(i.privacy)return hi?'Enquiry ke details sirf reply dene ke liye store hote hain. Analytics sirf aapki consent ke baad chalta hai. Poori jaankari /privacy par hai.':'Enquiry details are stored only to reply to you, and analytics runs only if you accept the cookie banner. Full details are at /privacy.';
+ return null;
+}
 function systemAnswer(i,l){
  if(i.blog){const list=KNOW.blog.map((x,n)=>(n+1)+'. '+x.name+' — '+x.summary).join(' ');return l==='hi'?'Blog me 15 practical articles hain: '+list:'The Blog contains 15 practical articles: '+list;}
  if(i.multybyte)return l==='hi'?KNOW.systems[0].detail+' Isme SKU/product workflows, purchasing, vendor coordination, inventory aur warehouse-side execution bhi connected hain.':' '+KNOW.systems[0].detail+' It connects SKU/product workflows, purchasing, vendor coordination, inventory and warehouse-side execution.';
  if(i.insights)return l==='hi'?'Insights me automation reliability, e-commerce systems, search visibility aur AI portfolio UX jaise topics cover hote hain.': 'The Insights section covers automation reliability, e-commerce systems, search visibility and AI portfolio UX.';
  if(i.projects)return l==='hi'?'marketerr ke main portfolio builds hain: '+KNOW.projects.map(x=>x.name+' — '+x.detail).join(' '):'marketerr’s main portfolio builds are: '+KNOW.projects.map(x=>x.name+' — '+x.detail).join(' ');
  if(i.systems&&/what (does|has) prince (build|built|do)|what prince builds/.test(i.question)){const intro=l==='hi'?'marketerr ke builds ko ek hi theme connect karti hai: real work ko structured aur repeatable banana.':'A common thread connects marketerr’s builds: turning real work into structured, repeatable systems.';return intro+' '+KNOW.systems.map(x=>x.name+' — '+x.detail).join(' ')}
+
  if(i.doc)return KNOW.systems[4].detail;
  if(i.menu&&!/what (does|has|is) prince|focused on|currently building/.test(i.question))return KNOW.systems[3].detail;
  if(i.portfolio)return l==='hi'?'Ye website ek multi-page portfolio/resume system hai: Home, About, Experience, Systems, Skills, Recruiter, Resume, Nova aur Contact pages ke saath. Nova conversational layer hai aur detailed information dedicated pages par rakhi gayi hai.':'This website is a multi-page portfolio/resume system: Home, About, Experience, Systems, Skills, Recruiter, Resume, Nova and Contact pages. Nova is the conversational layer, while detailed information lives on dedicated pages.';
@@ -195,7 +218,7 @@ function safeUnknown(i,l){
 }
 function answer(q){
  const i=intent(q),l=language(q);const c=calc(q);if(c)return c;
- let a=selfAnswer(i,l)||elaborated(i,l)||comparative(i,l)||princeAnswer(i,l)||systemAnswer(i,l);
+ let a=selfAnswer(i,l)||elaborated(i,l)||comparative(i,l)||siteAnswer(i,l)||princeAnswer(i,l)||systemAnswer(i,l);
  if(!a&&i.context)a=contextAnswer(i,l);
  if(!a&&i.recruiter)a=l==='hi'?'Recruiter view experience, core skills, selected systems, education aur direct contact ko quickly scan karne ke liye focused hai.':'Recruiter view is focused on quickly scanning experience, core skills, selected systems, education and direct contact.';
  if(!a&&i.resume)a=l==='hi'?'Resume page ATS-friendly information, recruiter view aur detailed resume presentation ko separate karta hai.':'The resume page separates ATS-friendly information, recruiter presentation and the detailed resume view.';

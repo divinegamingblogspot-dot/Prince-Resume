@@ -167,7 +167,7 @@
   }
   /* ?k3=id:placement:size,... shows a chosen set on this page for a preview from admin (nothing is saved) */
   var k3p = null;
-  try { var k3q = new URLSearchParams(location.search).get('k3'); if (k3q) k3p = k3q.split(',').slice(0, 6).map(function (t) { var a = t.split(':'); return { id: String(a[0]).replace(/[^a-z0-9-]/g, ''), p: ['banner', 'left', 'right'].indexOf(a[1]) > -1 ? a[1] : 'banner', s: Math.min(3, Math.max(1, +a[2] || 2)) }; }).filter(function (x) { return x.id; }); } catch (_) {}
+  try { var k3q = new URLSearchParams(location.search).get('k3'); if (k3q) k3p = k3q.split(',').slice(0, 6).map(function (t) { var a = t.split(':'); return { id: String(a[0]).replace(/[^a-z0-9-]/g, ''), p: ['banner', 'left', 'right'].indexOf(a[1]) > -1 ? a[1] : 'banner', s: Math.min(4, Math.max(1, +a[2] || 3)) }; }).filter(function (x) { return x.id; }); } catch (_) {}
   function three(cfg) {
     if (k3p) cfg = { v: 1, off: [], pages: { '*': k3p } };
     if (!cfg || typeof cfg !== 'object') return;
@@ -178,8 +178,8 @@
     if (window.MK3D) { window.MK3D.mount(list); return; }
     if (threeLoading) return; threeLoading = true;
     var go = function () {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + '3d-lib.css?v=7'; document.head.append(l);
-      var sc = document.createElement('script'); sc.src = root + '3d-lib.js?v=7'; sc.async = true;
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + '3d-lib.css?v=8'; document.head.append(l);
+      var sc = document.createElement('script'); sc.src = root + '3d-lib.js?v=8'; sc.async = true;
       sc.onload = function () { if (window.MK3D) window.MK3D.mount(threeFor(k3p ? cfg : (JSON.parse(localStorage.getItem('mk:3d') || 'null') || cfg))); };
       document.head.append(sc);
     };
@@ -190,9 +190,10 @@
 
   function run() {
     track(); threeCached(); if (k3p) { three({}); var pv = el('p', 'mk-prev', 'Preview only: nothing here is saved'); pv.style.cssText = 'position:fixed;left:12px;top:12px;z-index:99999;margin:0;padding:7px 14px;border-radius:999px;background:#111;color:#fff;font:600 13px system-ui,sans-serif'; document.body.append(pv); }
+    get('site_settings?select=value&key=eq.three_d').then(function (r) { threeFresh(r && r[0] && r[0].value ? r[0].value : { v: 1, off: [], pages: {} }); }).catch(function () {});
     cached('settings', 'site_settings?select=key,value').then(function (rows) {
       var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
-      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); threeFresh(s.three_d); try { if (s.analytics && typeof s.analytics === 'object') localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(s.analytics.ga_id || ''), enabled: s.analytics.enabled !== false })); } catch (_) {}
+      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); try { if (s.analytics && typeof s.analytics === 'object') localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(s.analytics.ga_id || ''), enabled: s.analytics.enabled !== false })); } catch (_) {}
     }).catch(function () {});
     if (document.querySelector('[data-mk-slot="testimonials"]')) cached('testimonials', 'testimonials?select=name,role,company,quote,image_url&published=eq.true&order=sort.asc,created_at.desc&limit=6').then(testimonials).catch(function () {});
     if (document.querySelector('[data-mk-slot="updates"]')) cached('updates', 'updates?select=title,body,link,happened_on&published=eq.true&order=pinned.desc,happened_on.desc&limit=5').then(updates).catch(function () {});

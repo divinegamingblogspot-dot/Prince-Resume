@@ -1,6 +1,6 @@
 /* marketerr: 3D element library (CSS-only 3D, no WebGL). Loaded only on pages where an element is switched on in /admin > 3D elements.
    Everything animates with transform/opacity only, pauses off-screen, and is static under prefers-reduced-motion. */
-.k3-box{--s:1;position:relative;flex:none;width:calc(200px*var(--s));height:calc(200px*var(--s));pointer-events:none;contain:layout paint style;user-select:none}
+.k3-box{--s:1;position:relative;flex:none;width:calc(200px*var(--s));height:calc(200px*var(--s));pointer-events:none;contain:layout style;user-select:none}
 .k3-box .k3{position:absolute;left:0;top:0;width:200px;height:200px;perspective:760px;transform-origin:0 0;transform:scale(var(--s))}
 .k3-box.k3-off .k3{display:none}
 .k3-box.k3-pause .k3 *{animation-play-state:paused!important}
@@ -88,12 +88,12 @@
 .k3-gz.rv{animation:k3zr calc(var(--sp,12s) * .8333) linear infinite}
 @keyframes k3zr{to{transform:rotateZ(-360deg)}}
 /* placements */
-.k3-banner{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,40px);flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:18px 24px;pointer-events:none}
+.k3-banner{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,40px);flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:36px 24px;pointer-events:none}
 .k3-corner{position:fixed;bottom:96px;z-index:40;display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
 .k3-corner.l{left:8px}.k3-corner.r{right:8px;bottom:176px}
-.k3-box.s1{--s:.55}.k3-box.s2{--s:.85}.k3-box.s3{--s:1.25}
-.k3-corner .k3-box.s3{--s:1}
-@media(max-width:700px){.k3-corner .k3-box.s1{--s:.42}.k3-corner .k3-box.s2{--s:.6}.k3-corner .k3-box.s3{--s:.8}.k3-banner .k3-box.s3{--s:1}.k3-corner.l{bottom:78px}.k3-corner.r{bottom:150px}}
+.k3-box.s1{--s:.9}.k3-box.s2{--s:1.5}.k3-box.s3{--s:2.1}.k3-box.s4{--s:2.8}
+.k3-corner .k3-box.s1{--s:.6}.k3-corner .k3-box.s2{--s:.9}.k3-corner .k3-box.s3{--s:1.2}.k3-corner .k3-box.s4{--s:1.5}
+@media(max-width:700px){.k3-box.s1{--s:.7}.k3-box.s2{--s:1.05}.k3-box.s3{--s:1.4}.k3-box.s4{--s:1.6}.k3-corner .k3-box.s1{--s:.4}.k3-corner .k3-box.s2{--s:.55}.k3-corner .k3-box.s3{--s:.7}.k3-corner .k3-box.s4{--s:.85}.k3-corner.l{bottom:78px}.k3-corner.r{bottom:150px}}
 @media(prefers-reduced-motion:reduce){.k3 *{animation:none!important}}
 @media print{.k3-banner,.k3-corner{display:none!important}}
 /* advanced pieces */

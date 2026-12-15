@@ -605,8 +605,8 @@
   function loadThreeLib() {
     if (window.MK3D) return Promise.resolve();
     if (!threeLibP) threeLibP = new Promise((ok, no) => {
-      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=7' }); document.head.append(l);
-      const s = el('script', { src: '3d-lib.js?v=7' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
+      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=8' }); document.head.append(l);
+      const s = el('script', { src: '3d-lib.js?v=8' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
     });
     return threeLibP;
   }
@@ -618,10 +618,10 @@
     cfg.v = 1; cfg.pages = cfg.pages || {}; cfg.off = Array.isArray(cfg.off) ? cfg.off : [];
     const MAX = window.MK3D.max, byId = Object.fromEntries(window.MK3D.list.map((e) => [e.id, e]));
     Object.keys(cfg.pages).forEach((k) => { cfg.pages[k] = (cfg.pages[k] || []).filter((x) => byId[x.id]); });
-    let page = '*', cat = 'All', q = '', dirty = false;
+    let page = 'index', cat = 'All', q = '', dirty = false, saveT = null;
     const dot = el('span', { class: 'th-dirty', hidden: true }, 'Unsaved changes');
     const saveBtn = el('button', { class: 'btn', type: 'button', disabled: true }, 'Save changes'); const m = msgBox();
-    const touch = () => { dirty = true; dot.hidden = false; saveBtn.disabled = false; m.set(''); };
+    const touch = () => { dirty = true; dot.hidden = false; dot.textContent = 'Saving...'; saveBtn.disabled = false; m.set(''); clearTimeout(saveT); saveT = setTimeout(() => saveBtn.onclick(), 700); };
     const list = () => (cfg.pages[page] = cfg.pages[page] || []);
         const previewBtn = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => {
       if (/\/\*$/.test(page) && page !== '*') return toast('Pick one specific page to preview. Group pages cannot be opened as a single page.');
@@ -630,8 +630,14 @@
       window.open((page === '*' ? 'index' : page) + '.html?k3=' + encodeURIComponent(all.map((x) => x.id + ':' + x.p + ':' + x.s).join(',')), '_blank', 'noopener');
     } }, 'Preview on the real page ↗');
 
-    const pageSel = el('select', { 'aria-label': 'Choose a page', onchange: (e) => { page = e.target.value; paint(); } },
-      THREE_PAGES.map(([k, l]) => el('option', { value: k }, l + (k === '*' ? '' : k.endsWith('*') ? '' : ''))));
+    const pageOpts = () => {
+      const lab = ([k, l]) => { const n = (cfg.pages[k] || []).length; return el('option', { value: k, selected: k === page }, l + (n ? '  (' + n + ' added)' : '')); };
+      const one = THREE_PAGES.filter(([k]) => k !== '*' && !k.endsWith('*')), grp = THREE_PAGES.filter(([k]) => k === '*' || k.endsWith('*'));
+      return [el('optgroup', { label: 'One page only' }, one.map(lab)), el('optgroup', { label: 'Many pages at once (advanced)' }, grp.map(lab))];
+    };
+    const pageSel = el('select', { 'aria-label': 'Choose a page', onchange: (e) => { page = e.target.value; paint(); } });
+    const fillPages = () => pageSel.replaceChildren(...pageOpts());
+    fillPages();
     const mine = el('div', { class: 'th-mine' }), lib = el('div', { class: 'th-grid' }), warn = el('p', { class: 'th-warn', hidden: true });
     const builtin = el('div', { class: 'th-built' }, THREE_BUILTIN.map(([id, name, where]) => {
       const cb = el('input', { type: 'checkbox', checked: !cfg.off.includes(id), onchange: (e) => { cfg.off = cfg.off.filter((x) => x !== id); if (!e.target.checked) cfg.off.push(id); touch(); } });
@@ -641,13 +647,16 @@
     const chips = el('div', { class: 'chips' }, ['All'].concat(window.MK3D.cats).map((c) => el('button', { type: 'button', class: 'chip', 'aria-pressed': c === cat, onclick: (e) => { cat = c; chips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); paintLib(); } }, c)));
     const sel = (opts, val, on, label) => el('select', { 'aria-label': label, onchange: (e) => on(e.target.value) }, opts.map(([v, l]) => el('option', { value: v, selected: String(v) === String(val) }, l)));
     function paintMine() {
-      const a = list(); warn.hidden = a.length < 4; warn.textContent = a.length >= MAX ? 'This page has the maximum of ' + MAX + ' elements. Remove one to add another.' : 'More than 3 elements can slow older phones. Phones only show the first 3.';
+      const a = list(); const ev = page !== '*' && (cfg.pages['*'] || []).length; warn.hidden = a.length < 4 && !ev; warn.textContent = (ev && a.length < 4) ? 'Note: ' + ev + ' piece(s) set to "Every page" also show here. Switch the page list to "Every page" to remove them.' : a.length >= MAX ? 'This page has the maximum of ' + MAX + ' elements. Remove one to add another.' : 'More than 3 elements can slow older phones. Phones only show the first 3.';
       mine.replaceChildren(...(a.length ? a.map((x, i) => {
         const prev = el('div', { class: 'th-prev sm' }, thumb(x.id));
         return el('div', { class: 'th-row' }, prev, el('div', { class: 'th-name' }, el('b', {}, byId[x.id].name), el('small', {}, byId[x.id].cat)),
           sel([['banner', 'Banner on page'], ['left', 'Bottom-left corner'], ['right', 'Bottom-right corner']], x.p, (v) => { x.p = v; touch(); }, 'Placement'),
-          sel([[1, 'Small'], [2, 'Medium'], [3, 'Large']], x.s, (v) => { x.s = +v; touch(); }, 'Size'),
-          el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { a.splice(i, 1); touch(); paint(); } }, 'Remove'));
+          sel([[1, 'Small'], [2, 'Medium'], [3, 'Large'], [4, 'Huge']], x.s, (v) => { x.s = +v; touch(); }, 'Size'),
+          el('div', { class: 'th-acts' },
+            el('button', { class: 'btn ghost sm', type: 'button', disabled: i === 0, 'aria-label': 'Move up', onclick: () => { a.splice(i - 1, 0, a.splice(i, 1)[0]); touch(); paint(); } }, '↑'),
+            el('button', { class: 'btn ghost sm', type: 'button', disabled: i === a.length - 1, 'aria-label': 'Move down', onclick: () => { a.splice(i + 1, 0, a.splice(i, 1)[0]); touch(); paint(); } }, '↓'),
+            el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { a.splice(i, 1); touch(); paint(); } }, 'Remove')));
       }) : [el('p', { class: 'empty' }, 'Nothing added to this page yet. Pick elements from the library below.')]));
     }
     const thumb = (id) => el('img', { src: 'images/3d/' + id + '.png', alt: '', width: 120, height: 120, loading: 'lazy', decoding: 'async' });
@@ -661,23 +670,23 @@
         const prev = el('div', { class: 'th-prev', 'data-id': e.id }, thumb(e.id));
         const on = have.has(e.id), btn = el('button', { class: 'btn sm' + (on ? ' ghost' : ''), type: 'button', onclick: () => {
           const arr = list(); const ix = arr.findIndex((x) => x.id === e.id);
-          if (ix > -1) arr.splice(ix, 1); else { if (arr.length >= MAX) { toast('Maximum ' + MAX + ' elements per page. Remove one first.'); return; } arr.push({ id: e.id, p: 'banner', s: 2 }); }
+          if (ix > -1) arr.splice(ix, 1); else { if (arr.length >= MAX) { toast('Maximum ' + MAX + ' elements per page. Remove one first.'); return; } arr.push({ id: e.id, p: 'banner', s: 3 }); }
           touch(); paint();
         } }, on ? 'Remove' : 'Add');
         return el('div', { class: 'th-card' + (on ? ' on' : ''), tabindex: -1, onmouseenter: (ev) => live(ev.currentTarget, e.id), onmouseleave: (ev) => still(ev.currentTarget), onfocusin: (ev) => live(ev.currentTarget, e.id), onfocusout: (ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) still(ev.currentTarget); }}, prev, el('b', {}, e.name), el('small', {}, e.cat), btn);
       }) : [el('p', { class: 'empty' }, 'No elements match.')]));
     }
-    function paint() { paintMine(); paintLib(); }
+    function paint() { fillPages(); paintMine(); paintLib(); }
     saveBtn.onclick = async () => {
       saveBtn.disabled = true; const value = { v: 1, off: cfg.off, pages: {} };
       Object.keys(cfg.pages).forEach((k) => { if (cfg.pages[k].length) value.pages[k] = cfg.pages[k].slice(0, MAX).map((x) => ({ id: x.id, p: x.p, s: x.s })); });
       const { error: er } = await sb.from('site_settings').upsert({ key: 'three_d', value }, { onConflict: 'key' });
-      if (er) { m.set(er.message, 'err'); saveBtn.disabled = false; return; }
-      dirty = false; dot.hidden = true; m.set('Saved. Live pages pick it up within a few minutes (a refresh is enough on your own browser).', 'ok');
+      if (er) { m.set(er.message, 'err'); dot.textContent = 'Not saved'; dot.hidden = false; saveBtn.disabled = false; return; }
+      dirty = false; dot.hidden = true; dot.textContent = 'Unsaved changes'; try { localStorage.setItem('mk:3d', JSON.stringify(value)); sessionStorage.removeItem('mk:c:settings'); } catch (_) {} m.set('Saved automatically. Refresh the page to see it.', 'ok');
     };
     view().replaceChildren(
-      header('3D elements', 'Choose which 3D pieces appear on which page. Add or remove any time. Pages with none load none of the 3D code, so speed is unchanged.', el('div', { class: 'row' }, dot, saveBtn)), m,
-      el('div', { class: 'card' }, el('h2', {}, '1. Pick a page'), el('p', { class: 'sub' }, '"Every page" and the "All ..." groups apply to many pages at once.'), el('div', { class: 'row', style: 'flex-wrap:wrap;gap:10px' }, pageSel, previewBtn), el('p', { class: 'sub', style: 'margin-top:8px' }, 'The preview opens the live page with your current choices, including ones you have not saved yet. Only your own browser tab shows it.'), warn, el('h2', { style: 'margin-top:18px' }, 'On this page now'), mine),
+      header('3D elements', 'Pick one page, then add, remove, resize or reorder its 3D pieces. Every change saves automatically. Pages with none load none of the 3D code, so speed is unchanged.', el('div', { class: 'row' }, dot, saveBtn)), m,
+      el('div', { class: 'card' }, el('h2', {}, '1. Pick a page'), el('p', { class: 'sub' }, 'Start with one page. Only use the "Many pages at once" group if you really want the same piece on lots of pages.'), el('div', { class: 'row', style: 'flex-wrap:wrap;gap:10px' }, pageSel, previewBtn), el('p', { class: 'sub', style: 'margin-top:8px' }, 'The preview opens the live page with your current choices, including ones you have not saved yet. Only your own browser tab shows it.'), warn, el('h2', { style: 'margin-top:18px' }, 'On this page now'), mine),
       el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Built-in 3D already on the site'), el('p', { class: 'sub' }, 'Untick to hide one everywhere. Tick again to bring it back. The home page 3D cube is the site menu, so it always stays.'), builtin),
       el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, '2. Library (' + window.MK3D.list.length + ' advanced elements)'), el('p', { class: 'sub' }, 'Each piece is a detailed multi-part 3D model. Hover a card to see it move. Add puts it on the page chosen above; Remove takes it off again. Detailed pieces are heavier than simple shapes, so two or three per page is the sweet spot.'), search, chips, lib));
     paint();

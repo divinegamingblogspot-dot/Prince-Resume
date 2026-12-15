@@ -62,3 +62,9 @@ Speed: pages with no element added download none of the 3D code. Elements use on
 - **Testimonials**: "Ask a real client for feedback" gives a link and a ready message. Their answer arrives in Leads as "Testimonial submission". Open it and press "Save as testimonial draft". It stays unpublished until you publish it.
 - **Case studies, before/after slider**: on its own line in the case study text write `[before-after] https://before-image | https://after-image | optional caption`. Images must be https links (upload them in Media first).
 - **Blog**: long articles get a reading-progress bar, an "In this article" list (3 or more `##` headings) and related articles picked by category and tags.
+
+## 3D elements: one page at a time (updated)
+- The 3D tab now opens on one page (Home). Pick a page, then add, remove, resize (Small / Medium / Large / Huge) and reorder (↑ ↓) its pieces.
+- Every change saves automatically; you do not need to press Save. The page list shows how many pieces each page has.
+- "Many pages at once" (Every page, all blog articles, and so on) is under an Advanced group so you do not add to all pages by accident.
+- Sizes are about 1.8x bigger than before; new pieces start at Large.

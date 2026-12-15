@@ -98,3 +98,19 @@ body .blog-filter span,body .blog-card span{color:var(--theme-muted,#4b5563)!imp
 #mkConsent button:focus-visible,.mk-consent-link:focus-visible{outline:3px solid var(--theme-accent,#2563eb);outline-offset:2px}
 .mk-consent-link{display:block;margin:10px auto 0;background:none;border:0;color:var(--theme-muted,#4b5563);font:600 12px system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 @media(max-width:700px){#mkConsent{bottom:96px}}
+
+/* review fixes: no sideways scroll from the intro loader; comfortable tap targets in the footer on phones */
+html{overflow-x:clip}
+#loader{overflow:hidden!important;max-width:100vw;contain:paint}
+@media(max-width:760px){
+  .site-footer nav a{display:block;padding:11px 0;line-height:1.3}
+  .site-footer .sf-bottom{gap:6px}.site-footer .sf-bottom a,.site-footer .sf-bottom button{display:inline-block;padding:11px 4px}
+  .site-footer .sf-brand .sf-logo{display:inline-block;padding:6px 0}
+}
+
+/* review fix: on phones the fixed header (68px) was covering the first line of many pages */
+@media(max-width:760px){
+  html body main{padding-top:88px!important}
+  html body[data-prince-theme][data-prince-mode] main.inner-page,html body[data-page] main.inner-page{padding-top:88px!important}
+  html body main:not([class]){padding-top:30px!important}
+}

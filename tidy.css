@@ -1,0 +1,44 @@
+/* marketerr: tidy layer (loaded last). Header CTA, call-to-action band, 5-column footer, home "services and tools" section,
+   consistent focus and spacing. Uses the existing theme variables so every theme keeps working. */
+html{scroll-padding-top:88px}
+:focus-visible{outline:2px solid var(--theme-accent,#9A4B24);outline-offset:3px;border-radius:6px}
+
+/* header call-to-action */
+html body .inner-top .inner-nav a.nav-cta{background:var(--theme-accent)!important;color:var(--theme-button-text,#fff)!important;padding:11px 18px!important;border-radius:999px!important;font-weight:700!important;line-height:1;white-space:nowrap;box-shadow:none!important;border:0!important;transition:filter .2s,transform .2s}
+html body .inner-top .inner-nav a.nav-cta:after{display:none!important}
+.inner-nav a.nav-cta:hover{filter:brightness(1.07);transform:translateY(-1px)}
+html body[data-prince-theme="cream"] .inner-top .inner-nav a.nav-cta,html body[data-prince-theme="pearl"] .inner-top .inner-nav a.nav-cta,html body[data-prince-mode="day"] .inner-top .inner-nav a.nav-cta{color:#fff!important}
+@media(max-width:900px){.inner-nav a.nav-cta{display:inline-block;margin-top:6px;text-align:center}}
+
+/* pre-footer call-to-action band */
+.cta-band{margin-top:clamp(48px,7vw,96px);padding:0 var(--gutter,5vw)}
+.cta-inner{max-width:var(--wrap,1180px);margin:0 auto;padding:clamp(26px,4vw,44px);border:1px solid var(--theme-line);border-radius:22px;background:var(--theme-surface);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta-inner h2{margin:0 0 6px;font-size:clamp(24px,3.4vw,36px);line-height:1.1}
+.cta-inner p{margin:0;color:var(--theme-muted);max-width:52ch;line-height:1.65}
+.cta-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cta-band+.site-footer{margin-top:clamp(32px,5vw,56px)}
+
+/* footer: five balanced columns */
+html body[data-prince-theme][data-prince-mode] .site-footer .sf-grid{grid-template-columns:1.5fr repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,44px)}
+.site-footer .sf-brand p{max-width:34ch}
+@media(max-width:980px){html body[data-prince-theme][data-prince-mode] .site-footer .sf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.site-footer .sf-brand{grid-column:1/-1}}
+@media(max-width:520px){html body[data-prince-theme][data-prince-mode] .site-footer .sf-grid{grid-template-columns:1fr 1fr;gap:26px 18px}}
+.site-footer nav a{display:block;padding:4px 0}
+
+/* home: services and free tools */
+.tidy-section{padding:clamp(48px,7vw,96px) var(--gutter,5vw)}
+.tidy-wrap{max-width:var(--wrap,1180px);margin:0 auto}
+.tidy-head{max-width:640px;margin-bottom:28px}
+.tidy-kicker{font:600 11.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--theme-accent)}
+.tidy-head h2{margin:8px 0 10px;font-size:clamp(28px,4vw,44px);line-height:1.08}
+.tidy-head p{margin:0;color:var(--theme-muted);line-height:1.7}
+.tidy-sub{margin:34px 0 14px;font:600 13px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--theme-muted)}
+.tidy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.tidy-card{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid var(--theme-line);border-radius:18px;background:var(--theme-surface);text-decoration:none;color:var(--theme-text);transition:transform .2s,border-color .2s,box-shadow .2s}
+.tidy-card:hover{transform:translateY(-3px);border-color:var(--theme-accent);box-shadow:0 14px 34px rgba(0,0,0,.08)}
+.tidy-card b{font:600 18px "Space Grotesk",Inter,sans-serif}
+.tidy-card span{color:var(--theme-muted);line-height:1.6;font-size:15px;flex:1}
+.tidy-card i{font-style:normal;font-weight:700;color:var(--theme-accent);font-size:14px}
+.tidy-card.tool{background:color-mix(in srgb,var(--theme-accent) 9%,var(--theme-surface))}
+@media(prefers-reduced-motion:reduce){.tidy-card,.inner-nav a.nav-cta{transition:none}.tidy-card:hover,.inner-nav a.nav-cta:hover{transform:none}}
+@media print{.cta-band{display:none}}

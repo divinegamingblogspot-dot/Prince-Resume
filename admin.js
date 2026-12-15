@@ -98,17 +98,21 @@
 
   /* ---------- shell ---------- */
   const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
+  const GROUPS = [['Overview', ['dashboard']], ['Inbox', ['leads', 'bookings', 'clients']], ['Website', ['posts', 'cases', 'content', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
+  const ICONS = { dashboard: '▦', leads: '✉', bookings: '☎', clients: '☺', posts: '✎', cases: '❖', content: '⚙', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
   let badge;
   function showApp() {
     badge = el('span', { class: 'badge', hidden: true });
-    const tabs = el('nav', { class: 'tabs', 'aria-label': 'Admin sections' }, TABS.map(([k, l]) => {
-      const b = el('button', { type: 'button', 'data-tab': k, onclick: () => go(k) }, l, k === 'leads' ? badge : null);
-      return b;
-    }));
-    app.replaceChildren(
-      el('header', { class: 'bar' }, el('div', { class: 'wrap' }, el('a', { class: 'brand', href: './' }, 'marketerr', el('span', {}, '.'), el('small', {}, 'admin')), tabs,
-        el('span', { class: 'who' }, state.user.email), el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Search everything (Ctrl or Cmd + K)', onclick: openSearch }, 'Search'), el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Toggle light or dark mode', onclick: toggleTheme }, 'Theme'), el('button', { class: 'btn ghost sm', onclick: () => sb.auth.signOut() }, 'Sign out'))),
-      el('main', {}, el('div', { class: 'wrap', id: 'view' })));
+    const label = Object.fromEntries(TABS);
+    const side = el('aside', { class: 'side', id: 'side', 'aria-label': 'Admin sections' },
+      el('a', { class: 'brand', href: './' }, 'marketerr', el('span', {}, '.'), el('small', {}, 'admin')),
+      GROUPS.map(([g, keys]) => el('nav', { class: 'navgrp', 'aria-label': g }, el('h3', {}, g), keys.map((k) => el('button', { type: 'button', 'data-tab': k, onclick: () => { go(k); document.body.classList.remove('nav-open'); } }, el('i', { 'aria-hidden': 'true' }, ICONS[k] || '•'), el('span', {}, label[k]), k === 'leads' ? badge : null)))),
+      el('div', { class: 'sidefoot' }, el('span', { class: 'who' }, state.user.email), el('button', { class: 'btn ghost sm', onclick: () => sb.auth.signOut() }, 'Sign out')));
+    const top = el('header', { class: 'top' },
+      el('button', { class: 'btn ghost sm menu', type: 'button', 'aria-label': 'Open menu', onclick: () => document.body.classList.toggle('nav-open') }, '☰ Menu'),
+      el('span', { class: 'crumb', id: 'crumb' }, ''),
+      el('div', { class: 'row' }, el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Search everything (Ctrl or Cmd + K)', onclick: openSearch }, 'Search ⌘K'), el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Toggle light or dark mode', onclick: toggleTheme }, 'Theme')));
+    app.replaceChildren(el('div', { class: 'shell' }, side, el('div', { class: 'shellmain' }, top, el('main', {}, el('div', { class: 'wrap', id: 'view' }))), el('div', { class: 'scrim', onclick: () => document.body.classList.remove('nav-open') })));
     go(state.tab); refreshBadge();
     clearInterval(showApp.t); showApp.t = setInterval(refreshBadge, 90000);
   }
@@ -118,7 +122,7 @@
     if (!badge) return; badge.textContent = count || 0; badge.hidden = !count;
   }
   function go(tab) {
-    state.tab = tab;
+    state.tab = tab; const cr = document.getElementById('crumb'); if (cr) cr.textContent = (Object.fromEntries(TABS)[tab] || '');
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'); v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
     return ({ dashboard, leads: renderLeads, clients: renderClients, bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
@@ -139,7 +143,7 @@
     const bars = el('div', { class: 'bars', role: 'img', 'aria-label': 'Page views, last 14 days' }, s.daily.map((d) => el('div', { style: 'height:' + Math.max(2, Math.round((d.n / max) * 100)) + '%', 'data-t': d.d + ': ' + d.n })));
     const list = (rows) => rows.length ? el('ul', { class: 'list' }, rows.map((r) => el('li', {}, el('span', { title: r.k }, r.k), el('span', {}, r.n)))) : el('p', { class: 'empty' }, 'No data yet');
     view().replaceChildren(header('Dashboard', 'How the site and your enquiries are doing.', el('button', { class: 'btn ghost sm', onclick: dashboard }, 'Refresh')),
-      el('div', { class: 'grid g4' }, stat(s.leads_new, 'New enquiries'), stat(s.leads_total, 'All enquiries'), stat(s.views_today, 'Views today'), stat(s.views_7, 'Views, 7 days'), stat(s.views_30, 'Views, 30 days')),
+      el('div', { class: 'grid g5' }, stat(s.leads_new, 'New enquiries'), stat(s.leads_total, 'All enquiries'), stat(s.views_today, 'Views today'), stat(s.views_7, 'Views, 7 days'), stat(s.views_30, 'Views, 30 days')),
       el('div', { class: 'grid g4', style: 'margin-top:14px' }, stat(s.bookings_upcoming || 0, 'Upcoming calls'), stat(inr((openLeads || []).reduce((a, l) => a + Number(l.value || 0), 0)), 'Open pipeline'),
         stat((openLeads || []).filter((l) => l.follow_up && l.follow_up <= todayStr()).length, 'Follow-ups due'),
         stat((() => { const o = {}; (invs || []).forEach((i) => (o[i.currency] = (o[i.currency] || 0) + Number(i.amount))); return Object.entries(o).map(([c, n]) => money(n, c)).join(' + ') || '₹0'; })(), 'Invoices outstanding')),

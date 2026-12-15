@@ -31,5 +31,5 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-# Machine-readable context for AI systems: https://marketerr.divinegamingblogspot.workers.dev/llms.txt
+# Machine-readable context for AI systems: https://marketerr.divinegamingblogspot.workers.dev/llms.txt and https://marketerr.divinegamingblogspot.workers.dev/llms-full.txt
 Sitemap: https://marketerr.divinegamingblogspot.workers.dev/sitemap.xml

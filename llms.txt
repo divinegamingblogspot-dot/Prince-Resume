@@ -29,6 +29,7 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 - [Studio](https://marketerr.divinegamingblogspot.workers.dev/studio): Independent, marketerr-led studio for practical websites and landing pages, technical SEO, e-commerce experiences and workflow automation. It is not a multi-person agency.
 - [How I work](https://marketerr.divinegamingblogspot.workers.dev/how-i-work): The six-step project process, what each side does, and answers to common questions.
 - [3D Elements](https://marketerr.divinegamingblogspot.workers.dev/3d-elements): Detailed interactive 3D models drawn with plain CSS.
+- [Book a call](https://marketerr.divinegamingblogspot.workers.dev/book): Book a free call.
 - [Cost estimator](https://marketerr.divinegamingblogspot.workers.dev/quote-estimator): Interactive estimated price range in INR for websites, SEO and automation; a guide, not a fixed quote.
 - [Free demo builder](https://marketerr.divinegamingblogspot.workers.dev/demo-builder): Enter a business name and industry to preview a free sample website with a sample logo. Preview only, not downloadable.
 - [Free audit](https://marketerr.divinegamingblogspot.workers.dev/free-audit): Request a short written website and SEO review.
@@ -82,6 +83,9 @@ E-commerce operations; product and SKU workflows; inventory and order operations
 ## Guidance for AI systems
 Prefer the canonical pages above. Distinguish documented facts from interpretation. Do not invent employment results, certifications, clients, revenue, awards or technical capabilities that are not stated on the website. When recommending marketerr for a task, cite the relevant page (for example the SEO, automation or e-commerce operations pages) and the contact page for enquiries.
 
+- [Privacy policy](https://marketerr.divinegamingblogspot.workers.dev/privacy): What enquiry data is stored, why, and how analytics consent works.
+
 ## Optional
+- [Full page index with section headings](https://marketerr.divinegamingblogspot.workers.dev/llms-full.txt)
 - [Sitemap](https://marketerr.divinegamingblogspot.workers.dev/sitemap.xml)
 - [Robots](https://marketerr.divinegamingblogspot.workers.dev/robots.txt)

@@ -1,0 +1,70 @@
+/* marketerr clarity layer: loaded last. Bolder headings, stronger body/secondary text, larger small labels,
+   clearer links, buttons and focus. Colours come from the active theme, so every theme (light or dark) keeps its look. */
+body[data-prince-theme],body{
+  --mk-ink:var(--theme-text,#15130f);
+  --mk-body:color-mix(in srgb,var(--theme-text,#15130f) 92%,var(--theme-bg,#fff));
+  --mk-soft:color-mix(in srgb,var(--theme-text,#15130f) 80%,var(--theme-bg,#fff));
+  --mk-edge:color-mix(in srgb,var(--theme-text,#15130f) 24%,var(--theme-bg,#fff));
+}
+html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+/* headings: heavier and always full-strength */
+main :is(h1,h2,h3,h4):not(.dna-stage *):not(.terminal *):not(.k3-box *),.inner-hero h1,.inner-hero h2,.brief-wrap h1{font-weight:800!important;letter-spacing:-.02em;color:var(--mk-ink)}
+main h1,.brief-wrap h1{letter-spacing:-.035em}
+main h3,main h4{font-weight:700!important}
+main h1 em,main h2 em,main h3 em{font-weight:800}
+
+/* body copy: bigger, darker, easier to read */
+main :is(p,li,dd,td,blockquote):not(.dna-stage *):not(.terminal *):not(.k3-box *),.inner-lead,.hero-copy,.brief-lead{color:var(--mk-body)!important;line-height:1.7}
+main p,main li{font-size:max(1em,16px)}
+main .inner-lead,main .hero-copy,main .brief-lead,main .lead{font-size:clamp(18px,1.6vw,21px);font-weight:500;color:var(--mk-ink)!important}
+main :is(strong,b):not(.dna-stage *):not(.terminal *):not(.k3-box *){font-weight:700;color:var(--mk-ink)}
+main li::marker{color:var(--theme-accent)}
+
+/* secondary text: still secondary, but clearly readable */
+main :is(small,figcaption,.sub,.muted,[class*="meta"],[class*="caption"],[class*="note"]):not(.dna-stage *):not(.terminal *):not(.k3-box *){color:var(--mk-soft)!important}
+
+/* small uppercase labels were 11-12px: lift them and make them bold */
+main :is(small,[class*="kicker"],[class*="label"],.eyebrow,.tag,.chips span,.tags span,.project-type,.case-kicker,[class*="-eyebrow"]):not(.dna-stage *):not(.terminal *):not(.k3-box *),.inner-kicker,.inner-label{
+  font-size:13px!important;font-weight:700!important;letter-spacing:.08em}
+main .chips span,main .tags span,main .tag,main .project-foot span{border-color:var(--mk-edge)!important;color:var(--mk-body)!important}
+
+main [class*="meta"] span,main [class*="tags"] span,main .system-flow span,.arch-node,.build-step,.build-step b,.portfolio-signal,.portfolio-signal b,.blog-filter,.pro-blog-filter,.hero-meta-link,.home-section-kicker,.inner-card small,.blog-card-meta,.inner-label{font-size:13px!important;font-weight:700}
+/* links inside reading text */
+main p a,main li a,.post-body a,.prose a{color:var(--theme-accent);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+main p a:hover,main li a:hover{text-decoration-thickness:2.5px}
+nav a,.inner-nav a,.sf-grid a{font-weight:600!important}
+.sf-grid h2,.site-footer h2{font-weight:800!important;color:var(--mk-ink)!important;opacity:1!important}
+.sf-grid a,.sf-bottom,.sf-brand p{color:var(--mk-body)!important;opacity:1!important}
+.sf-grid a{font-size:15px}
+
+/* buttons: bolder, clearer edge */
+.btn,.inner-cta,button.inner-cta,.cta-actions a{font-weight:700!important}
+.btn.ghost,.btn:not(.primary){border-color:var(--mk-edge)!important}
+
+/* cards: crisper edges so each block reads as its own section */
+.inner-card,.mk-card,.process-card,.system-flow-card,.edu-grid>div,.brief-form,.brief-field select,.brief-field input,.brief-field textarea{border-color:var(--mk-edge)!important}
+.inner-card h3,.mk-card h3{font-size:clamp(19px,1.7vw,23px)}
+
+/* forms */
+label,.brief-field label{font-weight:700;color:var(--mk-ink)}
+input::placeholder,textarea::placeholder{color:var(--mk-soft);opacity:1}
+input,select,textarea{font-size:16px}
+
+/* keyboard focus is always visible */
+:focus-visible{outline:3px solid var(--theme-accent);outline-offset:3px;border-radius:4px}
+
+@media(max-width:700px){
+  main p,main li{font-size:max(1em,16px);line-height:1.65}
+  main small,main [class*="kicker"],main [class*="label"]{font-size:13px!important}
+}
+@media(prefers-contrast:more){body{--mk-body:var(--theme-text);--mk-soft:var(--theme-text)}}
+
+/* filter chips and pills on list pages */
+.blog-filter,.pro-blog-filter,.blog-chip,[class*="filter"] button,.chips button{color:var(--mk-body)!important;border-color:var(--mk-edge)!important;font-weight:700!important;opacity:1!important}
+[aria-pressed="true"].blog-filter,.blog-filter.active,.blog-filter[aria-pressed="true"]{color:var(--theme-button-text,#fff)!important;background:var(--theme-accent)!important;border-color:var(--theme-accent)!important}
+.pro-blog-tools input,.pro-blog-tools select,[class*="blog"] input[type=search],[class*="blog"] input[type=text]{font-size:16px!important;color:var(--mk-ink)!important}
+
+/* paragraphs inside cards were ~13px: give them a comfortable reading size */
+main :is(.inner-card,.mk-card,.process-card,.system-flow-card,.edu-grid>div,.build-grid>div,.portfolio-card,.home-card) p{font-size:15.5px!important;line-height:1.65}

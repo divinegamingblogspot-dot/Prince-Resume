@@ -12,4 +12,9 @@
   }
   add(); document.addEventListener('DOMContentLoaded', add); window.addEventListener('load', add);
   var n = 0, t = setInterval(function () { add(); if (++n > 8) clearInterval(t); }, 400);
+  /* decorative hero animations only run while the hero is on screen */
+  try {
+    var hero = document.querySelector('.hero, .inner-hero');
+    if (hero && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { document.documentElement.classList.toggle('mk-paused', !es[0].isIntersecting); }).observe(hero);
+  } catch (_) {}
 })();

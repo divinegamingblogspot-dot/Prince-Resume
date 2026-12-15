@@ -68,3 +68,9 @@ input,select,textarea{font-size:16px}
 
 /* paragraphs inside cards were ~13px: give them a comfortable reading size */
 main :is(.inner-card,.mk-card,.process-card,.system-flow-card,.edu-grid>div,.build-grid>div,.portfolio-card,.home-card) p{font-size:15.5px!important;line-height:1.65}
+
+/* performance: decorative loops pause when scrolled out of view or the tab is hidden */
+html.mk-paused .hero *,html.mk-paused .hero *:before,html.mk-paused .hero *:after,html.mk-paused .inner-hero *,html.mk-paused .home-3d-stage *{animation-play-state:paused!important}
+#loader[style*="display: none"]{display:none!important}
+/* Nova: never show the previous character while the new one loads */
+#pageBot .bot-character>*:not(.ng){display:none!important}

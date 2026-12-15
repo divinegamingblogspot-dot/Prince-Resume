@@ -17,14 +17,14 @@
   /* groups that swap per mood */
   '.ng .e-closed,.ng .e-heart,.ng .e-wink,.ng .m,.ng .fx,.ng .a2{display:none}.ng .m-smile{display:block}' +
   '.ng .look{transform:translate(var(--lx,0px),var(--ly,0px));transition:transform .12s linear}' +
-  '.ng .eye .e-open{animation:ngBlink 5.2s infinite;transform-origin:50% 55%}.ng .eye.r .e-open{animation-delay:.04s}' +
-  '.ng .head{transform-origin:50% 100%;animation:ngNod 6s ease-in-out infinite}' +
-  '.ng .ahoge{transform-origin:50% 100%;animation:ngAhoge 3.2s ease-in-out infinite}' +
-  '.ng .tailL{transform-origin:100% 0;animation:ngSway 4.4s ease-in-out infinite}.ng .tailR{transform-origin:0 0;animation:ngSway 4.4s ease-in-out infinite reverse}' +
-  '.ng .pin{transform-origin:50% 50%;animation:ngTwinkle 2.6s ease-in-out infinite}' +
+  '.ng .eye .e-open{transform-origin:50% 55%}.ng.blink .eye .e-open{animation:ngBlink .2s 1}' +
+  '.ng .head{transform-origin:50% 100%}.ng.nod .head{animation:ngNod 1.4s ease-in-out 1}' +
+  '.ng .ahoge{transform-origin:50% 100%}.ng.wig .ahoge{animation:ngAhoge 1.1s ease-in-out 1}' +
+  '.ng .tailL{transform-origin:100% 0}.ng .tailR{transform-origin:0 0}.ng.wig .tailL{animation:ngSway 1.6s ease-in-out 1}.ng.wig .tailR{animation:ngSway 1.6s ease-in-out 1 reverse}' +
+  '.ng .pin{transform-origin:50% 50%}.ng.wig .pin{animation:ngTwinkle 1.2s ease-in-out 1}' +
   '.ng .arm{transform-box:view-box}.ng .arm.r{transform-origin:82px 114px}.ng .arm.l{transform-origin:38px 114px}' +
   '#pageBot.ng-wave .ng .arm.r{animation:ngWave 1.2s ease-in-out 3}' +
-  '#pageBot:hover .ng .arm.r{animation:ngWave 1.2s ease-in-out infinite}' +
+  '#pageBot:hover .ng .arm.r{animation:ngWave 1.2s ease-in-out 2}' +
   '.ng .brow{fill:none;stroke:#4a2e2a;stroke-width:2.2;stroke-linecap:round;transition:transform .25s}' +
   /* ---- moods ---- */
   '[data-mood="happy"] .ng .m-smile,[data-mood="idle"] .ng .m-open,[data-mood="surprised"] .ng .m-smile,[data-mood="love"] .ng .m-smile,[data-mood="wink"] .ng .m-smile,[data-mood="excited"] .ng .m-smile,[data-mood="thinking"] .ng .m-smile,[data-mood="speaking"] .ng .m-smile,[data-mood="confused"] .ng .m-smile,[data-mood="concerned"] .ng .m-smile,[data-mood="listening"] .ng .m-smile{display:none}' +
@@ -34,9 +34,9 @@
   /* surprised */
   '[data-mood="surprised"] .ng .m-o{display:block}[data-mood="surprised"] .ng .eye .e-open{transform:scale(1.14);animation:none}[data-mood="surprised"] .ng .pup{transform:scale(.7);transform-origin:center}[data-mood="surprised"] .ng .brow{transform:translateY(-5px)}[data-mood="surprised"] .ng .fx-bang{display:block;animation:ngPop .5s ease-out both}[data-mood="surprised"] .ng{animation:ngHop .5s ease-out 1}' +
   /* love */
-  '[data-mood="love"] .ng .eye .e-open{display:none}[data-mood="love"] .ng .eye .e-heart{display:block;animation:ngBeat .8s ease-in-out infinite}[data-mood="love"] .ng .m-open{display:block}[data-mood="love"] .ng .m-smile{display:none}[data-mood="love"] .ng .blush{opacity:.8}[data-mood="love"] .ng .fx-heart{display:block}' +
+  '[data-mood="love"] .ng .eye .e-open{display:none}[data-mood="love"] .ng .eye .e-heart{display:block;animation:ngBeat .8s ease-in-out 5}[data-mood="love"] .ng .m-open{display:block}[data-mood="love"] .ng .m-smile{display:none}[data-mood="love"] .ng .blush{opacity:.8}[data-mood="love"] .ng .fx-heart{display:block}' +
   /* thinking */
-  '[data-mood="thinking"] .ng .m-flat{display:block}[data-mood="thinking"] .ng .look{--lx:4px;--ly:-4px}[data-mood="thinking"] .ng .head{transform:rotate(4deg);animation:none}[data-mood="thinking"] .ng .brow.r{transform:translateY(-4px) rotate(-8deg)}[data-mood="thinking"] .ng .fx-dots{display:block}[data-mood="thinking"] .ng .fx-dots g{animation:ngDots 1.2s infinite}' +
+  '[data-mood="thinking"] .ng .m-flat{display:block}[data-mood="thinking"] .ng .look{--lx:4px;--ly:-4px}[data-mood="thinking"] .ng .head{transform:rotate(4deg);animation:none}[data-mood="thinking"] .ng .brow.r{transform:translateY(-4px) rotate(-8deg)}[data-mood="thinking"] .ng .fx-dots{display:block}[data-mood="thinking"] .ng .fx-dots g{animation:ngDots 1.2s 4}' +
   /* speaking */
   '[data-mood="speaking"] .ng .m-talk{display:block;animation:ngTalk .28s ease-in-out infinite alternate;transform-origin:50% 30%}' +
   /* listening */
@@ -48,8 +48,8 @@
   /* concerned */
   '[data-mood="concerned"] .ng .m-sad{display:block}[data-mood="concerned"] .ng .brow.l{transform:translateY(-2px) rotate(-14deg)}[data-mood="concerned"] .ng .brow.r{transform:translateY(-2px) rotate(14deg)}[data-mood="concerned"] .ng .fx-sweat{display:block;animation:ngDrip 1.6s ease-in infinite}' +
   '[data-mood="wink"] .ng .fx-spark{display:block}' +
-  '.ng .fx-heart g{animation:ngRise 1.6s ease-out infinite}.ng .fx-heart g:nth-child(2){animation-delay:.6s}' +
-  '.ng .fx-spark g{animation:ngTwinkle .8s ease-in-out infinite}.ng .fx-spark g:nth-child(2){animation-delay:.3s}' +
+  '[data-mood="love"] .ng .fx-heart g{animation:ngRise 1.6s ease-out 2}[data-mood="love"] .ng .fx-heart g:nth-child(2){animation-delay:.6s}' +
+  '[data-mood="excited"] .ng .fx-spark g,[data-mood="wink"] .ng .fx-spark g{animation:ngTwinkle .8s ease-in-out 3}[data-mood="excited"] .ng .fx-spark g:nth-child(2),[data-mood="wink"] .ng .fx-spark g:nth-child(2){animation-delay:.3s}' +
   '@keyframes ngFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}' +
   '@keyframes ngBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}' +
   '@keyframes ngNod{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}' +
@@ -127,10 +127,23 @@
   root.style.color = root.style.color || 'var(--theme-text,#333)';
   if (!root.dataset.mood) root.dataset.mood = 'idle';
 
+  /* a little life without a permanent animation loop: short one-shot animations on a timer (SVG animations force layout every frame, so none run forever) */
+  var lifeT, idleMoods = { idle: 1, happy: 1 };
+  function life() {
+    if (!document.hidden && idleMoods[root.dataset.mood || 'idle']) {
+      svgE.classList.add('blink'); setTimeout(function () { svgE.classList.remove('blink'); }, 260);
+      if (Math.random() < .45) { var k = Math.random() < .5 ? 'wig' : 'nod'; svgE.classList.add(k); setTimeout(function () { svgE.classList.remove(k); }, 1800); }
+    }
+    lifeT = setTimeout(life, 2800 + Math.random() * 3200);
+  }
+  var svgE = chara.querySelector('.ng'); if (!window.matchMedia('(prefers-reduced-motion:reduce)').matches) lifeT = setTimeout(life, 2200);
+  /* temporary moods fall back to idle so nothing animates forever */
+  var revT, temp = { wink: 1, surprised: 1, love: 1, excited: 1, confused: 1, concerned: 1, speaking: 1, listening: 1 };
+  new MutationObserver(function () { clearTimeout(revT); var m = root.dataset.mood; if (temp[m]) revT = setTimeout(function () { if (temp[root.dataset.mood]) { root.dataset.mood = 'idle'; if (root.dataset.expression) root.dataset.expression = 'idle'; } }, m === 'speaking' ? 2600 : 3800); }).observe(root, { attributes: true, attributeFilter: ['data-mood'] });
   /* wave hello once */
   root.classList.add('ng-wave'); setTimeout(function () { root.classList.remove('ng-wave'); }, 3600);
   /* eyes follow the pointer (desktop, cheap: one rAF-throttled handler) */
-  var fine = window.matchMedia('(pointer:fine)').matches, reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches, svgEl = chara.querySelector('.ng'), ticking = false, px = 0, py = 0;
+  var fine = window.matchMedia('(pointer:fine)').matches, reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches, svgEl = svgE, ticking = false, px = 0, py = 0;
   if (fine && !reduce) document.addEventListener('pointermove', function (e) {
     px = e.clientX; py = e.clientY; if (ticking) return; ticking = true;
     requestAnimationFrame(function () {

@@ -97,9 +97,9 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
-  const GROUPS = [['Overview', ['dashboard', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
-  const ICONS = { dashboard: '▦', analytics: '◔', leads: '✉', bookings: '☎', clients: '☺', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
+  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['portals', 'Client portals'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
+  const GROUPS = [['Overview', ['dashboard', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients', 'portals']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
+  const ICONS = { dashboard: '▦', analytics: '◔', leads: '✉', bookings: '☎', clients: '☺', portals: '⌂', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
   let badge;
   function showApp() {
     badge = el('span', { class: 'badge', hidden: true });
@@ -125,7 +125,7 @@
     state.tab = tab; const cr = document.getElementById('crumb'); if (cr) cr.textContent = (Object.fromEntries(TABS)[tab] || '');
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'); v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
-    return ({ dashboard, analytics: renderAnalytics, leads: renderLeads, clients: renderClients, bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
+    return ({ dashboard, analytics: renderAnalytics, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
   }
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
@@ -612,6 +612,42 @@
     paint();
   }
 
+
+  /* ---------- client portals (private status page per client) ---------- */
+  const PORTAL_CLIENTS = { byLabel: {}, byId: {}, labels: ['(not linked to a client)'] };
+  const PORTALS = { table: 'portals', title: 'Client portals', blurb: 'A private page for one client: progress, milestones, files, invoices and things for them to approve. Share the secret link only with that client. Nothing shows until "Published" is ticked.', add: 'Add portal', order: [['created_at', false]],
+    blank: { title: '', client_name: '', status: 'planning', progress: 0, summary: '', milestones: [], updates: [], files: [], approvals: [], show_invoices: true, published: false },
+    label: (r) => r.title || 'New portal', required: ['title'],
+    async load(rows) {
+      const { data } = await sb.from('clients').select('id,name,company').is('deleted_at', null).order('name');
+      PORTAL_CLIENTS.byLabel = {}; PORTAL_CLIENTS.byId = {}; PORTAL_CLIENTS.labels = ['(not linked to a client)'];
+      (data || []).forEach((c) => { const l = c.name + (c.company ? ' · ' + c.company : '') + ' [' + c.id.slice(0, 4) + ']'; PORTAL_CLIENTS.labels.push(l); PORTAL_CLIENTS.byLabel[l] = c.id; PORTAL_CLIENTS.byId[c.id] = l; });
+      rows.forEach((r) => { r.client_label = PORTAL_CLIENTS.byId[r.client_id] || PORTAL_CLIENTS.labels[0]; });
+    },
+    prep(rec) {
+      rec.client_id = PORTAL_CLIENTS.byLabel[rec.client_label] || null; delete rec.client_label;
+      rec.progress = Math.max(0, Math.min(100, Math.round(Number(rec.progress) || 0)));
+      rec.approvals = (rec.approvals || []).map((a) => ({ ...a, id: (a.id || '').trim() || 'a' + Math.random().toString(36).slice(2, 9), status: a.status || 'waiting' }));
+      rec.milestones = (rec.milestones || []).map((m) => ({ ...m, done: m.done === true || m.done === 'true' }));
+      ['summary', 'client_name'].forEach((k) => { if (rec[k] === '') rec[k] = null; });
+    },
+    extra(row) {
+      if (!row.token) return el('p', { class: 'meta', style: 'margin-top:10px' }, 'Save once to get the private link.');
+      const url = location.origin + '/portal?t=' + row.token;
+      const b = el('button', { class: 'btn ghost sm', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(url); b.textContent = 'Copied ✓'; } catch (e) { prompt('Copy this private link:', url); } } }, 'Copy private link');
+      return el('div', { class: 'row', style: 'margin-top:12px' }, b, el('a', { class: 'btn ghost sm', href: url, target: '_blank', rel: 'noopener' }, 'Open portal'));
+    },
+    fields: [
+      { n: 'title', l: 'Project title (client sees this)', max: 160 }, { n: 'client_name', l: 'Client name (shown as "Prepared for")', max: 120 },
+      { n: 'client_label', t: 'select', l: 'Link to a client (shows their invoices)', get opts() { return PORTAL_CLIENTS.labels; } },
+      { n: 'status', t: 'select', l: 'Status', opts: ['planning', 'in_progress', 'review', 'delivered', 'paused'] }, { n: 'progress', t: 'number', l: 'Progress % (0-100)' },
+      { n: 'summary', t: 'area', l: 'Short summary for the client', max: 1000 },
+      { n: 'milestones', t: 'list', l: 'Milestones', add: 'Add milestone', max: 30, sub: [{ n: 'title', l: 'Milestone', max: 120 }, { n: 'date', t: 'date', l: 'Target date' }, { n: 'done', t: 'check', l: 'Done' }] },
+      { n: 'updates', t: 'list', l: 'Updates (newest first)', add: 'Add update', max: 60, sub: [{ n: 'date', t: 'date', l: 'Date' }, { n: 'text', t: 'area', l: 'What happened', max: 500 }] },
+      { n: 'files', t: 'list', l: 'Files and links', add: 'Add file', max: 30, sub: [{ n: 'name', l: 'Name', max: 120 }, { n: 'url', t: 'url', l: 'Link (Drive, Figma, upload URL…)' }] },
+      { n: 'approvals', t: 'list', l: 'Things for the client to approve', add: 'Add approval request', max: 20, sub: [{ n: 'title', l: 'What needs approval', max: 160 }, { n: 'status', t: 'select', l: 'Answer', opts: ['waiting', 'approved', 'changes'] }, { n: 'note', t: 'area', l: 'Client note (their reply)', max: 500, rows: 2 }, { n: 'id', l: 'Item code (leave empty, made for you)', max: 40 }] },
+      { n: 'show_invoices', t: 'check', l: 'Show this client\'s sent and paid invoices' }, { n: 'published', t: 'check', l: 'Published (link works)' }] };
+
   /* ---------- testimonials + updates (generic list editor) ---------- */
   const TESTI = { table: 'testimonials', title: 'Testimonials', blurb: 'Only add real feedback from real people, with their permission. Published ones appear on the home and Studio pages.', add: 'Add testimonial', order: [['sort', true], ['created_at', false]], blank: { name: '', role: '', company: '', quote: '', image_url: '', published: false, sort: 0 }, label: (r) => r.name || 'New testimonial', fields: [
     { n: 'name', l: 'Name', max: 120 }, { n: 'role', l: 'Role', max: 160 }, { n: 'company', l: 'Company', max: 160 }, { n: 'quote', t: 'area', l: 'What they said', max: 1200 },
@@ -635,6 +671,7 @@
     let q = sb.from(C.table).select('*'); C.order.forEach(([c, asc]) => (q = q.order(c, { ascending: asc })));
     const { data, error } = await q;
     if (error) return view().replaceChildren(header(C.title), el('p', { class: 'empty' }, error.message));
+    if (C.load) await C.load(data);
     const list = el('div', {});
     const addBtn = el('button', { class: 'btn', onclick: () => list.prepend(card({ ...C.blank, __new: true })) }, C.add);
     function card(row) {
@@ -654,13 +691,14 @@
           for (const r of C.required) if (!rec[r]) throw new Error('Please fill in: ' + C.fields.find((f) => f.n === r).l);
           if (C.table === 'posts') { rec.slug = String(rec.slug).toLowerCase().trim(); if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(rec.slug)) throw new Error('Page address: 3 to 80 lowercase letters, numbers or dashes.'); rec.tags = (rec.tags || []).map((t) => String(t).trim()).filter(Boolean).slice(0, 8); if (!rec.published_on) rec.published_on = new Date().toISOString().slice(0, 10); }
           if (C.table === 'case_studies') { rec.slug = String(rec.slug).toLowerCase().trim(); if (!/^[a-z0-9][a-z0-9-]{2,60}$/.test(rec.slug)) throw new Error('Page address: 3 to 60 lowercase letters, numbers or dashes.'); rec.tags = (rec.tags || []).map((t) => String(t).trim()).filter(Boolean).slice(0, 8); }
+          if (C.prep) C.prep(rec);
           ['role', 'company', 'image_url', 'body', 'link', 'summary', 'result', 'cover_url', 'category', 'meta_title'].forEach((k) => { if (k in rec && rec[k] === '') rec[k] = null; });
           const res = row.__new ? await sb.from(C.table).insert(rec).select().single() : await sb.from(C.table).update(rec).eq('id', row.id).select().single();
           if (res.error) throw res.error;
           wrap.replaceWith(card(res.data));
         } catch (er) { m.set(er.message, 'err'); save.disabled = false; }
       });
-      wrap.append(el('div', { class: 'cols' }, fs.map(({ c }) => c.wrap)), el('div', { class: 'row', style: 'margin-top:14px' }, save, del), m);
+      wrap.append(el('div', { class: 'cols' }, fs.map(({ c }) => c.wrap)), C.extra ? C.extra(row) : null, el('div', { class: 'row', style: 'margin-top:14px' }, save, del), m);
       return wrap;
     }
     data.forEach((r) => list.append(card(r)));

@@ -6,7 +6,7 @@ import glob, html, os, re
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = 'https://marketerr.divinegamingblogspot.workers.dev'
 skip = {'404.html', 'thank-you.html', 'admin.html', 'nova.html', 'offline.html', 'portal.html', 'share-feedback.html'}
-groups = {'': 'Main pages', 'work': 'Work and case studies', 'systems': 'Systems', 'experience': 'Experience', 'blog': 'Blog articles', 'landing-pages': 'Service pages'}
+groups = {'': 'Main pages', 'work': 'Work and case studies', 'systems': 'Systems', 'experience': 'Experience', 'blog': 'Blog articles', 'landing-pages': 'Service pages', 'hire': 'Hire and services pages'}
 def clean(x): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', x))).strip()
 pages = {}
 for f in sorted(glob.glob(root + '/*.html') + glob.glob(root + '/*/*.html')):

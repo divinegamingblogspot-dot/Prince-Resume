@@ -37,6 +37,7 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 - [SEO](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/seo)
 - [Automation](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/automation)
 - [E-commerce operations](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-operations)
+- [Hire and services pages (roles and services index)](https://marketerr.divinegamingblogspot.workers.dev/hire/)
 - [Digital marketing](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/digital-marketing)
 
 ## Blog and insights

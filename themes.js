@@ -26,6 +26,8 @@
     var m=document.querySelector('meta[name="theme-color"]');
     if(m){var ric=window.requestIdleCallback||function(f){setTimeout(f,300)};ric(function(){var cs=getComputedStyle(h).getPropertyValue('--theme-bg').trim();if(cs)m.setAttribute('content',cs)})}
   }
+  /* give <body> its theme attributes the moment it exists, so the header never paints in a default look first */
+  if(!document.body&&window.MutationObserver){var bo=new MutationObserver(function(){if(document.body){bo.disconnect();paint()}});bo.observe(document.documentElement,{childList:true})}
   function save(){put(K,theme);put(MK,mode)}
   function set(name,opts){
     if(ids().indexOf(name)<0)return;

@@ -26,11 +26,29 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','experience.html'],['blog','Blog','blog.html'],['profile','Profile','recruiter.html'],['contact','Contact','contact.html']];
   const logo=document.createElement('a');
   logo.className='inner-logo';logo.href=route('index.html');logo.setAttribute('aria-label','marketerr home');logo.innerHTML='M<span>.</span>';
-  const menu=document.createElement('button');
+  let menu=document.createElement('button');
   menu.className='inner-menu';menu.type='button';menu.setAttribute('aria-label','Open navigation');menu.setAttribute('aria-expanded','false');menu.innerHTML='<span></span><span></span><span></span>';
-  const nav=document.createElement('nav');nav.className='inner-nav';nav.setAttribute('aria-label','Main navigation');
+  let nav=document.createElement('nav');nav.className='inner-nav';nav.setAttribute('aria-label','Main navigation');
   nav.innerHTML=items.map(([key,label,href])=>'<a href="'+route(href)+'"'+(key===active?' class="active" aria-current="page"':'')+'>'+label+'</a>').join('');
-  header.className='inner-top';header.replaceChildren(logo,menu,nav);
+  /* The page already ships this exact header. Rebuilding it made it flash twice, so reuse it when it matches and only add behaviour. */
+  const sig=n=>[...n.querySelectorAll('a')].map(a=>a.getAttribute('href')).join('|');
+  const ctaHref=route('start-a-project.html');
+  const existingNav=header.querySelector('nav.inner-nav'),existingMenu=header.querySelector('button.inner-menu'),existingLogo=header.querySelector('a.inner-logo');
+  const wanted=sig(nav)+'|'+ctaHref;
+  header.className='inner-top';
+  if(existingNav&&existingMenu&&existingLogo&&sig(existingNav)===wanted){
+    /* swap in clean copies in the same task (no repaint) so toggles bound earlier by other scripts cannot fire twice */
+    const cleanNav=existingNav.cloneNode(true),cleanMenu=existingMenu.cloneNode(true);
+    existingNav.replaceWith(cleanNav);existingMenu.replaceWith(cleanMenu);
+    cleanNav.querySelectorAll('a').forEach(a=>{a.classList.remove('active');a.removeAttribute('aria-current')});
+    const idx=items.findIndex(i=>i[0]===active);
+    const link=idx>-1&&cleanNav.querySelectorAll('a')[idx];
+    if(link){link.classList.add('active');link.setAttribute('aria-current','page')}
+    nav=cleanNav;menu=cleanMenu;
+  }else{
+    const cta=document.createElement('a');cta.className='nav-cta';cta.href=ctaHref;cta.textContent='Start a project';nav.appendChild(cta);
+    header.replaceChildren(logo,menu,nav);
+  }
   menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation')});
   nav.addEventListener('click',e=>{if(!e.target.closest('a'))return;nav.classList.remove('open');menu.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation')});
   document.addEventListener('click',e=>{if(header.contains(e.target))return;nav.classList.remove('open');menu.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation')});

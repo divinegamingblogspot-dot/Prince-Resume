@@ -10,6 +10,16 @@
       nav.appendChild(a);
     });
   }
+  /* pages that do not load the pro layer (book, case, portal) still need a working mobile menu */
+  (function () {
+    if (window.__princeProLayer) return;
+    var h = document.querySelector('body > header'), m = h && h.querySelector('.inner-menu'), n = h && h.querySelector('nav');
+    if (!m || !n) return;
+    function set(o) { n.classList.toggle('open', o); m.classList.toggle('open', o); m.setAttribute('aria-expanded', String(o)); m.setAttribute('aria-label', o ? 'Close navigation' : 'Open navigation'); }
+    m.addEventListener('click', function () { set(!n.classList.contains('open')); });
+    n.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    document.addEventListener('click', function (e) { if (!h.contains(e.target)) set(false); });
+  })();
   add(); document.addEventListener('DOMContentLoaded', add); window.addEventListener('load', add);
   var n = 0, t = setInterval(function () { add(); if (++n > 8) clearInterval(t); }, 400);
   /* decorative hero animations only run while the hero is on screen */

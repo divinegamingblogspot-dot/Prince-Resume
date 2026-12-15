@@ -83,6 +83,7 @@
   var raf = 0, visible = true, last = 0;
   function loop(t) {
     raf = 0; if (!visible || document.hidden) return;
+    if (window.innerWidth < 700 && t - last < 30) { raf = requestAnimationFrame(loop); return; }   /* about 30 fps on phones */
     var dt = Math.min(48, t - last || 16); last = t;
     if (!dragging) { boost *= 0.94; rot += (vel + boost) * dt / 16; }
     frame(); raf = requestAnimationFrame(loop);
@@ -99,5 +100,8 @@
   resize(); rot = 0.6; frame(); start();
   }
   var ok = false; try { var t = document.createElement('canvas'); ok = !!(window.WebGLRenderingContext && (t.getContext('webgl2') || t.getContext('webgl'))); } catch (e) {}
-  if (ok) import('./vendor/dna-three.js?v=5').then(function (m) { m.init(stage, run2d); }).catch(run2d); else run2d();
+  /* the 140 KB 3D engine is only fetched when the model is about to scroll into view */
+  function boot() { var go = function () { start3d(); }; if (document.readyState === 'complete') (window.requestIdleCallback || setTimeout)(go, { timeout: 1200 }); else window.addEventListener('load', function () { (window.requestIdleCallback || setTimeout)(go, { timeout: 1200 }); }); }
+  function start3d() { if (ok) import('./vendor/dna-three.js?v=5').then(function (m) { m.init(stage, run2d); }).catch(run2d); else run2d(); }
+  if ('IntersectionObserver' in window) { var once = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { once.disconnect(); boot(); } }, { rootMargin: '400px' }); once.observe(stage); } else boot();
 })();

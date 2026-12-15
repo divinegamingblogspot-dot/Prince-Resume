@@ -2,8 +2,8 @@
    One idea: calm paper-and-ink surfaces, a serif for voice, a sans for information, one accent.
    Everything reads from the --theme-* tokens, so all themes keep working; this file only changes
    typography, rhythm, alignment and component finish. */
-@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-opsz-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-opsz-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-opsz-normal.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-opsz-italic.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
 
 html[data-prince-theme]{
   --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;

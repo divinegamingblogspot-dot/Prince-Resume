@@ -1,6 +1,6 @@
 /* marketerr admin: private panel. Not linked from the public site. */
 @font-face{font-family:"Inter";src:url(fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-opsz-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-opsz-normal.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
 :root{--bg:#080b14;--panel:#0f1424;--panel2:#141b30;--line:#3a4770;--text:#e9edf8;--mute:#aeb8d4;--accent:#8aa4e8;--accent2:#6f8ad0;--ok:#4fbf8b;--warn:#e0b252;--bad:#e06a6a;--r:14px;--field:#0a0f1d;--ink-on:#08101f}
 *{box-sizing:border-box}

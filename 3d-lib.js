@@ -1,4 +1,4 @@
-/* marketerr: 3D element library. 15 advanced CSS-only 3D elements (no WebGL, no images, no dependencies).
+/* marketerr: 3D element library. 20 advanced CSS-only 3D elements (no WebGL, no images, no dependencies).
    Loaded on demand by site-data.js only on pages where an element is switched on in /admin > 3D elements.
    API: MK3D.list, MK3D.cats, MK3D.build(id,{size|scale}), MK3D.mount([{id,p,s}]), MK3D.unmount(). */
 (function () {
@@ -288,6 +288,81 @@
       hub += EDGE([-44, 48, 0], [44, 48, 0], 2, [0, 0, 1]) + F(36, 16, 'translate3d(-30px,48px,0) rotateX(90deg)', 'q pn') + F(36, 16, 'translate3d(30px,48px,0) rotateX(90deg)', 'q pn');
       x = SPIN(ring, 'y', 14) + SPIN(hub, 'y', 22, 1);
       return { h: x, an: 'no', tx: -30 };
+    },
+    /* wire globe with city nodes and lifted data arcs, plus a tilted satellite orbit */
+    dataglobe: function () {
+      var x = '', R = 68, i, k, lat, N = 26, V = [], pairs = [[0, 9], [3, 17], [5, 21], [8, 14], [11, 24], [2, 19], [6, 23], [12, 1], [15, 25]];
+      [-60, -30, 0, 30, 60].forEach(function (L) { var rr = R * Math.cos(L * D); x += F(2 * rr, 2 * rr, 'translateY(' + r(-R * Math.sin(L * D)) + 'px) rotateX(90deg)', 'c rg' + (L === 0 ? ' rb' : '')); });
+      for (i = 0; i < 6; i++) x += F(2 * R, 2 * R, 'rotateY(' + i * 30 + 'deg)', 'c rg');
+      for (i = 0; i < N; i++) { V.push(vnorm(sph(i, N))); x += PNT(vmul(V[i], R), i % 5 ? 5 : 8, i % 5 ? '' : 'b2'); }
+      pairs.forEach(function (pr) {
+        var a = V[pr[0]], b = V[pr[1]], prev = null, S = 9;
+        for (k = 0; k <= S; k++) { var tt = k / S, q = vmul(vnorm(vadd(vmul(a, 1 - tt), vmul(b, tt))), R + 24 * Math.sin(Math.PI * tt)); if (prev) x += EDGE(prev, q, 1.6, vnorm(vadd(prev, q))); prev = q; }
+      });
+      var orb = RG(90) + DOT(9, 'translate3d(90px,0,0)', 'b2') + DOT(7, 'translate3d(-90px,0,0)', '');
+      return { h: x + G(SPIN(orb, 'z', 9), 'transform:rotateX(76deg) rotateY(18deg)'), an: 'y', tx: -22 };
+    },
+    /* three meshing gears (14, 10 and 8 teeth) turning at their true tooth ratios */
+    gears: function () {
+      function outline(n) {
+        var pts = [], k, pitch = 360 / n, Rt = 1, Rr = .8;
+        for (k = 0; k < n; k++) { var a = k * pitch; [[-.3, Rr], [-.17, Rt], [.17, Rt], [.3, Rr]].forEach(function (q) { var an = (a + q[0] * pitch) * D; pts.push(r(50 + 50 * q[1] * Math.cos(an)) + ',' + r(50 + 50 * q[1] * Math.sin(an))); }); }
+        return pts.join(' ');
+      }
+      function gear(n, R, off, sp, rev, pos) {
+        var s = '', z, k;
+        for (z = -6; z <= 6; z += 3) s += P(2 * R, 2 * R, 'translateZ(' + z + 'px)', outline(n));
+        for (k = 0; k < 4; k++) s += F(R * .62, 4, 'rotateZ(' + k * 90 + 'deg) translateX(' + r(R * .31) + 'px) translateZ(7px)', 'ln');
+        s += RG(R * .66, 'translateZ(7px)', 'rb') + F(2 * R * .2, 2 * R * .2, 'translateZ(8px)', 'c sol') + F(2 * R * .2, 2 * R * .2, 'translateZ(-8px)', 'c sol');
+        return G(G(SPIN(s, 'z', sp, rev), 'transform:rotateZ(' + off + 'deg)'), 'transform:translate3d(' + pos[0] + 'px,' + pos[1] + 'px,0)');
+      }
+      var x = gear(14, 44, 0, 14, 1, [-40, 8]) + gear(10, 31, 18, 10, 0, [32, 8]) + gear(8, 25, 7.5, 8, 1, [32 + Math.cos(-60 * D) * 54, 8 + Math.sin(-60 * D) * 54]);
+      x += EDGE([-40, 8, -14], [-40, 8, -9], 6, [1, 0, 0]);
+      return { h: x, an: 'sw', tx: -10 };
+    },
+    /* fourteen pendulums whose periods drift apart and back into step, forming travelling waves */
+    pendulum: function () {
+      var x = '', i, N = 16, M = 14, top = -84, L0 = 150;
+      x += EDGE([-92, top, 0], [92, top, 0], 3.4, [0, 0, 1]) + EDGE([-92, top, 0], [92, top, 0], 3.4, [0, 1, 0]);
+      x += EDGE([-92, top, -26], [-92, top, 26], 3, [0, 1, 0]) + EDGE([92, top, -26], [92, top, 26], 3, [0, 1, 0]);
+      x += EDGE([-92, top, -26], [-92, 92, -26], 3, [1, 0, 0]) + EDGE([-92, top, 26], [-92, 92, 26], 3, [1, 0, 0]) + EDGE([92, top, -26], [92, 92, -26], 3, [1, 0, 0]) + EDGE([92, top, 26], [92, 92, 26], 3, [1, 0, 0]);
+      for (i = 0; i < M; i++) {
+        var L = L0 * Math.pow(N / (N + i), 2), px = -78 + i * 156 / (M - 1), dur = r(45 / (N + i) * 1.8);
+        x += G(F(1.6, L, 'translateY(' + r(L / 2) + 'px)', 'ln') + DOT(12, 'translate3d(0,' + r(L) + 'px,0)', i % 2 ? 'b2' : ''), '--px:' + r(px) + 'px;--py:' + top + 'px;animation-duration:' + dur + 's', 'k3-pw');
+      }
+      return { h: x, an: 'sw2', tx: -8 };
+    },
+    /* a three-way branching tree, four levels deep, with 81 leaves */
+    fractree: function () {
+      var x = '', lv = [58, 40, 28, 19];
+      function perp(d) { var h = Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 0, 0], u = vnorm(vcross(d, h)); return [u, vcross(d, u)]; }
+      function grow(p, d, depth, lvl, seed) {
+        var q = vadd(p, vmul(d, lv[lvl])), w = [4.4, 3, 2, 1.4][lvl], pe = perp(d);
+        x += EDGE(p, q, w, pe[0]) + (lvl < 2 ? EDGE(p, q, w, pe[1]) : '');
+        if (depth === 0) { x += PNT(q, 6, seed % 2 ? 'b2' : ''); return; }
+        for (var k = 0; k < 3; k++) {
+          var ph = (k * 120 + lvl * 47) * D, th = 34 * D, dir = vnorm(vadd(vmul(d, Math.cos(th)), vmul(vadd(vmul(pe[0], Math.cos(ph)), vmul(pe[1], Math.sin(ph))), Math.sin(th))));
+          grow(q, dir, depth - 1, lvl + 1, seed * 3 + k);
+        }
+      }
+      grow([0, 92, 0], [0, -1, 0], 3, 0, 1);
+      x += RG(48, 'translateY(92px) rotateX(90deg)', 'rb') + RG(30, 'translateY(92px) rotateX(90deg)');
+      return { h: x, an: 'y', tx: -14 };
+    },
+    /* two counter-rotating rings of linked blocks around a core, with data packets */
+    blocks: function () {
+      function cube(s, cls) { var o = '', k; for (k = 0; k < 4; k++) o += F(s, s, 'rotateY(' + k * 90 + 'deg) translateZ(' + s / 2 + 'px)', cls || 'q'); return o + F(s, s, 'rotateX(90deg) translateZ(' + s / 2 + 'px)', cls || 'q') + F(s, s, 'rotateX(-90deg) translateZ(' + s / 2 + 'px)', cls || 'q'); }
+      function ring(n, R, s, d0) {
+        var o = RG(R, 'rotateX(90deg)'), i, a0, a1;
+        for (i = 0; i < n; i++) {
+          a0 = i * 2 * Math.PI / n; a1 = (i + 1) * 2 * Math.PI / n;
+          o += G(G(cube(s) + DOT(s * .4, 'none', i % 2 ? 'b2' : ''), 'transform:rotateY(' + r(-a0 / D) + 'deg)'), 'transform:translate3d(' + r(R * Math.cos(a0)) + 'px,0,' + r(R * Math.sin(a0)) + 'px);animation-delay:' + r(-i * d0) + 's', 'k3-lift');
+          o += EDGE([R * Math.cos(a0), 0, R * Math.sin(a0)], [R * Math.cos(a1), 0, R * Math.sin(a1)], 2.4, [0, 1, 0]) + EDGE([R * Math.cos(a0), 0, R * Math.sin(a0)], [R * Math.cos(a1), 0, R * Math.sin(a1)], 2.4, [Math.cos(a0), 0, Math.sin(a0)]);
+        }
+        return o;
+      }
+      var x = SPIN(ring(8, 70, 24, .4) + DOT(11, 'translate3d(70px,0,0)', 'b2') + DOT(11, 'translate3d(-70px,0,0)', ''), 'y', 26) + SPIN(ring(6, 40, 16, .5) + DOT(8, 'translate3d(40px,0,0)', 'b2'), 'y', 16, 1) + SPIN(cube(24, 'q pn') + DOT(12, 'none', 'b2'), 'xy', 10);
+      return { h: x, an: 'no', tx: -26 };
     }
   };
 
@@ -311,6 +386,11 @@
   v('Turbine Core', MA, 'turbine', {}, 'lime', 'glass', 36);
   v('Neural Network Sphere', NE, 'neural', {}, 'ice', 'glass', 36);
   v('Holo City', NE, 'city', {}, 'ocean', 'neon', 34);
+  v('Data Globe', NE, 'dataglobe', {}, 'ocean', 'neon', 40);
+  v('Blockchain Ring', NE, 'blocks', {}, 'violet', 'glass', 30);
+  v('Gear Train', MA, 'gears', {}, 'sunset', 'solid', 20);
+  v('Pendulum Wave', MA, 'pendulum', {}, 'rose', 'glass', 30);
+  v('Fractal Tree', 'Nature', 'fractree', {}, 'mint', 'glass', 30);
 
   var CATS = []; LIST.forEach(function (e) { if (CATS.indexOf(e.cat) < 0) CATS.push(e.cat); });
 

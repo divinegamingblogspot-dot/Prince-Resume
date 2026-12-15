@@ -207,3 +207,172 @@ add('product-data-cleanup-ecommerce','svc','Product Data Cleanup E-commerce','Pr
  [('Duplicates','Found and listed.'),('Titles','Consistent rules.'),('Attributes','Standard values.'),('Images','Missing ones flagged.'),('Import file','Ready to upload.')],
  [('File type?','CSV or Sheets.'),('Size?','Ask with a sample.'),('Process?','Report first, then fixes.')],
  ['inventory-management-sheet-india','ecommerce-website-development-delhi','google-sheets-automation-india'],'product data cleanup')
+
+# ================= batch 2 =================
+add('vendor-coordinator-delhi','role','Vendor Coordinator Delhi','Vendor coordination for e-commerce purchasing, Delhi.',
+ 'Vendor coordination keeps purchasing moving: knowing what to reorder, who supplies it and where the order stands. Prince handles vendor workflows as part of e-commerce operations at Multybyte Marketing India.',
+ 'The Apps Script workflow he built supports live purchasing work, so buyers start from checked product and link data instead of retyping it. That cuts avoidable mistakes before an order is placed.',
+ [('Follow-up','Keeps track of open vendor requests so none is forgotten.'),('Clean data','Product, link and image details are validated before they are used.'),('Sheets','Purchase and stock sheets with clear columns and safeguards.'),('Warehouse link','Connects what was ordered to what arrives and what ships.'),('Hand-over','Writes steps down so a colleague can continue the work.')],
+ [('Does this role involve negotiation?','The resume lists vendor coordination and purchasing coordination, not price negotiation.'),('Which employer?','Multybyte Marketing India, since May 2026.'),('Where can I read the full background?','On the resume and recruiter pages.')],
+ ['purchase-coordinator-ecommerce-delhi','inventory-executive-delhi','ecommerce-operations-executive-delhi'],'vendor coordinator Delhi, vendor management e-commerce')
+
+add('warehouse-coordinator-ecommerce-delhi','role','Warehouse Coordination E-commerce Delhi','Warehouse coordination for an online store: packing and dispatch.',
+ 'Online sales only work if the warehouse can pick, pack and dispatch what the site shows. Prince coordinates packing and dispatch with the warehouse team at Multybyte.',
+ 'Earlier roles at Crafts Banaras and Unique Threads Sarees also covered stock movement and dispatch, so the work is familiar at both small and wholesale scale.',
+ [('Packing','Coordinates packing priorities with the warehouse.'),('Dispatch','Follows orders through to dispatch.'),('Stock checks','Keeps availability on the site honest.'),('Issues','Raises damaged, missing or delayed items early.'),('Records','Keeps simple logs so problems can be traced.')],
+ [('Is this a warehouse labour role?','No. It is coordination between operations, purchasing and the warehouse.'),('How many employers?','Three have included dispatch or stock movement.'),('Location?','Delhi.')],
+ ['order-dispatch-executive-delhi','inventory-executive-delhi','ecommerce-operations-executive-delhi'],'warehouse coordinator e-commerce, dispatch coordination')
+
+add('website-bug-fixing-executive-delhi','role','Website and App Bug Rectification','Website and app bug rectification for an e-commerce team.',
+ 'In a live store, small bugs cost orders: a wrong price, a broken link, a missing image. Prince handles website and app bug rectification and digital workflow troubleshooting at Multybyte.',
+ 'Because he also builds sites, he can describe a bug precisely, test the fix and check that nothing else broke. That saves a lot of back-and-forth with developers.',
+ [('Clear reports','Steps to reproduce, what was expected and what happened.'),('Testing','Checks the fix on desktop and phone.'),('Workflow issues','Traces problems between the sheet, the site and the order flow.'),('Regression checks','Looks for side effects before closing an issue.'),('Documentation','Notes the cause so it is not repeated.')],
+ [('Does he write code?','Yes: JavaScript, HTML/CSS, APIs and Supabase appear on the resume.'),('Is it a full-time developer role?','His profile is operations plus automation plus web; see the recruiter page.'),('Example of validation work?','The Multybyte automation validates product data with retries and locks.')],
+ ['website-developer-delhi','ecommerce-operations-executive-delhi','google-sheets-apps-script-specialist'],'website bug fixing, app bug rectification, e-commerce support')
+
+add('operations-analyst-google-sheets-delhi','role','Operations Analyst Google Sheets Delhi','Operations analyst skills: Google Sheets that people can trust.',
+ 'Operational spreadsheets are only useful if the data in them is right and the formulas survive daily edits. Prince builds and maintains them for purchasing and stock work.',
+ 'His approach adds validation, locks and backups, so a sheet used by several people stays reliable. BA (Hons.) Economics training helps him read the numbers behind a process.',
+ [('Structure','One master sheet with clear columns.'),('Validation','Rules that stop bad entries.'),('Formulas','Readable formulas that others can follow.'),('Automation','Apps Script for repeated steps.'),('Summaries','Short summaries for decisions.')],
+ [('Is he an analyst by title?','His titles are operations and e-commerce roles; the analysis is part of the work.'),('Education?','BA (Hons.) Economics, Banaras Hindu University.'),('Tools?','Google Sheets and Google Apps Script.')],
+ ['google-sheets-apps-script-specialist','ecommerce-operations-executive-delhi','inventory-executive-delhi'],'operations analyst Google Sheets, MIS executive Delhi')
+
+add('supabase-developer-delhi','role','Supabase Developer Delhi','Supabase developer in Delhi: database, auth and Row Level Security.',
+ 'Prince builds with Supabase: PostgreSQL, authentication, storage and Row Level Security. The marketerr studio platform is the working example.',
+ 'The platform has an admin panel for leads, calls, clients, invoices, blog and case studies, private client portals, and now member accounts with per-section permissions enforced in the database.',
+ [('PostgreSQL','Tables, policies and functions for real features.'),('Authentication','Email one-time codes (phone codes once an SMS service is connected), with members invited by the owner.'),('Row Level Security','Access rules enforced in the database, not only in the interface.'),('Storage','Image and file upload for content.'),('Edge functions','Server-side code for tasks that need secrets.')],
+ [('Is it production?','Yes, the studio site runs on it.'),('Does he use ORMs?','The resume lists direct Supabase and PostgreSQL work.'),('Hosting?','Cloudflare for the site.')],
+ ['website-developer-delhi','admin-panel-development-india','supabase-backend-development-india'],'Supabase developer, PostgreSQL Row Level Security')
+
+add('ai-workflow-specialist-delhi','role','AI Workflow Specialist Delhi','AI workflows for small teams: practical, not hype.',
+ 'AI-assisted workflows are listed among Prince’s skills. The practical examples are Nova, the site assistant, and AI-assisted drafting and checking inside his automation work.',
+ 'The rule is to use AI where it saves time and a person can verify the result, and to keep private data out of prompts.',
+ [('Assistants','A website assistant that answers from published facts.'),('Drafting','AI-assisted first drafts that a person edits.'),('Checks','Validation steps that catch AI mistakes.'),('Privacy','No sensitive details in prompts.'),('Limits','Clear notes on what the AI cannot know.')],
+ [('Does he train models?','No. He builds workflows around existing models.'),('Example?','Nova AI on this site.'),('Does AI replace his judgement?','He says openly that he uses AI to help with his work.')],
+ ['business-automation-delhi','google-sheets-apps-script-specialist','supabase-developer-delhi'],'AI workflow specialist, AI automation Delhi')
+
+add('sales-lead-follow-up-executive-delhi','role','Lead Follow-up and Telesales Experience','Lead follow-up and sales conversation experience.',
+ 'Before moving into e-commerce operations, Prince worked as a Telesales Executive at Paraxion Management & Consultant Pvt. Ltd. (Nov 2024 to Feb 2025).',
+ 'That role covered client communication, lead follow-up, sales conversations and prospect conversion. It now helps him run the studio’s enquiry pipeline calmly and reply clearly.',
+ [('Communication','Clear, polite client calls and messages.'),('Follow-up','Keeps leads moving instead of lost.'),('Conversations','Understands what a prospect needs.'),('Conversion','Turns interest into a next step.'),('Pipeline','The studio admin tracks leads and follow-ups.')],
+ [('How long?','November 2024 to February 2025.'),('Is he looking for telesales roles?','See the recruiter profile for the focus.'),('Why list it?','It is part of an honest four-role history.')],
+ ['ecommerce-executive-delhi','digital-marketing-executive-delhi','freelance-web-developer-delhi'],'telesales executive experience, lead follow-up')
+
+add('economics-graduate-ecommerce-delhi','role','Economics Graduate E-commerce Delhi','Economics graduate working in e-commerce, SEO and automation.',
+ 'Prince holds a BA (Hons.) Economics from Banaras Hindu University and scored in the 99.43 percentile in CUET Reasoning. He studied Commerce in Class 12.',
+ 'The training shows up in how he reads stock, pricing and demand: with numbers first, then action. It pairs with hands-on e-commerce operations and web skills.',
+ [('Analytical base','Economics training for reading data.'),('Reasoning','99.43 percentile in CUET Reasoning.'),('Commerce','Class 12 in Commerce.'),('Practice','Four roles since 2024.'),('Skills','SEO, Sheets, Apps Script and Supabase.')],
+ [('Which university?','Banaras Hindu University.'),('Any extra training?','A digital marketing course covering SEO, website building and social media marketing.'),('Where to see all details?','The resume page.')],
+ ['ecommerce-executive-delhi','operations-analyst-google-sheets-delhi','seo-executive-delhi'],'economics graduate e-commerce jobs, BHU graduate')
+
+add('ecommerce-seo-india','svc','E-commerce SEO India','E-commerce SEO for online stores in India.',
+ 'Online stores have different SEO problems from brochure sites: many similar pages, filters, thin product text and slow images.',
+ 'Prince combines on-page SEO work at Multybyte with e-commerce operations, so fixes respect how products are really managed.',
+ [('Product pages','Unique titles, clear specifications and useful descriptions.'),('Categories','Headings and copy that explain what each group contains.'),('Duplicates','Clean-up of near-identical listings and variant URLs.'),('Schema','Product-style structured data that matches the page.'),('Speed','Image sizes and loading that suit mobile buyers.')],
+ [('Do you guarantee rankings?','No.'),('Do you need store access?','A crawl and the product export are usually enough to start.'),('How do I begin?','Ask for the free audit.')],
+ ['seo-services-small-business-delhi','product-data-cleanup-ecommerce','technical-seo-audit-india'],'e-commerce SEO India, online store SEO')
+
+add('on-page-seo-services-india','svc','On-page SEO Services India','On-page SEO services for Indian websites.',
+ 'On-page SEO covers what is on each page: titles, headings, copy, images and internal links.',
+ 'At Multybyte the internal on-page assessment rose from about 45% to about 95% through steady page-by-page fixes. That is a checklist score, not a ranking promise.',
+ [('Titles and descriptions','Unique and clear for each page.'),('Headings','One main heading and a logical outline.'),('Copy','Plain wording that answers real questions.'),('Images','Descriptive alt text and sensible file sizes.'),('Internal links','Helpful links between related pages.')],
+ [('How long does it take?','It depends on page count; the quote states it.'),('Do you rewrite content?','Yes, when it helps.'),('Can I see priorities first?','The free audit lists them.')],
+ ['seo-services-small-business-delhi','technical-seo-audit-india','ecommerce-seo-india'],'on-page SEO services India')
+
+add('structured-data-schema-markup-service','svc','Schema Markup and Structured Data Service','Schema markup and structured data for small business sites.',
+ 'Structured data tells search engines what a page is about, such as an organisation, an article, a FAQ or a breadcrumb trail.',
+ 'It must describe what visitors can really see. It helps understanding but does not guarantee rich results.',
+ [('Organisation and person','Who you are and how to reach you.'),('Articles and FAQs','Marked up only when visible on the page.'),('Breadcrumbs','A clear path for search results.'),('Local business','Address and service area for Delhi businesses.'),('Testing','Validation before release.')],
+ [('Will it make me rank first?','No.'),('Is it risky?','Wrong markup can be ignored or penalised, so accuracy matters.'),('Do you add it to existing sites?','Yes.')],
+ ['technical-seo-audit-india','local-seo-delhi','on-page-seo-services-india'],'schema markup service, structured data')
+
+add('llms-txt-ai-search-optimization','svc','llms.txt and AI Search Optimization','Make your site readable to AI assistants and search engines.',
+ 'AI assistants and search tools increasingly read websites. A clear structure, an llms.txt file and plain, accurate content help them describe your business correctly.',
+ 'This site publishes llms.txt and a fuller llms-full.txt as the worked example, plus structured data and consistent facts across pages.',
+ [('llms.txt','A short guide to your key pages.'),('Full index','A longer text index for deeper reading.'),('Consistent facts','The same business details everywhere.'),('Structured data','Machine-readable page meaning.'),('Crawl access','robots.txt that does not block useful pages.')],
+ [('Does llms.txt guarantee AI mentions?','No. It is a helpful signal, not a promise.'),('Is it safe?','It only lists public pages.'),('Can you add it to my site?','Yes.')],
+ ['structured-data-schema-markup-service','technical-seo-audit-india','seo-services-small-business-delhi'],'llms.txt, AI search optimization, GEO')
+
+add('website-maintenance-small-business-india','svc','Website Maintenance for Small Business','Website maintenance for small businesses in India.',
+ 'A site needs small, regular care: content updates, link checks, speed checks and fixes after changes.',
+ 'The studio runs scripts that validate links, sitemap and syntax before each release, and applies the same habit to client sites.',
+ [('Content updates','Text, images and offers kept current.'),('Link checks','Broken links found and fixed.'),('Speed','Regular checks of page weight.'),('Backups','Safe copies before changes.'),('Support','A clear way to ask for help.')],
+ [('Is there a monthly plan?','Scope is agreed in the quote.'),('Can you maintain a site you did not build?','Often yes, after a look.'),('Emergency fixes?','Ask in the brief.')],
+ ['website-redesign-delhi','website-speed-optimization-india','small-business-website-delhi'],'website maintenance India')
+
+add('landing-page-design-delhi','svc','Landing Page Design Delhi','Landing page design for campaigns in Delhi.',
+ 'A landing page has one job: help a visitor take one action, such as calling, booking or sending an enquiry.',
+ 'The studio builds fast static pages with clear headings, trust-building facts (never invented) and forms that save securely.',
+ [('One goal','A single clear action.'),('Message match','Wording that matches the ad or search.'),('Mobile first','Thumb-friendly buttons.'),('Forms','Short forms that save to a database.'),('Tracking','Consent-based analytics.')],
+ [('How fast can it be live?','The quote gives timing.'),('Can it connect to Meta Ads?','Yes, as a destination page.'),('Can I edit it later?','Yes, with an admin.')],
+ ['meta-ads-management-delhi','small-business-website-delhi','lead-generation-website-india'],'landing page design Delhi')
+
+add('lead-generation-website-india','svc','Lead Generation Website India','A website that collects and tracks enquiries.',
+ 'A lead website needs a clear offer, an easy form and a way to follow up. The studio platform includes a lead pipeline with follow-ups and call booking.',
+ 'You can see every enquiry in one admin, mark its status and set a follow-up date.',
+ [('Enquiry form','Short, clear and secure.'),('Pipeline','Statuses from new to won.'),('Follow-ups','Dates and reminders.'),('Call booking','IST slots on a booking page.'),('Source tracking','Which page brought each enquiry.')],
+ [('Do I get an admin?','Yes, if included in the scope.'),('Will it bring leads by itself?','It captures them; traffic comes from SEO, ads and referrals.'),('Can Nova help visitors?','Yes, an on-site assistant is available.')],
+ ['landing-page-design-delhi','booking-system-website-india','small-business-website-delhi'],'lead generation website India')
+
+add('booking-system-website-india','svc','Booking System for Website India','Call and appointment booking built into your website.',
+ 'The studio site has a booking page with IST time slots. The same approach can be built for another business.',
+ 'Slots are stored in the database, cancelling frees the slot and the admin shows upcoming and past calls.',
+ [('Time slots','Hours you choose, in IST.'),('Taken slots','Booked slots are hidden from the list.'),('Cancellations','Freed slots return to the list.'),('Admin view','Upcoming and past calls.'),('Your hours','Change available hours in the admin.')],
+ [('Does it sync with Google Calendar?','Ask during scoping.'),('Payments?','Not included by default.'),('Where can I see it?','The /book page.')],
+ ['lead-generation-website-india','supabase-backend-development-india','small-business-website-delhi'],'booking system website, appointment booking India')
+
+add('supabase-backend-development-india','svc','Supabase Backend Development India','Supabase backend development for websites and tools.',
+ 'Supabase gives a site a real database, sign-in, file storage and server functions without running servers.',
+ 'Security is designed in: Row Level Security rules decide who can read or change each table.',
+ [('Database','Tables designed around your data.'),('Sign-in','Email and phone codes, invite-only if needed.'),('Permissions','Row Level Security for each table.'),('Storage','Uploads for images and files.'),('Functions','Server code for secrets and integrations.')],
+ [('Is it secure?','Only if rules are written and tested; that is part of the work.'),('Hosting?','Supabase plus Cloudflare for the site.'),('Can you move my sheet to a database?','Yes, when a sheet is no longer enough.')],
+ ['admin-panel-development-india','supabase-developer-delhi','lead-generation-website-india'],'Supabase backend development India')
+
+add('admin-panel-development-india','svc','Admin Panel Development India','A custom admin panel so you can edit your own site.',
+ 'An admin panel lets you manage content, leads and clients without touching code.',
+ 'The marketerr admin covers leads, calls, clients, invoices, blog, case studies, site content and media, and now supports invited members with limited access.',
+ [('Content editing','Blog, pages and settings.'),('Leads and clients','A simple pipeline.'),('Invoices','Track sent and paid invoices.'),('Members','Invite helpers and choose what they can open.'),('Backups','Export and restore.')],
+ [('Do I need coding skills?','No.'),('Can staff have limited access?','Yes.'),('Is it mobile friendly?','Yes.')],
+ ['supabase-backend-development-india','website-maintenance-small-business-india','lead-generation-website-india'],'admin panel development India')
+
+add('purchase-order-tracking-google-sheets','svc','Purchase Order Tracking in Google Sheets','Track purchase requests and vendor orders in Google Sheets.',
+ 'A purchase tracker answers three questions: what is needed, who is supplying it and where the order stands.',
+ 'The structure follows the purchasing workflow Prince supports at Multybyte, with checks that stop wrong entries.',
+ [('Requests','Item, quantity, reason and date.'),('Vendors','Contact and last price noted.'),('Status','Requested, ordered, received.'),('Alerts','Items waiting too long.'),('History','A record you can search.')],
+ [('Can several people use it?','Yes, with locks to avoid clashes.'),('Can it email me?','Apps Script can send summaries.'),('Is data safe?','It stays in your Google account.')],
+ ['inventory-management-sheet-india','google-sheets-automation-india','vendor-coordinator-delhi'],'purchase order tracking Google Sheets')
+
+add('order-management-sheet-ecommerce','svc','Order Management Sheet for E-commerce','An order management sheet for a small online business.',
+ 'Before software, many small stores run orders from a sheet. A good one prevents missed orders and late dispatch.',
+ 'Built from experience handling order fulfilment and dispatch at Crafts Banaras and Unique Threads Sarees.',
+ [('Order log','Customer, items, amount, date.'),('Status','New, packed, dispatched, delivered.'),('Stock link','Quantity checked against inventory.'),('Follow-ups','Pending payments and returns.'),('Daily view','What needs action today.')],
+ [('Can it import from my website?','Often yes, from an export.'),('When should I move to software?','When volume or staff outgrow the sheet.'),('Cost?','Use the estimator.')],
+ ['inventory-management-sheet-india','purchase-order-tracking-google-sheets','google-sheets-automation-india'],'order management sheet, order tracking sheet')
+
+add('accessibility-audit-website-india','svc','Website Accessibility Audit India','Website accessibility review for businesses in India.',
+ 'Accessible sites work for more people and are usually easier to use for everyone. The studio site pages are accessibility-audited.',
+ 'A review checks keyboard use, focus, contrast, labels and reduced-motion support, then lists fixes in order.',
+ [('Keyboard','Every control reachable and visible.'),('Contrast','Readable text in every theme.'),('Labels','Forms and buttons named properly.'),('Motion','Respects reduced motion.'),('Structure','Headings and landmarks that make sense.')],
+ [('Is it a legal certificate?','No, it is a practical review, not legal advice.'),('Can you fix issues?','Yes.'),('Standard used?','WCAG AA is the usual target.')],
+ ['website-speed-optimization-india','website-redesign-delhi','technical-seo-audit-india'],'website accessibility audit India')
+
+add('pwa-offline-website-development','svc','Installable Offline Website (PWA)','An installable, offline-capable website.',
+ 'A progressive web app lets visitors install your site like an app, and view pages they already opened without a connection.',
+ 'The studio site works this way, with a service worker that caches visited pages.',
+ [('Install','Add to home screen.'),('Offline pages','Previously visited pages still open.'),('Fast repeat visits','Files cached with safe versioning.'),('Updates','New versions replace old ones cleanly.'),('Limits','Forms still need a connection.')],
+ [('Is it for every business?','Best for frequent-use sites.'),('Does it work on iPhone?','Basic install works; features vary.'),('Extra cost?','Ask via the estimator.')],
+ ['website-speed-optimization-india','small-business-website-delhi','supabase-backend-development-india'],'PWA development, offline website')
+
+add('website-for-service-business-delhi','svc','Website for Service Business Delhi','A website for service businesses in Delhi.',
+ 'Service businesses win work through trust and clarity: what you do, where, how you work and how to reach you.',
+ 'The studio’s own process page and FAQ are an example of explaining a service clearly.',
+ [('Service pages','One clear page per service.'),('Process','How a job runs from first call to finish.'),('FAQ','Answers to common questions.'),('Contact','Call, WhatsApp and form.'),('Local signals','Delhi service-area wording.')],
+ [('Can I show reviews?','Only real ones with permission.'),('Do you write the text?','Help is available.'),('How long does it take?','Quoted per project.')],
+ ['small-business-website-delhi','local-seo-delhi','lead-generation-website-india'],'website for service business Delhi')
+
+add('website-cost-delhi-india','svc','Website Cost in Delhi and India','What decides the cost of a website in India.',
+ 'Website prices vary because projects vary. The main drivers are page count, features, content and how fast you need it.',
+ 'Use the cost estimator for a rough range, then a written quote after a brief. The blog post on website cost in India explains the factors in detail.',
+ [('Pages','More pages mean more design and content.'),('Features','Forms, booking, admin and payments add work.'),('Content','Writing and images take time.'),('Speed','Rush work raises the range.'),('Support','Maintenance after launch is separate.')],
+ [('Is the estimator a fixed price?','No, it is a guide.'),('Do you quote before work?','Yes, in writing.'),('Any free first step?','A free audit and a free sample site.')],
+ ['small-business-website-delhi','website-redesign-delhi','free-demo-website-delhi'],'website cost India, website price Delhi')

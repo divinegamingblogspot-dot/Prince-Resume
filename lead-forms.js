@@ -56,6 +56,7 @@
   };
   function num(v, d) { v = Number(v); return isFinite(v) && v >= 0 ? v : d; }
   function inr(n) { return '₹' + (Math.round(n / 500) * 500).toLocaleString('en-IN'); }
+  function shown(n) { return window.MKCur ? window.MKCur.fmt(n) : inr(n); }
   function applyRemote(r) {
     if (!r || typeof r !== 'object') return;
     if (Array.isArray(r.services) && r.services.length) {
@@ -98,12 +99,12 @@
       var picked = [];
       form.querySelectorAll('input[name=extra]:checked').forEach(function (c) { var e = RATES.extras[+c.value]; if (e) { lo += e.min; hi += e.max; picked.push(e.label); } });
       if (form.elements.timing.value === 'Within 1–2 weeks') { lo *= 1 + RATES.rush[0] / 100; hi *= 1 + RATES.rush[1] / 100; }
-      out.textContent = inr(lo) + ' – ' + inr(hi);
+      out.textContent = shown(lo) + ' – ' + shown(hi); var inrText = inr(lo) + ' – ' + inr(hi);
       note.textContent = (svc.note ? svc.note + ' ' : '') + 'This is a guide, not a fixed quote; the final price depends on the details.';
-      var text = 'Estimator result: ' + out.textContent + ' | Service: ' + svc.name + ' | Pages: ' + form.elements.pages.value + ' | Extras: ' + (picked.join(', ') || 'none') + ' | Timing: ' + form.elements.timing.value;
+      var text = 'Estimator result: ' + inrText + (inrText !== out.textContent ? ' (shown to visitor as ' + out.textContent + ')' : '') + ' | Service: ' + svc.name + ' | Pages: ' + form.elements.pages.value + ' | Extras: ' + (picked.join(', ') || 'none') + ' | Timing: ' + form.elements.timing.value;
       sum.value = text; return text;
     }
-    drawControls(form); calc();
+    drawControls(form); calc(); if (window.MKCur) window.MKCur.onChange(calc);
     form.addEventListener('input', calc); form.addEventListener('change', calc);
     loadRemote().then(function () { drawControls(form); calc(); });
     var used = false; form.addEventListener('change', function () { if (!used) { used = true; track('estimator_used'); } });

@@ -125,13 +125,14 @@
     var grid = el('div', 'mk-grid');
     p.items.slice(0, 4).forEach(function (it) {
       var card = el('article', 'mk-card mk-price'); card.append(el('h3', null, it.name || ''));
-      if (it.price) card.append(el('div', 'mk-amt', it.price));
+      if (it.price) { var am = el('div', 'mk-amt', window.MKCur ? window.MKCur.text(it.price) : it.price); if (/₹/.test(it.price)) am.setAttribute('data-inr', it.price); card.append(am); }
       if (it.desc) card.append(el('p', null, it.desc));
       if (it.bullets && it.bullets.length) { var ul = el('ul'); it.bullets.slice(0, 6).forEach(function (b) { ul.append(el('li', null, b)); }); card.append(ul); }
       var href = pageHref(it.link) || root + 'start-a-project.html'; var a = el('a', 'btn primary', (it.cta || 'Start a project') + ' ↗'); a.href = href; card.append(a);
       grid.append(card);
     });
     section(slot, 'mk-p', p.heading || 'Simple packages', p.note || '', grid);
+    if (window.MKCur && slot.querySelector('[data-inr]')) window.MKCur.mount();
   }
   function faq(f) {
     var slot = document.querySelector('[data-mk-slot="faq"]'); if (!slot || !f || !f.enabled || !f.items || !f.items.length) return;

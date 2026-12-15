@@ -51,3 +51,8 @@ html body[data-prince-theme][data-prince-mode] .site-footer .sf-grid{grid-templa
 
 /* admin 3D elements: built-in pieces can be switched off */
 html[data-3d-off~="dna"] .dna-stage,html[data-3d-off~="gyro"] [data-mk3d-builtin="gyro"],html[data-3d-off~="rubik"] [data-mk3d-builtin="rubik"],html[data-3d-off~="orbit"] #careerOrbit{display:none!important}
+/* currency picker */
+.mk-cur{margin:0 0 14px;font-size:13px;color:var(--theme-muted,#6b645a)}
+.mk-cur label{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mk-cur select{width:auto;max-width:100%;padding:6px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit}
+.mk-cur small{display:block;margin-top:6px;opacity:.8}

@@ -1,10 +1,10 @@
-/* marketerr analytics: Google Tag Manager (GTM-K992XLNB) loads ONLY after the visitor accepts.
+/* marketerr analytics: Google Analytics 4 (G-RTMJSHCSL8) loads ONLY after the visitor accepts.
    Consent Mode defaults are "denied"; browsers sending Do Not Track are never asked and never tracked.
    Events sent to dataLayer (no personal data): generate_lead, book_click, nova_book_click, cta_start_project.
-   Set up GA4 (G-RTMJSHCSL8) inside the GTM container: Google tag, trigger "All Pages"; then publish. */
+   Events are sent straight to GA4 with gtag(); no Tag Manager setup is needed. */
 (function () {
   'use strict';
-  var GTM = 'GTM-K992XLNB', KEY = 'mkConsent';
+  var GA = 'G-RTMJSHCSL8', KEY = 'mkConsent';
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
@@ -15,10 +15,10 @@
   function load() {
     if (loaded || dnt) return; loaded = true;
     gtag('consent', 'update', { analytics_storage: 'granted' });
-    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM; document.head.appendChild(s);
+    gtag('js', new Date()); gtag('config', GA, { anonymize_ip: true });
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(s);
   }
-  function ev(name, extra) { if (loaded) { var o = { event: name }; for (var k in extra) o[k] = extra[k]; window.dataLayer.push(o); } }
+  function ev(name, extra) { if (loaded) gtag('event', name, extra || {}); }
   function banner() {
     if (document.getElementById('mkConsent')) return;
     var b = document.createElement('div'); b.id = 'mkConsent'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Analytics choice');

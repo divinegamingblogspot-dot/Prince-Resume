@@ -766,6 +766,18 @@
       m.set(error ? error.message : 'Password saved. You can now also sign in with email + password.', error ? 'err' : 'ok'); if (!error) pw.value = '';
     } }, el('h2', {}, 'Password'), el('p', { class: 'sub' }, 'Optional. Lets you sign in without waiting for an email.'), el('label', {}, 'New password'), pw, el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { class: 'btn', type: 'submit' }, 'Save password')), m);
     view().replaceChildren(header('Account'), el('div', { class: 'grid g2' }, el('div', { class: 'card' }, el('h2', {}, 'Signed in'), el('p', { class: 'sub' }, state.user.email),
-      el('div', { class: 'row' }, el('button', { class: 'btn ghost', onclick: () => sb.auth.signOut() }, 'Sign out'), el('button', { class: 'btn ghost', onclick: () => sb.auth.signOut({ scope: 'global' }) }, 'Sign out everywhere'))), form));
+      el('div', { class: 'row' }, el('button', { class: 'btn ghost', onclick: () => sb.auth.signOut() }, 'Sign out'), el('button', { class: 'btn ghost', onclick: () => sb.auth.signOut({ scope: 'global' }) }, 'Sign out everywhere'))), form),
+      el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Backup'), el('p', { class: 'sub' }, 'Downloads everything you manage here (site content, blog posts, case studies, testimonials, updates, enquiries, calls, clients, invoices) as one JSON file. Keep a copy somewhere safe, for example once a month.'), bm,
+        el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'btn', type: 'button', onclick: backupAll }, 'Download backup')),
+        el('p', { class: 'sub', style: 'margin-top:12px' }, 'Live preview: the site opens in a new tab so you can check a change after saving. ', el('a', { href: './', target: '_blank', rel: 'noopener' }, 'Open the site'), '.')));
+  }
+  const bm = msgBox();
+  async function backupAll() {
+    bm.set('Collecting your data…');
+    const tables = ['site_settings', 'posts', 'case_studies', 'testimonials', 'updates', 'leads', 'bookings', 'clients', 'invoices'], out = { exported_at: new Date().toISOString(), version: 1, tables: {} }, failed = [];
+    for (const t of tables) { const { data, error } = await sb.from(t).select('*').limit(10000); if (error) failed.push(t); else out.tables[t] = data; }
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), a = el('a', { href: URL.createObjectURL(blob), download: 'marketerr-backup-' + todayStr() + '.json' });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    bm.set(failed.length ? 'Backup saved, but these could not be read: ' + failed.join(', ') + '.' : 'Backup downloaded (' + tables.length + ' tables).', failed.length ? 'err' : 'ok');
   }
 })();

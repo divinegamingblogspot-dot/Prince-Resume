@@ -79,6 +79,56 @@
     } catch (_) {}
     return c;
   }
+
+  /* ---------- extras: related pages, book-a-call, returning visitors (all stored on the visitor's own device) ---------- */
+  var KB = null, kbLoading = false;
+  function loadKB() {
+    if (KB || kbLoading) return; kbLoading = true;
+    fetch('/nova-kb.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (j) { KB = Array.isArray(j) ? j : []; }).catch(function () { KB = []; });
+  }
+  var STOP = ' the a an and or of to for in on is are do does you your me my i what how can with about it this that which who where when why be at as by from have has not tell show '.split(' ');
+  function kbFind(q) {
+    if (!KB || !KB.length) return [];
+    var words = q.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 2 && STOP.indexOf(w) < 0; });
+    if (!words.length) return [];
+    var cur = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+    return KB.map(function (p) {
+      var hay = (p.t + ' ' + p.d + ' ' + p.u).toLowerCase(), sc = 0;
+      words.forEach(function (w) { if (hay.indexOf(w) >= 0) sc += p.t.toLowerCase().indexOf(w) >= 0 ? 3 : 1; });
+      return { p: p, sc: sc };
+    }).filter(function (x) { return x.sc >= 3 && x.p.u !== cur && x.p.u !== '/'; }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 3).map(function (x) { return x.p; });
+  }
+  var BOOK = /\b(book|booking|schedule|appointment|meeting|call me|call back|free call|consult|discovery call|talk to (you|prince)|speak (to|with))\b/i;
+  function chips(wait, q) {
+    try {
+      var items = [], seen = {};
+      if (BOOK.test(q)) items.push({ u: '/book', t: 'Book a free call' });
+      kbFind(q).forEach(function (p) { items.push({ u: p.u, t: p.t.length > 46 ? p.t.slice(0, 44) + '…' : p.t }); });
+      items = items.filter(function (i) { if (seen[i.u]) return false; seen[i.u] = 1; return true; });
+      if (!items.length) return;
+      var row = document.createElement('div'); row.className = 'bot-links';
+      items.forEach(function (i, n) { var a = document.createElement('a'); a.href = i.u; a.textContent = (n === 0 && i.u === '/book' ? '📅 ' : '→ ') + i.t; row.appendChild(a); });
+      wait.insertAdjacentElement('afterend', row); box.scrollTop = box.scrollHeight;
+    } catch (_) {}
+  }
+  var ME = { n: 0, last: 0, name: '' };
+  try { ME = Object.assign(ME, JSON.parse(localStorage.getItem('nova:me') || '{}')); } catch (_) {}
+  function meSave() { try { localStorage.setItem('nova:me', JSON.stringify(ME)); } catch (_) {} }
+  function learnName(q) {
+    var m = q.match(/\b(?:my name is|mera naam|call me|naam hai)\s+([A-Za-zÀ-ɏ]{2,20})/i);
+    if (m) { ME.name = m[1].charAt(0).toUpperCase() + m[1].slice(1); meSave(); }
+  }
+  try {
+    if (!sessionStorage.getItem('nova:seen')) {
+      sessionStorage.setItem('nova:seen', '1'); var back = ME.n > 0; ME.n += 1; var gap = Date.now() - (ME.last || 0); ME.last = Date.now(); meSave();
+      if (back && gap > 600000 && !history.length) {
+        var g0 = box.querySelector('.bot-msg.bot'), hi = 'Welcome back' + (ME.name ? ', ' + ME.name : '') + '! ';
+        if (g0) g0.textContent = hi + g0.textContent; else { var wb = document.createElement('div'); wb.className = 'bot-msg bot'; wb.textContent = hi + 'Ask me anything.'; box.appendChild(wb); }
+      }
+    }
+  } catch (_) {}
+  loadKB();
+
   function save() { try { sessionStorage.setItem('nova:live', JSON.stringify(history.slice(-8))); } catch (_) {} }
   function local(q) {
     try { if (window.NovaAI && typeof window.NovaAI.answer === 'function') return window.NovaAI.answer(q); } catch (_) {}
@@ -88,7 +138,7 @@
   function ask(q) {
     q = String(q || '').trim().slice(0, 500);
     if (!q || busy) return;
-    busy = true;
+    busy = true; learnName(q);
     add(q, 'user');
     curLang = detect(q);
     mood('thinking');
@@ -97,16 +147,16 @@
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 15000);
     var headers = { 'Content-Type': 'application/json' };
     if (key) headers.apikey = key;
-    fetch(endpoint, { method: 'POST', headers: headers, signal: ctl.signal, body: JSON.stringify({ lang: curLang, messages: history.map(function (m, i) { return i === history.length - 1 && m.role === 'user' ? { role: m.role, text: m.text + HINT } : m; }), page: document.body.dataset.page || 'home', ctx: context() }) })
+    fetch(endpoint, { method: 'POST', headers: headers, signal: ctl.signal, body: JSON.stringify({ lang: curLang, messages: history.map(function (m, i) { return i === history.length - 1 && m.role === 'user' ? { role: m.role, text: m.text + HINT } : m; }), page: document.body.dataset.page || 'home', ctx: (function () { var c = context(); try { c.related = kbFind(q).map(function (p) { return { title: p.t, url: p.u, about: p.d }; }); if (ME.name) c.visitorName = ME.name; } catch (_) {} return c; })() }) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
         var text = j && typeof j.text === 'string' && j.text ? j.text : fb(q);
         wait.classList.remove('typing'); wait.textContent = text;
-        history.push({ role: 'assistant', text: text }); save();
+        history.push({ role: 'assistant', text: text }); save(); chips(wait, q);
       })
       .catch(function () {
         var text = fb(q); wait.classList.remove('typing'); wait.textContent = text;
-        history.push({ role: 'assistant', text: text }); save();
+        history.push({ role: 'assistant', text: text }); save(); chips(wait, q);
       })
       .then(function () { clearTimeout(t); busy = false; mood('speaking', 2600); box.scrollTop = box.scrollHeight; });
   }

@@ -96,3 +96,12 @@
 @media(max-width:700px){.k3-corner .k3-box.s1{--s:.42}.k3-corner .k3-box.s2{--s:.6}.k3-corner .k3-box.s3{--s:.8}.k3-banner .k3-box.s3{--s:1}.k3-corner.l{bottom:78px}.k3-corner.r{bottom:150px}}
 @media(prefers-reduced-motion:reduce){.k3 *{animation:none!important}}
 @media print{.k3-banner,.k3-corner{display:none!important}}
+/* advanced pieces */
+.k3-f.c.rg{background:none;border:1.2px solid color-mix(in srgb,var(--a) 72%,transparent)}
+.k3-f.c.rg.rb{border-color:color-mix(in srgb,var(--b) 85%,transparent)}
+.k3-d.fl:after{display:none}
+.k3-f.q.pn{background:color-mix(in srgb,var(--b) 38%,transparent);border-color:var(--b)}
+.k3-f.scan{background:linear-gradient(180deg,color-mix(in srgb,var(--b) 42%,transparent),color-mix(in srgb,var(--b) 5%,transparent));border:1px solid var(--b);animation:k3scan 5s ease-in-out infinite}
+.k3-d.th{animation:k3thr 3.2s linear infinite}
+@keyframes k3scan{0%{translate:0 0 0;opacity:0}15%{opacity:.75}85%{opacity:.5}100%{translate:0 -88px 0;opacity:0}}
+@keyframes k3thr{0%{translate:0 -78px 0;opacity:0}15%{opacity:1}85%{opacity:1}100%{translate:0 78px 0;opacity:0}}

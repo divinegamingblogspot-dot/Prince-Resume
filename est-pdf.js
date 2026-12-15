@@ -5,7 +5,9 @@
   if (!out || !box) return;
   var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn ghost'; btn.style.marginTop = '12px'; btn.textContent = 'Download this estimate (PDF)'; btn.hidden = true;
   box.appendChild(btn);
-  function sync() { btn.hidden = !(form.elements.service && form.elements.service.value); }
+  var cbtn = document.createElement('button'); cbtn.type = 'button'; cbtn.className = 'btn ghost est-card-btn'; cbtn.textContent = 'Share result card (image)'; cbtn.hidden = true;
+  box.appendChild(cbtn);
+  function sync() { var ok = !!(form.elements.service && form.elements.service.value); btn.hidden = !ok; cbtn.hidden = !ok; }
   form.addEventListener('change', sync); new MutationObserver(sync).observe(out, { childList: true, characterData: true, subtree: true }); sync();
 
   var CP = { '€': 0x80, '–': 0x96, '—': 0x97, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '·': 0xB7 };
@@ -40,6 +42,26 @@
     var u = new Uint8Array(pdf.length); for (var i = 0; i < pdf.length; i++) u[i] = pdf.charCodeAt(i) & 255;
     return new Blob([u], { type: 'application/pdf' });
   }
+
+  /* a 1200x630 picture of the result for sharing. It holds the service and the range only: no name or email. */
+  function wrapText(ctx, text, x, y, maxW, lh) { var w = String(text).split(/\s+/), line = ''; w.forEach(function (t) { var test = line ? line + ' ' + t : t; if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, y); line = t; y += lh; } else line = test; }); if (line) { ctx.fillText(line, x, y); y += lh; } return y; }
+  cbtn.addEventListener('click', function () {
+    var f = form.elements, cv = document.createElement('canvas'); cv.width = 1200; cv.height = 630; var c = cv.getContext('2d');
+    var cs = getComputedStyle(document.documentElement), acc = (cs.getPropertyValue('--theme-accent') || '#9a4b24').trim() || '#9a4b24';
+    c.fillStyle = '#f6f1e8'; c.fillRect(0, 0, 1200, 630); c.fillStyle = acc; c.fillRect(0, 0, 1200, 14); c.fillRect(0, 616, 1200, 14);
+    c.fillStyle = '#1a1a1a'; c.font = '700 30px system-ui,-apple-system,Segoe UI,sans-serif'; c.fillText('marketerr', 70, 100);
+    c.fillStyle = '#6b6b6b'; c.font = '500 28px system-ui,-apple-system,Segoe UI,sans-serif'; c.fillText('My rough project estimate', 70, 170);
+    c.fillStyle = '#1a1a1a'; c.font = '700 46px system-ui,-apple-system,Segoe UI,sans-serif'; var y = wrapText(c, selText(f.service), 70, 250, 1050, 56);
+    c.fillStyle = acc; c.font = '800 84px system-ui,-apple-system,Segoe UI,sans-serif'; c.fillText(out.textContent.trim().slice(0, 40), 70, y + 70);
+    c.fillStyle = '#6b6b6b'; c.font = '400 26px system-ui,-apple-system,Segoe UI,sans-serif'; c.fillText(selText(f.pages) + ' pages or workflows  ·  timing: ' + selText(f.timing), 70, y + 130);
+    c.fillText('A guide to help plan, not a fixed quote.', 70, 540); c.fillStyle = '#1a1a1a'; c.font = '600 26px system-ui,-apple-system,Segoe UI,sans-serif'; c.fillText('marketerr.divinegamingblogspot.workers.dev/quote-estimator', 70, 584);
+    cv.toBlob(function (b) {
+      if (!b) return; var file; try { file = new File([b], 'marketerr-estimate.png', { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'My project estimate' }).catch(function () {}); }
+      else { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'marketerr-estimate.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+      try { if (window.gtag) window.gtag('event', 'estimate_card'); } catch (e) {}
+    }, 'image/png');
+  });
 
   btn.addEventListener('click', function () {
     var f = form.elements, extras = [].slice.call(form.querySelectorAll('input[name=extra]:checked')).map(function (i) { return i.parentNode.textContent.trim(); });

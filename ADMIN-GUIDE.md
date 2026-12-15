@@ -44,10 +44,21 @@ Note on SEO: posts written in the admin are loaded by the browser after the page
 ## 3D elements (new)
 Admin → Website → **3D elements** lets you put 3D pieces on any page and take them off again.
 1. Pick a page (or "Every page" / a group such as "All blog articles").
-2. Choose from the library of 26 advanced, multi-part 3D models (search or filter by category). Hover a card to see it move, press **Add**.
+2. Choose from the library of 34 advanced, multi-part 3D models (search or filter by category). Hover a card to see it move, press **Add**.
 3. Under "On this page now" set the placement (banner, bottom-left or bottom-right corner) and size, or **Remove** it.
 4. Press **Save changes**. Live pages pick it up within a few minutes.
 
 The "Built-in 3D already on the site" box switches the DNA helix, gyroscope, project cube and career orbit on or off site-wide. The home page cube is the site menu, so it always stays.
 
 Speed: pages with no element added download none of the 3D code. Elements use only GPU-friendly transforms, stop moving when scrolled out of view, are static for visitors who prefer reduced motion, and are limited to 6 per page (3 on phones). No database change was needed: the choices are stored in the existing `site_settings` table under the key `three_d`.
+
+## Added in December 2026
+
+- **Weekly summary** (Overview): visits, enquiries, wins, follow-ups due, calls and unpaid invoices for the last 7 days. Copy it or email it to yourself.
+- **Leads board**: drag cards between columns on a computer, or use the "Move to..." menu on each card on a phone.
+- **3D elements**: "Preview on the real page" opens the live page with your current (even unsaved) choices. The library has 34 models.
+- **Account > Restore from a backup**: pick a backup file. You see what is in it first. Content tables are restored as in the file; enquiries, calls, clients and invoices are only added if missing. Nothing is deleted.
+- **Site content > Availability line**: tick the badge option to show a small green "available" badge on the main pages.
+- **Testimonials**: "Ask a real client for feedback" gives a link and a ready message. Their answer arrives in Leads as "Testimonial submission". Open it and press "Save as testimonial draft". It stays unpublished until you publish it.
+- **Case studies, before/after slider**: on its own line in the case study text write `[before-after] https://before-image | https://after-image | optional caption`. Images must be https links (upload them in Media first).
+- **Blog**: long articles get a reading-progress bar, an "In this article" list (3 or more `##` headings) and related articles picked by category and tags.

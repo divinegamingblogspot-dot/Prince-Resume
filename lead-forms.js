@@ -144,6 +144,17 @@
         };
       }, 'Thank you. Your estimate and details are in, and you will get a reply by email.');
     }
+    var fb = document.getElementById('feedbackForm');
+    if (fb) {
+      bind(fb, function (f) {
+        var q = clamp(f.get('quote'), 1000), st = fb.querySelector('[data-status]');
+        if (q.length < 10) { st.textContent = 'Please write a little more (at least 10 characters).'; return null; }
+        return {
+          name: clamp(f.get('name'), 120), email: clamp(f.get('email'), 200), service: 'Testimonial submission', timing: 'Flexible', budget: 'Not decided',
+          message: clamp('Testimonial submission\nPermission to publish with name and role: ' + (f.get('consent') === 'yes' ? 'YES' : 'NO (do not publish)') + '\nRole and company: ' + clamp(f.get('role'), 160) + '\n\n' + q, 4000)
+        };
+      }, 'Thank you. Your feedback has been received.');
+    }
     var audit = document.getElementById('auditForm');
     if (audit) {
       bind(audit, function (f) {

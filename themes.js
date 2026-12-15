@@ -59,13 +59,18 @@
     dock=document.createElement('div');dock.className='theme-dock';
     dock.innerHTML='<button class="theme-trigger" type="button" aria-expanded="false" aria-label="Change website theme"><span class="theme-trigger-dot"></span><span class="theme-trigger-label">Theme</span></button>'+
       '<div class="theme-panel" role="dialog" aria-label="Website themes"><div class="theme-panel-title">APPEARANCE</div><div class="theme-options">'+
-      LIST.map(function(t){return '<button class="theme-option" type="button" data-theme="'+t[0]+'"><span class="theme-swatch" style="background:'+t[2]+';box-shadow:inset 0 0 0 6px '+t[3]+'"></span><span>'+t[1]+'</span></button>'}).join('')+
+      LIST.map(function(t){return '<button class="theme-option" type="button" data-theme="'+t[0]+'"><span class="theme-pv" aria-hidden="true" style="background:'+t[2]+'"><i style="background:'+(t[4]?'#1a1a1a':'#fff')+'"></i><i style="background:'+(t[4]?'#1a1a1a':'#fff')+'"></i><b style="background:'+t[3]+'"></b></span><span>'+t[1]+'</span></button>'}).join('')+
       '</div><div class="theme-divider"></div><button class="theme-mode" type="button"></button></div>';
     document.body.appendChild(dock);
     var trg=dock.querySelector('.theme-trigger');
     function close(){dock.classList.remove('open');trg.setAttribute('aria-expanded','false')}
     trg.addEventListener('click',function(e){e.stopPropagation();var o=dock.classList.toggle('open');trg.setAttribute('aria-expanded',String(o))});
-    dock.querySelectorAll('.theme-option').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.theme);close()})});
+    /* hover or keyboard focus shows the theme on the page for a moment; clicking keeps it */
+    function peek(name){var i=ids().indexOf(name);if(i<0)return;var h=document.documentElement,bd=document.body,md=LIST[i][4]?'day':mode;h.setAttribute('data-prince-theme',name);h.setAttribute('data-prince-mode',md);if(bd){bd.setAttribute('data-prince-theme',name);bd.setAttribute('data-prince-mode',md)}}
+    dock.querySelectorAll('.theme-option').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.theme);close()});
+      b.addEventListener('mouseenter',function(){peek(b.dataset.theme)});b.addEventListener('focus',function(){peek(b.dataset.theme)});
+      b.addEventListener('mouseleave',paint);b.addEventListener('blur',paint)});
+    dock.querySelector('.theme-options').addEventListener('mouseleave',paint);
     dock.querySelector('.theme-mode').addEventListener('click',toggleMode);
     document.addEventListener('click',function(e){if(!dock.contains(e.target))close()});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});

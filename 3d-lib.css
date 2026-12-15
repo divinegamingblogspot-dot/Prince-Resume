@@ -116,3 +116,17 @@
 @keyframes k3jt{0%{translate:0 0 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{translate:0 -70px 0;opacity:0}}
 @keyframes k3jd{0%{translate:0 0 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{translate:0 70px 0;opacity:0}}
 @keyframes k3el{from{translate:0 0 0}to{translate:27px 0 0}}
+
+.k3-f.p path.mg{fill:var(--ff);stroke:var(--sc);stroke-width:1;vector-effect:non-scaling-stroke}
+.k3-f.c.sw{border:0;background:conic-gradient(from 0deg,transparent 0 62%,var(--a) 100%);opacity:.8}
+.k3-d.pg{animation:k3pg 4s ease-in-out infinite}
+@keyframes k3pg{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1.35}}
+.k3-g.fk{animation:k3fk .42s ease-in-out infinite alternate;transform-origin:0 46px}
+@keyframes k3fk{from{transform:scaleY(.8)}to{transform:scaleY(1.2)}}
+.k3-g.da{animation:k3da 5.3s ease-in-out infinite alternate}
+.k3-g.db{animation:k3db 3.1s ease-in-out infinite alternate}
+@keyframes k3da{from{transform:rotateZ(-100deg)}to{transform:rotateZ(100deg)}}
+@keyframes k3db{from{transform:rotateZ(-150deg)}to{transform:rotateZ(130deg)}}
+.k3-d.rs{animation:k3rs 6.6s linear infinite}
+@keyframes k3rs{0%{translate:0 0 0;opacity:0}8%{opacity:1}92%{opacity:1}100%{translate:0 -104px 0;opacity:0}}
+.k3-f.c.pu{animation:k3rip 3.9s linear infinite}

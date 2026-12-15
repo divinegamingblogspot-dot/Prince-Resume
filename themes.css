@@ -57,3 +57,7 @@ body[data-prince-theme] .section,body[data-prince-theme] .job,body[data-prince-t
 body[data-prince-theme] .alt,body[data-prince-theme] .project,body[data-prince-theme] .hero-console,body[data-prince-theme] .home-link-grid>a,body[data-prince-theme] .inner-card,body[data-prince-theme] .timeline-item,body[data-prince-theme] .skill-detail,body[data-prince-theme] .resume-mode,body[data-prince-theme] .detail-card{background:var(--theme-surface)!important;border-color:var(--theme-line)!important}
 body[data-prince-theme] .inner-page,body[data-prince-theme] .inner-section{background:var(--theme-bg)!important;color:var(--theme-text)!important}
 body[data-prince-theme] .inner-lead,body[data-prince-theme] .inner-card p,body[data-prince-theme] .timeline-item p,body[data-prince-theme] .skill-detail p,body[data-prince-theme] .resume-mode p{color:var(--theme-muted)!important}
+
+.theme-pv{position:relative;display:block;flex:0 0 38px;width:38px;height:26px;border-radius:7px;border:1px solid rgba(128,128,128,.45);overflow:hidden}
+.theme-pv i{position:absolute;left:5px;height:3px;border-radius:2px;opacity:.55}.theme-pv i:nth-child(1){top:6px;width:20px}.theme-pv i:nth-child(2){top:12px;width:14px;opacity:.3}
+.theme-pv b{position:absolute;left:5px;bottom:4px;width:13px;height:5px;border-radius:3px}

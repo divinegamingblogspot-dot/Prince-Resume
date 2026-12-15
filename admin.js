@@ -97,9 +97,9 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['portals', 'Client portals'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
-  const GROUPS = [['Overview', ['dashboard', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients', 'portals']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
-  const ICONS = { dashboard: '▦', analytics: '◔', leads: '✉', bookings: '☎', clients: '☺', portals: '⌂', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
+  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['weekly', 'Weekly summary'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['portals', 'Client portals'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
+  const GROUPS = [['Overview', ['dashboard', 'weekly', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients', 'portals']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
+  const ICONS = { dashboard: '▦', analytics: '◔', weekly: '▤', leads: '✉', bookings: '☎', clients: '☺', portals: '⌂', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
   let badge;
   function showApp() {
     badge = el('span', { class: 'badge', hidden: true });
@@ -128,11 +128,11 @@
     /* revisiting a tab shows the last view at once and refreshes it in the background */
     if (hit) v.replaceChildren(...TAB_CACHE[tab].nodes); else v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
     const done = () => { if (state.tab === tab && !NO_CACHE.has(tab) && v.firstElementChild && !v.querySelector(':scope > p.empty:only-child')) TAB_CACHE[tab] = { t: Date.now(), nodes: [...v.childNodes] }; };
-    const out = ({ dashboard, analytics: renderAnalytics, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
+    const out = ({ dashboard, analytics: renderAnalytics, weekly: renderWeekly, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: async () => { await crud(TESTI); view().prepend(feedbackCard()); }, updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
     Promise.resolve(out).then(done, () => {});
     return out;
   }
-  const TAB_CACHE = {}, NO_CACHE = new Set(['content', 'three', 'account', 'trash']);
+  const TAB_CACHE = {}, NO_CACHE = new Set(['content', 'three', 'account', 'trash', 'weekly']);
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
 
@@ -164,6 +164,54 @@
         el('div', { class: 'card' }, el('h2', {}, 'Pages that bring enquiries (90 days)'), el('p', { class: 'sub' }, 'The first page a visitor landed on before enquiring.'), list(s.lead_pages || []))));
   }
 
+
+
+  /* ---------- weekly summary ---------- */
+  async function renderWeekly() {
+    const since = new Date(Date.now() - 14 * 864e5).toISOString(), today = todayStr();
+    const [{ data: s, error }, { data: ls }, { data: bk }, { data: invs }, { data: openL }] = await Promise.all([
+      sb.rpc('admin_stats'),
+      sb.from('leads').select('created_at,status,service,source,value,updated_at').is('deleted_at', null).gte('created_at', since).limit(2000),
+      sb.from('bookings').select('name,slot,status').eq('status', 'confirmed').gte('slot', new Date().toISOString()).lte('slot', new Date(Date.now() + 7 * 864e5).toISOString()).order('slot').limit(20),
+      sb.from('invoices').select('amount,currency,status').in('status', ['sent', 'overdue']),
+      sb.from('leads').select('name,follow_up,value').is('deleted_at', null).in('status', OPEN).not('follow_up', 'is', null).lte('follow_up', today).limit(50)]);
+    if (error) return view().replaceChildren(header('Weekly summary'), el('p', { class: 'empty' }, 'Could not load: ' + error.message));
+    const daily = (s.daily || []).map((d) => Number(d.n) || 0), sum = (arr) => arr.reduce((x, y) => x + y, 0);
+    const thisW = sum(daily.slice(-7)), prevW = sum(daily.slice(-14, -7));
+    const cut = Date.now() - 7 * 864e5, mine = (ls || []).filter((l) => new Date(l.created_at).getTime() >= cut), before = (ls || []).length - mine.length;
+    const won = (ls || []).filter((l) => l.status === 'won' && new Date(l.updated_at).getTime() >= cut);
+    const delta = (a, b) => (b ? (a >= b ? '▲ ' : '▼ ') + Math.round(Math.abs(a - b) / b * 100) + '% vs last week' : a ? 'no data last week' : 'no data yet');
+    const stat = (n, l, sub) => el('div', { class: 'card stat' }, el('b', {}, n), el('span', {}, l), sub ? el('span', { class: 'sub', style: 'display:block' }, sub) : null);
+    const bySrc = {}; mine.forEach((l) => { const k = (l.service || 'Other').replace(/^Estimator: .*/, 'Estimator'); bySrc[k] = (bySrc[k] || 0) + 1; });
+    const kinds = Object.entries(bySrc).sort((x, y) => y[1] - x[1]).slice(0, 6);
+    const list = (rows) => rows && rows.length ? el('ul', { class: 'list' }, rows.map((r) => el('li', {}, el('span', { title: r.k }, r.k), el('span', {}, r.n)))) : el('p', { class: 'empty' }, 'Nothing yet.');
+    const last7 = (s.daily || []).slice(-7), max = Math.max(1, ...last7.map((d) => Number(d.n) || 0));
+    const bars = el('div', { class: 'bars', role: 'img', 'aria-label': 'Page views, last 7 days' }, last7.map((d) => el('div', { style: 'height:' + Math.max(2, Math.round((Number(d.n) || 0) / max * 100)) + '%', 'data-t': d.d + ': ' + d.n })));
+    const out = {}; (invs || []).forEach((i) => (out[i.currency] = (out[i.currency] || 0) + Number(i.amount)));
+    const owed = Object.entries(out).map(([c, n]) => money(n, c)).join(' + ');
+    const due = (openL || []).length, wonVal = inr(won.reduce((x, l) => x + Number(l.value || 0), 0));
+    const txt = ['marketerr weekly summary · ' + today, 'Visits (7 days): ' + thisW + ' (' + delta(thisW, prevW) + ')', 'New enquiries: ' + mine.length + ' (' + before + ' the week before)', 'Won this week: ' + won.length + (won.length ? ' · ' + wonVal : ''),
+      'Follow-ups due: ' + due, 'Calls in the next 7 days: ' + (bk || []).length, 'Invoices outstanding: ' + (owed || 'none'), 'Top pages (30 days): ' + ((s.top_pages || []).slice(0, 3).map((r) => r.k + ' ' + r.n).join(', ') || 'no data')].join('\n');
+    const cb = el('button', { class: 'btn ghost sm', type: 'button' }, 'Copy summary'); cb.onclick = () => copy(txt, cb);
+    view().replaceChildren(header('Weekly summary', 'The last 7 days at a glance. Nothing is sent anywhere; copy it or email it to yourself.', el('div', { class: 'row' }, cb, el('a', { class: 'btn ghost sm', href: 'mailto:' + state.user.email + '?subject=' + encodeURIComponent('marketerr weekly summary ' + today) + '&body=' + encodeURIComponent(txt) }, 'Email it to me'), el('button', { class: 'btn ghost sm', onclick: renderWeekly }, 'Refresh'))),
+      el('div', { class: 'grid g4' }, stat(thisW, 'Page views, 7 days', delta(thisW, prevW)), stat(mine.length, 'New enquiries', before + ' the week before'), stat(won.length, 'Won this week', won.length ? wonVal : ''), stat(due, 'Follow-ups due', due ? 'Open Leads to work through them' : 'All clear')),
+      el('div', { class: 'grid g2', style: 'margin-top:14px' },
+        el('div', { class: 'card' }, el('h2', {}, 'Page views by day'), bars),
+        el('div', { class: 'card' }, el('h2', {}, 'Calls in the next 7 days'), (bk || []).length ? el('ul', { class: 'list' }, bk.map((b) => el('li', {}, el('span', {}, b.name), el('span', {}, new Date(b.slot).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))))) : el('p', { class: 'empty' }, 'No calls booked.')),
+        el('div', { class: 'card' }, el('h2', {}, 'What enquiries were about'), list(kinds.map(([k, n]) => ({ k, n })))),
+        el('div', { class: 'card' }, el('h2', {}, 'Invoices outstanding'), el('p', { class: owed ? '' : 'empty' }, owed || 'Nothing outstanding.')),
+        el('div', { class: 'card' }, el('h2', {}, 'Top pages (30 days)'), list(s.top_pages)),
+        el('div', { class: 'card' }, el('h2', {}, 'Where visitors come from (30 days)'), list(s.top_refs))));
+  }
+
+  /* ---------- ask a client for feedback (testimonials tab) ---------- */
+  function feedbackCard() {
+    const link = new URL('share-feedback.html', location.href.replace(/admin(\.html)?(\?.*)?(#.*)?$/, '')).href;
+    const msg = 'Hi! Thank you for working with me. If you have a minute, I would really value a few honest words about how it went. You choose whether it is shown on my website: ' + link;
+    const cb = el('button', { class: 'btn ghost sm', type: 'button' }, 'Copy message'); cb.onclick = () => copy(msg, cb);
+    return el('div', { class: 'card', style: 'margin-bottom:14px' }, el('h2', {}, 'Ask a real client for feedback'), el('p', { class: 'sub' }, 'Send this link to a client you have actually worked with. They write their feedback and tick a permission box. It arrives in Leads as "Testimonial submission"; open it and press "Save as testimonial draft". Nothing is published until you switch the testimonial to Published.'),
+      el('p', { style: 'word-break:break-all;font-size:13px' }, link), el('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap;gap:8px' }, cb, el('a', { class: 'btn ghost sm', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, 'Send on WhatsApp'), el('a', { class: 'btn ghost sm', href: 'mailto:?subject=' + encodeURIComponent('A few words about working together?') + '&body=' + encodeURIComponent(msg) }, 'Write an email'), el('a', { class: 'btn ghost sm', href: link, target: '_blank', rel: 'noopener' }, 'Open the form')));
+  }
 
   /* ---------- analytics (Google Analytics 4 + own page counter) ---------- */
   const GA_DEFAULT = { enabled: true, ga_id: 'G-RTMJSHCSL8', property: 'a420688555p569949454', report_url: '' };
@@ -255,7 +303,8 @@
     const overdue = l.follow_up && l.follow_up < todayStr() && OPEN.includes(l.status);
     const c = el('article', { class: 'kcard' + (l.status === 'new' ? ' new' : ''), draggable: 'true', tabindex: '0', role: 'button', 'aria-label': 'Open lead ' + l.name },
       el('b', {}, l.name), el('small', {}, l.service || 'No service chosen'),
-      el('div', { class: 'kmeta' }, l.value > 0 ? el('span', { class: 'tag' }, inr(l.value)) : null, l.follow_up ? el('span', { class: 'tag' + (overdue ? ' bad' : '') }, (overdue ? 'Overdue ' : 'Follow up ') + l.follow_up) : null, el('span', { class: 'ago' }, ago(l.created_at))));
+      el('div', { class: 'kmeta' }, l.value > 0 ? el('span', { class: 'tag' }, inr(l.value)) : null, l.follow_up ? el('span', { class: 'tag' + (overdue ? ' bad' : '') }, (overdue ? 'Overdue ' : 'Follow up ') + l.follow_up) : null, el('span', { class: 'ago' }, ago(l.created_at))),
+      (() => { const sel = el('select', { class: 'kmove', 'aria-label': 'Move ' + l.name + ' to another column' }, el('option', { value: '' }, 'Move to…'), BOARD.filter((x) => x !== l.status).map((x) => el('option', { value: x }, x))); sel.addEventListener('click', (e) => e.stopPropagation()); sel.addEventListener('keydown', (e) => e.stopPropagation()); sel.addEventListener('change', () => { if (sel.value) setStatus(l, sel.value); }); return sel; })());
     c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', l.id); e.dataTransfer.effectAllowed = 'move'; });
     c.addEventListener('click', () => openLead(l));
     c.addEventListener('keydown', (e) => { if (e.key === 'Enter') openLead(l); });
@@ -325,7 +374,15 @@
       el('div', { class: 'row', style: 'margin-top:14px' }, save, tsel, el('button', { class: 'btn ghost sm', type: 'button', onclick: () => quoteDialog(l) }, 'Make quote (PDF)'),
         el('a', { class: 'btn ghost sm', href: 'mailto:' + l.email }, 'Email'),
         (() => { const b = el('button', { class: 'btn ghost sm', type: 'button' }, 'Copy email'); b.onclick = () => copy(l.email, b); return b; })(),
+        l.service === 'Testimonial submission' ? el('button', { class: 'btn sm', type: 'button', onclick: async () => {
+          const mm = String(l.message || ''), ok = /permission[^\n]*:\s*YES/i.test(mm), rl = ((mm.match(/Role and company:\s*([^\n]*)/) || [])[1] || '').trim(), q = mm.split(/\n\s*\n/).slice(1).join('\n\n').trim();
+          if (!q) return m.set('Could not find the feedback text in this message.', 'err');
+          if (!ok && !confirm('This person did NOT give permission to publish. Save a private draft anyway? (It stays unpublished.)')) return;
+          const bits = rl.split(','), { error } = await sb.from('testimonials').insert({ name: l.name.slice(0, 120), role: (bits.shift() || '').trim().slice(0, 160) || null, company: bits.join(',').trim().slice(0, 160) || null, quote: q.slice(0, 1200), published: false });
+          if (error) return m.set(error.message, 'err'); m.set('Saved as an unpublished draft in Testimonials. Review it there, then publish.', 'ok');
+        } }, 'Save as testimonial draft') : null,
         l.client_id ? el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { dlg.close(); go('clients'); } }, 'View client')
+
           : el('button', { class: 'btn ghost sm', type: 'button', onclick: async () => {
             if (!confirm('Create a client from this lead and mark it won?')) return;
             const { data: c, error } = await sb.from('clients').insert({ name: l.name, email: l.email, project: l.service || null, lead_id: l.id, notes: l.message.slice(0, 1000) }).select().single();
@@ -480,7 +537,7 @@
   const SETTINGS = [
     { key: 'announcement', title: 'Announcement bar', sub: 'A slim bar at the very top of every page. Good for a launch, an offer or "booking projects for January".', fields: [
       { n: 'enabled', t: 'check', l: 'Show the bar on the site' }, { n: 'text', l: 'Message', max: 160, p: 'Now booking website projects for January' }, { n: 'link', t: 'url', l: 'Link (optional)', p: 'start-a-project.html' }] },
-    { key: 'availability', title: 'Availability line', sub: 'The small status line on the home page card.', fields: [{ n: 'text', l: 'Text', max: 120 }] },
+    { key: 'availability', title: 'Availability line', sub: 'The small status line on the home page card. Tick the badge option to show it on the other main pages too. Change the text any time, for example when you are fully booked.', fields: [{ n: 'text', l: 'Text', max: 120, p: 'Booking website projects for January' }, { n: 'badge', t: 'check', l: 'Also show it as a small green "available" badge above the main heading (home, Studio, Contact, Start a project, Book, How I work)' }] },
     { key: 'booking', title: 'Book a call button', sub: 'Paste a Calendly, Cal.com or Google Calendar booking link. A "Book a call" button then appears on the home page and footer. Leave empty to hide it.', fields: [
       { n: 'url', t: 'url', l: 'Booking link', p: 'https://cal.com/yourname' }, { n: 'label', l: 'Button text', max: 30 }] },
     { key: 'socials', title: 'Social links', sub: 'Shown in the site footer when filled in. WhatsApp can be a phone number with country code or a wa.me link.', fields: [
@@ -541,15 +598,15 @@
 
 
   /* ---------- 3D elements: choose which 3D pieces show on which page ---------- */
-  const THREE_PAGES = [['*', 'Every page'], ['index', 'Home'], ['work', 'Work'], ['experience', 'Experience'], ['skills', 'Skills'], ['about', 'About'], ['studio', 'Studio'], ['blog', 'Blog list'], ['contact', 'Contact'], ['recruiter', 'Recruiter'], ['nova', 'Nova'], ['start-a-project', 'Start a project'], ['quote-estimator', 'Cost estimator'], ['free-audit', 'Free audit'], ['demo-builder', 'Demo builder'], ['privacy', 'Privacy'],
+  const THREE_PAGES = [['*', 'Every page'], ['index', 'Home'], ['work', 'Work'], ['experience', 'Experience'], ['skills', 'Skills'], ['about', 'About'], ['studio', 'Studio'], ['blog', 'Blog list'], ['contact', 'Contact'], ['recruiter', 'Recruiter'], ['nova', 'Nova'], ['start-a-project', 'Start a project'], ['quote-estimator', 'Cost estimator'], ['free-audit', 'Free audit'], ['demo-builder', 'Demo builder'], ['privacy', 'Privacy'], ['how-i-work', 'How I work'],
     ['blog/*', 'All blog articles'], ['work/*', 'All case-study pages'], ['systems/*', 'All systems pages'], ['experience/*', 'All experience pages'], ['landing-pages/*', 'All topic landing pages']];
   const THREE_BUILTIN = [['dna', 'DNA double helix', 'Work page, top'], ['gyro', 'System gyroscope', 'Work page, section 04'], ['rubik', 'Project matrix cube', 'Work page, section 05'], ['orbit', 'Career orbit', 'Experience page']];
   let threeLibP = null;
   function loadThreeLib() {
     if (window.MK3D) return Promise.resolve();
     if (!threeLibP) threeLibP = new Promise((ok, no) => {
-      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=6' }); document.head.append(l);
-      const s = el('script', { src: '3d-lib.js?v=6' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
+      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=7' }); document.head.append(l);
+      const s = el('script', { src: '3d-lib.js?v=7' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
     });
     return threeLibP;
   }
@@ -566,6 +623,13 @@
     const saveBtn = el('button', { class: 'btn', type: 'button', disabled: true }, 'Save changes'); const m = msgBox();
     const touch = () => { dirty = true; dot.hidden = false; saveBtn.disabled = false; m.set(''); };
     const list = () => (cfg.pages[page] = cfg.pages[page] || []);
+        const previewBtn = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => {
+      if (/\/\*$/.test(page) && page !== '*') return toast('Pick one specific page to preview. Group pages cannot be opened as a single page.');
+      const all = (page === '*' ? list() : (cfg.pages['*'] || []).concat(list())).slice(0, 6);
+      if (!all.length) return toast('Add at least one element first.');
+      window.open((page === '*' ? 'index' : page) + '.html?k3=' + encodeURIComponent(all.map((x) => x.id + ':' + x.p + ':' + x.s).join(',')), '_blank', 'noopener');
+    } }, 'Preview on the real page ↗');
+
     const pageSel = el('select', { 'aria-label': 'Choose a page', onchange: (e) => { page = e.target.value; paint(); } },
       THREE_PAGES.map(([k, l]) => el('option', { value: k }, l + (k === '*' ? '' : k.endsWith('*') ? '' : ''))));
     const mine = el('div', { class: 'th-mine' }), lib = el('div', { class: 'th-grid' }), warn = el('p', { class: 'th-warn', hidden: true });
@@ -613,7 +677,7 @@
     };
     view().replaceChildren(
       header('3D elements', 'Choose which 3D pieces appear on which page. Add or remove any time. Pages with none load none of the 3D code, so speed is unchanged.', el('div', { class: 'row' }, dot, saveBtn)), m,
-      el('div', { class: 'card' }, el('h2', {}, '1. Pick a page'), el('p', { class: 'sub' }, '"Every page" and the "All ..." groups apply to many pages at once.'), pageSel, warn, el('h2', { style: 'margin-top:18px' }, 'On this page now'), mine),
+      el('div', { class: 'card' }, el('h2', {}, '1. Pick a page'), el('p', { class: 'sub' }, '"Every page" and the "All ..." groups apply to many pages at once.'), el('div', { class: 'row', style: 'flex-wrap:wrap;gap:10px' }, pageSel, previewBtn), el('p', { class: 'sub', style: 'margin-top:8px' }, 'The preview opens the live page with your current choices, including ones you have not saved yet. Only your own browser tab shows it.'), warn, el('h2', { style: 'margin-top:18px' }, 'On this page now'), mine),
       el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Built-in 3D already on the site'), el('p', { class: 'sub' }, 'Untick to hide one everywhere. Tick again to bring it back. The home page 3D cube is the site menu, so it always stays.'), builtin),
       el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, '2. Library (' + window.MK3D.list.length + ' advanced elements)'), el('p', { class: 'sub' }, 'Each piece is a detailed multi-part 3D model. Hover a card to see it move. Add puts it on the page chosen above; Remove takes it off again. Detailed pieces are heavier than simple shapes, so two or three per page is the sweet spot.'), search, chips, lib));
     paint();
@@ -846,9 +910,35 @@
       el('div', { class: 'row' }, el('button', { class: 'btn ghost', onclick: () => sb.auth.signOut() }, 'Sign out'), el('button', { class: 'btn ghost', onclick: () => sb.auth.signOut({ scope: 'global' }) }, 'Sign out everywhere'))), form),
       el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Backup'), el('p', { class: 'sub' }, 'Downloads everything you manage here (site content, blog posts, case studies, testimonials, updates, enquiries, calls, clients, invoices) as one JSON file. Keep a copy somewhere safe, for example once a month.'), bm,
         el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'btn', type: 'button', onclick: backupAll }, 'Download backup')),
+        el('h3', { style: 'margin-top:20px' }, 'Restore from a backup'), el('p', { class: 'sub' }, 'Pick a backup file made here. You will see what it contains before anything changes. Site content, posts, case studies, testimonials and updates are put back as in the file. Enquiries, calls, clients and invoices are only added if missing, so nothing newer is overwritten. Nothing is deleted.'),
+        (() => { const inp = el('input', { type: 'file', accept: 'application/json,.json', 'aria-label': 'Choose a backup file' }); inp.addEventListener('change', () => { if (inp.files[0]) restoreFrom(inp.files[0]); inp.value = ''; }); return inp; })(), rm,
+
         el('p', { class: 'sub', style: 'margin-top:12px' }, 'Live preview: the site opens in a new tab so you can check a change after saving. ', el('a', { href: './', target: '_blank', rel: 'noopener' }, 'Open the site'), '.')));
   }
-  const bm = msgBox();
+  const bm = msgBox(), rm = msgBox();
+  const RESTORE = { overwrite: [['site_settings', 'key'], ['posts', 'id'], ['case_studies', 'id'], ['testimonials', 'id'], ['updates', 'id']], addOnly: [['leads', 'id'], ['bookings', 'id'], ['clients', 'id'], ['invoices', 'id']] };
+  async function restoreFrom(file) {
+    rm.set('Reading the file…');
+    let j; try { j = JSON.parse(await file.text()); } catch (_) { return rm.set('That file is not valid JSON.', 'err'); }
+    if (!j || typeof j !== 'object' || !j.tables || typeof j.tables !== 'object') return rm.set('That does not look like a backup from this admin (no tables found).', 'err');
+    const known = RESTORE.overwrite.concat(RESTORE.addOnly), todo = known.filter(([t]) => Array.isArray(j.tables[t]) && j.tables[t].length);
+    if (!todo.length) return rm.set('The file has no rows that can be restored.', 'err');
+    const when = j.exported_at ? new Date(j.exported_at).toLocaleString('en-IN') : 'unknown date';
+    const lines = todo.map(([t]) => '• ' + t + ': ' + j.tables[t].length + ' rows (' + (RESTORE.overwrite.some((x) => x[0] === t) ? 'restored as in the file' : 'added only if missing') + ')').join('\n');
+    if (!confirm('Restore backup from ' + when + '?\n\n' + lines + '\n\nNothing is deleted. Continue?')) return rm.set('Cancelled. Nothing was changed.');
+    const done = [], failed = [];
+    for (const [t, pk] of todo) {
+      const add = RESTORE.addOnly.some((x) => x[0] === t), rows = j.tables[t]; let bad = false;
+      for (let i = 0; i < rows.length; i += 200) {
+        const { error } = await sb.from(t).upsert(rows.slice(i, i + 200), { onConflict: pk, ignoreDuplicates: add });
+        if (error) { failed.push(t + ' (' + error.message + ')'); bad = true; break; }
+      }
+      if (!bad) done.push(t);
+    }
+    Object.keys(TAB_CACHE).forEach((k) => delete TAB_CACHE[k]);
+    rm.set((done.length ? 'Restored: ' + done.join(', ') + '. ' : '') + (failed.length ? 'Could not restore: ' + failed.join('; ') + '.' : 'Done.'), failed.length ? 'err' : 'ok');
+  }
+
   async function backupAll() {
     bm.set('Collecting your data…');
     const tables = ['site_settings', 'posts', 'case_studies', 'testimonials', 'updates', 'leads', 'bookings', 'clients', 'invoices'], out = { exported_at: new Date().toISOString(), version: 1, tables: {} }, failed = [];

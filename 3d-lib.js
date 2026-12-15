@@ -1,4 +1,4 @@
-/* marketerr: 3D element library. 26 advanced CSS-only 3D elements (no WebGL, no images, no dependencies).
+/* marketerr: 3D element library. 34 advanced CSS-only 3D elements (no WebGL, no images, no dependencies).
    Loaded on demand by site-data.js only on pages where an element is switched on in /admin > 3D elements.
    API: MK3D.list, MK3D.cats, MK3D.build(id,{size|scale}), MK3D.mount([{id,p,s}]), MK3D.unmount(). */
 (function () {
@@ -461,6 +461,135 @@
       for (i = 0; i < 12; i++) sw += DOT(3.8, 'rotateZ(' + i * 30 + 'deg) translate3d(' + (22 + (i % 3) * 11) + 'px,0,-4px)', i % 2 ? 'b2' : '');
       x = COL(CL.gold[0], CL.fire[1], gt) + pt + COL(CL.violet[0], CL.cyan[0], tu) + COL(CL.sun[0], CL.violet[1], SPIN(sw, 'z', 5, 1)) + COL('#ffffff', CL.cyan[0], DOT(16, 'translate3d(0,0,-2px)', 'b2'));
       return { h: G(x, 'transform:translateZ(44px)'), an: 'sw', tx: -10 };
+    },
+    /* a rocket with nose cone, fins, portholes, a flickering flame and an orbiting moon */
+    rocket: function () {
+      var n = 10, R = 22, Rv = R / Math.cos(Math.PI / n), i, a, a1, a2, s, c, body = '', nose = '', fins = '', fl = '', sm = '', st = '';
+      for (i = 0; i < n; i++) {
+        a = i * 360 / n; a1 = (a - 18) * D; a2 = (a + 18) * D;
+        body += F(2 * R * Math.sin(Math.PI / n) + .6, 92, 'translateY(-4px) rotateY(' + a + 'deg) translateZ(' + R + 'px)', i % 5 ? 'q' : 'q pn');
+        nose += FACE([[0, -98, 0], [Rv * Math.sin(a1), -50, Rv * Math.cos(a1)], [Rv * Math.sin(a2), -50, Rv * Math.cos(a2)]]);
+      }
+      st = RG(R + .8, 'translateY(-34px) rotateX(90deg)', 't2') + RG(R + .8, 'translateY(22px) rotateX(90deg)', 't2 rb') + DOT(11, T3([0, -20, R + 1])) + DOT(11, T3([0, -20, -R - 1]));
+      for (i = 0; i < 4; i++) {
+        a = (45 + i * 90) * D; s = Math.sin(a); c = Math.cos(a);
+        fins += FACE([[R * s, 8, R * c], [R * s, 42, R * c], [(R + 28) * s, 56, (R + 28) * c], [(R + 28) * s, 26, (R + 28) * c]]);
+      }
+      for (i = 0; i < 6; i++) fl += RG(15 - i * 2.3, 'translateY(' + (46 + i * 10) + 'px) rotateX(90deg)', i % 2 ? 'rb' : '');
+      fl += DOT(10, T3([0, 52, 0]), 'b2') + DOT(7, T3([0, 70, 0]));
+      for (i = 0; i < 7; i++) sm += DOT(5 + i % 3, 'translate3d(' + r(Math.cos(i * 2.4) * 9) + 'px,52px,' + r(Math.sin(i * 2.4) * 9) + 'px)', (i % 2 ? 'b2 ' : '') + 'jd', ';animation-delay:' + r(-i * .31) + 's');
+      return {
+        h: G(COL(CL.cyan[0], CL.blue[0], body) + COL(CL.fire[0], CL.fire[1], nose + fins) + COL(CL.gold[0], CL.sun[0], st) + G(COL(CL.sun[0], CL.fire[0], fl + sm), '', 'fk') +
+          COL(CL.violet[0], CL.cyan[0], G(SPIN(RG(88, 'rotateX(90deg)') + DOT(9, T3([88, 0, 0]), 'b2'), 'y', 8), 'transform:rotateZ(-24deg)')), 'transform:scale3d(.8,.8,.8)'), an: 'y', tx: -14
+      };
+    },
+    /* radar scope: range rings, a rotating sweep, fading contacts and a dome */
+    radar: function () {
+      var R = 92, i, x = '', tk = '', bl = '', dm = '', bp = [[24, 40], [70, 62], [118, 30], [162, 78], [205, 52], [248, 84], [292, 36], [330, 66]];
+      [30, 60, R].forEach(function (q, j) { x += RG(q, 'rotateX(90deg)', j % 2 ? 'rb' : ''); });
+      x += RG(R + 7, 'rotateX(90deg)', 't2');
+      for (i = 0; i < 4; i++) { var a = i * 45 * D; x += EDGE([-R * Math.cos(a), 0, -R * Math.sin(a)], [R * Math.cos(a), 0, R * Math.sin(a)], 1.4, [0, 1, 0]); }
+      for (i = 0; i < 48; i++) tk += DOT(i % 4 ? 2 : 3.6, 'rotateY(' + i * 7.5 + 'deg) translate3d(' + (R + 7) + 'px,0,0)', 'fl');
+      bp.forEach(function (q, j) { var an = q[0] * D; bl += DOT(7, T3([q[1] * Math.cos(an), -1, q[1] * Math.sin(an)]), (j % 2 ? 'b2 ' : '') + 'pg', ';animation-delay:' + r(-q[0] / 360 * 4) + 's'); });
+      [28, 52, 72].forEach(function (la) { var q = 58 * Math.cos(la * D); dm += RG(q, 'translateY(' + r(-58 * Math.sin(la * D)) + 'px) rotateX(90deg)', 'rb'); });
+      for (i = 0; i < 4; i++) dm += F(116, 116, 'rotateY(' + i * 45 + 'deg)', 'c rg');
+      return {
+        h: COL(CL.mint[0], CL.cyan[0], x + tk) + COL(CL.mint[0], CL.sun[0], SPIN(F(2 * R, 2 * R, 'rotateX(90deg)', 'c sw') + EDGE([0, 0, 0], [0, 0, -R], 2.2, [0, 1, 0]), 'y', 4, 1)) + COL(CL.sun[0], CL.fire[0], bl) + COL(CL.cyan[0], CL.blue[0], dm), an: 'sw2', tx: -30
+      };
+    },
+    /* double pendulum with a ghost trail of earlier positions */
+    dpend: function () {
+      var top = -78, L1 = 62, L2 = 54, x = '', j;
+      function arm(ghost, d) {
+        var s = 'animation-delay:' + r(d) + 's', op = ghost ? ';opacity:' + r(.5 - ghost * .07) : '';
+        var seg2 = (ghost ? '' : EDGE([0, 0, 0], [0, L2, 0], 3, [0, 0, 1]) + EDGE([0, 0, 0], [0, L2, 0], 3, [1, 0, 0])) + DOT(ghost ? 11 : 15, T3([0, L2, 0]), 'b2', op);
+        var seg1 = (ghost ? '' : EDGE([0, 0, 0], [0, L1, 0], 3.4, [0, 0, 1]) + EDGE([0, 0, 0], [0, L1, 0], 3.4, [1, 0, 0])) + DOT(ghost ? 8 : 12, T3([0, L1, 0]), '', op);
+        return G(seg1 + G(G(seg2, s, 'db'), 'transform:translateY(' + L1 + 'px)'), s, 'da');
+      }
+      for (j = 6; j >= 1; j--) x += arm(j, -1.7 + j * .1);
+      x += arm(0, -1.7);
+      var fr = EDGE([-46, top, 0], [46, top, 0], 4, [0, 0, 1]) + EDGE([-46, top, 0], [46, top, 0], 4, [0, 1, 0]) +
+        EDGE([-46, top, 0], [-46, 100, 0], 3.4, [0, 0, 1]) + EDGE([46, top, 0], [46, 100, 0], 3.4, [0, 0, 1]) + EDGE([-46, top, 0], [-46, 100, 0], 3.4, [1, 0, 0]) + EDGE([46, top, 0], [46, 100, 0], 3.4, [1, 0, 0]) +
+        F(120, 60, 'translateY(100px) rotateX(90deg)', 'q pn') + DOT(9, T3([0, top, 0]), 'b2');
+      var tr = G(RG(L2 + 6, 'none', 'rb'), 'transform:translateY(' + top + 'px)');
+      return { h: G(COL(CL.violet[0], CL.violet[1], fr) + COL(CL.cyan[0], CL.blue[0], tr) + G(COL(CL.fire[0], CL.gold[0], x), 'transform:translateY(' + top + 'px)'), 'transform:scale3d(.82,.82,.82)'), an: 'sw', tx: -8, tz: 0 };
+    },
+    /* Menger sponge: carpet faces at two depths, a core cross layer and the tunnel walls */
+    menger: function () {
+      var S = 116, h = S / 2, t = S / 3, i, j, d = '', x = '', w = '', mid = '', svg, mv;
+      for (i = 0; i < 9; i++) for (j = 0; j < 9; j++) { if ((Math.floor(i / 3) % 3 === 1 && Math.floor(j / 3) % 3 === 1) || (i % 3 === 1 && j % 3 === 1)) continue; d += 'M' + j * 9 + ' ' + i * 9 + 'h9v9h-9z'; }
+      svg = '<svg viewBox="0 0 81 81" preserveAspectRatio="none"><path class="mg" d="' + d + '"/></svg>';
+      mv = '<svg viewBox="0 0 81 81" preserveAspectRatio="none"><path class="mg" d="M0 0h27v27h-27zM54 0h27v27h-27zM0 54h27v27h-27zM54 54h27v27h-27z"/></svg>';
+      ['', 'rotateY(180deg) ', 'rotateY(90deg) ', 'rotateY(-90deg) ', 'rotateX(90deg) ', 'rotateX(-90deg) '].forEach(function (o) {
+        x += F(S, S, o + 'translateZ(' + h + 'px)', 'p', svg) + F(S, S, o + 'translateZ(' + r(h - t) + 'px)', 'p', svg);
+      });
+      mid = F(S, S, 'none', 'p', mv) + F(S, S, 'rotateY(90deg)', 'p', mv) + F(S, S, 'rotateX(90deg)', 'p', mv);
+      [-1, 1].forEach(function (k) {
+        var o = k * t / 2;
+        w += F(S, t, 'translateX(' + o + 'px) rotateY(90deg)', 'q pn') + F(t, S, 'translateY(' + o + 'px) rotateX(90deg)', 'q pn') +
+          F(S, t, 'translateY(' + o + 'px) rotateX(90deg)', 'q pn') + F(S, t, 'translateZ(' + o + 'px)', 'q pn') +
+          F(t, S, 'translateX(' + o + 'px) rotateY(90deg)', 'q pn') + F(t, S, 'translateZ(' + o + 'px)', 'q pn');
+      });
+      return { h: COL(CL.gold[0], CL.fire[0], x) + COL(CL.violet[0], CL.cyan[0], mid) + COL(CL.fire[0], CL.violet[1], w), an: 'y', tx: -24, tz: 10 };
+    },
+    /* a pulsar with lighthouse beams and polar jets, wrapped in tilted rings of Dyson swarm panels */
+    dysonp: function () {
+      var rings = [[54, 14, 0, 12, CL.gold], [72, 18, 90, 16, CL.sun], [88, 22, 38, 20, CL.fire], [100, 24, -52, 26, CL.rose]], x = '', i, k, pa, bm, jets = '';
+      rings.forEach(function (q, j) {
+        pa = '';
+        for (k = 0; k < q[1]; k++) pa += F(11, 8, 'rotateY(' + k * 360 / q[1] + 'deg) translateZ(' + q[0] + 'px)', k % 4 ? 'q' : 'q pn');
+        x += COL(q[4][0], q[4][1], G(SPIN(pa, 'y', q[3], j % 2), 'transform:rotateZ(' + q[2] + 'deg) rotateX(' + (j * 17 - 20) + 'deg)'));
+      });
+      bm = F(100, 18, 'translateX(50px) rotateX(90deg)', 'p', SVG('0,50 100,0 100,100')) + F(100, 18, 'translateX(-50px) rotateX(90deg)', 'p', SVG('100,50 0,0 0,100'));
+      jets = EDGE([0, -8, 0], [0, -98, 0], 2.4, [0, 0, 1]) + EDGE([0, -8, 0], [0, -98, 0], 2.4, [1, 0, 0]) + EDGE([0, 8, 0], [0, 98, 0], 2.4, [0, 0, 1]) + EDGE([0, 8, 0], [0, 98, 0], 2.4, [1, 0, 0]);
+      for (i = 0; i < 4; i++) jets += DOT(5, T3([0, 0, 0]), (i % 2 ? 'b2 ' : '') + 'jt', ';animation-delay:' + r(-i * .55) + 's') + DOT(5, T3([0, 0, 0]), (i % 2 ? '' : 'b2 ') + 'jd', ';animation-delay:' + r(-i * .55) + 's');
+      x += G(COL(CL.cyan[0], CL.blue[0], SPIN(bm, 'y', 2.6)) + COL(CL.ice[0], CL.cyan[0], jets), 'transform:rotateZ(30deg)') +
+        COL('#ffffff', CL.cyan[0], DOT(16, T3([0, 0, 0]), 'b2') + F(34, 34, 'rotateX(90deg)', 'c rg pu') + F(34, 34, 'rotateX(90deg)', 'c rg pu', '', ';animation-delay:-1.5s'));
+      return { h: x, an: 'sw2', tx: -20 };
+    },
+    /* DNA double helix with two coloured strands and base-pair rungs */
+    helix: function () {
+      var N = 20, H = 164, Rr = 32, i, pa = [], pb = [], A = '', B = '', r1 = '', r2 = '', bb = '';
+      for (i = 0; i < N; i++) {
+        var y = -H / 2 + i * H / (N - 1), a = i * 34 * D;
+        pa.push([Rr * Math.cos(a), y, Rr * Math.sin(a)]); pb.push([-Rr * Math.cos(a), y, -Rr * Math.sin(a)]);
+      }
+      for (i = 0; i < N; i++) {
+        var m = vmid(pa[i], pb[i]);
+        A += PNT(pa[i], 10); B += PNT(pb[i], 10, 'b2');
+        r1 += EDGE(pa[i], m, 2.6, [0, 1, 0]); r2 += EDGE(m, pb[i], 2.6, [0, 1, 0]);
+        if (i < N - 1) { bb += EDGE(pa[i], pa[i + 1], 3.2, pa[i]) ; bb += EDGE(pb[i], pb[i + 1], 3.2, pb[i]); }
+      }
+      return { h: COL(CL.blue[0], CL.cyan[0], A + r1) + COL(CL.fire[0], CL.gold[0], B + r2) + COL(CL.ice[0], CL.violet[0], bb), an: 'y', tx: -10, tz: 14 };
+    },
+    /* a space elevator: Earth, a tether, climbers and a counterweight station */
+    elevator: function () {
+      var Re = 38, ey = 62, i, e = '', ln = '', tw = '', cl = '', st = '', sat;
+      for (i = 0; i < 3; i++) e += F(2 * Re, 2 * Re, 'translateY(' + ey + 'px) rotateY(' + i * 60 + 'deg)', 'c rg');
+      [-50, -25, 0, 25, 50].forEach(function (la) { e += RG(Re * Math.cos(la * D), 'translateY(' + r(ey - Re * Math.sin(la * D)) + 'px) rotateX(90deg)', la === 0 ? 't2 rb' : ''); });
+      for (i = 0; i < 12; i++) { var q = sph(i, 12); ln += PNT([q[0] * (Re + 1), q[1] * (Re + 1) + ey, q[2] * (Re + 1)], 6, 'fl'); }
+      tw = EDGE([0, ey - Re, 0], [0, -80, 0], 2.6, [0, 0, 1]) + EDGE([0, ey - Re, 0], [0, -80, 0], 2.6, [1, 0, 0]);
+      for (i = 0; i < 3; i++) cl += DOT(8, T3([0, ey - Re, 0]), (i % 2 ? 'b2 ' : '') + 'rs', ';animation-delay:' + r(-i * 2.2) + 's');
+      st = RG(13, 'translateY(-82px) rotateX(90deg)', 't2') + EDGE([-30, -82, 0], [30, -82, 0], 8, [0, 1, 0]) + EDGE([0, -82, -30], [0, -82, 30], 8, [0, 1, 0]) + DOT(11, T3([0, -82, 0]), 'b2');
+      sat = G(SPIN(RG(56, 'rotateX(90deg)') + DOT(7, T3([56, 0, 0]), 'b2'), 'y', 7), 'transform:translateY(' + ey + 'px) rotateZ(28deg)');
+      return { h: COL(CL.cyan[0], CL.blue[0], e) + COL(CL.mint[0], CL.mint[1], ln) + COL(CL.gold[0], CL.sun[0], tw) + COL(CL.fire[0], CL.rose[0], cl) + COL(CL.violet[0], CL.cyan[0], st + sat), an: 'y', tx: -10 };
+    },
+    /* neutron star: bright core, dipole magnetic field loops, pulsing shock rings and twin jets */
+    neutron: function () {
+      var Ls = [32, 54, 78], x = '', jets = '', i, k;
+      Ls.forEach(function (L, li) {
+        [0, 90, 180, 270].forEach(function (A, ai) {
+          for (k = 1; k < 12; k++) {
+            var th = k * Math.PI / 12, rr = L * Math.pow(Math.sin(th), 2), px = rr * Math.sin(th), py = rr * Math.cos(th), ar = A * D;
+            x += PNT([px * Math.cos(ar), -py, px * Math.sin(ar)], li === 2 ? 4 : 4.8, (li + ai) % 2 ? 'b2' : '');
+          }
+        });
+      });
+      jets = EDGE([0, -10, 0], [0, -98, 0], 2.2, [0, 0, 1]) + EDGE([0, -10, 0], [0, -98, 0], 2.2, [1, 0, 0]) + EDGE([0, 10, 0], [0, 98, 0], 2.2, [0, 0, 1]) + EDGE([0, 10, 0], [0, 98, 0], 2.2, [1, 0, 0]);
+      for (i = 0; i < 5; i++) jets += DOT(5, T3([0, 0, 0]), (i % 2 ? 'b2 ' : '') + 'jt', ';animation-delay:' + r(-i * .44) + 's') + DOT(5, T3([0, 0, 0]), (i % 2 ? '' : 'b2 ') + 'jd', ';animation-delay:' + r(-i * .44) + 's');
+      var core = DOT(20, T3([0, 0, 0]), 'b2') + DOT(9, T3([0, -15, 0])) + DOT(9, T3([0, 15, 0]));
+      var pr = F(180, 180, 'rotateX(90deg)', 'c rg pu') + F(180, 180, 'rotateX(90deg)', 'c rg rb pu', '', ';animation-delay:-1.3s') + F(180, 180, 'rotateX(90deg)', 'c rg pu', '', ';animation-delay:-2.6s');
+      return { h: COL(CL.violet[0], CL.cyan[0], pr) + G(COL(CL.ice[0], CL.violet[1], SPIN(x, 'y', 7)) + COL(CL.cyan[0], CL.ice[0], jets) + COL('#ffffff', CL.cyan[0], core), 'transform:rotateZ(28deg)'), an: 'sw2', tx: -16 };
     }
   };
 
@@ -496,6 +625,14 @@
   v('Black Hole Civilization', MG, 'blackhole', {}, 'violet', 'glass', 40);
   v('Orbital Ring', MG, 'oring', {}, 'ocean', 'glass', 40);
   v('Wormhole Gate', MG, 'gate', {}, 'violet', 'glass', 40);
+  v('Rocket Launch', SPC, 'rocket', {}, 'sunset', 'glass', 24);
+  v('Neutron Star', SPC, 'neutron', {}, 'ice', 'glass', 30);
+  v('Radar Sweep', MA, 'radar', {}, 'mint', 'glass', 40);
+  v('Double Pendulum', MA, 'dpend', {}, 'rose', 'glass', 30);
+  v('Menger Sponge', GE, 'menger', {}, 'sunset', 'glass', 36);
+  v('DNA Double Helix', SC, 'helix', {}, 'dna', 'glass', 16);
+  v('Dyson Swarm Pulsar', MG, 'dysonp', {}, 'sunset', 'glass', 40);
+  v('Space Elevator', MG, 'elevator', {}, 'ocean', 'glass', 30);
 
   var CATS = []; LIST.forEach(function (e) { if (CATS.indexOf(e.cat) < 0) CATS.push(e.cat); });
 

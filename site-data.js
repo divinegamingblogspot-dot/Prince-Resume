@@ -161,15 +161,16 @@
   var threeSig = null, threeLoading = false;
   function pageKey() { var p = location.pathname.replace(/^\/+/, '').replace(/\.html$/, '').replace(/\/+$/, ''); return p || 'index'; }
   function threeFor(cfg) {
-    var pages = (cfg && cfg.pages) || {}, k = pageKey(), out = [];
-    ['*', k.indexOf('/') > 0 ? k.split('/')[0] + '/*' : null, k].forEach(function (key) { if (key && pages[key]) out = out.concat(pages[key]); });
-    return out.slice(0, 6);
+    /* 3D pieces exist only on the 3D Elements page */
+    if (pageKey() !== '3d-elements') return [];
+    var l = (((cfg && cfg.pages) || {})['3d-elements'] || []).map(function (x) { return { id: x.id, p: 'banner', s: x.s }; });
+    return l.slice(0, 6);
   }
   /* ?k3=id:placement:size,... shows a chosen set on this page for a preview from admin (nothing is saved) */
   var k3p = null;
   try { var k3q = new URLSearchParams(location.search).get('k3'); if (k3q) k3p = k3q.split(',').slice(0, 6).map(function (t) { var a = t.split(':'); return { id: String(a[0]).replace(/[^a-z0-9-]/g, ''), p: ['banner', 'left', 'right'].indexOf(a[1]) > -1 ? a[1] : 'banner', s: Math.min(4, Math.max(1, +a[2] || 3)) }; }).filter(function (x) { return x.id; }); } catch (_) {}
   function three(cfg) {
-    if (k3p) cfg = { v: 1, off: [], pages: { '*': k3p } };
+    if (k3p) cfg = { v: 1, off: [], pages: { '3d-elements': k3p } };
     if (!cfg || typeof cfg !== 'object') return;
     var off = (cfg.off || []).join(' '), list = threeFor(cfg), sig = off + '|' + JSON.stringify(list);
     if (sig === threeSig) return; threeSig = sig;

@@ -63,8 +63,8 @@ Speed: pages with no element added download none of the 3D code. Elements use on
 - **Case studies, before/after slider**: on its own line in the case study text write `[before-after] https://before-image | https://after-image | optional caption`. Images must be https links (upload them in Media first).
 - **Blog**: long articles get a reading-progress bar, an "In this article" list (3 or more `##` headings) and related articles picked by category and tags.
 
-## 3D elements: one page at a time (updated)
-- The 3D tab now opens on one page (Home). Pick a page, then add, remove, resize (Small / Medium / Large / Huge) and reorder (↑ ↓) its pieces.
-- Every change saves automatically; you do not need to press Save. The page list shows how many pieces each page has.
-- "Many pages at once" (Every page, all blog articles, and so on) is under an Advanced group so you do not add to all pages by accident.
-- Sizes are about 1.8x bigger than before; new pieces start at Large.
+## 3D elements: one dedicated page
+- 3D pieces now live on a single page: /3d-elements. No other page can show them.
+- In Admin -> 3D elements, add, remove, resize (Small / Medium / Large / Huge) and reorder pieces for that page. Every change saves automatically.
+- "Preview" shows your choices on the real page before visitors see them; "Open the live page" opens it.
+- The page is in the sitemap but not in the main menu. Link to it wherever you want.

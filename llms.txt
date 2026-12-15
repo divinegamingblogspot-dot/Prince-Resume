@@ -37,6 +37,12 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 
 ## Blog and insights
 - [Blog](https://marketerr.divinegamingblogspot.workers.dev/blog): 15 practical field-note articles plus short insight notes
+- [A Technical SEO Checklist for Small Business Websites](https://marketerr.divinegamingblogspot.workers.dev/blog/technical-seo-checklist-for-small-business-websites)
+- [How Much Does a Business Website Cost in India? What Really Changes the Price](https://marketerr.divinegamingblogspot.workers.dev/blog/how-much-does-a-business-website-cost-in-india)
+- [Google Sheets or Custom Software? How to Choose for Your Business](https://marketerr.divinegamingblogspot.workers.dev/blog/google-sheets-vs-custom-software-for-small-business)
+- [A Product Data Checklist for Better E-commerce Listings](https://marketerr.divinegamingblogspot.workers.dev/blog/product-data-checklist-for-ecommerce-listings)
+- [Local SEO for Delhi Businesses: A Beginner's Guide](https://marketerr.divinegamingblogspot.workers.dev/blog/local-seo-for-delhi-businesses)
+- [How to Write a Website Brief That Gets You an Accurate Quote](https://marketerr.divinegamingblogspot.workers.dev/blog/how-to-write-a-website-brief)
 - [Automation Starts With the Workflow](https://marketerr.divinegamingblogspot.workers.dev/blog/automation-starts-with-the-workflow)
 - [Designing Reliable Google Sheets Automation](https://marketerr.divinegamingblogspot.workers.dev/blog/reliable-google-sheets-automation)
 - [Turning Product Data Into an E-commerce System](https://marketerr.divinegamingblogspot.workers.dev/blog/ecommerce-product-data-system)

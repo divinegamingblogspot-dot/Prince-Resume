@@ -35,45 +35,75 @@
   function clamp(s, n) { return String(s == null ? '' : s).trim().slice(0, n); }
 
   /* ---------- quote estimator ---------- */
-  /* EDIT THESE: ranges in INR. They are a starting guide shown to the visitor, not a fixed quote.
-     base = typical range for the service; each extra adds to both ends. */
+  /* Prices are edited in /admin > Site content > "Cost estimator prices". The numbers below are only the
+     fallback shown if the saved prices cannot be loaded. Ranges are in INR and are a guide, not a quote. */
   var RATES = {
-    services: {
-      'Website or landing page':              { min: 5000,  max: 25000, note: 'Static or lightly dynamic site, mobile-first, with on-page SEO basics.' },
-      'Technical SEO and discoverability':    { min: 5000,  max: 20000, note: 'Audit, fixes, structured data, sitemap and indexing set-up.' },
-      'Workflow / spreadsheet automation':    { min: 5000,  max: 30000, note: 'Google Sheets and Apps Script flows around your existing process.' },
-      'E-commerce or product-data workflow':  { min: 8000,  max: 35000, note: 'SKU, inventory and listing data systems.' },
-      'Performance / UX review':              { min: 3000,  max: 12000, note: 'Written review with a prioritised fix list.' }
-    },
+    services: [
+      { name: 'Website or landing page', min: 5000, max: 25000, note: 'Static or lightly dynamic site, mobile-first, with on-page SEO basics.' },
+      { name: 'Technical SEO and discoverability', min: 5000, max: 20000, note: 'Audit, fixes, structured data, sitemap and indexing set-up.' },
+      { name: 'Workflow / spreadsheet automation', min: 5000, max: 30000, note: 'Google Sheets and Apps Script flows around your existing process.' },
+      { name: 'E-commerce or product-data workflow', min: 8000, max: 35000, note: 'SKU, inventory and listing data systems.' },
+      { name: 'Performance / UX review', min: 3000, max: 12000, note: 'Written review with a prioritised fix list.' }
+    ],
     pages: { '1-3': [0, 0], '4-8': [3000, 8000], '9+': [8000, 18000] },
-    extras: {
-      admin:   { label: 'Admin panel to edit content', add: [4000, 10000] },
-      forms:   { label: 'Lead forms and database',     add: [2000, 6000] },
-      seo:     { label: 'Full on-page SEO set-up',     add: [2000, 6000] },
-      content: { label: 'Content writing help',        add: [2000, 8000] },
-      ongoing: { label: 'Monthly maintenance',         add: [1500, 4000] }
-    },
-    rush: [1.15, 1.3]
+    extras: [
+      { label: 'Admin panel to edit content', min: 4000, max: 10000 }, { label: 'Lead forms and database', min: 2000, max: 6000 },
+      { label: 'Full on-page SEO set-up', min: 2000, max: 6000 }, { label: 'Content writing help', min: 2000, max: 8000 }, { label: 'Monthly maintenance', min: 1500, max: 4000 }
+    ],
+    rush: [15, 30]
   };
+  function num(v, d) { v = Number(v); return isFinite(v) && v >= 0 ? v : d; }
   function inr(n) { return '₹' + (Math.round(n / 500) * 500).toLocaleString('en-IN'); }
+  function applyRemote(r) {
+    if (!r || typeof r !== 'object') return;
+    if (Array.isArray(r.services) && r.services.length) {
+      RATES.services = r.services.filter(function (x) { return x && x.name; }).slice(0, 8).map(function (x) {
+        var lo = num(x.min, 0), hi = Math.max(lo, num(x.max, lo));
+        return { name: String(x.name).slice(0, 80), min: lo, max: hi, note: String(x.note || '').slice(0, 200) };
+      });
+    }
+    RATES.pages = { '1-3': [0, 0], '4-8': [num(r.pages_mid_min, 3000), num(r.pages_mid_max, 8000)], '9+': [num(r.pages_big_min, 8000), num(r.pages_big_max, 18000)] };
+    if (Array.isArray(r.extras)) {
+      RATES.extras = r.extras.filter(function (x) { return x && x.label; }).slice(0, 8).map(function (x) {
+        var lo = num(x.min, 0); return { label: String(x.label).slice(0, 80), min: lo, max: Math.max(lo, num(x.max, lo)) };
+      });
+    }
+    RATES.rush = [num(r.rush_low, 15), Math.max(num(r.rush_low, 15), num(r.rush_high, 30))];
+  }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function drawControls(form) {
+    var sel = form.elements.service, cur = sel.value;
+    sel.innerHTML = '<option value="">Choose a service</option>' + RATES.services.map(function (x) { return '<option>' + esc(x.name) + '</option>'; }).join('');
+    if (cur) sel.value = cur;
+    var box = form.querySelector('.est-checks'); if (!box) return;
+    var on = {}; box.querySelectorAll('input:checked').forEach(function (c) { on[c.value] = 1; });
+    box.innerHTML = RATES.extras.map(function (x, i) { return '<label class="est-check"><input type="checkbox" name="extra" value="' + i + '"' + (on[i] ? ' checked' : '') + '> ' + esc(x.label) + '</label>'; }).join('');
+  }
+  function loadRemote() {
+    if (!live) return Promise.resolve();
+    var headers = { apikey: cfg.anonKey }; if (/^eyJ/.test(cfg.anonKey)) headers.Authorization = 'Bearer ' + cfg.anonKey;
+    return fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/site_settings?select=value&key=eq.estimator_rates', { headers: headers })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { if (a && a[0]) applyRemote(a[0].value); }).catch(function () {});
+  }
 
   function initEstimator(form) {
     var out = form.querySelector('[data-est-out]'), note = form.querySelector('[data-est-note]'), sum = form.querySelector('[data-est-sum]');
     function calc() {
-      var svc = RATES.services[form.elements.service.value];
+      var svc = RATES.services.filter(function (x) { return x.name === form.elements.service.value; })[0];
       if (!svc) { out.textContent = 'Choose a service'; note.textContent = 'Pick what you need to see an estimated range.'; sum.value = ''; return null; }
       var lo = svc.min, hi = svc.max, pg = RATES.pages[form.elements.pages.value] || [0, 0];
       lo += pg[0]; hi += pg[1];
       var picked = [];
-      form.querySelectorAll('input[name=extra]:checked').forEach(function (c) { var e = RATES.extras[c.value]; if (e) { lo += e.add[0]; hi += e.add[1]; picked.push(e.label); } });
-      var rush = form.elements.timing.value === 'Within 1–2 weeks';
-      if (rush) { lo *= RATES.rush[0]; hi *= RATES.rush[1]; }
+      form.querySelectorAll('input[name=extra]:checked').forEach(function (c) { var e = RATES.extras[+c.value]; if (e) { lo += e.min; hi += e.max; picked.push(e.label); } });
+      if (form.elements.timing.value === 'Within 1–2 weeks') { lo *= 1 + RATES.rush[0] / 100; hi *= 1 + RATES.rush[1] / 100; }
       out.textContent = inr(lo) + ' – ' + inr(hi);
-      note.textContent = svc.note + ' This is a guide, not a fixed quote; the final price depends on the details.';
-      var text = 'Estimator result: ' + out.textContent + ' | Service: ' + form.elements.service.value + ' | Pages: ' + form.elements.pages.value + ' | Extras: ' + (picked.join(', ') || 'none') + ' | Timing: ' + form.elements.timing.value;
+      note.textContent = (svc.note ? svc.note + ' ' : '') + 'This is a guide, not a fixed quote; the final price depends on the details.';
+      var text = 'Estimator result: ' + out.textContent + ' | Service: ' + svc.name + ' | Pages: ' + form.elements.pages.value + ' | Extras: ' + (picked.join(', ') || 'none') + ' | Timing: ' + form.elements.timing.value;
       sum.value = text; return text;
     }
-    form.addEventListener('input', calc); form.addEventListener('change', calc); calc();
+    drawControls(form); calc();
+    form.addEventListener('input', calc); form.addEventListener('change', calc);
+    loadRemote().then(function () { drawControls(form); calc(); });
     var used = false; form.addEventListener('change', function () { if (!used) { used = true; track('estimator_used'); } });
   }
 

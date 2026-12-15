@@ -27,3 +27,16 @@ A database trigger calls the `lead-alert` Edge Function, which emails demonicspi
 - **Site content:** pricing packages and FAQ for the Studio page (FAQ also adds FAQ schema), reply templates, WhatsApp floating button.
 - **Dashboard:** open pipeline, follow-ups due, invoices outstanding. Light/dark Theme toggle.
 - Lead source records the website or campaign a visitor came from, kept in the visitor's tab and sent only if they submit an enquiry.
+
+## Blog posts (new)
+
+1. **One-time set-up:** open Supabase > SQL Editor, paste the contents of `supabase/blog-posts.sql` and press Run. It is safe to run twice.
+2. In `/admin` open the **Blog** tab > **Add post**. Fill in the title, page address, summary (this is the Google description) and the article, tick **Published** and Save.
+3. The post appears on the Blog page and at `/post?s=your-address`.
+4. Article formatting: blank line = new paragraph, `## ` = heading, `### ` = small heading, `- ` = bullet list, `1. ` = numbered list, `**bold**`, `[text](https://link)`.
+
+Note on SEO: posts written in the admin are loaded by the browser after the page opens. Google can read these, but they are slower to index than the fixed pages in the `blog/` folder and are not listed in `sitemap.xml` automatically. For your most important articles, ask to have them turned into fixed pages.
+
+## Cost estimator prices (new)
+
+`/admin` > **Site content** > **Cost estimator prices**: edit each service's lowest and highest price, the add-ons and the rush percentage. The public `/quote-estimator` page uses these numbers.

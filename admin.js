@@ -97,7 +97,7 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['cases', 'Case studies'], ['content', 'Site content'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
+  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
   let badge;
   function showApp() {
     badge = el('span', { class: 'badge', hidden: true });
@@ -121,7 +121,7 @@
     state.tab = tab;
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'); v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
-    return ({ dashboard, leads: renderLeads, clients: renderClients, bookings: renderBookings, cases: () => crud(CASES), content: renderContent, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
+    return ({ dashboard, leads: renderLeads, clients: renderClients, bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
   }
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
@@ -395,7 +395,7 @@
         get: () => rows.map((r) => { const o = {}; r.fs.forEach(({ f, c }) => (o[f.n] = c.get())); return o; }).filter((o) => Object.values(o).some((x) => (Array.isArray(x) ? x.length : x))) };
     }
     if (def.t === 'area' || def.t === 'lines') {
-      input = el('textarea', { id, maxlength: def.max || 1200, placeholder: def.p || '' }); input.value = def.t === 'lines' ? (val || []).join('\n') : val || '';
+      input = el('textarea', { id, maxlength: def.max || 1200, placeholder: def.p || '', rows: def.rows || 4 }); input.value = def.t === 'lines' ? (val || []).join('\n') : val || '';
     } else if (def.t === 'image') {
       input = el('input', { type: 'text', id, placeholder: 'https://… or upload below', value: val || '' });
       const prev = el('img', { class: 'thumb', alt: '', src: val || '', hidden: !val });
@@ -448,6 +448,22 @@
       { n: 'items', t: 'list', l: 'Packages', max: 4, add: 'Add package', sub: [{ n: 'name', l: 'Name', max: 60 }, { n: 'price', l: 'Price text', max: 40, p: 'From ₹15,000' }, { n: 'desc', t: 'area', l: 'Short description', max: 240 }, { n: 'bullets', t: 'lines', l: 'What is included (one per line)' }, { n: 'cta', l: 'Button text', max: 30, p: 'Start a project' }, { n: 'link', t: 'url', l: 'Button link', p: 'start-a-project.html' }] }] },
     { key: 'faq', title: 'FAQ (Studio page)', sub: 'Questions people ask before hiring you. Also helps Google show your answers.', fields: [
       { n: 'enabled', t: 'check', l: 'Show FAQ on the Studio page' }, { n: 'items', t: 'list', l: 'Questions', max: 10, add: 'Add question', sub: [{ n: 'q', l: 'Question', max: 160 }, { n: 'a', t: 'area', l: 'Answer', max: 700 }] }] },
+    { key: 'estimator_rates', title: 'Cost estimator prices (/quote-estimator)', sub: 'Set the price range for each service, in rupees. Visitors see these ranges on the cost estimator page. Add-ons add to both ends of the range. "Rush" raises the range by a percentage when the visitor needs it within 1 to 2 weeks. These are guide prices, not fixed quotes.',
+      defaults: { services: [
+        { name: 'Website or landing page', min: 5000, max: 25000, note: 'Static or lightly dynamic site, mobile-first, with on-page SEO basics.' },
+        { name: 'Technical SEO and discoverability', min: 5000, max: 20000, note: 'Audit, fixes, structured data, sitemap and indexing set-up.' },
+        { name: 'Workflow / spreadsheet automation', min: 5000, max: 30000, note: 'Google Sheets and Apps Script flows around your existing process.' },
+        { name: 'E-commerce or product-data workflow', min: 8000, max: 35000, note: 'SKU, inventory and listing data systems.' },
+        { name: 'Performance / UX review', min: 3000, max: 12000, note: 'Written review with a prioritised fix list.' }],
+        pages_mid_min: 3000, pages_mid_max: 8000, pages_big_min: 8000, pages_big_max: 18000,
+        extras: [{ label: 'Admin panel to edit content', min: 4000, max: 10000 }, { label: 'Lead forms and database', min: 2000, max: 6000 }, { label: 'Full on-page SEO set-up', min: 2000, max: 6000 }, { label: 'Content writing help', min: 2000, max: 8000 }, { label: 'Monthly maintenance', min: 1500, max: 4000 }],
+        rush_low: 15, rush_high: 30 },
+      fields: [
+        { n: 'services', t: 'list', l: 'Services and their price range (Rs)', max: 8, add: 'Add service', sub: [{ n: 'name', l: 'Service name', max: 80 }, { n: 'min', t: 'number', l: 'Lowest price (Rs)' }, { n: 'max', t: 'number', l: 'Highest price (Rs)' }, { n: 'note', t: 'area', l: 'What this covers (one line)', max: 200 }] },
+        { n: 'pages_mid_min', t: 'number', l: 'Size 4-8 pages: add to lowest (Rs)' }, { n: 'pages_mid_max', t: 'number', l: 'Size 4-8 pages: add to highest (Rs)' },
+        { n: 'pages_big_min', t: 'number', l: 'Size 9+ pages: add to lowest (Rs)' }, { n: 'pages_big_max', t: 'number', l: 'Size 9+ pages: add to highest (Rs)' },
+        { n: 'extras', t: 'list', l: 'Add-ons', max: 8, add: 'Add add-on', sub: [{ n: 'label', l: 'Add-on name', max: 80 }, { n: 'min', t: 'number', l: 'Adds to lowest (Rs)' }, { n: 'max', t: 'number', l: 'Adds to highest (Rs)' }] },
+        { n: 'rush_low', t: 'number', l: 'Rush (1-2 weeks): raise lowest price by %' }, { n: 'rush_high', t: 'number', l: 'Rush (1-2 weeks): raise highest price by %' }] },
     { key: 'templates', asArray: true, title: 'Email reply templates', sub: 'One-click replies in the lead window. Use {name} and {service} to fill in the lead details. Only you can see these.', fields: [
       { n: 'items', t: 'list', l: 'Templates', max: 8, add: 'Add template', sub: [{ n: 'name', l: 'Name', max: 60 }, { n: 'subject', l: 'Subject', max: 150 }, { n: 'body', t: 'area', l: 'Message', max: 1500 }] }] },
     { key: 'booking_slots', title: 'Call booking slots (/book page)', sub: 'Visitors pick a free time on the Book a call page. Times are India Standard Time. Untick everything or turn off to pause booking.',
@@ -466,7 +482,7 @@
     const vals = {}; data.forEach((r) => (vals[r.key] = r.value));
     view().replaceChildren(header('Site content', 'Changes go live on the public site within a few minutes.'),
       el('div', { class: 'grid g2' }, SETTINGS.map((def) => {
-        const src = def.fromDb ? def.fromDb(vals[def.key] || {}) : (vals[def.key] || {}); const fs = def.fields.map((f) => ({ f, c: field(f, def.asArray ? vals[def.key] : src[f.n]) })); const m = msgBox();
+        const src = def.fromDb ? def.fromDb(vals[def.key] || {}) : (vals[def.key] || def.defaults || {}); const fs = def.fields.map((f) => ({ f, c: field(f, def.asArray ? vals[def.key] : src[f.n]) })); const m = msgBox();
         const save = el('button', { class: 'btn', type: 'submit' }, 'Save');
         const form = el('form', { class: 'card', onsubmit: async (e) => {
           e.preventDefault(); save.disabled = true;
@@ -489,6 +505,12 @@
     { n: 'happened_on', t: 'date', l: 'Date' }, { n: 'title', l: 'Title', max: 160 }, { n: 'body', t: 'area', l: 'Details (optional)', max: 1000 }, { n: 'link', t: 'url', l: 'Link (optional)' },
     { n: 'pinned', t: 'check', l: 'Pin to top' }, { n: 'published', t: 'check', l: 'Published on the site' }], required: ['title'] };
 
+  const POSTS = { table: 'posts', title: 'Blog posts', blurb: 'Write articles that bring visitors from Google. Each published post gets its own page at /post?s=your-address and shows on the Blog page. In the article body: a blank line starts a new paragraph, "## " makes a heading, "### " a smaller heading, lines starting with "- " make a bullet list, lines starting with "1. " a numbered list, **bold** makes bold text and [text](https://link) makes a link. Aim for 800+ words that really help the reader.', add: 'Add post', order: [['published_on', false], ['created_at', false]],
+    blank: { slug: '', title: '', excerpt: '', body: '', cover_url: '', category: '', tags: [], meta_title: '', published_on: new Date().toISOString().slice(0, 10), published: false }, label: (r) => r.title || 'New post', required: ['slug', 'title', 'excerpt', 'body'], fields: [
+    { n: 'title', l: 'Title (shown on the page)', max: 160 }, { n: 'slug', l: 'Page address (lowercase letters, numbers, dashes)', max: 80, p: 'website-cost-in-india' },
+    { n: 'excerpt', t: 'area', l: 'Summary for Google and the blog list (120 to 160 characters works best)', max: 320 }, { n: 'meta_title', l: 'Google title (optional, max 60 characters; leave empty to use the title)', max: 70 },
+    { n: 'body', t: 'area', l: 'Article', max: 60000, rows: 24 }, { n: 'cover_url', t: 'image', l: 'Cover image (optional)' }, { n: 'category', l: 'Category (e.g. SEO, Automation)', max: 60 },
+    { n: 'tags', t: 'lines', l: 'Tags (one per line)' }, { n: 'published_on', t: 'date', l: 'Publish date' }, { n: 'published', t: 'check', l: 'Published (visible on the site)' }] };
   const CASES = { table: 'case_studies', title: 'Case studies', blurb: 'Write a project once and it gets its own page at /case?s=your-slug. Published ones can be linked from anywhere. Use a blank line between paragraphs and start a line with ## for a heading.', add: 'Add case study', order: [['sort', true], ['created_at', false]],
     blank: { slug: '', title: '', summary: '', result: '', body: '', cover_url: '', tags: [], published: false, sort: 0 }, label: (r) => r.title || 'New case study', required: ['slug', 'title'], fields: [
     { n: 'title', l: 'Title', max: 160 }, { n: 'slug', l: 'Page address (lowercase letters, numbers, dashes)', max: 60, p: 'my-project' }, { n: 'summary', t: 'area', l: 'One-paragraph summary', max: 400 }, { n: 'result', l: 'Result in one line (optional)', max: 200, p: 'On-page SEO score from about 45% to about 95%' },
@@ -515,8 +537,9 @@
         try {
           const rec = {}; fs.forEach(({ f, c }) => (rec[f.n] = c.get()));
           for (const r of C.required) if (!rec[r]) throw new Error('Please fill in: ' + C.fields.find((f) => f.n === r).l);
+          if (C.table === 'posts') { rec.slug = String(rec.slug).toLowerCase().trim(); if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(rec.slug)) throw new Error('Page address: 3 to 80 lowercase letters, numbers or dashes.'); rec.tags = (rec.tags || []).map((t) => String(t).trim()).filter(Boolean).slice(0, 8); if (!rec.published_on) rec.published_on = new Date().toISOString().slice(0, 10); }
           if (C.table === 'case_studies') { rec.slug = String(rec.slug).toLowerCase().trim(); if (!/^[a-z0-9][a-z0-9-]{2,60}$/.test(rec.slug)) throw new Error('Page address: 3 to 60 lowercase letters, numbers or dashes.'); rec.tags = (rec.tags || []).map((t) => String(t).trim()).filter(Boolean).slice(0, 8); }
-          ['role', 'company', 'image_url', 'body', 'link', 'summary', 'result', 'cover_url'].forEach((k) => { if (k in rec && rec[k] === '') rec[k] = null; });
+          ['role', 'company', 'image_url', 'body', 'link', 'summary', 'result', 'cover_url', 'category', 'meta_title'].forEach((k) => { if (k in rec && rec[k] === '') rec[k] = null; });
           const res = row.__new ? await sb.from(C.table).insert(rec).select().single() : await sb.from(C.table).update(rec).eq('id', row.id).select().single();
           if (res.error) throw res.error;
           wrap.replaceWith(card(res.data));

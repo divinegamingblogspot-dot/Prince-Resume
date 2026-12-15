@@ -110,6 +110,7 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   });
 
   const addJSON=(key,obj)=>{
+    if(document.documentElement.hasAttribute('data-dynamic-seo')&&/^(webpage|article|breadcrumbs)$/.test(key))return;
     if(document.querySelector('script[data-seo="'+key+'"]'))return;
     const s=document.createElement('script');s.type='application/ld+json';s.dataset.seo=key;s.textContent=JSON.stringify(obj);document.head.appendChild(s);
   };

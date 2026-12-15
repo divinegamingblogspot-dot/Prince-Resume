@@ -94,7 +94,9 @@
     const max=document.documentElement.scrollHeight-innerHeight;
     const p=max>0?Math.max(0,Math.min(1,scrollY/max)):0;
     const edge=24,botWidth=104;
-    const x=edge+(innerWidth-botWidth-edge*2)*(1-p);
+    /* the chat always opens on her left, so she never walks closer to the left edge than the chat is wide */
+    const maxX=innerWidth-botWidth-edge,minX=innerWidth>700?Math.min(maxX,350+92+16):edge;
+    const x=minX+(maxX-minX)*(1-p);
     root.style.right='auto';
     root.style.left=Math.max(8,x)+'px';
     root.style.transition='left .7s cubic-bezier(.22,.7,.2,1)';

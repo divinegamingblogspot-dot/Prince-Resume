@@ -215,7 +215,7 @@ main,header,footer{position:relative;z-index:2}
 .bot-reaction.show{opacity:1;transform:translateY(0) scale(1)}
 .bot-chat{position:absolute;bottom:0;right:92px;width:min(350px,calc(100vw - 30px));height:470px;border:1px solid #2b303b;border-radius:18px;background:rgba(9,11,16,.97);box-shadow:0 30px 100px rgba(0,0,0,.48),0 0 0 1px rgba(106,166,255,.03);backdrop-filter:blur(20px);overflow:hidden;pointer-events:auto;opacity:0;visibility:hidden;transform:translateY(14px) scale(.97);transform-origin:bottom right;transition:.25s;z-index:25}
 .bot-chat.open{opacity:1;visibility:visible;transform:none}
-.page-bot.nova-at-bottom .bot-chat{left:92px;right:auto;transform-origin:bottom left}
+.page-bot.nova-at-bottom .bot-chat{right:92px;left:auto;transform-origin:bottom right}
 .page-bot.nova-at-top .bot-chat{right:92px;left:auto;transform-origin:bottom right}
 .bot-chat-head{height:45px;padding:0 13px 0 15px;border-bottom:1px solid #242934;display:flex;align-items:center;justify-content:space-between;color:#CCD2DC;font:700 12px "Space Grotesk";letter-spacing:.13em}
 .bot-chat-head span{display:flex;align-items:center;gap:8px}.bot-chat-head i{width:6px;height:6px;background:var(--theme-accent);border-radius:50%;box-shadow:0 0 9px var(--theme-accent)}
@@ -231,7 +231,7 @@ main,header,footer{position:relative;z-index:2}
  .bot-orb{transform:scale(.86);transform-origin:bottom center}
  .bot-character{transform:scale(.86);transform-origin:bottom center;left:9px!important;bottom:0!important}
  .bot-chat{width:min(350px,calc(100vw - 24px));height:min(470px,65vh)}
- .page-bot.nova-at-top .bot-chat{right:72px}.page-bot.nova-at-bottom .bot-chat{left:72px}
+ .page-bot.nova-at-top .bot-chat{right:72px}.page-bot.nova-at-bottom .bot-chat{right:72px;left:auto}
 }
 @media(prefers-reduced-motion:reduce){.bot-character,.bot-antenna{animation:none!important}.bot-orb{transition:none}}
 

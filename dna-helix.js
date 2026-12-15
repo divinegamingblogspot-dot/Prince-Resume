@@ -2,6 +2,7 @@
    Drag to spin it, release and it carries on. Pauses off-screen; static under prefers-reduced-motion. */
 (function () {
   'use strict';
+  try { var c3 = JSON.parse(localStorage.getItem('mk:3d') || 'null'); if (c3 && (c3.off || []).indexOf('dna') > -1) return; } catch (_) {}
   var anchor = document.querySelector('.work-subnav') || document.querySelector('#projects'); if (!anchor) return;
   var stage = document.createElement('section'); stage.className = 'dna-stage'; stage.setAttribute('aria-label', 'Rotating 3D double helix model');
   stage.innerHTML = '<div class="dna-cap"><small>DOUBLE HELIX · 3D</small><b>Structure behind every build.</b><span>Two strands, one system: operations and code, connected rung by rung.</span></div><div class="dna-hint">Drag to spin</div><div class="dna-key"><span><i class="b"></i>Strand A</span><span><i class="r"></i>Strand B</span></div>';

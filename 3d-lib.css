@@ -1,0 +1,79 @@
+/* marketerr: 3D element library (CSS-only 3D, no WebGL). Loaded only on pages where an element is switched on in /admin > 3D elements.
+   Everything animates with transform/opacity only, pauses off-screen, and is static under prefers-reduced-motion. */
+.k3-box{--s:1;position:relative;flex:none;width:calc(200px*var(--s));height:calc(200px*var(--s));pointer-events:none;contain:layout paint style;user-select:none}
+.k3-box .k3{position:absolute;left:0;top:0;width:200px;height:200px;perspective:760px;transform-origin:0 0;transform:scale(var(--s))}
+.k3-box.k3-off .k3{display:none}
+.k3-box.k3-pause .k3 *{animation-play-state:paused!important}
+.k3-t{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--tx,-22deg)) rotateZ(var(--tz,0deg))}
+.k3-r{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;animation:k3y var(--sp,16s) linear infinite;will-change:transform}
+.k3-r.rev{animation-direction:reverse}
+.k3-r.x{animation-name:k3x}.k3-r.z{animation-name:k3z}.k3-r.xy{animation-name:k3xy}.k3-r.sw{animation:k3sw var(--sp,8s) ease-in-out infinite alternate}.k3-r.no{animation:none}
+.k3-g{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.k3-f{position:absolute;left:50%;top:50%;display:block;box-sizing:border-box}
+.k3-f.q{background:var(--ff);border:1.5px solid var(--sc)}
+.k3-f.c{border-radius:50%;background:var(--ff);border:1.5px solid var(--sc)}
+.k3-f.p svg{display:block;width:100%;height:100%;overflow:visible}
+.k3-f.p polygon{fill:var(--ff);stroke:var(--sc);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.k3-f.rr{border-radius:9px}
+.k3-d{position:absolute;left:50%;top:50%;border-radius:50%;transform-style:preserve-3d;background:radial-gradient(circle at 32% 28%,#fff 0,var(--a) 38%,var(--b) 100%)}
+.k3-d:after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;transform:rotateY(90deg)}
+.k3-d.b2{background:radial-gradient(circle at 32% 28%,#fff 0,var(--b) 38%,var(--a) 100%)}
+.m-glass{--ff:color-mix(in srgb,var(--a) 17%,transparent);--sc:var(--a)}
+.m-wire{--ff:transparent;--sc:var(--a)}
+.m-solid{--ff:var(--a);--sc:rgba(255,255,255,.4)}
+.m-solid .k3-f.q{background:linear-gradient(135deg,var(--a),var(--b))}
+.m-solid .k3-f:nth-child(odd){filter:brightness(.82)}
+.m-neon{--ff:color-mix(in srgb,var(--a) 9%,transparent);--sc:var(--b)}
+.m-neon .k3-f.q,.m-neon .k3-f.c{box-shadow:inset 0 0 12px color-mix(in srgb,var(--a) 55%,transparent)}
+.k3-f.ln{background:linear-gradient(90deg,var(--a),var(--b));border:0}
+.k3-f.tx{display:grid;place-items:center;border:0;background:none;color:var(--a);font:800 78px/1 "Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.04em;text-align:center;white-space:nowrap}
+.k3-f.tx.fr{color:var(--b)}
+.k3-f.gl{display:grid;place-items:center;color:#fff;font:700 28px/1 system-ui,sans-serif}
+.k3-f.coin{font:800 40px/1 "Inter",system-ui,sans-serif;color:rgba(0,0,0,.55);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,var(--b) 28%,var(--a) 85%);border:1.5px solid rgba(0,0,0,.18)}
+.k3-f.coin.mid{background:var(--a);color:transparent}
+.k3-f.pip{color:var(--a);font:700 58px/1 system-ui,sans-serif;display:grid;place-items:center;background:var(--ff);border:1.5px solid var(--sc);border-radius:12px}
+.k3-f.win{background:color-mix(in srgb,var(--a) 14%,#fff);border:1.5px solid var(--a);border-radius:8px;overflow:hidden}
+.k3-f.win i{position:absolute;display:block;border-radius:3px;background:var(--a);opacity:.55}
+.k3-f.win i.h{left:0;right:0;top:0;height:14px;border-radius:0;opacity:1;background:var(--a)}
+.k3-f.win i.b{background:linear-gradient(var(--b),var(--a));opacity:.8}
+.k3-f.ph{background:linear-gradient(160deg,color-mix(in srgb,var(--a) 85%,#000),var(--b));border:2px solid #1e293b;border-radius:14px}
+.k3-f.ph i{position:absolute;display:block;border-radius:4px;background:rgba(255,255,255,.7)}
+.k3-f.ph i.n{left:50%;top:4px;width:26%;height:4px;margin-left:-13%;background:#0b1020;border-radius:3px}
+.k3-ball{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,var(--a) 40%,var(--b) 100%)}
+.k3-nc{position:absolute;display:block;transform-origin:50% 0}
+.k3-nc.l{animation:k3cl1 1.8s ease-in-out infinite}.k3-nc.r{animation:k3cl2 1.8s ease-in-out infinite}
+.k3-bar{position:absolute;display:block;transform-origin:50% 100%;animation:k3bar 2.4s ease-in-out infinite}
+.k3-wv{animation:k3wv 2.2s ease-in-out infinite}
+.k3-fw{position:absolute;left:50%;top:50%;animation:k3fw 4.5s linear infinite}
+.k3-lift{animation:k3lift 3.2s ease-in-out infinite}
+.k3-bb{animation:k3y var(--d,8s) linear infinite reverse}
+.k3-arm{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:k3y var(--d,8s) linear infinite}
+@keyframes k3y{to{transform:rotateY(360deg)}}
+@keyframes k3x{to{transform:rotateX(360deg)}}
+@keyframes k3z{to{transform:rotateZ(360deg)}}
+@keyframes k3xy{to{transform:rotateX(360deg) rotateY(360deg)}}
+@keyframes k3sw{from{transform:rotateY(-38deg)}to{transform:rotateY(38deg)}}
+@keyframes k3cl1{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(34deg)}}
+@keyframes k3cl2{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-34deg)}}
+@keyframes k3bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes k3wv{0%,100%{translate:0 0 0}50%{translate:0 -26px 0}}
+@keyframes k3lift{0%,100%{translate:0 0 0}50%{translate:0 -14px 0}}
+@keyframes k3lay{0%,10%{transform:rotateY(0)}25%,35%{transform:rotateY(90deg)}50%,60%{transform:rotateY(180deg)}75%,85%{transform:rotateY(270deg)}100%{transform:rotateY(360deg)}}
+@keyframes k3rip{0%{scale:.2;opacity:0}20%{opacity:.9}100%{scale:1.15;opacity:0}}
+@keyframes k3fw{0%{translate:0 0 -420px;opacity:0}15%{opacity:1}80%{opacity:.9}100%{translate:0 0 90px;opacity:0}}
+.k3-g.lay{animation:k3lay 7s ease-in-out infinite}
+.rip{animation:k3rip 4s linear infinite}
+.k3-pp{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:var(--a)}
+.k3-f.dice{background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--b) 28%,#fff));border-color:var(--a);border-radius:12px}
+.k3-f.sol{background:linear-gradient(135deg,var(--a),var(--b));border-color:rgba(255,255,255,.45)}
+.k3-f.c.ring{background:none;border:1px dashed color-mix(in srgb,var(--a) 65%,transparent)}
+.k3-f.st{background:none;border:6px solid var(--a);border-radius:999px}
+/* placements */
+.k3-banner{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,40px);flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:18px 24px;pointer-events:none}
+.k3-corner{position:fixed;bottom:96px;z-index:40;display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
+.k3-corner.l{left:8px}.k3-corner.r{right:8px;bottom:176px}
+.k3-box.s1{--s:.55}.k3-box.s2{--s:.85}.k3-box.s3{--s:1.25}
+.k3-corner .k3-box.s3{--s:1}
+@media(max-width:700px){.k3-corner .k3-box.s1{--s:.42}.k3-corner .k3-box.s2{--s:.6}.k3-corner .k3-box.s3{--s:.8}.k3-banner .k3-box.s3{--s:1}.k3-corner.l{bottom:78px}.k3-corner.r{bottom:150px}}
+@media(prefers-reduced-motion:reduce){.k3 *{animation:none!important}}
+@media print{.k3-banner,.k3-corner{display:none!important}}

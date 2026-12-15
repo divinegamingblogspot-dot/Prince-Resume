@@ -40,3 +40,14 @@ Note on SEO: posts written in the admin are loaded by the browser after the page
 ## Cost estimator prices (new)
 
 `/admin` > **Site content** > **Cost estimator prices**: edit each service's lowest and highest price, the add-ons and the rush percentage. The public `/quote-estimator` page uses these numbers.
+
+## 3D elements (new)
+Admin → Website → **3D elements** lets you put 3D pieces on any page and take them off again.
+1. Pick a page (or "Every page" / a group such as "All blog articles").
+2. Choose from the 118-element library (search or filter by category). Hover a card to see it move, press **Add**.
+3. Under "On this page now" set the placement (banner, bottom-left or bottom-right corner) and size, or **Remove** it.
+4. Press **Save changes**. Live pages pick it up within a few minutes.
+
+The "Built-in 3D already on the site" box switches the DNA helix, gyroscope, project cube and career orbit on or off site-wide. The home page cube is the site menu, so it always stays.
+
+Speed: pages with no element added download none of the 3D code. Elements use only GPU-friendly transforms, stop moving when scrolled out of view, are static for visitors who prefer reduced motion, and are limited to 6 per page (3 on phones). No database change was needed: the choices are stored in the existing `site_settings` table under the key `three_d`.

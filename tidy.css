@@ -48,3 +48,6 @@ html body[data-prince-theme][data-prince-mode] .site-footer .sf-grid{grid-templa
   html body:has(.mobile-action-bar) .site-footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
   html body:has(.mobile-action-bar) .page-bot,html body:has(.mobile-action-bar) .nova-launcher{margin-bottom:0}
 }
+
+/* admin 3D elements: built-in pieces can be switched off */
+html[data-3d-off~="dna"] .dna-stage,html[data-3d-off~="gyro"] [data-mk3d-builtin="gyro"],html[data-3d-off~="rubik"] [data-mk3d-builtin="rubik"],html[data-3d-off~="orbit"] #careerOrbit{display:none!important}

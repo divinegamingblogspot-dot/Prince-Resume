@@ -97,9 +97,9 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
-  const GROUPS = [['Overview', ['dashboard']], ['Inbox', ['leads', 'bookings', 'clients']], ['Website', ['posts', 'cases', 'content', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
-  const ICONS = { dashboard: '▦', leads: '✉', bookings: '☎', clients: '☺', posts: '✎', cases: '❖', content: '⚙', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
+  const TABS = [['dashboard', 'Dashboard'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
+  const GROUPS = [['Overview', ['dashboard']], ['Inbox', ['leads', 'bookings', 'clients']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
+  const ICONS = { dashboard: '▦', leads: '✉', bookings: '☎', clients: '☺', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
   let badge;
   function showApp() {
     badge = el('span', { class: 'badge', hidden: true });
@@ -125,7 +125,7 @@
     state.tab = tab; const cr = document.getElementById('crumb'); if (cr) cr.textContent = (Object.fromEntries(TABS)[tab] || '');
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'); v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
-    return ({ dashboard, leads: renderLeads, clients: renderClients, bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
+    return ({ dashboard, leads: renderLeads, clients: renderClients, bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: () => crud(TESTI), updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
   }
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
@@ -499,6 +499,85 @@
         } }, el('h2', {}, def.title), el('p', { class: 'sub' }, def.sub), fs.map(({ c }) => c.wrap), el('div', { class: 'row', style: 'margin-top:14px' }, save), m);
         return form;
       })));
+  }
+
+
+  /* ---------- 3D elements: choose which 3D pieces show on which page ---------- */
+  const THREE_PAGES = [['*', 'Every page'], ['index', 'Home'], ['work', 'Work'], ['experience', 'Experience'], ['skills', 'Skills'], ['about', 'About'], ['studio', 'Studio'], ['blog', 'Blog list'], ['contact', 'Contact'], ['recruiter', 'Recruiter'], ['nova', 'Nova'], ['start-a-project', 'Start a project'], ['quote-estimator', 'Cost estimator'], ['free-audit', 'Free audit'], ['demo-builder', 'Demo builder'], ['privacy', 'Privacy'],
+    ['blog/*', 'All blog articles'], ['work/*', 'All case-study pages'], ['systems/*', 'All systems pages'], ['experience/*', 'All experience pages'], ['landing-pages/*', 'All topic landing pages']];
+  const THREE_BUILTIN = [['dna', 'DNA double helix', 'Work page, top'], ['gyro', 'System gyroscope', 'Work page, section 04'], ['rubik', 'Project matrix cube', 'Work page, section 05'], ['orbit', 'Career orbit', 'Experience page']];
+  let threeLibP = null;
+  function loadThreeLib() {
+    if (window.MK3D) return Promise.resolve();
+    if (!threeLibP) threeLibP = new Promise((ok, no) => {
+      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=1' }); document.head.append(l);
+      const s = el('script', { src: '3d-lib.js?v=1' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
+    });
+    return threeLibP;
+  }
+  async function renderThree() {
+    const [{ data, error }] = await Promise.all([sb.from('site_settings').select('value').eq('key', 'three_d').maybeSingle(), loadThreeLib().catch((e) => e)]);
+    if (error) return view().replaceChildren(header('3D elements'), el('p', { class: 'empty' }, error.message));
+    if (!window.MK3D) return view().replaceChildren(header('3D elements'), el('p', { class: 'empty' }, 'The 3D library could not load.'));
+    const cfg = data && data.value && typeof data.value === 'object' ? data.value : {};
+    cfg.v = 1; cfg.pages = cfg.pages || {}; cfg.off = Array.isArray(cfg.off) ? cfg.off : [];
+    const MAX = window.MK3D.max, byId = Object.fromEntries(window.MK3D.list.map((e) => [e.id, e]));
+    Object.keys(cfg.pages).forEach((k) => { cfg.pages[k] = (cfg.pages[k] || []).filter((x) => byId[x.id]); });
+    let page = '*', cat = 'All', q = '', dirty = false;
+    const dot = el('span', { class: 'th-dirty', hidden: true }, 'Unsaved changes');
+    const saveBtn = el('button', { class: 'btn', type: 'button', disabled: true }, 'Save changes'); const m = msgBox();
+    const touch = () => { dirty = true; dot.hidden = false; saveBtn.disabled = false; m.set(''); };
+    const list = () => (cfg.pages[page] = cfg.pages[page] || []);
+    const pageSel = el('select', { 'aria-label': 'Choose a page', onchange: (e) => { page = e.target.value; paint(); } },
+      THREE_PAGES.map(([k, l]) => el('option', { value: k }, l + (k === '*' ? '' : k.endsWith('*') ? '' : ''))));
+    const mine = el('div', { class: 'th-mine' }), lib = el('div', { class: 'th-grid' }), warn = el('p', { class: 'th-warn', hidden: true });
+    const builtin = el('div', { class: 'th-built' }, THREE_BUILTIN.map(([id, name, where]) => {
+      const cb = el('input', { type: 'checkbox', checked: !cfg.off.includes(id), onchange: (e) => { cfg.off = cfg.off.filter((x) => x !== id); if (!e.target.checked) cfg.off.push(id); touch(); } });
+      return el('label', { class: 'th-b' }, cb, el('span', {}, el('b', {}, name), el('small', {}, where)));
+    }));
+    const search = el('input', { type: 'text', placeholder: 'Search 118 elements (cube, dna, saturn, phone...)', 'aria-label': 'Search 3D elements', oninput: (e) => { q = e.target.value.trim().toLowerCase(); paintLib(); } });
+    const chips = el('div', { class: 'chips' }, ['All'].concat(window.MK3D.cats).map((c) => el('button', { type: 'button', class: 'chip', 'aria-pressed': c === cat, onclick: (e) => { cat = c; chips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); paintLib(); } }, c)));
+    const sel = (opts, val, on, label) => el('select', { 'aria-label': label, onchange: (e) => on(e.target.value) }, opts.map(([v, l]) => el('option', { value: v, selected: String(v) === String(val) }, l)));
+    function paintMine() {
+      const a = list(); warn.hidden = a.length < 4; warn.textContent = a.length >= MAX ? 'This page has the maximum of ' + MAX + ' elements. Remove one to add another.' : 'More than 3 elements can slow older phones. Phones only show the first 3.';
+      mine.replaceChildren(...(a.length ? a.map((x, i) => {
+        const prev = el('div', { class: 'th-prev sm' }); prev.append(window.MK3D.build(x.id, { scale: .42 }));
+        return el('div', { class: 'th-row' }, prev, el('div', { class: 'th-name' }, el('b', {}, byId[x.id].name), el('small', {}, byId[x.id].cat)),
+          sel([['banner', 'Banner on page'], ['left', 'Bottom-left corner'], ['right', 'Bottom-right corner']], x.p, (v) => { x.p = v; touch(); }, 'Placement'),
+          sel([[1, 'Small'], [2, 'Medium'], [3, 'Large']], x.s, (v) => { x.s = +v; touch(); }, 'Size'),
+          el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { a.splice(i, 1); touch(); paint(); } }, 'Remove'));
+      }) : [el('p', { class: 'empty' }, 'Nothing added to this page yet. Pick elements from the library below.')]));
+    }
+    let io;
+    function paintLib() {
+      if (io) io.disconnect();
+      io = new IntersectionObserver((es) => es.forEach((en) => { if (!en.isIntersecting) return; const t = en.target; io.unobserve(t); const bx = window.MK3D.build(t.dataset.id, { scale: .5 }); bx.classList.add('k3-pause'); t.append(bx); }), { rootMargin: '200px' });
+      const a = list(), have = new Set(a.map((x) => x.id));
+      const items = window.MK3D.list.filter((e) => (cat === 'All' || e.cat === cat) && (!q || (e.name + ' ' + e.cat).toLowerCase().includes(q)));
+      lib.replaceChildren(...(items.length ? items.map((e) => {
+        const prev = el('div', { class: 'th-prev', 'data-id': e.id }); io.observe(prev);
+        const on = have.has(e.id), btn = el('button', { class: 'btn sm' + (on ? ' ghost' : ''), type: 'button', onclick: () => {
+          const arr = list(); const ix = arr.findIndex((x) => x.id === e.id);
+          if (ix > -1) arr.splice(ix, 1); else { if (arr.length >= MAX) { toast('Maximum ' + MAX + ' elements per page. Remove one first.'); return; } arr.push({ id: e.id, p: 'banner', s: 2 }); }
+          touch(); paint();
+        } }, on ? 'Remove' : 'Add');
+        return el('div', { class: 'th-card' + (on ? ' on' : ''), onmouseenter: (ev) => ev.currentTarget.querySelector('.k3-box') && ev.currentTarget.querySelector('.k3-box').classList.remove('k3-pause'), onmouseleave: (ev) => ev.currentTarget.querySelector('.k3-box') && ev.currentTarget.querySelector('.k3-box').classList.add('k3-pause') }, prev, el('b', {}, e.name), el('small', {}, e.cat), btn);
+      }) : [el('p', { class: 'empty' }, 'No elements match.')]));
+    }
+    function paint() { paintMine(); paintLib(); }
+    saveBtn.onclick = async () => {
+      saveBtn.disabled = true; const value = { v: 1, off: cfg.off, pages: {} };
+      Object.keys(cfg.pages).forEach((k) => { if (cfg.pages[k].length) value.pages[k] = cfg.pages[k].slice(0, MAX).map((x) => ({ id: x.id, p: x.p, s: x.s })); });
+      const { error: er } = await sb.from('site_settings').upsert({ key: 'three_d', value }, { onConflict: 'key' });
+      if (er) { m.set(er.message, 'err'); saveBtn.disabled = false; return; }
+      dirty = false; dot.hidden = true; m.set('Saved. Live pages pick it up within a few minutes (a refresh is enough on your own browser).', 'ok');
+    };
+    view().replaceChildren(
+      header('3D elements', 'Choose which 3D pieces appear on which page. Add or remove any time. Pages with none load none of the 3D code, so speed is unchanged.', el('div', { class: 'row' }, dot, saveBtn)), m,
+      el('div', { class: 'card' }, el('h2', {}, '1. Pick a page'), el('p', { class: 'sub' }, '"Every page" and the "All ..." groups apply to many pages at once.'), pageSel, warn, el('h2', { style: 'margin-top:18px' }, 'On this page now'), mine),
+      el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Built-in 3D already on the site'), el('p', { class: 'sub' }, 'Untick to hide one everywhere. Tick again to bring it back. The home page 3D cube is the site menu, so it always stays.'), builtin),
+      el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, '2. Library (118 elements)'), el('p', { class: 'sub' }, 'Hover a card to see it move. Add puts it on the page chosen above.'), search, chips, lib));
+    paint();
   }
 
   /* ---------- testimonials + updates (generic list editor) ---------- */

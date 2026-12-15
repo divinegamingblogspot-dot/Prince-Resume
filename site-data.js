@@ -151,11 +151,38 @@
     if (!href) return; var a = el('a', 'mk-wa', 'Chat on WhatsApp'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Chat on WhatsApp'); document.body.append(a);
   }
 
+  /* ---------- 3D elements (chosen in admin -> 3D elements). Nothing is downloaded unless the page has some. ---------- */
+  var threeSig = null, threeLoading = false;
+  function pageKey() { var p = location.pathname.replace(/^\/+/, '').replace(/\.html$/, '').replace(/\/+$/, ''); return p || 'index'; }
+  function threeFor(cfg) {
+    var pages = (cfg && cfg.pages) || {}, k = pageKey(), out = [];
+    ['*', k.indexOf('/') > 0 ? k.split('/')[0] + '/*' : null, k].forEach(function (key) { if (key && pages[key]) out = out.concat(pages[key]); });
+    return out.slice(0, 6);
+  }
+  function three(cfg) {
+    if (!cfg || typeof cfg !== 'object') return;
+    var off = (cfg.off || []).join(' '), list = threeFor(cfg), sig = off + '|' + JSON.stringify(list);
+    if (sig === threeSig) return; threeSig = sig;
+    document.documentElement.setAttribute('data-3d-off', off);
+    if (!list.length) { if (window.MK3D) window.MK3D.mount([]); return; }
+    if (window.MK3D) { window.MK3D.mount(list); return; }
+    if (threeLoading) return; threeLoading = true;
+    var go = function () {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + '3d-lib.css?v=1'; document.head.append(l);
+      var sc = document.createElement('script'); sc.src = root + '3d-lib.js?v=1'; sc.async = true;
+      sc.onload = function () { if (window.MK3D) window.MK3D.mount(threeFor(JSON.parse(localStorage.getItem('mk:3d') || 'null') || cfg)); };
+      document.head.append(sc);
+    };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 400);
+  }
+  function threeCached() { try { var c = JSON.parse(localStorage.getItem('mk:3d') || 'null'); if (c) three(c); } catch (_) {} }
+  function threeFresh(v) { if (!v) return; try { localStorage.setItem('mk:3d', JSON.stringify(v)); } catch (_) {} three(v); }
+
   function run() {
-    track();
+    track(); threeCached();
     cached('settings', 'site_settings?select=key,value').then(function (rows) {
       var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
-      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials);
+      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); threeFresh(s.three_d);
     }).catch(function () {});
     if (document.querySelector('[data-mk-slot="testimonials"]')) cached('testimonials', 'testimonials?select=name,role,company,quote,image_url&published=eq.true&order=sort.asc,created_at.desc&limit=6').then(testimonials).catch(function () {});
     if (document.querySelector('[data-mk-slot="updates"]')) cached('updates', 'updates?select=title,body,link,happened_on&published=eq.true&order=pinned.desc,happened_on.desc&limit=5').then(updates).catch(function () {});

@@ -68,3 +68,12 @@ Speed: pages with no element added download none of the 3D code. Elements use on
 - In Admin -> 3D elements, add, remove, resize (Small / Medium / Large / Huge) and reorder pieces for that page. Every change saves automatically.
 - "Preview" shows your choices on the real page before visitors see them; "Open the live page" opens it.
 - The page is in the sitemap but not in the main menu. Link to it wherever you want.
+
+
+## Members and one-time-code sign-in
+
+- **Sign in:** the admin page asks for your email or mobile number, sends a one-time code, and you type it in. There is no password. (The email also contains a link that works.) Phone codes work only after an SMS service is connected in Supabase (Authentication > Providers > Phone).
+- **Make emails show the code:** in Supabase > Authentication > Email Templates, edit the "Magic link" template and add `Your code is {{ .Token }}` to the body. Until then the email contains only the link.
+- **Members tab (owner only):** Add member = name, email, optional mobile (with country code) and the sections they can open. Presets: Everything, Content editor, Sales inbox. You can change sections, block or unblock a member, or remove them at any time.
+- **Permissions are enforced in the database:** a hidden section cannot be read or changed by that member even through the API. The owner row always has full access and cannot be edited or removed from the Members tab.
+- **Technical:** edge function `admin-members` (owner only, uses the service role); SQL notes in `supabase/members.sql`.

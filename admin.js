@@ -59,34 +59,52 @@
     if (id !== routing) return;
     if (error || data !== true) { state.user = null; return showDenied(session.user); }
     state.user = session.user;
+    const acc = await sb.rpc('my_access'); state.access = (acc && acc.data) || { role: 'member', tabs: [] };
+    if (id !== routing) return;
     try { localStorage.setItem('mk:noTrack', '1'); } catch (_) {}
     if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname);
     showApp();
   }
 
   function showLogin(note) {
-    const mMail = msgBox(), mPass = msgBox();
-    const email = el('input', { type: 'email', id: 'em', autocomplete: 'email', placeholder: 'you@gmail.com', required: true });
-    const em2 = el('input', { type: 'email', autocomplete: 'email', placeholder: 'you@gmail.com', required: true });
-    const pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Password', required: true });
-    const send = el('button', { class: 'btn', type: 'submit' }, 'Email me a login link');
+    const m = msgBox();
+    let target = null; /* { kind: 'email'|'phone', value } once a code was sent */
+    const who = el('input', { type: 'text', id: 'who', autocomplete: 'username', inputmode: 'email', placeholder: 'you@gmail.com or 98765 43210', required: true });
+    const send = el('button', { class: 'btn', type: 'submit' }, 'Send me a code');
+    const code = el('input', { type: 'text', id: 'otp', autocomplete: 'one-time-code', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 10, placeholder: 'Enter the code', required: true });
+    const verify = el('button', { class: 'btn', type: 'submit' }, 'Sign in');
+    const again = el('button', { class: 'btn ghost', type: 'button', onclick: () => { target = null; codeForm.hidden = true; form.hidden = false; m.set(''); who.focus(); } }, 'Use a different email or number');
+    const asTarget = (raw) => {
+      const v = raw.trim();
+      if (v.includes('@')) return { kind: 'email', value: v.toLowerCase() };
+      let d = v.replace(/[^0-9]/g, ''); if (d.length === 10) d = '91' + d; else if (d.length === 11 && d[0] === '0') d = '91' + d.slice(1);
+      return d.length >= 8 && d.length <= 15 ? { kind: 'phone', value: '+' + d } : null;
+    };
     const form = el('form', { onsubmit: async (e) => {
-      e.preventDefault(); send.disabled = true; mMail.set('Sending…');
-      const { error } = await sb.auth.signInWithOtp({ email: email.value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
+      e.preventDefault(); const t = asTarget(who.value);
+      if (!t) return m.set('Enter a valid email address or mobile number.', 'err');
+      send.disabled = true; m.set('Sending…');
+      const { error } = await sb.auth.signInWithOtp(t.kind === 'email' ? { email: t.value, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } } : { phone: t.value, options: { shouldCreateUser: false } });
       send.disabled = false;
-      mMail.set(error ? 'Could not send: ' + error.message : 'Check your inbox for the login link (it can take a minute).', error ? 'err' : 'ok');
-    } }, el('label', { for: 'em' }, 'Admin email'), email, el('div', { class: 'row', style: 'margin-top:14px' }, send), mMail);
-    const go = el('button', { class: 'btn ghost', type: 'submit' }, 'Sign in with password');
-    const pform = el('form', { onsubmit: async (e) => {
-      e.preventDefault(); go.disabled = true; mPass.set('Signing in…');
-      const { error } = await sb.auth.signInWithPassword({ email: em2.value.trim(), password: pw.value });
-      go.disabled = false; if (error) mPass.set(error.message, 'err');
-    } }, el('label', {}, 'Email'), em2, el('label', {}, 'Password'), pw, el('div', { class: 'row', style: 'margin-top:14px' }, go), mPass);
+      if (error) {
+        const msg = /sms|provider|phone/i.test(error.message) && t.kind === 'phone' ? 'Phone codes are not switched on yet. Sign in with your email for now.' : /signups not allowed|not found|invalid/i.test(error.message) ? 'This email or number is not on the list.' : 'Could not send the code: ' + error.message;
+        return m.set(msg, 'err');
+      }
+      target = t; form.hidden = true; codeForm.hidden = false; sentTo.textContent = t.kind === 'email' ? 'We sent a code to ' + t.value + '. Enter it below, or tap the link in the email.' : 'We sent a code by SMS to ' + t.value + '. Enter it below.';
+      m.set(''); code.value = ''; code.focus();
+    } }, el('label', { for: 'who' }, 'Email or mobile number'), who, el('div', { class: 'row', style: 'margin-top:14px' }, send));
+    const sentTo = el('p', { class: 'meta' });
+    const codeForm = el('form', { hidden: true, onsubmit: async (e) => {
+      e.preventDefault(); if (!target) return; verify.disabled = true; m.set('Checking…');
+      const token = code.value.replace(/[^0-9]/g, '');
+      const { error } = await sb.auth.verifyOtp(target.kind === 'email' ? { email: target.value, token, type: 'email' } : { phone: target.value, token, type: 'sms' });
+      verify.disabled = false; if (error) m.set(/expired|invalid/i.test(error.message) ? 'That code is wrong or has expired. Check it, or ask for a new one.' : error.message, 'err');
+    } }, sentTo, el('label', { for: 'otp' }, 'One-time code'), code, el('div', { class: 'row', style: 'margin-top:14px;flex-wrap:wrap;gap:8px' }, verify, again));
     app.replaceChildren(el('div', { class: 'login wrap' }, el('div', { class: 'card' },
-      el('h1', {}, 'marketerr admin'), el('p', {}, 'Private area. Only the admin email can sign in.'),
-      form, el('div', { class: 'sep' }, 'or, if you have set a password'), pform,
+      el('h1', {}, 'marketerr admin'), el('p', {}, 'Private area for the owner and invited members. Sign in with a one-time code.'),
+      form, codeForm, m,
       note ? el('div', { class: 'note' }, note) : null,
-      el('div', { class: 'note' }, 'Login emails are sent by Supabase and are limited per hour. If one does not arrive, wait a few minutes before asking again.'))));
+      el('div', { class: 'note' }, 'Codes expire after a short time. Emails are sent by Supabase and are limited per hour, so if one does not arrive, wait a few minutes before asking again.'))));
   }
 
   function showDenied(user) {
@@ -97,17 +115,20 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['weekly', 'Weekly summary'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['portals', 'Client portals'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['account', 'Account']];
-  const GROUPS = [['Overview', ['dashboard', 'weekly', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients', 'portals']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'account']]];
-  const ICONS = { dashboard: '▦', analytics: '◔', weekly: '▤', leads: '✉', bookings: '☎', clients: '☺', portals: '⌂', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', account: '◉' };
+  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['weekly', 'Weekly summary'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['portals', 'Client portals'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['members', 'Members'], ['account', 'Account']];
+  const GROUPS = [['Overview', ['dashboard', 'weekly', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients', 'portals']], ['Website', ['posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'members', 'account']]];
+  const ICONS = { dashboard: '▦', analytics: '◔', weekly: '▤', leads: '✉', bookings: '☎', clients: '☺', portals: '⌂', posts: '✎', cases: '❖', content: '⚙', three: '◈', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', members: '☻', account: '◉' };
   let badge;
+  const allowed = (t) => { const a = state.access || {}; if (t === 'account') return true; if (t === 'members') return a.role === 'owner'; return a.role === 'owner' || (a.tabs || []).includes(t); };
+  const firstAllowed = () => (TABS.map((t) => t[0]).find((t) => allowed(t) && t !== 'account')) || 'account';
   function showApp() {
+    if (!allowed(state.tab)) state.tab = firstAllowed();
     badge = el('span', { class: 'badge', hidden: true });
     const label = Object.fromEntries(TABS);
     const side = el('aside', { class: 'side', id: 'side', 'aria-label': 'Admin sections' },
       el('a', { class: 'brand', href: './' }, 'marketerr', el('span', {}, '.'), el('small', {}, 'admin')),
-      GROUPS.map(([g, keys]) => el('nav', { class: 'navgrp', 'aria-label': g }, el('h3', {}, g), keys.map((k) => el('button', { type: 'button', 'data-tab': k, onclick: () => { go(k); document.body.classList.remove('nav-open'); } }, el('i', { 'aria-hidden': 'true' }, ICONS[k] || '•'), el('span', {}, label[k]), k === 'leads' ? badge : null)))),
-      el('div', { class: 'sidefoot' }, el('span', { class: 'who' }, state.user.email), el('button', { class: 'btn ghost sm', onclick: () => sb.auth.signOut() }, 'Sign out')));
+      GROUPS.map(([g, keys]) => [g, keys.filter(allowed)]).filter(([, keys]) => keys.length).map(([g, keys]) => el('nav', { class: 'navgrp', 'aria-label': g }, el('h3', {}, g), keys.map((k) => el('button', { type: 'button', 'data-tab': k, onclick: () => { go(k); document.body.classList.remove('nav-open'); } }, el('i', { 'aria-hidden': 'true' }, ICONS[k] || '•'), el('span', {}, label[k]), k === 'leads' ? badge : null)))),
+      el('div', { class: 'sidefoot' }, el('span', { class: 'who', title: state.user.email || state.user.phone }, ((state.access && state.access.name) || state.user.email || state.user.phone) + ((state.access && state.access.role === 'owner') ? ' · owner' : ' · member')), el('button', { class: 'btn ghost sm', onclick: () => sb.auth.signOut() }, 'Sign out')));
     const top = el('header', { class: 'top' },
       el('button', { class: 'btn ghost sm menu', type: 'button', 'aria-label': 'Open menu', onclick: () => document.body.classList.toggle('nav-open') }, '☰ Menu'),
       el('span', { class: 'crumb', id: 'crumb' }, ''),
@@ -117,22 +138,24 @@
     clearInterval(showApp.t); showApp.t = setInterval(refreshBadge, 90000);
   }
   async function refreshBadge() {
+    if (!allowed('leads')) return;
     const { count } = await sb.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new').is('deleted_at', null);
     document.title = (count ? '(' + count + ') ' : '') + 'Admin | marketerr';
     if (!badge) return; badge.textContent = count || 0; badge.hidden = !count;
   }
   function go(tab) {
+    if (!allowed(tab)) tab = firstAllowed();
     state.tab = tab; const cr = document.getElementById('crumb'); if (cr) cr.textContent = (Object.fromEntries(TABS)[tab] || '');
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'), hit = TAB_CACHE[tab] && Date.now() - TAB_CACHE[tab].t < 600000;
     /* revisiting a tab shows the last view at once and refreshes it in the background */
     if (hit) v.replaceChildren(...TAB_CACHE[tab].nodes); else v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
     const done = () => { if (state.tab === tab && !NO_CACHE.has(tab) && v.firstElementChild && !v.querySelector(':scope > p.empty:only-child')) TAB_CACHE[tab] = { t: Date.now(), nodes: [...v.childNodes] }; };
-    const out = ({ dashboard, analytics: renderAnalytics, weekly: renderWeekly, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: async () => { await crud(TESTI); view().prepend(feedbackCard()); }, updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount }[tab])();
+    const out = ({ dashboard, analytics: renderAnalytics, weekly: renderWeekly, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, testimonials: async () => { await crud(TESTI); view().prepend(feedbackCard()); }, updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount, members: renderMembers }[tab])();
     Promise.resolve(out).then(done, () => {});
     return out;
   }
-  const TAB_CACHE = {}, NO_CACHE = new Set(['content', 'three', 'account', 'trash', 'weekly']);
+  const TAB_CACHE = {}, NO_CACHE = new Set(['content', 'three', 'account', 'trash', 'weekly', 'members']);
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
 
@@ -691,6 +714,71 @@
     paint();
   }
 
+
+
+  /* ---------- members (owner only): invite people and choose what they can open ---------- */
+  const MEMBER_PRESETS = [
+    ['Everything', ['dashboard', 'analytics', 'weekly', 'leads', 'bookings', 'clients', 'portals', 'posts', 'cases', 'content', 'three', 'testimonials', 'updates', 'media', 'activity', 'trash']],
+    ['Content editor', ['posts', 'cases', 'testimonials', 'updates', 'media', 'three']],
+    ['Sales inbox', ['dashboard', 'leads', 'bookings', 'clients', 'portals']],
+    ['Nothing yet', []]];
+  async function callMembers(body) {
+    const { data, error } = await sb.functions.invoke('admin-members', { body });
+    if (error) { let msg = error.message; try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (_) {} throw new Error(msg); }
+    if (data && data.error) throw new Error(data.error);
+    return data;
+  }
+  function tabPicker(selected) {
+    const label = Object.fromEntries(TABS); const boxes = {};
+    const grid = el('div', { class: 'tabgrid' }, GROUPS.map(([g, keys]) => keys.filter((k) => k !== 'account' && k !== 'members')).flat().map((k) => {
+      const cb = el('input', { type: 'checkbox', id: 'tp' + Math.random().toString(36).slice(2, 7), checked: selected.includes(k) }); boxes[k] = cb;
+      return el('label', { class: 'check', for: cb.id }, cb, label[k]);
+    }));
+    const presets = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin-bottom:10px' }, MEMBER_PRESETS.map(([n, list]) => el('button', { class: 'btn ghost sm', type: 'button', onclick: () => Object.entries(boxes).forEach(([k, cb]) => (cb.checked = list.includes(k))) }, n)));
+    return { wrap: el('div', {}, el('label', {}, 'What this member can open'), presets, grid), get: () => Object.entries(boxes).filter(([, cb]) => cb.checked).map(([k]) => k) };
+  }
+  async function renderMembers() {
+    const m0 = msgBox();
+    put(header('Members', 'Invite people to help with the site and choose exactly which sections they can open. They sign in with a one-time code sent to their email or phone. Hidden sections are blocked at the database level too, not only hidden from the menu.'), el('p', { class: 'empty' }, 'Loading members…'));
+    let data; try { data = await callMembers({ action: 'list' }); } catch (e) { return put(header('Members'), el('p', { class: 'empty' }, 'Could not load members: ' + e.message)); }
+    const label = Object.fromEntries(TABS);
+    const when = (d) => d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' IST' : 'Never signed in';
+    const addForm = () => {
+      const m = msgBox(); const name = el('input', { type: 'text', maxlength: 80, required: true, placeholder: 'Full name' }), email = el('input', { type: 'email', required: true, placeholder: 'member@gmail.com' }), phone = el('input', { type: 'tel', placeholder: '98765 43210 (optional)' });
+      const tp = tabPicker([]); const go2 = el('button', { class: 'btn', type: 'submit' }, 'Create member');
+      const f = el('form', { class: 'item', onsubmit: async (e) => {
+        e.preventDefault(); go2.disabled = true; m.set('Creating…');
+        try { await callMembers({ action: 'create', name: name.value, email: email.value, phone: phone.value, tabs: tp.get() }); renderMembers(); toast('Member created. They can sign in now.'); }
+        catch (er) { m.set(er.message, 'err'); go2.disabled = false; }
+      } }, el('h2', { style: 'margin:0 0 10px' }, 'Add a member'), el('div', { class: 'cols' }, el('div', {}, el('label', {}, 'Name'), name), el('div', {}, el('label', {}, 'Email'), email), el('div', {}, el('label', {}, 'Mobile number (with country code, optional)'), phone)),
+        tp.wrap, el('p', { class: 'meta' }, 'The member signs in at this admin page by entering their email or number and the code they receive. No password is needed. Phone codes work once an SMS service is connected.'), el('div', { class: 'row', style: 'margin-top:12px' }, go2, el('button', { class: 'btn ghost', type: 'button', onclick: () => f.remove() }, 'Cancel')), m);
+      return f;
+    };
+    const card = (r) => {
+      const owner = r.role === 'owner'; const m = msgBox();
+      const name = el('input', { type: 'text', maxlength: 80, value: r.name || '', disabled: owner }), phone = el('input', { type: 'tel', value: r.phone || '', disabled: owner, placeholder: 'Country code + number' });
+      const tp = tabPicker(r.tabs || []); const act = el('input', { type: 'checkbox', checked: r.active, disabled: owner, id: 'ac' + Math.random().toString(36).slice(2, 7) });
+      const save = el('button', { class: 'btn', type: 'submit' }, 'Save changes');
+      const rm = el('button', { class: 'btn danger', type: 'button', onclick: async () => {
+        if (!confirm('Remove ' + (r.name || r.email) + '? Their sign-in account is deleted and they lose access immediately.')) return;
+        try { await callMembers({ action: 'remove', email: r.email }); renderMembers(); toast('Member removed.'); } catch (er) { m.set(er.message, 'err'); }
+      } }, 'Remove member');
+      const form = el('form', { class: 'pform', onsubmit: async (e) => {
+        e.preventDefault(); save.disabled = true; m.set('Saving…');
+        try { await callMembers({ action: 'update', email: r.email, name: name.value, phone: phone.value, tabs: tp.get(), active: act.checked }); m.set('Saved ✓', 'ok'); toast('Member updated.'); }
+        catch (er) { m.set(er.message, 'err'); } save.disabled = false;
+      } }, el('div', { class: 'cols' }, el('div', {}, el('label', {}, 'Name'), name), el('div', {}, el('label', {}, 'Email (sign-in)'), el('input', { type: 'text', value: r.email, disabled: true })), el('div', {}, el('label', {}, 'Mobile number'), phone)),
+        owner ? el('p', { class: 'meta' }, 'The owner can open everything and cannot be changed here.') : [tp.wrap, el('label', { class: 'check', for: act.id }, act, 'Active (untick to block sign-in without deleting)'), el('div', { class: 'row', style: 'margin-top:14px' }, save, rm)], m);
+      const tabsTxt = owner ? 'Everything' : (r.tabs || []).length ? (r.tabs || []).map((t) => label[t] || t).join(', ') : 'No sections yet';
+      return el('details', { class: 'item pcard' + (r.active ? '' : ' off') }, el('summary', {}, el('div', { class: 'ph' },
+        el('div', { class: 'ph-main' }, el('strong', {}, (r.name || r.email) + (owner ? ' (you)' : '')), el('span', { class: 'meta' }, r.email + (r.phone ? ' · +' + r.phone : ''))),
+        el('div', { class: 'ph-prog' }, el('span', { class: 'meta' }, tabsTxt), el('br'), el('span', { class: 'meta' }, 'Last sign-in: ' + when(r.last_sign_in))),
+        el('div', { class: 'ph-tags' }, el('span', { class: 'pill ' + (owner ? 'ok' : 'st-in_progress') }, owner ? 'Owner' : 'Member'), r.active ? null : el('span', { class: 'pill draft' }, 'Blocked')))), form);
+    };
+    const list = el('div', {}, data.members.map(card)); const holder = el('div', {});
+    const add = el('button', { class: 'btn', onclick: () => { if (!holder.firstChild) holder.append(addForm()); } }, 'Add member');
+    put(header('Members', 'Invite people to help with the site and choose exactly which sections they can open. They sign in with a one-time code sent to their email or phone. Hidden sections are blocked in the database too, not only hidden from the menu.', add), holder, list, m0);
+  }
 
   /* ---------- client portals (private status page per client) ---------- */
   const PORTAL_CLIENTS = { byLabel: {}, byId: {}, labels: ['(not linked to a client)'] };

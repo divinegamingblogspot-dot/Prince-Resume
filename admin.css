@@ -257,3 +257,4 @@ small,.empty{font-size:14px}
 @media(max-width:760px){.ph{grid-template-columns:1fr}.ph-tags{justify-content:flex-start}.pcard>summary{padding:14px}.pform{padding:4px 14px 16px}}
 .sec .cols>div>label:not([for]):not(.check){display:none}
 .sec .repitem>.row{margin-top:10px}
+.tabgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 14px;margin:6px 0 12px}

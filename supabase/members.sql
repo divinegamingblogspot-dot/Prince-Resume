@@ -1,0 +1,8 @@
+-- Reference mirror of migration "admin_members_foundation" (applied to the marketerr project on 2026-12-15).
+-- Adds members to public.admins (role, tabs, phone, active) and per-tab permissions enforced in RLS.
+-- The edge function admin-members (owner only) creates/updates/removes member sign-in accounts. Do not re-run blindly.
+-- admins: + name, phone (digits with country code, no +), role owner|member, tabs text[], active, created_by.
+-- Functions (security definer): admin_row(), is_admin(), is_owner(), admin_can(tab), admin_can_any(tabs[]), my_access().
+-- Policies now use admin_can('<tab>'): leads, bookings, clients (+invoices), portals, posts, cases, testimonials, updates,
+-- activity; site_settings writes need 'content' or 'three'; page_views need 'analytics'|'dashboard'|'weekly';
+-- site-media storage needs 'media' or an editing tab. The owner row passes every check.

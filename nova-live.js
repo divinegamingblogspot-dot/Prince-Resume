@@ -7,7 +7,8 @@
   var key = cfg.key || cfg.anonKey || cfg.SUPABASE_ANON_KEY || window.SUPABASE_KEY;
   if (!form || !input || !box || !url) return;
   var endpoint = url.replace(/\/$/, '') + '/functions/v1/nova-chat';
-  var history = [], busy = false;
+  var history = [], busy = false, bot = document.getElementById('pageBot'), moodT;
+  function mood(m, ms) { if (!bot) return; bot.dataset.mood = m; clearTimeout(moodT); if (ms) moodT = setTimeout(function () { bot.dataset.mood = 'happy'; }, ms); }
   try { history = JSON.parse(sessionStorage.getItem('nova:live') || '[]').slice(-8); } catch (_) {}
 
 
@@ -90,6 +91,7 @@
     busy = true;
     add(q, 'user');
     curLang = detect(q);
+    mood('thinking');
     var wait = add(ui(0), 'bot'); wait.classList.add('typing');
     history.push({ role: 'user', text: q });
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 15000);
@@ -106,7 +108,7 @@
         var text = fb(q); wait.classList.remove('typing'); wait.textContent = text;
         history.push({ role: 'assistant', text: text }); save();
       })
-      .then(function () { clearTimeout(t); busy = false; box.scrollTop = box.scrollHeight; });
+      .then(function () { clearTimeout(t); busy = false; mood('speaking', 2600); box.scrollTop = box.scrollHeight; });
   }
   // Take over before the older handlers.
   document.addEventListener('submit', function (e) {

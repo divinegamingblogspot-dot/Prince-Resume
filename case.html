@@ -18,4 +18,4 @@ fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/case_studies?slug=eq.'+encodeURICompon
  if(c.tags&&c.tags.length){var t=document.createElement('div');t.className='cs-tags';c.tags.slice(0,8).forEach(function(x){var s=document.createElement('span');s.textContent=x;t.appendChild(s)});$('csCover').after(t)}
  String(c.body||'').split(/\n{2,}/).forEach(function(par){par=par.trim();if(!par)return;var el;if(par.indexOf('## ')===0){el=document.createElement('h2');el.textContent=par.slice(3)}else{el=document.createElement('p');el.textContent=par}$('csBody').appendChild(el)});
 }).catch(function(){fail('Could not load this case study')});
-})();</script><script src="nova-lite.js?v=1" defer></script><script src="nova-live.js?v=l2" defer></script><script src="tidy.js?v=1" defer></script></body></html>
+})();</script><script src="nova-lite.js?v=1" defer></script><script src="nova-live.js?v=l3" defer></script><script src="nova-girl.js?v=1" defer></script><script src="tidy.js?v=1" defer></script></body></html>

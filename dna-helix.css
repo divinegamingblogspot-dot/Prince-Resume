@@ -1,0 +1,13 @@
+/* marketerr: 3D double helix stage on the Work page */
+.dna-stage{position:relative;margin:clamp(18px,3vw,36px) 0;border-radius:28px;overflow:hidden;border:1px solid rgba(120,150,255,.22);background:radial-gradient(ellipse at 50% 50%,#101a3a 0%,#080d22 55%,#04060f 100%);height:clamp(520px,86vh,760px);box-shadow:0 30px 80px rgba(8,14,40,.35)}
+.dna-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.dna-stage canvas.drag{cursor:grabbing}
+.dna-cap{position:absolute;left:clamp(18px,3vw,36px);top:clamp(16px,3vw,32px);z-index:2;pointer-events:none;color:#e8eeff;max-width:min(300px,60%)}
+.dna-cap small{display:block;font:700 11px Inter,sans-serif;letter-spacing:.16em;color:#8fb0ff}
+.dna-cap b{display:block;margin-top:8px;font:700 clamp(22px,3.2vw,36px)/1.1 "Fraunces",Georgia,serif}
+.dna-cap span{display:block;margin-top:8px;font:500 13px/1.5 Inter,sans-serif;color:#aab8e6}
+.dna-key{position:absolute;right:clamp(18px,3vw,36px);bottom:clamp(14px,2.4vw,26px);z-index:2;display:flex;gap:14px;font:600 12px Inter,sans-serif;color:#c9d4ff;pointer-events:none}
+.dna-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.dna-key .b{background:#2f7bff;box-shadow:0 0 10px #2f7bff}.dna-key .r{background:#ff3b4e;box-shadow:0 0 10px #ff3b4e}
+.dna-hint{position:absolute;left:clamp(18px,3vw,36px);bottom:clamp(14px,2.4vw,26px);z-index:2;font:500 12px Inter,sans-serif;color:#8d9bd0;pointer-events:none}
+@media(max-width:600px){.dna-stage{height:min(78vh,620px);border-radius:20px}.dna-cap span{display:none}}

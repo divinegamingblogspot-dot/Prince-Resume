@@ -1,4 +1,4 @@
-/* marketerr: 3D element library. 118 CSS-only 3D elements (no WebGL, no images, no dependencies).
+/* marketerr: 3D element library. 146 CSS-only 3D elements (no WebGL, no images, no dependencies).
    Loaded on demand by site-data.js only on pages where an element is switched on in /admin > 3D elements.
    API: MK3D.list, MK3D.cats, MK3D.build(id,{size|scale}), MK3D.mount([{id,p,s}]), MK3D.unmount(). */
 (function () {
@@ -21,6 +21,74 @@
   function ngon(n, rot) { var o = []; for (var k = 0; k < n; k++) { var a = (k * 360 / n + (rot == null ? 180 / n : rot)) * D; o.push(r(50 + 50 * Math.sin(a)) + ',' + r(50 + 50 * Math.cos(a))); } return o.join(' '); }
   function rng(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
   var TRI = '50,0 0,100 100,100';
+
+
+  /* ---------- geometry helpers (vertices -> faces / edges via matrix3d) ---------- */
+  function vsub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function vadd(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function vmul(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+  function vdot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function vcross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function vlen(a) { return Math.sqrt(vdot(a, a)); }
+  function vnorm(a) { var l = vlen(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  function vmid(a, b) { return vmul(vadd(a, b), .5); }
+  function cen(pts) { var c = [0, 0, 0]; pts.forEach(function (p) { c = vadd(c, p); }); return vmul(c, 1 / pts.length); }
+  function mtx(u, v, n, c) { return 'matrix3d(' + [u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, n[0], n[1], n[2], 0, c[0], c[1], c[2], 1].map(function (q) { return r(q); }).join(',') + ')'; }
+  /* a flat polygon face through 3D points */
+  function FACE(pts, cls) {
+    var c = cen(pts), n = vnorm(vcross(vsub(pts[1], pts[0]), vsub(pts[2], pts[0]))), u = vnorm(vsub(pts[0], c)), v = vcross(n, u), H = 1, i, q = [];
+    pts.forEach(function (p) { var d = vsub(p, c); q.push([vdot(d, u), vdot(d, v)]); H = Math.max(H, Math.abs(q[q.length - 1][0]), Math.abs(q[q.length - 1][1])); });
+    H += .5;
+    return F(2 * H, 2 * H, mtx(u, v, n, c), 'p' + (cls ? ' ' + cls : ''), SVG(q.map(function (a) { return r(50 + 50 * a[0] / H) + ',' + r(50 + 50 * a[1] / H); }).join(' ')));
+  }
+  /* a thin ribbon between two points; the ribbon faces 'hint' (e.g. outward from the centre) */
+  function EDGE(p, q, w, hint) {
+    var m = vmid(p, q), ex = vnorm(vsub(q, p)), h = hint || [0, 0, 1], ez = vsub(h, vmul(ex, vdot(h, ex)));
+    if (vlen(ez) < .01) ez = vsub([1, 0, 0], vmul(ex, ex[0]));
+    ez = vnorm(ez);
+    return F(vlen(vsub(q, p)) + 1.2, w || 2, mtx(ex, vcross(ez, ex), ez, m), 'ln');
+  }
+  function PNT(p, sz, cls) { return DOT(sz, 'translate3d(' + r(p[0]) + 'px,' + r(p[1]) + 'px,' + r(p[2]) + 'px)', cls); }
+  /* icosahedron with poles on the Y axis (CSS y is down, so index 0 is the top) */
+  function ico(R) {
+    var V = [[0, -1, 0]], k, a, yy = 1 / Math.sqrt(5), xx = 2 / Math.sqrt(5);
+    for (k = 0; k < 5; k++) { a = k * 72 * D; V.push([xx * Math.cos(a), -yy, xx * Math.sin(a)]); }
+    for (k = 0; k < 5; k++) { a = (k * 72 + 36) * D; V.push([xx * Math.cos(a), yy, xx * Math.sin(a)]); }
+    V.push([0, 1, 0]);
+    var Fc = [];
+    for (k = 0; k < 5; k++) {
+      var k1 = (k + 1) % 5;
+      Fc.push([0, 1 + k, 1 + k1]); Fc.push([1 + k, 1 + k1, 6 + k]); Fc.push([6 + k, 6 + k1, 1 + k1]); Fc.push([11, 6 + k1, 6 + k]);
+    }
+    return { V: V.map(function (p) { return vmul(p, R); }), F: Fc };
+  }
+  function subdiv(m, R) {
+    var V = m.V.slice(), cache = {}, Fc = [];
+    function mid(a, b) { var key = a < b ? a + '_' + b : b + '_' + a; if (cache[key] == null) { V.push(vmul(vnorm(vmid(V[a], V[b])), R)); cache[key] = V.length - 1; } return cache[key]; }
+    m.F.forEach(function (f) { var a = f[0], b = f[1], c = f[2], ab = mid(a, b), bc = mid(b, c), ca = mid(c, a); Fc.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]); });
+    return { V: V, F: Fc };
+  }
+  function ordAround(ax, pts) {
+    var e1 = vnorm(vcross(ax, Math.abs(ax[1]) < .9 ? [0, 1, 0] : [1, 0, 0])), e2 = vcross(ax, e1);
+    return pts.map(function (p, i) { return { i: i, a: Math.atan2(vdot(p, e2), vdot(p, e1)) }; }).sort(function (a, b) { return a.a - b.a; }).map(function (q) { return pts[q.i]; });
+  }
+  function dual(m, R) {
+    var C = m.F.map(function (f) { return vmul(vnorm(cen(f.map(function (i) { return m.V[i]; }))), R); }), Fc = [];
+    m.V.forEach(function (v, vi) { var ids = []; m.F.forEach(function (f, fi) { if (f.indexOf(vi) >= 0) ids.push(fi); }); Fc.push(ordAround(vnorm(v), ids.map(function (i) { return C[i]; }))); });
+    return Fc;
+  }
+  function trunc(m, R) {
+    var P_ = {}, out = [], V = m.V, nb = {};
+    function pt(a, b) { return vadd(V[a], vmul(vsub(V[b], V[a]), 1 / 3)); }
+    m.F.forEach(function (f) {
+      var poly = [];
+      f.forEach(function (a, i) { var b = f[(i + 1) % f.length]; poly.push(pt(a, b), pt(b, a)); (nb[a] = nb[a] || {})[b] = 1; (nb[b] = nb[b] || {})[a] = 1; });
+      out.push({ pts: poly, k: 'h' });
+    });
+    V.forEach(function (v, vi) { var ps = Object.keys(nb[vi]).map(function (w) { return pt(vi, +w); }); out.push({ pts: ordAround(vnorm(v), ps), k: 'pent' }); });
+    out.forEach(function (f) { f.pts = f.pts.map(function (p) { return vmul(vnorm(p), R); }); });
+    return out;
+  }
 
   /* ---------- families: each returns {h: html, an: spin class, tx, tz, rs} ---------- */
   var FAM = {
@@ -60,14 +128,15 @@
       return { h: f, an: 'y' };
     },
     torus: function (o) {
-      var N = o.N || 24, R = o.R || 56, rr = o.r || 26, x = '', i;
-      for (i = 0; i < N; i++) x += F(2 * rr, 2 * rr, 'rotateY(' + r(i * 360 / N) + 'deg) translateX(' + R + 'px)', 'c');
-      return { h: x, an: 'y', tx: o.tx == null ? -52 : o.tx };
+      var N = o.N || 18, R = o.R || 56, rr = o.r || 26, x = '', i, k, a, pr = o.par == null ? 6 : o.par;
+      for (i = 0; i < N; i++) x += F(2 * rr, 2 * rr, 'rotateY(' + r(i * 360 / N) + 'deg) translateX(' + R + 'px)', 'c tw');
+      for (k = 0; k < pr; k++) { a = (k + .5) * 360 / pr * D; var d = 2 * (R + rr * Math.cos(a)); x += F(d, d, 'translateY(' + r(-rr * Math.sin(a)) + 'px) rotateX(90deg)', 'c tp'); }
+      return { h: x, an: 'y', tx: o.tx == null ? -38 : o.tx };
     },
     globe: function (o) {
       var N = o.N == null ? 8 : o.N, Dm = o.D || 150, lat = o.lat || [], x = '', i;
-      for (i = 0; i < N; i++) x += F(Dm, Dm, 'rotateY(' + r(i * 180 / N) + 'deg)', 'c');
-      lat.forEach(function (a) { var d = Dm * Math.cos(a * D); x += F(d, d, 'translateY(' + r(-Dm / 2 * Math.sin(a * D)) + 'px) rotateX(90deg)', 'c'); });
+      for (i = 0; i < N; i++) x += F(Dm, Dm, 'rotateY(' + r(i * 180 / N) + 'deg)', 'c gw');
+      lat.forEach(function (a) { var d = Dm * Math.cos(a * D); x += F(d, d, 'translateY(' + r(-Dm / 2 * Math.sin(a * D)) + 'px) rotateX(90deg)', 'c gw'); });
       if (o.dots) x += FAM.dots({ n: o.dots, R: Dm * .36, sz: 7 }).h;
       return { h: x, an: 'y' };
     },
@@ -86,10 +155,11 @@
       var N = o.N || 24, T = o.turns || 2, H = o.H || 160, R = o.R || 42, off = o.off || [0, 180], sz = o.sz || 11, x = '', i, k, t, a, y, st = o.stairs;
       for (i = 0; i < N; i++) {
         t = N > 1 ? i / (N - 1) : 0; y = (t - .5) * H; a = t * T * 360;
-        if (st) { x += F(R * 1.1, 26, 'translateY(' + r(y) + 'px) rotateY(' + r(a) + 'deg) translateX(' + r(R * .75) + 'px) rotateX(90deg)', 'q rr'); continue; }
+        if (st) { x += F(R, 24, 'translateY(' + r(y) + 'px) rotateY(' + r(a) + 'deg) translateX(' + r(R * .5 + 5) + 'px) rotateX(90deg)', 'q'); continue; }
         for (k = 0; k < off.length; k++) { var ang = (a + off[k]) * D; x += DOT(sz, 'translate3d(' + r(Math.sin(ang) * R) + 'px,' + r(y) + 'px,' + r(Math.cos(ang) * R) + 'px)', k % 2 && !o.same ? 'b2' : ''); }
         if (o.rungs && i % o.rungs === 0) x += F(R * 2, 3, 'translateY(' + r(y) + 'px) rotateY(' + r(a - 90) + 'deg)', 'ln');
       }
+      if (st) x += F(12, H + 24, 'none', 'q') + F(12, H + 24, 'rotateY(90deg)', 'q');
       return { h: x, an: 'y', tx: o.tx };
     },
     orbits: function (o) {
@@ -111,10 +181,10 @@
       return { h: x, an: 'y', tx: -20, tz: -14 };
     },
     gyro: function (o) {
-      var x = '', rings = o.rings || [[160, 'k3x', 9], [124, 'k3y', 7], [88, 'k3z', 5]];
-      rings.forEach(function (g) { x += F(g[0], g[0], 'none', 'c', '', ';animation:' + g[1] + ' ' + g[2] + 's linear infinite;' + (o.arcs ? 'border-width:5px;background:none;border-color:var(--a) transparent var(--b) transparent' : '')); });
+      var x = '', rings = o.rings || [[160, 9, 'none'], [130, 7, 'rotateX(62deg)'], [100, 5, 'rotateY(90deg) rotateX(62deg)']];
+      rings.forEach(function (g, i) { x += G(F(g[0], g[0], 'none', 'c gr', '', ';animation:k3y ' + g[1] + 's linear infinite' + (i % 2 ? ' reverse' : '') + ';' + (o.arcs ? 'border-width:5px;background:none;border-color:var(--a) transparent var(--b) transparent' : '')), 'transform:' + g[2]); });
       x += DOT(18, 'translate3d(0,0,0)', 'b2');
-      return { h: x, an: 'no', tx: -14 };
+      return { h: x, an: 'no', tx: -22 };
     },
     carousel: function (o) {
       var n = o.n || 6, cw = o.cw || 54, ch = o.ch || 78, rad = o.rad || Math.round(cw / 2 / Math.tan(Math.PI / n)) + 8, gl = ['◆', '●', '▲', '★', '✦', '■', '♥', '☀'], x = '', i;
@@ -129,14 +199,14 @@
     ripple: function (o) {
       var n = o.n || 5, x = '', i;
       for (i = 0; i < n; i++) x += F(150, 150, 'rotateX(90deg)', (o.sq ? 'q' : 'c') + ' rip', '', ';animation-delay:-' + r(i * 4 / n) + 's');
-      return { h: x, an: 'no', tx: -34 };
+      return { h: x, an: o.sq ? 'z' : 'no', tx: o.sq ? -52 : -34, rs: o.sq ? '--sp:40s' : '' };
     },
     tower: function (o) {
       var n = o.n || 16, S = o.S || 90, H = o.H || 170, step = o.step || 9, tp = o.taper || 0, sh = o.shape || 'q', x = '', i, t, s, y;
       for (i = 0; i < n; i++) {
         t = i / (n - 1); s = S * (1 - tp * t); y = H / 2 - t * H;
         var tf = 'translateY(' + r(y) + 'px) rotateY(' + r(step * i) + 'deg) rotateX(90deg)';
-        x += sh === 'c' ? F(s, s, tf, 'c') : sh === 'q' ? F(s, s, tf, 'q') : P(s, s, tf, ngon(sh === 't' ? 3 : 6, 0));
+        x += sh === 'c' ? F(s, s, tf, 'c tf') : sh === 'q' ? F(s, s, tf, 'q tf') : P(s, s, tf, ngon(sh === 't' ? 3 : 6, 0), '');
       }
       return { h: x, an: 'y', tx: -18 };
     },
@@ -150,12 +220,12 @@
       return { h: x, an: 'no', rs: 'transform:rotateY(-38deg)', tx: -26 };
     },
     tunnel: function (o) {
-      var n = o.n || 9, S = o.S || 138, x = '', i, sh = o.shape || 'q';
+      var n = o.n || 9, S = o.S || 112, x = '', i, sh = o.shape || 'q';
       for (i = 0; i < n; i++) {
         var ex = ';animation-delay:-' + r(i * 4.5 / n) + 's;transform:none';
         x += sh === 'c' ? F(S, S, 'none', 'c k3-fw', '', ex) : sh === 'q' ? F(S, S, 'none', 'q k3-fw', '', ex) : P(S, S, 'none', ngon(6, 0), ex + ';').replace('class="k3-f p"', 'class="k3-f p k3-fw"');
       }
-      return { h: x, an: 'sw', rs: '--sp:9s', tx: 0 };
+      return { h: x, an: 'sw2', rs: '--sp:9s', tx: -8 };
     },
     coin: function (o) {
       var x = '', i, g = o.g || '₹';
@@ -215,6 +285,118 @@
       for (i = 0; i < n; i++) { th = Math.acos(1 - 2 * (i + .5) / n) / D; ph = i * GOLD / D; t = 'rotateY(' + r(ph) + 'deg) rotateX(' + r(th) + 'deg)'; x += F(2, L, t + ' translateY(' + -L / 2 + 'px)', 'ln') + DOT(o.tip || 9, t + ' translateY(' + -L + 'px)', i % 3 ? '' : 'b2'); }
       return { h: x, an: 'y' };
     },
+
+    /* polyhedra: o.k = ico | dodeca | cubocta | geoDome | geoBall | foot | stella */
+    poly: function (o) {
+      var R = o.R || 66, x = '', m, i, fc = o.cls || '';
+      if (o.k === 'ico') { m = ico(R); m.F.forEach(function (f) { x += FACE(f.map(function (i) { return m.V[i]; }), fc); }); }
+      else if (o.k === 'dodeca') { dual(ico(R * 1.25), R).forEach(function (f) { x += FACE(f, fc); }); }
+      else if (o.k === 'foot') { trunc(ico(R * 1.18), R).forEach(function (f) { x += FACE(f.pts, f.k === 'pent' ? 'pf' : fc); }); }
+      else if (o.k === 'geoDome') {
+        m = subdiv(ico(R), R); m.F.forEach(function (f) { var q = f.map(function (i) { return m.V[i]; }); if (cen(q)[1] <= .01) x += FACE(q.map(function (p) { return [p[0], p[1] + R * .42, p[2]]; }), fc); });
+        return { h: x, an: 'y', tx: -24 };
+      }
+      else if (o.k === 'geoBall') {
+        m = subdiv(ico(R), R); var seen = {};
+        m.F.forEach(function (f) { for (i = 0; i < 3; i++) { var a = f[i], b = f[(i + 1) % 3], key = a < b ? a + '_' + b : b + '_' + a; if (!seen[key]) { seen[key] = 1; x += EDGE(m.V[a], m.V[b], 2.4, vnorm(vmid(m.V[a], m.V[b]))); } } });
+        m.V.forEach(function (p, j) { if (j < 12) x += PNT(p, 10, 'b2'); });
+      }
+      else if (o.k === 'cubocta') {
+        var s = R * .78, T = [], q;
+        [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { [-1, 1].forEach(function (c) { T.push([[a * s, b * s, 0], [a * s, 0, c * s], [0, b * s, c * s]]); }); }); });
+        T.forEach(function (t) { x += FACE(t, fc); });
+        [-1, 1].forEach(function (sg) {
+          x += FACE([[sg * s, s, 0], [sg * s, 0, s], [sg * s, -s, 0], [sg * s, 0, -s]], fc);
+          x += FACE([[s, sg * s, 0], [0, sg * s, s], [-s, sg * s, 0], [0, sg * s, -s]], fc);
+          x += FACE([[s, 0, sg * s], [0, s, sg * s], [-s, 0, sg * s], [0, -s, sg * s]], fc);
+        });
+      }
+      else if (o.k === 'stella') {
+        var c = R * .66, A = [[c, c, c], [c, -c, -c], [-c, c, -c], [-c, -c, c]], B = A.map(function (p) { return vmul(p, -1); });
+        [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]].forEach(function (f) { x += FACE(f.map(function (i) { return A[i]; }), fc) + FACE(f.map(function (i) { return B[i]; }), 'pf'); });
+      }
+      return { h: x, an: o.an || 'y', tx: -20 };
+    },
+    hyper: function (o) {
+      var R = o.R || 62, q = o.q || .46, x = '', V1 = [], V2 = [], i, j, k;
+      for (i = -1; i <= 1; i += 2) for (j = -1; j <= 1; j += 2) for (k = -1; k <= 1; k += 2) { V1.push([i * R, j * R, k * R]); V2.push([i * R * q, j * R * q, k * R * q]); }
+      function link(A, w, dbl) { for (i = 0; i < 8; i++) for (j = i + 1; j < 8; j++) { var d = [0, 1, 2].filter(function (t) { return A[i][t] !== A[j][t]; }).length; if (d === 1) { var m = vmid(A[i], A[j]); x += EDGE(A[i], A[j], w, vnorm(m)) + (dbl ? EDGE(A[i], A[j], w, vnorm(vcross(vnorm(vsub(A[j], A[i])), vnorm(m)))) : ''); } } }
+      link(V1, 2.4, 1); link(V2, 2.4, 0);
+      for (i = 0; i < 8; i++) x += EDGE(V1[i], V2[i], 2, vnorm(vcross(vnorm(V1[i]), [0, 1, .3])));
+      for (i = 0; i < 8; i++) x += PNT(V1[i], 8, 'b2') + PNT(V2[i], 6, '');
+      return { h: x, an: 'xy', rs: '--sp:' + (o.sp || 22) + 's' };
+    },
+    knot: function (o) {
+      var N = o.N || 90, p = o.p || 2, q = o.q || 3, R = o.R || 70, sz = o.sz || 12, x = '', i, t, rr;
+      for (i = 0; i < N; i++) { t = i / N * Math.PI * 2; rr = Math.cos(q * t) + 2; x += PNT(vmul([rr * Math.cos(p * t), -Math.sin(q * t) * 1.15, rr * Math.sin(p * t)], R / 3), sz, i % 2 ? 'b2' : ''); }
+      return { h: G(x, 'transform:rotateY(32deg)'), an: 'y', tx: -30 };
+    },
+    lorenz: function (o) {
+      var N = o.N || 130, x = '', X = 1, Y = 1, Z = 1, pts = [], i, st, dt = .0075, dx, dy, dz;
+      for (st = 0; st < 4600; st++) { dx = 10 * (Y - X); dy = X * (28 - Z) - Y; dz = X * Y - 8 / 3 * Z; X += dx * dt; Y += dy * dt; Z += dz * dt; if (st >= 1600 && (st - 1600) % Math.floor(3000 / N) === 0) pts.push([X, Y, Z]); }
+      pts = pts.slice(0, N);
+      pts.forEach(function (p, j) { x += PNT([p[0] * 4.4, -(p[2] - 25) * 3.3, p[1] * 3.2], 6 + 7 * j / N, p[0] > 0 ? 'b2' : ''); });
+      return { h: G(x, 'transform:rotateY(-24deg)'), an: 'y', tx: -12, rs: '--sp:' + (o.sp || 26) + 's' };
+    },
+    bloom: function (o) {
+      var N = o.N || 72, c = o.c || 9.2, x = '', i, a, rr, y, sz;
+      for (i = 1; i <= N; i++) { a = i * GOLD; rr = c * Math.sqrt(i); y = -Math.pow(rr / 70, 2) * 52 + 26; sz = 9 + rr * .2; x += F(sz, sz, 'translate3d(' + r(Math.cos(a) * rr) + 'px,' + r(y) + 'px,' + r(Math.sin(a) * rr) + 'px) rotateX(90deg)', 'c ' + (i % 3 ? 'bl' : 'bl b2f')); }
+      return { h: x, an: 'y', tx: -30, rs: '--sp:' + (o.sp || 24) + 's' };
+    },
+    shell: function (o) {
+      var N = o.N || 22, x = '', i, a, rr, sz;
+      for (i = 0; i < N; i++) { a = i * .58; rr = 5 * Math.pow(1.118, i); sz = rr * .95; x += PNT([Math.cos(a) * rr * .8 - 14, 34 - i * 1.3, Math.sin(a) * rr * .8], sz, i % 2 ? 'b2' : ''); }
+      return { h: x, an: 'y', tx: -26 };
+    },
+    gears: function (o) {
+      function gear(Z, Rr, th, cls) {
+        var pts = [], k, a0, w = 360 / Z, out = '', pitch = Rr, d = Rr * .13, pp = [];
+        for (k = 0; k < Z; k++) { a0 = k * w; [[-.26, pitch - d], [-.17, pitch + d * .4], [.17, pitch + d * .4], [.26, pitch - d]].forEach(function (q) { pp.push([a0 + q[0] * w, q[1]]); }); }
+        var S2 = 2 * (pitch + d) + 2, poly = pp.map(function (q) { return r(50 + 50 * q[1] * Math.sin(q[0] * D) / (S2 / 2)) + ',' + r(50 - 50 * q[1] * Math.cos(q[0] * D) / (S2 / 2)); }).join(' ');
+        for (k = 0; k < 6; k++) out += P(S2, S2, 'translateZ(' + r((k - 2.5) * th / 5) + 'px)', poly, k === 5 ? '' : '');
+        out += F(Rr * .5, Rr * .5, 'translateZ(' + r(th / 2 + .6) + 'px)', 'c hub');
+        return out;
+      }
+      var A = gear(12, 46, 16), B = gear(10, 38, 16);
+      return { h: G(G(A, '', 'k3-gz'), 'transform:translate3d(-40px,0,0)') + G(G(B, '', 'k3-gz rv'), 'transform:translate3d(39px,0,0) rotateZ(18deg)'), an: 'sw2', tx: -10, rs: '--sp:12s' };
+    },
+    armil: function (o) {
+      var x = '', R = 76;
+      x += F(2 * R, 2 * R, 'none', 'c gw') + F(2 * R, 2 * R, 'rotateY(90deg)', 'c gw') + F(2 * R, 2 * R, 'rotateX(90deg)', 'c gr') + G(F(2 * R * .92, 2 * R * .92, 'rotateX(90deg)', 'c ring'), 'transform:rotateZ(23deg)');
+      [-1, 1].forEach(function (s) { var yy = s * R * .42, d = 2 * Math.sqrt(R * R - yy * yy); x += F(d, d, 'translateY(' + r(yy) + 'px) rotateX(90deg)', 'c ring'); });
+      x += F(2.4, 2 * R + 34, 'none', 'ln') + F(2.4, 2 * R + 34, 'rotateY(90deg)', 'ln') + DOT(34, 'translate3d(0,0,0)', 'b2');
+      x += '<i class="k3-arm" style="--d:7s">' + DOT(12, 'translateX(' + R + 'px)') + '</i>' + '<i class="k3-arm" style="--d:11s;animation-delay:-3s;transform:rotateZ(23deg)">' + DOT(9, 'translateX(' + R * .92 + 'px)', 'b2') + '</i>';
+      return { h: x, an: 'y', tz: -23, tx: -22, rs: '--sp:30s' };
+    },
+    hourglass: function (o) {
+      var h = 62, R = 44, x = '', pyr = FAM.pyr({ n: 10, R: R, h: h }).h, i;
+      x += P(2 * R + 14, 2 * R + 14, 'translateY(' + -(h + 4) + 'px) rotateX(90deg)', ngon(10), ';') + P(2 * R + 14, 2 * R + 14, 'translateY(' + (h + 4) + 'px) rotateX(90deg)', ngon(10), ';');
+      x += G(pyr, 'transform:translateY(' + (h / 2) + 'px)') + G(pyr, 'transform:translateY(' + -(h / 2) + 'px) scaleY(-1)');
+      for (i = 0; i < 3; i++) x += F(4, 2 * h + 8, 'rotateY(' + (i * 120 + 30) + 'deg) translateZ(' + (R + 12) + 'px)', 'q pole') + F(4, 2 * h + 8, 'rotateY(' + (i * 120 + 120) + 'deg) translateZ(' + (R + 12) + 'px)', 'q pole');
+      for (i = 0; i < 9; i++) x += PNT([Math.cos(i * 2.4) * (4 + i * 2.1), h - 5 - i * 1.4, Math.sin(i * 2.4) * (4 + i * 2.1)], 7, 'sand');
+      for (i = 0; i < 4; i++) x += '<i class="k3-sf" style="animation-delay:-' + i * .45 + 's">' + DOT(5, 'translate3d(0,0,0)', 'sand') + '</i>';
+      return { h: x, an: 'y', tx: -20, rs: '--sp:20s' };
+    },
+    mountain: function (o) {
+      var n = o.n || 11, x = '', i, k, rnd = rng(o.seed || 4), R, pts, y, a;
+      for (i = 0; i < n; i++) {
+        R = 72 * Math.pow(1 - i / n, .85); pts = [];
+        for (k = 0; k < 22; k++) { a = k / 22 * 2 * Math.PI; var q = R * (.86 + rnd() * .16) / R; pts.push(r(50 + 50 * q * Math.sin(a)) + ',' + r(50 + 50 * q * Math.cos(a))); }
+        y = 60 - i * (118 / n);
+        x += P(2 * R + 2, 2 * R + 2, 'translateY(' + r(y) + 'px) rotateX(90deg)', pts.join(' '), ';filter:brightness(' + r(.7 + i * .035) + ')');
+      }
+      return { h: x, an: 'y', tx: -34, rs: '--sp:26s' };
+    },
+    surface: function (o) {
+      var g = o.g || 8, c = o.c || 19, x = '', i, j, X, Z, h, hx, hz, n, e1, e2, amp = o.amp || 15;
+      function H(a, b) { return -amp * (Math.sin(a * .034) * Math.cos(b * .034) + .35 * Math.sin(a * .06 + b * .05)); }
+      for (i = 0; i < g; i++) for (j = 0; j < g; j++) {
+        X = (i - (g - 1) / 2) * c; Z = (j - (g - 1) / 2) * c; h = H(X, Z); hx = (H(X + 1, Z) - H(X - 1, Z)) / 2; hz = (H(X, Z + 1) - H(X, Z - 1)) / 2;
+        e1 = vnorm([1, hx, 0]); e2 = vnorm([0, hz, 1]); n = vnorm(vcross(e1, e2));
+        x += F(c * 1.14, c * 1.14, mtx(e1, e2, n, [X, h, Z]), 'q');
+      }
+      return { h: x, an: 'y', tx: -42, rs: '--sp:' + (o.sp || 22) + 's' };
+    },
     cloud: function (o) {
       var n = o.n || 46, R = o.R || 78, rnd = rng(o.seed || 11), x = '', i, u, v, w, d;
       for (i = 0; i < n; i++) { u = rnd() * 2 - 1; v = rnd() * Math.PI * 2; w = Math.cbrt(rnd()) * R; d = Math.sqrt(1 - u * u); x += DOT(3 + rnd() * 6, 'translate3d(' + r(d * Math.cos(v) * w) + 'px,' + r(u * w) + 'px,' + r(d * Math.sin(v) * w) + 'px)', i % 3 ? '' : 'b2'); }
@@ -227,7 +409,7 @@
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function v(name, cat, fam, o, pal, mode, sp) { var e = { id: slug(name), name: name, cat: cat, fam: fam, o: o || {}, pal: pal || 'th', mode: mode || 'glass', sp: sp || 16 }; LIST.push(e); BY[e.id] = e; }
   var CL = ['#ef4444', '#f97316', '#fafafa', '#facc15', '#22c55e', '#3b82f6'];
-  var S = 'Shapes', C = 'Crystals', R_ = 'Rings & Globes', SP = 'Space & Orbits', DN = 'Science & DNA', PT = 'Particles', UI = 'Cards & UI', DM = 'Data & Motion', TY = 'Type & Coins', FN = 'Fun';
+  var PH = 'Polyhedra', MK = 'Math & Nature', MC = 'Machines', S = 'Shapes', C = 'Crystals', R_ = 'Rings & Globes', SP = 'Space & Orbits', DN = 'Science & DNA', PT = 'Particles', UI = 'Cards & UI', DM = 'Data & Motion', TY = 'Type & Coins', FN = 'Fun';
   v('Glass Cube', S, 'cube', {}, 'th', 'glass', 18); v('Wireframe Cube', S, 'cube', {}, 'th', 'wire', 18); v('Solid Cube', S, 'cube', {}, 'th', 'solid', 18); v('Neon Cube', S, 'cube', {}, 'ocean', 'neon', 16);
   v('Sunset Cube', S, 'cube', { an: 'y' }, 'sunset', 'solid', 14); v('Mint Glass Cube', S, 'cube', { S: 110, an: 'x' }, 'mint', 'glass', 12);
   v('Cube in Cube', S, 'cubeIn', {}, 'violet', 'glass', 16); v('Neon Nested Cube', S, 'cubeIn', {}, 'ocean', 'neon', 14); v('Solid Nested Cube', S, 'cubeIn', {}, 'dna', 'wire', 18);
@@ -262,6 +444,16 @@
   v('3D M Letter', TY, 'text', { w: 'M.', fs: 110 }, 'th', 'glass', 7); v('3D AI', TY, 'text', { w: 'AI', fs: 100 }, 'violet', 'glass', 7); v('3D SEO', TY, 'text', { w: 'SEO', fs: 78 }, 'ocean', 'glass', 7); v('3D WEB', TY, 'text', { w: 'WEB', fs: 78 }, 'mint', 'glass', 7); v('3D CODE', TY, 'text', { w: 'CODE', fs: 54 }, 'rose', 'glass', 7); v('3D DATA', TY, 'text', { w: 'DATA', fs: 54 }, 'sunset', 'glass', 7);
   v('Gold Rupee Coin', TY, 'coin', { g: '₹' }, 'gold', 'glass', 7); v('Silver Star Coin', TY, 'coin', { g: '★' }, 'slate', 'glass', 7); v('Blue M Coin', TY, 'coin', { g: 'M' }, 'ocean', 'glass', 7);
   v("Newton's Cradle", FN, 'cradle', {}, 'th', 'glass', 8); v("Newton's Cradle Seven", FN, 'cradle', { n: 7 }, 'ocean', 'glass', 8);
+
+  v('Icosahedron Glass', PH, 'poly', { k: 'ico' }, 'ice', 'glass', 18); v('Icosahedron Wire', PH, 'poly', { k: 'ico' }, 'th', 'wire', 18); v('Icosahedron Solid', PH, 'poly', { k: 'ico' }, 'violet', 'solid', 20);
+  v('Dodecahedron Glass', PH, 'poly', { k: 'dodeca' }, 'mint', 'glass', 18); v('Dodecahedron Neon', PH, 'poly', { k: 'dodeca' }, 'rose', 'neon', 18); v('Dodecahedron Wire', PH, 'poly', { k: 'dodeca' }, 'ocean', 'wire', 18);
+  v('Football Ball', PH, 'poly', { k: 'foot', R: 70 }, 'slate', 'glass', 20); v('Cuboctahedron', PH, 'poly', { k: 'cubocta' }, 'sunset', 'glass', 18); v('Stella Octangula', PH, 'poly', { k: 'stella' }, 'violet', 'glass', 16);
+  v('Geodesic Dome', PH, 'poly', { k: 'geoDome', R: 78 }, 'th', 'glass', 22); v('Geodesic Ball', PH, 'poly', { k: 'geoBall', R: 74 }, 'ocean', 'neon', 22);
+  v('Hypercube', PH, 'hyper', {}, 'th', 'neon', 14); v('Hypercube Violet', PH, 'hyper', { q: .4 }, 'violet', 'neon', 18);
+  v('Trefoil Knot', MK, 'knot', { p: 2, q: 3 }, 'th', 'glass', 16); v('Cinquefoil Knot', MK, 'knot', { p: 2, q: 5, N: 110, sz: 10 }, 'violet', 'glass', 20); v('Lissajous Knot', MK, 'knot', { p: 3, q: 4, N: 120, sz: 9 }, 'sunset', 'glass', 22);
+  v('Lorenz Attractor', MK, 'lorenz', {}, 'dna', 'glass', 26); v('Fibonacci Bloom', MK, 'bloom', {}, 'rose', 'glass', 24); v('Nautilus Shell', MK, 'shell', {}, 'gold', 'glass', 18);
+  v('Wave Surface', MK, 'surface', {}, 'ocean', 'glass', 22); v('Wave Surface Neon', MK, 'surface', { amp: 20 }, 'mint', 'neon', 26); v('Contour Mountain', MK, 'mountain', {}, 'mint', 'solid', 26); v('Contour Mountain Sunset', MK, 'mountain', { seed: 9, n: 13 }, 'sunset', 'solid', 28);
+  v('Armillary Sphere', MC, 'armil', {}, 'gold', 'wire', 30); v('Armillary Ocean', MC, 'armil', {}, 'ocean', 'wire', 24); v('Gear Pair', MC, 'gears', {}, 'slate', 'solid', 12); v('Gear Pair Sunset', MC, 'gears', {}, 'sunset', 'solid', 12); v('Hourglass', MC, 'hourglass', {}, 'gold', 'glass', 20);
 
   var CATS = []; LIST.forEach(function (e) { if (CATS.indexOf(e.cat) < 0) CATS.push(e.cat); });
 

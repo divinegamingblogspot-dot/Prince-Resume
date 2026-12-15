@@ -44,7 +44,7 @@ Note on SEO: posts written in the admin are loaded by the browser after the page
 ## 3D elements (new)
 Admin → Website → **3D elements** lets you put 3D pieces on any page and take them off again.
 1. Pick a page (or "Every page" / a group such as "All blog articles").
-2. Choose from the 118-element library (search or filter by category). Hover a card to see it move, press **Add**.
+2. Choose from the 146-element library (search or filter by category). Hover a card to see it move, press **Add**.
 3. Under "On this page now" set the placement (banner, bottom-left or bottom-right corner) and size, or **Remove** it.
 4. Press **Save changes**. Live pages pick it up within a few minutes.
 

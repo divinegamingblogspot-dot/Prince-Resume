@@ -7,7 +7,7 @@
 .k3-t{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--tx,-22deg)) rotateZ(var(--tz,0deg))}
 .k3-r{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;animation:k3y var(--sp,16s) linear infinite;will-change:transform}
 .k3-r.rev{animation-direction:reverse}
-.k3-r.x{animation-name:k3x}.k3-r.z{animation-name:k3z}.k3-r.xy{animation-name:k3xy}.k3-r.sw{animation:k3sw var(--sp,8s) ease-in-out infinite alternate}.k3-r.no{animation:none}
+.k3-r.x{animation-name:k3x}.k3-r.z{animation-name:k3z}.k3-r.xy{animation-name:k3xy}.k3-r.sw{animation:k3sw var(--sp,8s) ease-in-out infinite alternate}.k3-r.sw2{animation:k3sw2 var(--sp,8s) ease-in-out infinite alternate}.k3-r.no{animation:none}
 .k3-g{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .k3-f{position:absolute;left:50%;top:50%;display:block;box-sizing:border-box}
 .k3-f.q{background:var(--ff);border:1.5px solid var(--sc)}
@@ -52,6 +52,7 @@
 @keyframes k3x{to{transform:rotateX(360deg)}}
 @keyframes k3z{to{transform:rotateZ(360deg)}}
 @keyframes k3xy{to{transform:rotateX(360deg) rotateY(360deg)}}
+@keyframes k3sw2{from{transform:rotateY(-16deg)}to{transform:rotateY(16deg)}}
 @keyframes k3sw{from{transform:rotateY(-38deg)}to{transform:rotateY(38deg)}}
 @keyframes k3cl1{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(34deg)}}
 @keyframes k3cl2{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-34deg)}}
@@ -60,7 +61,8 @@
 @keyframes k3lift{0%,100%{translate:0 0 0}50%{translate:0 -14px 0}}
 @keyframes k3lay{0%,10%{transform:rotateY(0)}25%,35%{transform:rotateY(90deg)}50%,60%{transform:rotateY(180deg)}75%,85%{transform:rotateY(270deg)}100%{transform:rotateY(360deg)}}
 @keyframes k3rip{0%{scale:.2;opacity:0}20%{opacity:.9}100%{scale:1.15;opacity:0}}
-@keyframes k3fw{0%{translate:0 0 -420px;opacity:0}15%{opacity:1}80%{opacity:.9}100%{translate:0 0 90px;opacity:0}}
+@keyframes k3fw{0%{translate:0 0 -300px;opacity:0}15%{opacity:1}80%{opacity:.9}100%{translate:0 0 190px;opacity:0}}
+@keyframes k3sand{0%{translate:0 -6px 0;opacity:0}20%{opacity:1}100%{translate:0 40px 0;opacity:0}}
 .k3-g.lay{animation:k3lay 7s ease-in-out infinite}
 .rip{animation:k3rip 4s linear infinite}
 .k3-pp{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:var(--a)}
@@ -68,6 +70,23 @@
 .k3-f.sol{background:linear-gradient(135deg,var(--a),var(--b));border-color:rgba(255,255,255,.45)}
 .k3-f.c.ring{background:none;border:1px dashed color-mix(in srgb,var(--a) 65%,transparent)}
 .k3-f.st{background:none;border:6px solid var(--a);border-radius:999px}
+.k3-f.c.tw{background:color-mix(in srgb,var(--a) 7%,transparent);border-width:1px}
+.k3-f.c.tp{background:none;border-color:color-mix(in srgb,var(--b) 80%,var(--a));border-width:1.5px}
+.m-solid .k3-f.c.tw{background:color-mix(in srgb,var(--a) 55%,transparent)}
+.k3-f.c.gw{background:color-mix(in srgb,var(--a) 4%,transparent)}
+.k3-f.c.gr{background:color-mix(in srgb,var(--a) 6%,transparent)}
+.k3-f.tf{background:color-mix(in srgb,var(--a) 7%,transparent)}
+.m-wire .k3-f.p polygon{fill:color-mix(in srgb,var(--a) 6%,transparent)}
+.k3-f.p.pf polygon{fill:color-mix(in srgb,var(--b) 70%,var(--a))}
+.k3-f.c.bl{background:radial-gradient(circle at 35% 30%,#fff 0,var(--a) 55%,var(--b) 100%);border:0}
+.k3-f.c.bl.b2f{background:radial-gradient(circle at 35% 30%,#fff 0,var(--b) 55%,var(--a) 100%)}
+.k3-f.c.hub{background:#fff6;border:2px solid rgba(255,255,255,.6)}
+.k3-f.pole{background:var(--b);border:0}
+.k3-d.sand{background:radial-gradient(circle at 32% 28%,#fff 0,#f5c542 45%,#b8860b 100%)}
+.k3-sf{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:k3sand 1.8s linear infinite}
+.k3-gz{animation:k3z var(--sp,12s) linear infinite}
+.k3-gz.rv{animation:k3zr calc(var(--sp,12s) * .8333) linear infinite}
+@keyframes k3zr{to{transform:rotateZ(-360deg)}}
 /* placements */
 .k3-banner{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,40px);flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:18px 24px;pointer-events:none}
 .k3-corner{position:fixed;bottom:96px;z-index:40;display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}

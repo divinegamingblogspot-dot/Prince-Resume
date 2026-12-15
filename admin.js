@@ -510,8 +510,8 @@
   function loadThreeLib() {
     if (window.MK3D) return Promise.resolve();
     if (!threeLibP) threeLibP = new Promise((ok, no) => {
-      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=1' }); document.head.append(l);
-      const s = el('script', { src: '3d-lib.js?v=1' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
+      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=2' }); document.head.append(l);
+      const s = el('script', { src: '3d-lib.js?v=2' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
     });
     return threeLibP;
   }
@@ -535,7 +535,7 @@
       const cb = el('input', { type: 'checkbox', checked: !cfg.off.includes(id), onchange: (e) => { cfg.off = cfg.off.filter((x) => x !== id); if (!e.target.checked) cfg.off.push(id); touch(); } });
       return el('label', { class: 'th-b' }, cb, el('span', {}, el('b', {}, name), el('small', {}, where)));
     }));
-    const search = el('input', { type: 'text', placeholder: 'Search 118 elements (cube, dna, saturn, phone...)', 'aria-label': 'Search 3D elements', oninput: (e) => { q = e.target.value.trim().toLowerCase(); paintLib(); } });
+    const search = el('input', { type: 'text', placeholder: 'Search 146 elements (cube, dna, saturn, phone...)', 'aria-label': 'Search 3D elements', oninput: (e) => { q = e.target.value.trim().toLowerCase(); paintLib(); } });
     const chips = el('div', { class: 'chips' }, ['All'].concat(window.MK3D.cats).map((c) => el('button', { type: 'button', class: 'chip', 'aria-pressed': c === cat, onclick: (e) => { cat = c; chips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); paintLib(); } }, c)));
     const sel = (opts, val, on, label) => el('select', { 'aria-label': label, onchange: (e) => on(e.target.value) }, opts.map(([v, l]) => el('option', { value: v, selected: String(v) === String(val) }, l)));
     function paintMine() {
@@ -576,7 +576,7 @@
       header('3D elements', 'Choose which 3D pieces appear on which page. Add or remove any time. Pages with none load none of the 3D code, so speed is unchanged.', el('div', { class: 'row' }, dot, saveBtn)), m,
       el('div', { class: 'card' }, el('h2', {}, '1. Pick a page'), el('p', { class: 'sub' }, '"Every page" and the "All ..." groups apply to many pages at once.'), pageSel, warn, el('h2', { style: 'margin-top:18px' }, 'On this page now'), mine),
       el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Built-in 3D already on the site'), el('p', { class: 'sub' }, 'Untick to hide one everywhere. Tick again to bring it back. The home page 3D cube is the site menu, so it always stays.'), builtin),
-      el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, '2. Library (118 elements)'), el('p', { class: 'sub' }, 'Hover a card to see it move. Add puts it on the page chosen above.'), search, chips, lib));
+      el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, '2. Library (146 elements)'), el('p', { class: 'sub' }, 'Hover a card to see it move. Add puts it on the page chosen above.'), search, chips, lib));
     paint();
   }
 

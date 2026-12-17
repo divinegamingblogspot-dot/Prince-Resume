@@ -13,7 +13,7 @@
     pose: ['chin', 'relaxed'],
     accessory: ['clip', 'star', 'ribbon', 'catears', 'headphones', 'flower', 'none']
   };
-  var DEF = { hair: 'straight', hairColor: '#3a2b30', eyeColor: '#8d6cf0', eyeStyle: 'round', skin: '#ffe6d8', body: 'slim', outfit: 'vest', outfitColor: '#2b3560', accessory: 'clip', accentColor: '#ffd45e', pose: 'chin', blush: true, ahoge: false, shine: true };
+  var DEF = { hair: 'straight', hairColor: '#3a2b30', eyeColor: '#8d6cf0', eyeStyle: 'round', skin: '#ffe6d8', body: 'slim', outfit: 'vest', outfitColor: '#2b3560', accessory: 'clip', accentColor: '#ffd45e', pose: 'relaxed', blush: true, ahoge: false, shine: true };
   var PRESETS = [
     ['Nova (default)', {}],
     ['Classic indigo', { hair: 'long', hairColor: '#4b3fc4', eyeColor: '#4a6fe0', skin: '#ffe3d3', outfit: 'jacket', outfitColor: '#6aa6ff', accessory: 'star', accentColor: '#63e6ec', ahoge: true }],
@@ -215,10 +215,10 @@
       '<path class="brow l" style="stroke:' + dark + ';stroke-width:1.5" d="M33.5 49.5 Q43 44 53 47.4"/><path class="brow r" style="stroke:' + dark + ';stroke-width:1.5" d="M67 47.4 Q77 44 86.5 49.5"/>' +
       '</g>';
     var sleeve = c.outfit === 'vest' || c.outfit === 'sailor' ? (c.outfit === 'vest' ? '#f6f2ee' : '#f7f8ff') : c.outfitColor, so = mix(sleeve, '#000000', .14), skd = mix(sk, '#000000', .16);
-    var chinArm = c.pose === 'chin' ? '<g class="chin"><path d="M40 114 Q26 126 28 144" fill="none" stroke="' + sleeve + '" stroke-width="9.6" stroke-linecap="round"/><path d="M31 145 Q31 126 47 104" fill="none" stroke="' + so + '" stroke-width="9.4" stroke-linecap="round"/><path d="M31 145 Q31 126 47 104" fill="none" stroke="' + sleeve + '" stroke-width="8.2" stroke-linecap="round"/><path d="M35 150 Q35 128 49 107" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="2.6" stroke-linecap="round"/><path d="M41.5 108.6 l8.4 -5.6" stroke="' + so + '" stroke-width="1.6" stroke-linecap="round"/></g>' : '';
+    var chinArm = '<g class="chin"><path d="M40 114 Q26 126 28 144" fill="none" stroke="' + sleeve + '" stroke-width="9.6" stroke-linecap="round"/><path d="M31 145 Q31 126 47 104" fill="none" stroke="' + so + '" stroke-width="9.4" stroke-linecap="round"/><path d="M31 145 Q31 126 47 104" fill="none" stroke="' + sleeve + '" stroke-width="8.2" stroke-linecap="round"/><path d="M35 150 Q35 128 49 107" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="2.6" stroke-linecap="round"/><path d="M41.5 108.6 l8.4 -5.6" stroke="' + so + '" stroke-width="1.6" stroke-linecap="round"/></g>';
     var fing = ''; for (var fi = 0; fi < 4; fi++) fing += '<ellipse cx="' + (46.2 + fi * 4.1) + '" cy="' + (95.6 - (fi === 1 || fi === 2 ? .7 : 0)) + '" rx="2.35" ry="4.3" fill="url(#ngSkin' + u + ')" stroke="' + skd + '" stroke-width=".7"/><path d="M' + (45.4 + fi * 4.1) + ' 93.2 q.8 -.9 1.6 0" stroke="#fff" stroke-width=".6" fill="none" opacity=".6"/>';
-    var chin = c.pose === 'chin' ? '<g class="chin"><path d="M43.6 99 C43 94.6 46.4 92 52 92 C57.6 92 60.8 94.6 60.4 99 C60 103.6 55.4 106 50 106 C46 106 44 102.8 43.6 99Z" fill="' + mix(sk, '#000000', .04) + '" stroke="' + skd + '" stroke-width=".8"/>' + fing +
-      '<path d="M44.4 100.6 C46 103.2 50 104 53.4 102.6" fill="none" stroke="' + skd + '" stroke-width=".8" stroke-linecap="round"/><path d="M43.6 99.6 C43 102 44.6 104.4 47.6 104.8" fill="url(#ngSkin' + u + ')" stroke="' + skd + '" stroke-width=".7"/></g>' : '';
+    var chin = '<g class="chin"><path d="M43.6 99 C43 94.6 46.4 92 52 92 C57.6 92 60.8 94.6 60.4 99 C60 103.6 55.4 106 50 106 C46 106 44 102.8 43.6 99Z" fill="' + mix(sk, '#000000', .04) + '" stroke="' + skd + '" stroke-width=".8"/>' + fing +
+      '<path d="M44.4 100.6 C46 103.2 50 104 53.4 102.6" fill="none" stroke="' + skd + '" stroke-width=".8" stroke-linecap="round"/><path d="M43.6 99.6 C43 102 44.6 104.4 47.6 104.8" fill="url(#ngSkin' + u + ')" stroke="' + skd + '" stroke-width=".7"/></g>';
     var body = '<svg class="ng pose-' + c.pose + '" viewBox="0 0 120 150" role="img" aria-label="Nova, the site assistant" xmlns="http://www.w3.org/2000/svg" style="--hl:' + mix(hc, '#ffffff', .45) + '">' + defs + L(hairBack(c)) + L(torso(c)) + L(chinArm) + head + L(chin);
     return body + FXSVG;
   }
@@ -251,7 +251,7 @@
   '#pageBot.ng-wave .ng .arm.r{animation:ngWave 1.2s ease-in-out 3}' +
   '#pageBot:hover .ng .arm.r{animation:ngWave 1.2s ease-in-out 2}' +
   '.ng .brow{fill:none;stroke:#2c2480;stroke-width:1.9;stroke-linecap:round;transition:transform .25s}' +
-  '.ng .chin{display:none}.ng.pose-chin .chin{display:block}.ng.pose-chin .arm.l{display:none}' +
+  '[data-mood="thinking"] .ng .chin{display:block}[data-mood="thinking"] .ng .arm.l{display:none}.ng .chin{display:none}.ng.pose-chin .chin{display:block}.ng.pose-chin .arm.l{display:none}' +
   '[data-mood="wink"] .ng.pose-chin .chin,[data-mood="surprised"] .ng.pose-chin .chin,[data-mood="love"] .ng.pose-chin .chin,[data-mood="excited"] .ng.pose-chin .chin{display:none}[data-mood="wink"] .ng.pose-chin .arm.l,[data-mood="surprised"] .ng.pose-chin .arm.l,[data-mood="love"] .ng.pose-chin .arm.l,[data-mood="excited"] .ng.pose-chin .arm.l{display:block}' +
   '@media(min-width:700px){#pageBot .ng{width:156px;height:195px;left:auto;right:-4px;margin-left:0}#pageBot.nova-open .ng{width:112px;height:140px;right:6px}}' +
   /* ---- moods ---- */

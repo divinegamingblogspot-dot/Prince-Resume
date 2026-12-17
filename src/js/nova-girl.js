@@ -10,10 +10,10 @@
   '#pageBot .bot-shadow{display:block!important}' +
   '.ng{position:absolute;left:50%;bottom:0;width:112px;height:140px;margin-left:-56px;overflow:visible;pointer-events:none;transform-origin:50% 95%;animation:ngFloat 4s ease-in-out infinite}' +
   '.ng *{transform-box:fill-box}' +
-  '.ng .hair{fill:#7a4a3a}.ng .hair2{fill:#5e362a}.ng .skin{fill:#ffe3d4}.ng .skin2{fill:#f6c9b6}.ng .ink{fill:none;stroke:#3a2430;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' +
+  '.ng .hair{fill:url(#ngHair)}.ng .hairb{fill:url(#ngHairB)}.ng .strand{fill:none;stroke:#8f84ff;stroke-width:1.1;stroke-linecap:round;opacity:.55}.ng .skin{fill:url(#ngSkin)}.ng .skin2{fill:#f3c8b4}.ng .tee{fill:#f4f6fb}.ng .lash{fill:none;stroke:#2a1a3a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ng .ink{fill:none;stroke:#3a2430;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' +
   '.ng .acc{fill:var(--theme-accent,#6aa6ff)}.ng .accs{stroke:var(--theme-accent,#6aa6ff)}.ng .white{fill:#fff}' +
-  '.ng .blush{fill:#ff8fa6;opacity:.42;transition:opacity .3s}' +
-  '.ng .iris{fill:url(#ngIris)}.ng .pup{fill:#1d1238}.ng .hl{fill:#fff}' +
+  '.ng .blush{opacity:.5;transition:opacity .3s}.ng .blush ellipse{fill:#ff8fa6}' +
+  '.ng .iris{fill:url(#ngIris)}.ng .pup{fill:#160f3a}.ng .hl{fill:#fff}' +
   /* groups that swap per mood */
   '.ng .e-closed,.ng .e-heart,.ng .e-wink,.ng .m,.ng .fx,.ng .a2{display:none}.ng .m-smile{display:block}' +
   '.ng .look{transform:translate(var(--lx,0px),var(--ly,0px));transition:transform .12s linear}' +
@@ -25,7 +25,7 @@
   '.ng .arm{transform-box:view-box}.ng .arm.r{transform-origin:82px 114px}.ng .arm.l{transform-origin:38px 114px}' +
   '#pageBot.ng-wave .ng .arm.r{animation:ngWave 1.2s ease-in-out 3}' +
   '#pageBot:hover .ng .arm.r{animation:ngWave 1.2s ease-in-out 2}' +
-  '.ng .brow{fill:none;stroke:#4a2e2a;stroke-width:2.2;stroke-linecap:round;transition:transform .25s}' +
+  '.ng .brow{fill:none;stroke:#2c2480;stroke-width:1.9;stroke-linecap:round;transition:transform .25s}' +
   /* ---- moods ---- */
   '[data-mood="happy"] .ng .m-smile,[data-mood="idle"] .ng .m-open,[data-mood="surprised"] .ng .m-smile,[data-mood="love"] .ng .m-smile,[data-mood="wink"] .ng .m-smile,[data-mood="excited"] .ng .m-smile,[data-mood="thinking"] .ng .m-smile,[data-mood="speaking"] .ng .m-smile,[data-mood="confused"] .ng .m-smile,[data-mood="concerned"] .ng .m-smile,[data-mood="listening"] .ng .m-smile{display:none}' +
   '[data-mood="happy"] .ng .m-open{display:block}[data-mood="idle"] .ng .m-smile{display:block}' +
@@ -69,51 +69,69 @@
   var st = document.createElement('style'); st.id = 'nova-girl-style'; st.textContent = css; document.head.append(st);
 
   var eye = function (cx, side) {
+    var s = side === 'l' ? -1 : 1, cy = 64.5;
     return '<g class="eye ' + side + '"><g class="e-open">' +
-      '<ellipse cx="' + cx + '" cy="68" rx="9" ry="11.5" class="white"/>' +
-      '<g class="look"><ellipse cx="' + cx + '" cy="69" rx="7.4" ry="10" class="iris"/><ellipse cx="' + cx + '" cy="70" rx="3.6" ry="5.4" class="pup"/>' +
-      '<ellipse cx="' + (cx - 2.6) + '" cy="64" rx="2.6" ry="3" class="hl"/><circle cx="' + (cx + 3) + '" cy="74" r="1.4" class="hl"/></g>' +
-      '<path d="M' + (cx - 9.5) + ' 62 Q' + cx + ' 53 ' + (cx + 9.5) + ' 62" class="ink" style="stroke-width:3.2"/></g>' +
-      '<path class="e-closed ink" d="M' + (cx - 8) + ' 69 Q' + cx + ' 59 ' + (cx + 8) + ' 69" style="stroke-width:3"/>' +
-      '<path class="e-wink ink" d="M' + (cx - 8) + ' 68 Q' + cx + ' 76 ' + (cx + 8) + ' 68" style="stroke-width:3"/>' +
-      '<path class="e-heart" fill="#ff4f79" d="M' + cx + ' 78 C' + (cx - 14) + ' 68 ' + (cx - 8) + ' 56 ' + cx + ' 63 C' + (cx + 8) + ' 56 ' + (cx + 14) + ' 68 ' + cx + ' 78Z"/></g>';
+      '<path d="M' + (cx - 10.5) + ' ' + cy + ' Q' + cx + ' ' + (cy - 12) + ' ' + (cx + 10.5) + ' ' + cy + ' Q' + cx + ' ' + (cy + 11.5) + ' ' + (cx - 10.5) + ' ' + cy + 'Z" class="white"/>' +
+      '<g class="look"><ellipse cx="' + cx + '" cy="' + (cy + .6) + '" rx="8.4" ry="10.2" class="iris"/><ellipse cx="' + cx + '" cy="' + (cy + 1.2) + '" rx="3.6" ry="5.4" class="pup"/>' +
+      '<path d="M' + (cx - 7) + ' ' + (cy + 5) + ' Q' + cx + ' ' + (cy + 11) + ' ' + (cx + 7) + ' ' + (cy + 5) + '" fill="none" stroke="#9ff3ff" stroke-width="1.6" opacity=".55"/>' +
+      '<ellipse cx="' + (cx - 2.6) + '" cy="' + (cy - 3.6) + '" rx="2.7" ry="3.1" class="hl"/><circle cx="' + (cx + 3.2) + '" cy="' + (cy + 4.6) + '" r="1.35" class="hl"/><circle cx="' + (cx + 1.2) + '" cy="' + (cy + .6) + '" r=".7" class="hl"/></g>' +
+      '<path d="M' + (cx - 11.4) + ' ' + (cy + .6) + ' Q' + (cx - 5) + ' ' + (cy - 11.6) + ' ' + cx + ' ' + (cy - 12) + ' Q' + (cx + 6) + ' ' + (cy - 11.6) + ' ' + (cx + 11.4) + ' ' + (cy - .4) + '" class="lash"/>' +
+      '<path d="M' + (cx + s * 9.6) + ' ' + (cy - 2.6) + ' L' + (cx + s * 13.4) + ' ' + (cy - 5.4) + '" class="lash" style="stroke-width:2.2"/>' +
+      '<path d="M' + (cx - 7) + ' ' + (cy + 8.2) + ' Q' + cx + ' ' + (cy + 11.6) + ' ' + (cx + 7) + ' ' + (cy + 8.2) + '" class="ink" style="stroke-width:.9;opacity:.5"/>' +
+      '<path d="M' + (cx - 8) + ' ' + (cy - 11.6) + ' Q' + cx + ' ' + (cy - 15) + ' ' + (cx + 8) + ' ' + (cy - 11.6) + '" class="ink" style="stroke-width:.9;opacity:.28"/></g>' +
+      '<path class="e-closed lash" d="M' + (cx - 9) + ' ' + (cy + 3) + ' Q' + cx + ' ' + (cy - 7) + ' ' + (cx + 9) + ' ' + (cy + 3) + '"/>' +
+      '<path class="e-wink lash" d="M' + (cx - 9) + ' ' + (cy + 1) + ' Q' + cx + ' ' + (cy + 9) + ' ' + (cx + 9) + ' ' + (cy + 1) + '"/>' +
+      '<path class="e-heart" fill="#ff4f79" d="M' + cx + ' ' + (cy + 12) + ' C' + (cx - 14) + ' ' + (cy + 2) + ' ' + (cx - 8) + ' ' + (cy - 10) + ' ' + cx + ' ' + (cy - 3) + ' C' + (cx + 8) + ' ' + (cy - 10) + ' ' + (cx + 14) + ' ' + (cy + 2) + ' ' + cx + ' ' + (cy + 12) + 'Z"/></g>';
   };
   var svg =
   '<svg class="ng" viewBox="0 0 120 150" role="img" aria-label="Nova, the site assistant" xmlns="http://www.w3.org/2000/svg">' +
-  '<defs><radialGradient id="ngIris" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#7fe0f0"/><stop offset=".55" stop-color="#4b7de8"/><stop offset="1" stop-color="#6a3fc4"/></radialGradient></defs>' +
-  /* back hair + side tails */
-  '<g class="tailL"><path class="hair2" d="M24 60 C8 66 6 96 14 116 C22 112 26 100 28 86Z"/></g>' +
-  '<g class="tailR"><path class="hair2" d="M96 60 C112 66 114 96 106 116 C98 112 94 100 92 86Z"/></g>' +
-  '<path class="hair2" d="M22 62 C16 18 104 18 98 62 L100 100 Q88 112 76 100 L44 100 Q32 112 20 100Z"/>' +
-  /* body: hoodie */
-  '<g class="arm l"><path d="M40 114 Q22 118 19 140" fill="none" class="accs" stroke-width="12" stroke-linecap="round"/><circle cx="19" cy="143" r="6" class="skin"/></g>' +
-  '<path class="acc" d="M32 150 L33 122 Q34 108 48 106 L72 106 Q86 108 87 122 L88 150Z"/>' +
-  '<path d="M48 106 Q60 118 72 106" fill="#fff" opacity=".9"/><path d="M52 112 L50 128 M68 112 L70 128" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>' +
-  '<circle cx="60" cy="136" r="8" class="white"/><text x="60" y="140" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="800" font-size="11" fill="#222">N</text>' +
-  '<g class="arm r"><path d="M80 114 Q98 118 101 140" fill="none" class="accs" stroke-width="12" stroke-linecap="round"/><circle cx="101" cy="143" r="6" class="skin"/></g>' +
-  '<rect x="52" y="96" width="16" height="14" rx="6" class="skin2"/>' +
+  '<defs>' +
+  '<radialGradient id="ngIris" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#b9fbff"/><stop offset=".35" stop-color="#4fd2e8"/><stop offset=".72" stop-color="#4a6fe0"/><stop offset="1" stop-color="#3a2a9c"/></radialGradient>' +
+  '<linearGradient id="ngHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5cf0"/><stop offset=".5" stop-color="#4b3fc4"/><stop offset="1" stop-color="#2c2480"/></linearGradient>' +
+  '<linearGradient id="ngHairB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b31a8"/><stop offset="1" stop-color="#1f1a63"/></linearGradient>' +
+  '<linearGradient id="ngSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0e6"/><stop offset="1" stop-color="#ffd9c8"/></linearGradient>' +
+  '<linearGradient id="ngLip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa6"/><stop offset="1" stop-color="#e8607f"/></linearGradient>' +
+  '</defs>' +
+  /* long back hair */
+  '<g class="tailL"><path class="hairb" d="M30 50 C12 60 6 96 12 128 C16 142 24 146 30 138 C28 118 30 100 36 84Z"/><path d="M22 70 C18 92 18 112 22 130" class="strand"/></g>' +
+  '<g class="tailR"><path class="hairb" d="M90 50 C108 60 114 96 108 128 C104 142 96 146 90 138 C92 118 90 100 84 84Z"/><path d="M98 70 C102 92 102 112 98 130" class="strand"/></g>' +
+  '<path class="hairb" d="M27 62 C20 14 100 14 93 62 L94 108 Q60 122 26 108Z"/>' +
+  /* slim torso: cropped jacket over white tee */
+  '<g class="arm l"><path d="M40 114 Q27 119 24 138" fill="none" class="accs" stroke-width="9.5" stroke-linecap="round"/><path d="M40 114 Q27 119 24 138" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2.2" stroke-linecap="round" transform="translate(-2 0)"/><g><ellipse cx="23.5" cy="142" rx="5" ry="5.6" class="skin"/></g></g>' +
+  '<path class="tee" d="M43 108 L44 150 L76 150 L77 108Z"/>' +
+  '<path class="acc" d="M36 150 L37 121 Q38 108 49 105 L55 108 L52 150Z"/><path class="acc" d="M84 150 L83 121 Q82 108 71 105 L65 108 L68 150Z"/>' +
+  '<path d="M50 105 Q60 114 70 105 L66 104 Q60 109 54 104Z" fill="#fff" opacity=".95"/>' +
+  '<path d="M52 108 L52 128 M68 108 L68 128" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/>' +
+  '<circle cx="60" cy="133" r="7.2" class="white"/><circle cx="60" cy="133" r="7.2" fill="none" class="accs" stroke-width="1.2"/><text x="60" y="137" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="800" font-size="10" fill="#222">N</text>' +
+  '<g class="arm r"><path d="M80 114 Q93 119 96 138" fill="none" class="accs" stroke-width="9.5" stroke-linecap="round"/><path d="M80 114 Q93 119 96 138" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2.2" stroke-linecap="round" transform="translate(2 0)"/><g><ellipse cx="96.5" cy="142" rx="5" ry="5.6" class="skin"/></g></g>' +
+  '<path d="M53 88 L53 104 Q60 109 67 104 L67 88Z" class="skin2"/><path d="M53 96 Q60 101 67 96" fill="none" stroke="#e9b9a4" stroke-width="1.4" opacity=".7"/>' +
   /* head */
   '<g class="head">' +
-  '<g class="ahoge"><path d="M60 26 C54 12 66 6 72 14" fill="none" stroke="#7a4a3a" stroke-width="3.4" stroke-linecap="round"/></g>' +
-  '<ellipse cx="60" cy="66" rx="35" ry="32" class="skin"/>' +
-  '<ellipse cx="26" cy="68" rx="4" ry="6" class="skin"/><ellipse cx="94" cy="68" rx="4" ry="6" class="skin"/>' +
-  '<ellipse cx="36" cy="80" rx="7" ry="4.2" class="blush"/><ellipse cx="84" cy="80" rx="7" ry="4.2" class="blush"/>' +
+  '<g class="ahoge"><path d="M60 22 C55 10 65 4 71 11" fill="none" stroke="#5b4bd0" stroke-width="3" stroke-linecap="round"/></g>' +
+  '<path class="skin" d="M27 62 C27 40 44 33 60 33 C76 33 93 40 93 62 C93 78 82 92 72 96 Q60 102 48 96 C38 92 27 78 27 62Z"/>' +
+  '<path d="M27 64 C28 78 38 92 48 96 Q54 98 58 98.5 C46 95 33 86 30 72Z" fill="#f3c2ad" opacity=".45"/>' +
+  '<ellipse cx="28.5" cy="66" rx="3.2" ry="5" class="skin"/><ellipse cx="91.5" cy="66" rx="3.2" ry="5" class="skin"/>' +
+  '<g class="blush"><ellipse cx="38" cy="76" rx="7" ry="3.8"/><ellipse cx="82" cy="76" rx="7" ry="3.8"/></g>' +
+  '<path d="M34.5 75.5 l2 -3 M38 76.5 l2 -3 M41.5 77 l2 -3 M78.5 77 l2 -3 M82 76.5 l2 -3 M85.5 75.5 l2 -3" stroke="#ff6f8f" stroke-width=".9" stroke-linecap="round" opacity=".55"/>' +
   eye(44, 'l') + eye(76, 'r') +
-  '<path class="brow l" d="M36 52 Q44 48 52 51"/><path class="brow r" d="M68 51 Q76 48 84 52"/>' +
+    '<path d="M60 70.5 q-1.6 1.6 0 2.4" class="ink" style="stroke-width:1.1;opacity:.5"/>' +
   /* mouths */
-  '<g class="m m-smile"><path class="ink" d="M53 84 Q60 91 67 84"/></g>' +
-  '<g class="m m-open"><path d="M52 82 Q60 98 68 82Z" fill="#7a1f3a" stroke="#3a2430" stroke-width="2" stroke-linejoin="round"/><path d="M55 90 Q60 94 65 90 Q60 87 55 90Z" fill="#ff8fa6"/></g>' +
-  '<g class="m m-tongue"><path d="M53 83 Q60 91 67 83" class="ink"/><path d="M60 88 Q61 95 66 93 Q68 88 64 86Z" fill="#ff8fa6" stroke="#3a2430" stroke-width="1.6"/></g>' +
-  '<g class="m m-o"><ellipse cx="60" cy="87" rx="4.2" ry="5.6" fill="#7a1f3a" stroke="#3a2430" stroke-width="2"/></g>' +
-  '<g class="m m-flat"><path class="ink" d="M55 86 L65 86"/></g>' +
-  '<g class="m m-talk"><ellipse cx="60" cy="86" rx="5" ry="4.4" fill="#7a1f3a" stroke="#3a2430" stroke-width="2"/></g>' +
-  '<g class="m m-smile2"><path class="ink" d="M54 84 Q60 89 66 84"/></g>' +
-  '<g class="m m-wavy"><path class="ink" d="M52 86 q3 -4 6 0 t6 0 t6 0"/></g>' +
-  '<g class="m m-sad"><path class="ink" d="M54 88 Q60 82 66 88"/></g>' +
-  /* bangs, front hair, pin */
-  '<path class="hair" d="M23 66 C17 22 103 22 97 66 C95 54 91 46 85 43 C84 50 82 54 79 56 C76 50 72 46 68 44 C66 50 64 53 60 55 C56 53 54 50 52 44 C48 46 44 50 41 56 C38 54 36 50 35 43 C29 46 25 54 23 66Z"/>' +
-  '<path d="M33 40 Q28 52 27 62" stroke="#63e6ec" stroke-width="3.4" stroke-linecap="round" fill="none"/>' +
-  '<g class="pin"><path d="M88 34 l2.6 5.6 6 .8 -4.4 4.2 1.1 6 -5.3 -2.9 -5.3 2.9 1.1 -6 -4.4 -4.2 6 -.8Z" fill="#ffd45e" stroke="#c8932a" stroke-width="1"/></g>' +
+  '<g class="m m-smile"><path class="ink" d="M53 79 Q60 85.5 67 79" style="stroke-width:2.1"/><path d="M52.2 78.4 l-1.4 -1.4 M67.8 78.4 l1.4 -1.4" class="ink" style="stroke-width:1.4"/></g>' +
+  '<g class="m m-open"><path d="M52.5 77.5 Q60 92 67.5 77.5 Q60 79.5 52.5 77.5Z" fill="#8a1f45" stroke="#3a2430" stroke-width="1.8" stroke-linejoin="round"/><path d="M54.5 78.4 Q60 80.4 65.5 78.4 L65 80 Q60 81.6 55 80Z" fill="#fff"/><path d="M55.5 85.5 Q60 90 64.5 85.5 Q60 83 55.5 85.5Z" fill="url(#ngLip)"/></g>' +
+  '<g class="m m-tongue"><path d="M53 78.5 Q60 86 67 78.5" class="ink" style="stroke-width:2.1"/><path d="M60 83 Q61 90 66 88.5 Q67.6 84 64 82Z" fill="#ff8fa6" stroke="#3a2430" stroke-width="1.4"/></g>' +
+  '<g class="m m-o"><ellipse cx="60" cy="82" rx="3.6" ry="5" fill="#8a1f45" stroke="#3a2430" stroke-width="1.8"/></g>' +
+  '<g class="m m-flat"><path class="ink" d="M55.5 81 L64.5 81"/></g>' +
+  '<g class="m m-talk"><ellipse cx="60" cy="81" rx="4.6" ry="4" fill="#8a1f45" stroke="#3a2430" stroke-width="1.8"/></g>' +
+  '<g class="m m-smile2"><path class="ink" d="M54 79.5 Q60 84.5 66 79.5"/></g>' +
+  '<g class="m m-wavy"><path class="ink" d="M52 81 q3 -4 6 0 t6 0 t6 0"/></g>' +
+  '<g class="m m-sad"><path class="ink" d="M54.5 83 Q60 77.5 65.5 83"/></g>' +
+  /* bangs: side-swept with strand detail, long face-framing locks */
+  '<path class="hair" d="M25 66 C18 20 102 20 95 66 C94 52 92 44 88 39 C85 48 79 51 73 51 C70 46 65 42 58 40 C55 45 48 50 41 51 C35 49 31 45 29 39 C26 46 25 55 25 66Z"/>' +
+  '<path d="M52 28 C46 34 42 42 41 50 M70 28 C76 34 80 42 82 48" class="strand"/>' +
+  '<path class="hair" d="M27 64 C23 78 24 96 30 112 C34 100 34 84 33 66Z"/><path class="hair" d="M93 64 C97 78 96 96 90 112 C86 100 86 84 87 66Z"/>' +
+  '<path d="M33 40 Q27 52 26 63" stroke="#63e6ec" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M36 40 Q30 51 29 61" stroke="#c5fbff" stroke-width="1" stroke-linecap="round" fill="none" opacity=".8"/>' +
+  '<path class="brow l" d="M33.5 49.5 Q43 44 53 47.4"/><path class="brow r" d="M67 47.4 Q77 44 86.5 49.5"/>' +
+  '<g class="pin"><path d="M88 32 l2.4 5.2 5.6 .7 -4.1 3.9 1 5.6 -4.9 -2.7 -4.9 2.7 1 -5.6 -4.1 -3.9 5.6 -.7Z" fill="#ffd45e" stroke="#c8932a" stroke-width=".9"/></g>' +
   '</g>' +
   /* effects */
   '<g class="fx fx-heart"><g><path fill="#ff4f79" d="M100 40 c-6 -5 -2 -11 0 -8 c2 -3 6 3 0 8Z"/></g><g><path fill="#ff7aa0" d="M16 46 c-5 -4 -2 -9 0 -6 c2 -3 5 2 0 6Z"/></g></g>' +

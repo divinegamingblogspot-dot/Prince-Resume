@@ -148,3 +148,4 @@ body > header.inner-top nav.inner-nav .nav-more-menu a:hover{background:color-mi
 .mk-related .mk-rel-cta{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:16px 0 0}
 .mk-related .mk-rel-cta a{font-weight:600;color:var(--theme-accent,#9b4a22);text-decoration:underline;text-underline-offset:3px}
 .mk-related .mk-rel-cta .mk-rel-btn{padding:11px 18px;border-radius:999px;background:var(--theme-accent,#9b4a22);color:var(--theme-button-text,#fff);text-decoration:none}
+.nb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px 2px}.nb-chips button{border:1px solid var(--theme-line,#ddd);background:var(--theme-surface,#fff);color:var(--theme-text,#222);border-radius:999px;padding:6px 11px;font-weight:600;font-size:12px;line-height:1.2;font-family:inherit;cursor:pointer}.nb-chips button:hover{border-color:var(--theme-accent,#9c5b33);color:var(--theme-accent,#9c5b33)}

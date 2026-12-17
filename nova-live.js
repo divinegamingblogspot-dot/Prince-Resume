@@ -135,6 +135,22 @@
     return 'I can answer questions about marketerr’s work, skills and projects. You can also email demonicspirit888@gmail.com.';
   }
   function fb(q) { return curLang === 'en' ? local(q) : ui(2) + '\n\n' + local(q); }
+  function renderBrain(wait, br) {
+    try {
+      if (br.links && br.links.length) { var row = document.createElement('div'); row.className = 'bot-links'; br.links.forEach(function (i) { var a = document.createElement('a'); a.href = i.u; a.textContent = '→ ' + i.t; row.appendChild(a); }); wait.insertAdjacentElement('afterend', row); wait = row; }
+      if (br.chips && br.chips.length) { var c = document.createElement('div'); c.className = 'nb-chips'; br.chips.slice(0, 3).forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-bot-q', t); b.textContent = t; c.appendChild(b); }); wait.insertAdjacentElement('afterend', c); }
+      box.scrollTop = box.scrollHeight;
+    } catch (_) {}
+  }
+  function deliver(wait, q, text, br) {
+    wait.classList.remove('typing'); wait.textContent = text;
+    history.push({ role: 'assistant', text: text }); save();
+    if (br) renderBrain(wait, br); else chips(wait, q);
+  }
+  function offline(wait, q) {
+    var P = window.NovaBrain && curLang === 'en' ? window.NovaBrain.fallback(q).catch(function () { return null; }) : Promise.resolve(null);
+    return P.then(function (r) { if (r) return deliver(wait, q, r.text, r); var B = window.NovaBrain; if (B && curLang === 'en' && !B.personal(q)) { var u = B.unknown(q); return deliver(wait, q, u.text, u); } deliver(wait, q, fb(q)); });
+  }
   function ask(q) {
     q = String(q || '').trim().slice(0, 500);
     if (!q || busy) return;
@@ -142,22 +158,24 @@
     add(q, 'user');
     curLang = detect(q);
     mood('thinking');
-    var wait = add(ui(0), 'bot'); wait.classList.add('typing');
     history.push({ role: 'user', text: q });
+    var br = null; try { if (curLang === 'en' && window.NovaBrain) br = window.NovaBrain.pre(q); } catch (_) {}
+    if (br) {
+      var w0 = add(br.text, 'bot'); history.push({ role: 'assistant', text: br.text }); save(); renderBrain(w0, br);
+      if (br.run) setTimeout(function () { try { br.run(); } catch (_) {} }, 250);
+      busy = false; mood('speaking', 2600); box.scrollTop = box.scrollHeight; return;
+    }
+    var wait = add(ui(0), 'bot'); wait.classList.add('typing');
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 15000);
     var headers = { 'Content-Type': 'application/json' };
     if (key) headers.apikey = key;
     fetch(endpoint, { method: 'POST', headers: headers, signal: ctl.signal, body: JSON.stringify({ lang: curLang, messages: history.map(function (m, i) { return i === history.length - 1 && m.role === 'user' ? { role: m.role, text: m.text + HINT } : m; }), page: document.body.dataset.page || 'home', ctx: (function () { var c = context(); try { c.related = kbFind(q).map(function (p) { return { title: p.t, url: p.u, about: p.d }; }); if (ME.name) c.visitorName = ME.name; } catch (_) {} return c; })() }) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
-        var text = j && typeof j.text === 'string' && j.text ? j.text : fb(q);
-        wait.classList.remove('typing'); wait.textContent = text;
-        history.push({ role: 'assistant', text: text }); save(); chips(wait, q);
+        if (j && typeof j.text === 'string' && j.text) return deliver(wait, q, j.text);
+        return offline(wait, q);
       })
-      .catch(function () {
-        var text = fb(q); wait.classList.remove('typing'); wait.textContent = text;
-        history.push({ role: 'assistant', text: text }); save(); chips(wait, q);
-      })
+      .catch(function () { return offline(wait, q); })
       .then(function () { clearTimeout(t); busy = false; mood('speaking', 2600); box.scrollTop = box.scrollHeight; });
   }
   // Take over before the older handlers.
@@ -171,5 +189,14 @@
     if (!b || !box.contains(b)) return;
     e.preventDefault(); e.stopImmediatePropagation(); ask(b.dataset.botQ);
   }, true);
+  try {
+    var orb0 = document.getElementById('botOrb'), done0 = false;
+    if (orb0 && window.NovaBrain) orb0.addEventListener('click', function () {
+      if (done0 || history.length) return; done0 = true;
+      var sug = document.querySelector('#botChat .bot-suggestions'); if (!sug) { sug = document.createElement('div'); sug.className = 'bot-suggestions'; box.insertAdjacentElement('afterend', sug); }
+      sug.innerHTML = ''; window.NovaBrain.starters().forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-bot-q', t); b.textContent = t; sug.appendChild(b); });
+      window.NovaBrain.loadDeep();
+    }, true);
+  } catch (_) {}
   window.NovaLive = { ask: ask };
 })();

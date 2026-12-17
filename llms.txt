@@ -39,6 +39,10 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 - [E-commerce operations](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-operations)
 - [Hire and services pages (roles and services index)](https://marketerr.divinegamingblogspot.workers.dev/hire/)
 - [Digital marketing](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/digital-marketing)
+- [Meta Ads for E-commerce](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/meta-ads-ecommerce): Meta Ads planning for e-commerce in India: funnel structure, audiences, creative testing and ROAS reading, from a Delhi-based e-commerce operations specialist.
+- [E-commerce SEO](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-seo): E-commerce SEO for online stores in India: product and category page structure, metadata, structured data and internal links, from a Delhi-based specialist.
+- [Product Listing & Catalogue Optimisation](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/product-listing-optimisation): Product listing and catalogue optimisation for online stores and marketplaces: SKU data, titles, attributes, images and fewer returns, from a Delhi e-commerce operations specialist.
+- [E-commerce Metrics & ROAS Reporting](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-metrics-reporting): E-commerce metrics explained and reported clearly: conversion rate, AOV, CAC, ROAS, lifetime value, return rate and inventory turnover, with the lever behind each.
 
 ## Blog and insights
 - [Blog](https://marketerr.divinegamingblogspot.workers.dev/blog): 15 practical field-note articles plus short insight notes
@@ -73,6 +77,11 @@ E-commerce operations; product and SKU workflows; inventory and order operations
 - EyeNav / Doc: Android accessibility and voice-first assistant experiments.
 - marketerr.OS: the portfolio system itself, with responsive UI, themes, navigation, SEO and Nova.
 - AURELIA: e-commerce storefront front end (catalogue discovery, wishlist, product flows).
+
+## Marketing and e-commerce knowledge (homepage)
+- [Ad-run playbook](https://marketerr.divinegamingblogspot.workers.dev/#playbook): funnel stages, budget split and creative testing loop for paid campaigns. Chart figures are labelled example data, not client results.
+- [E-commerce metrics](https://marketerr.divinegamingblogspot.workers.dev/#numbers): conversion rate, AOV, CTR, CAC, ROAS, lifetime value, return rate and inventory turnover, each with its formula and lever.
+- [Glossary](https://marketerr.divinegamingblogspot.workers.dev/#glossary): plain-language definitions of technical SEO, retargeting, break-even ROAS, attribution, SKU and related terms.
 
 ## Entity facts
 - Name: marketerr

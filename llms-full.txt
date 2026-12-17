@@ -204,6 +204,28 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/seo
 Practical technical SEO: page structure, internal linking, metadata and structured data, shown through real portfolio projects and notes.
 Sections: Technical foundations; Content architecture; Structured data; Technical SEO for small business websites in Delhi and across India; Crawling and indexing; Titles, headings and snippets; Speed and mobile; Local signals; Internal links; Who it suits, and how the work runs
 
+### Meta Ads for E-commerce
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/meta-ads-ecommerce
+Meta Ads planning for e-commerce in India: funnel structure, audiences, creative testing and ROAS reading, from a Delhi-based e-commerce operations specialist.
+
+### E-commerce SEO
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-seo
+E-commerce SEO for online stores in India: product and category page structure, metadata, structured data and internal links, from a Delhi-based specialist.
+
+### Product Listing & Catalogue Optimisation
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/product-listing-optimisation
+Product listing and catalogue optimisation for online stores and marketplaces: SKU data, titles, attributes, images and fewer returns, from a Delhi e-commerce operations specialist.
+
+### E-commerce Metrics & ROAS Reporting
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-metrics-reporting
+E-commerce metrics explained and reported clearly: conversion rate, AOV, CAC, ROAS, lifetime value, return rate and inventory turnover, with the lever behind each.
+
+## Homepage knowledge sections
+The homepage includes three reference sections. All chart numbers are example data to show the method; they are not client results.
+- Ad-run playbook: funnel view (impressions, clicks, add to cart, orders), what each stage needs (awareness, consideration, conversion, retention), an example budget split, and a four-step testing loop.
+- Numbers that matter: conversion rate (orders / sessions), average order value (revenue / orders), CTR (clicks / impressions), CAC (spend / new customers), ROAS (ad revenue / ad spend), lifetime value, return rate and inventory turnover. Break-even ROAS is 1 divided by gross margin.
+- Glossary: technical SEO, on-page SEO, retargeting, lookalike audience, break-even ROAS, attribution, product listing optimisation, cart abandonment, SKU and reorder point.
+
 ## Blog articles
 
 ### Accessible Interactions for Animated Websites

@@ -8,6 +8,13 @@ GROUP = {'blog':'Blog','hire':'Hire and services','landing-pages':'Services','ex
 def clean(t):
     t = html.unescape(re.sub(r'\s+', ' ', t)).strip()
     return re.sub(r'\s*[|\u2013\u2014-]\s*(marketerr.*|Prince Dixit.*)$', '', t, flags=re.I)
+def short(t):
+    t = clean(t).split(' | ')[0].strip()
+    return t
+def trim(t, n=120):
+    t = clean(t)
+    if len(t) <= n: return t
+    return t[:n].rsplit(' ', 1)[0].rstrip(',;:. ') + '\u2026'
 out = []
 for f in sorted(glob.glob('*.html') + glob.glob('*/*.html')):
     parts = f.split('/')
@@ -20,6 +27,6 @@ for f in sorted(glob.glob('*.html') + glob.glob('*/*.html')):
     if not m: continue
     url = f[:-10] if f.endswith('/index.html') else f   # hire/index.html -> hire/
     if f == 'index.html': url = 'index.html'
-    out.append({'t': clean(m.group(1)), 'u': url, 'g': GROUP.get(parts[0], 'Pages') if len(parts) > 1 else 'Pages', 'd': clean(d.group(1))[:140] if d else ''})
+    out.append({'t': short(m.group(1)), 'u': url, 'g': GROUP.get(parts[0], 'Pages') if len(parts) > 1 else 'Pages', 'd': trim(d.group(1)) if d else ''})
 json.dump(out, open('nav-index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(out), 'pages ->', 'nav-index.json')

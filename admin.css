@@ -258,3 +258,15 @@ small,.empty{font-size:14px}
 .sec .cols>div>label:not([for]):not(.check){display:none}
 .sec .repitem>.row{margin-top:10px}
 .tabgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 14px;margin:6px 0 12px}
+/* Nova look */
+.nl-wrap{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px;align-items:start}
+.nl-side{position:sticky;top:12px}
+.nl-stage{position:relative;height:300px;border-radius:14px;background:radial-gradient(circle at 50% 30%,rgba(120,100,255,.14),transparent 70%),var(--bg,#f6f6fb);border:1px solid var(--line);overflow:hidden;color:var(--ink,#222)}
+.nl-stage .bot-character{position:absolute;inset:0}
+.nl-stage .ng{width:224px;height:280px;margin-left:-112px}
+.nl-g{margin:0 0 14px}.nl-g h3{font-size:13px;color:var(--mute);margin:0 0 7px;font-weight:600}
+.nl-sw{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.nl-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.nl-dot[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+.nl-sw input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+@media(max-width:860px){.nl-wrap{grid-template-columns:1fr}.nl-side{position:static}}

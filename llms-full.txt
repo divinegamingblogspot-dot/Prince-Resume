@@ -20,7 +20,7 @@ Sections: Observe; Break down; Automate; Validate → improve; marketerr; Econom
 ### Blog: SEO, Automation & E-commerce Systems
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog
 Practical articles on technical SEO, Google Sheets automation, e-commerce data, performance and reliable systems, plus short field notes from real projects.
-Sections: A Technical SEO Checklist for Small Business Websites; How Much Does a Business Website Cost in India? What Really Changes the Price; Google Sheets or Custom Software? How to Choose for Your Business; A Product Data Checklist for Better E-commerce Listings; Local SEO for Delhi Businesses: A Beginner's Guide; How to Write a Website Brief That Gets You an Accurate Quote; Automation Starts With the Workflow; Designing Reliable Google Sheets Automation; Turning Product Data Into an E-commerce System; SEO Is Information Architecture
+Sections: Break-Even ROAS; Shopify vs WooCommerce SEO; A Technical SEO Checklist for Small Business Websites; How Much Does a Business Website Cost in India? What Really Changes the Price; Google Sheets or Custom Software? How to Choose for Your Business; A Product Data Checklist for Better E-commerce Listings; Local SEO for Delhi Businesses: A Beginner's Guide; How to Write a Website Brief That Gets You an Accurate Quote; Automation Starts With the Workflow; Designing Reliable Google Sheets Automation
 
 ### Book a Call
 URL: https://marketerr.divinegamingblogspot.workers.dev/book
@@ -51,10 +51,10 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/how-i-work
 How a marketerr project works: understand, scope, build in stages, verify and hand over. Plain steps, a written quote and no invented results.
 Sections: Six steps from hello to handover.; Say hello; Understand; Scope and written quote; Build in stages; Verify and hand over; After launch; What I need, what you get.; About the process; Ready when you are.
 
-### marketerr | E-commerce Operations & Automation, Delhi
+### marketerr | E-commerce, SEO, Meta Ads & Automation, Delhi
 URL: https://marketerr.divinegamingblogspot.workers.dev/
-Delhi-based e-commerce operations and automation professional. Google Sheets & Apps Script automation, technical SEO, websites and AI-assisted workflows.
-Sections: E-commerce operations, SEO and automation; Start with something free; Ask Nova, my AI assistant; At a glance; Services and free tools; Notes from the work.; Proof over promises.; Hire me, or hire the studio.; Find your way around.; Operations, SEO and automation.
+Delhi-based e-commerce operations, SEO, Meta Ads and automation specialist. Ad-run playbook, e-commerce metrics, Google Sheets and Apps Script systems, and websites.
+Sections: E-commerce operations, SEO and automation; Start with something free; Ask Nova, my AI assistant; At a glance; Services and free tools; Proof over promises.; How a paid campaign is planned, run and read.; The e-commerce metrics I read first.; Conversion rate; Average order value
 
 ### Privacy Policy
 URL: https://marketerr.divinegamingblogspot.workers.dev/privacy
@@ -194,37 +194,55 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/digital-ma
 Digital marketing experience across SEO, website structure, content, Meta Ads, customer messaging and e-commerce journeys.
 Sections: Landing-page relevance; Content and discoverability; Marketing connected to operations; Digital marketing support built around useful pages; Landing pages; On-page SEO; Content planning; Paid campaign set-up; Measurement with consent; Joined-up with operations
 
+### E-commerce Metrics and ROAS Reporting
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-metrics-reporting
+E-commerce metrics explained and reported clearly: conversion rate, AOV, CAC, ROAS, lifetime value, return rate and inventory turnover, with the lever behind each.
+Sections: Acquisition metrics; Store metrics; Retention and operations; E-commerce Metrics and Reporting: what is included; Dashboard design; Break-even ROAS; Cohort and repeat view; Stock reports; Weekly summaries; Data checks
+
 ### E-commerce Operations & Product Data
 URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-operations
 E-commerce operations work: SKU and supplier workflows, catalogue experience, inventory, order fulfillment and shopping UX.
 Sections: AURELIA storefront; Product data operations; Operations experience; E-commerce operations and product data support; Catalogue and SKU data; Images and listings; Orders and inventory; Vendors and purchasing; Website and on-page SEO; Storefront experience
+
+### E-commerce SEO for Online Stores in India
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-seo
+E-commerce SEO for online stores in India: product and category page structure, metadata, structured data and internal links, from a Delhi-based specialist.
+Sections: Category and product structure; Titles, descriptions and headings; Structured data; E-commerce SEO: what is included; Technical SEO audit; Product page copy; Category page content; Internal linking; Page speed; Reporting
+
+### E-commerce Website Speed Optimisation, India
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-site-speed
+Website speed optimisation for online stores in India: Core Web Vitals, image and script weight, caching and mobile performance, measured before and after.
+Sections: Measure first; Images and scripts; Mobile first; E-commerce Site Speed: what is included; Speed audit; Image pipeline; Script and app review; CSS and font loading; Caching; Before and after report
+
+### Google Ads for E-commerce: Search and Shopping, India
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/google-ads-ecommerce
+Google Ads planning for online stores in India: Search and Shopping structure, product feed quality, conversion tracking and ROAS reading against break-even.
+Sections: Product feed quality; Campaign structure; Break-even first; Google Ads for E-commerce: what is included; Tracking check; Feed and Merchant Center; Search campaigns; Shopping and Performance Max; Landing-page match; Reporting
+
+### Marketplace Listing Optimisation: Amazon, Flipkart, Meesho
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/marketplace-listing-optimisation
+Listing optimisation for Indian marketplaces such as Amazon, Flipkart and Meesho: titles, attributes, images, A+ style content and catalogue consistency.
+Sections: Title and attribute patterns; Image and content checks; Catalogue consistency; Marketplace Listing Optimisation: what is included; Listing audit; Title patterns; Attribute completion; Image briefs; Bulk upload sheets; Return-reason review
+
+### Meta Ads for E-commerce Stores in India
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/meta-ads-ecommerce
+Meta Ads planning for e-commerce in India: funnel structure, audiences, creative testing and ROAS reading, from a Delhi-based e-commerce operations specialist.
+Sections: Funnel structure; Creative testing; Reading the numbers; Meta Ads for E-commerce: what is included; Audience planning; Creative briefs; Landing-page match; Budget split; Tracking set-up; Reporting
+
+### Product Listing and Catalogue Optimisation, India
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/product-listing-optimisation
+Product listing and catalogue optimisation for online stores and marketplaces: SKU data, titles, attributes, images and fewer returns, from a Delhi e-commerce operations specialist.
+Sections: SKU and data hygiene; Titles and attributes; Fewer returns; Product Listing Optimisation: what is included; Master listing sheet; Title and description rules; Attribute completeness; Image standards; Stock and reorder signals; Bulk updates
 
 ### SEO & Website Discoverability
 URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/seo
 Practical technical SEO: page structure, internal linking, metadata and structured data, shown through real portfolio projects and notes.
 Sections: Technical foundations; Content architecture; Structured data; Technical SEO for small business websites in Delhi and across India; Crawling and indexing; Titles, headings and snippets; Speed and mobile; Local signals; Internal links; Who it suits, and how the work runs
 
-### Meta Ads for E-commerce
-URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/meta-ads-ecommerce
-Meta Ads planning for e-commerce in India: funnel structure, audiences, creative testing and ROAS reading, from a Delhi-based e-commerce operations specialist.
-
-### E-commerce SEO
-URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-seo
-E-commerce SEO for online stores in India: product and category page structure, metadata, structured data and internal links, from a Delhi-based specialist.
-
-### Product Listing & Catalogue Optimisation
-URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/product-listing-optimisation
-Product listing and catalogue optimisation for online stores and marketplaces: SKU data, titles, attributes, images and fewer returns, from a Delhi e-commerce operations specialist.
-
-### E-commerce Metrics & ROAS Reporting
-URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-metrics-reporting
-E-commerce metrics explained and reported clearly: conversion rate, AOV, CAC, ROAS, lifetime value, return rate and inventory turnover, with the lever behind each.
-
-## Homepage knowledge sections
-The homepage includes three reference sections. All chart numbers are example data to show the method; they are not client results.
-- Ad-run playbook: funnel view (impressions, clicks, add to cart, orders), what each stage needs (awareness, consideration, conversion, retention), an example budget split, and a four-step testing loop.
-- Numbers that matter: conversion rate (orders / sessions), average order value (revenue / orders), CTR (clicks / impressions), CAC (spend / new customers), ROAS (ad revenue / ad spend), lifetime value, return rate and inventory turnover. Break-even ROAS is 1 divided by gross margin.
-- Glossary: technical SEO, on-page SEO, retargeting, lookalike audience, break-even ROAS, attribution, product listing optimisation, cart abandonment, SKU and reorder point.
+### Shopify and WooCommerce SEO in India
+URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/shopify-woocommerce-seo
+SEO for Shopify and WooCommerce stores in India: collection and product page structure, duplicate-URL fixes, metadata, schema and speed, from a Delhi-based specialist.
+Sections: Collections and products; Duplicate and parameter URLs; Theme and app weight; Shopify and WooCommerce SEO: what is included; Platform audit; Collection page content; Product page templates; Structured data; Migration care; Reporting
 
 ## Blog articles
 
@@ -237,6 +255,11 @@ Sections: 1. Keyboard access is a first-class path; 2. Respect reduced motion; 3
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/automation-starts-with-the-workflow
 Why reliable business automation begins by mapping people, inputs, decisions, failure states and outputs before writing code.
 Sections: 1. Start with the real process; 2. Separate inputs from decisions; 3. Design for failure; 4. The practical rule
+
+### Break-Even ROAS: How to Tell If Your Ads Make Money
+URL: https://marketerr.divinegamingblogspot.workers.dev/blog/break-even-roas-for-indian-online-stores
+How to calculate break-even ROAS for an Indian online store, including shipping, payment fees and cash-on-delivery returns, with a worked example.
+Sections: 1. What ROAS actually tells you; 2. The break-even formula; 3. Use contribution margin, not gross margin; 4. Cash on delivery and returns; 5. Repeat customers change the maths; 6. What to do when a campaign is below break-even
 
 ### Build a Portfolio as a System, Not One Page
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/building-a-portfolio-as-a-system
@@ -327,6 +350,11 @@ Sections: 1. A spreadsheet can be an application; 2. Only write what the automat
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/seo-is-information-architecture
 Why search visibility starts with clear pages, useful content, internal links, descriptive metadata and crawlable structure.
 Sections: 1. Every page should have a reason; 2. Write for understanding first; 3. Internal links create a map; 4. Structured data is supporting evidence
+
+### Shopify vs WooCommerce SEO: What Actually Differs
+URL: https://marketerr.divinegamingblogspot.workers.dev/blog/shopify-vs-woocommerce-seo
+A practical comparison of Shopify and WooCommerce for SEO: URL structure, duplicate content, speed, structured data and migration, without platform myths.
+Sections: 1. The fundamentals are the same; 2. Shopify: a controlled base with some fixed behaviour; 3. WooCommerce: more control, more responsibility; 4. Structured data and rich results; 5. Speed; 6. Migrating without losing search visibility; 7. How to choose
 
 ### Technical SEO Checklist for Small Business Websites
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog/technical-seo-checklist-for-small-business-websites

@@ -651,13 +651,13 @@
     const paintStage = () => { stageBot.innerHTML = NL.svg(cfg, 'a'); };
     const touch = () => { dirty = true; dot.hidden = false; dot.textContent = 'Unsaved changes'; saveBtn.disabled = false; m.set(''); paintStage(); };
     const controls = el('div', { class: 'nl-ctrls' });
-    const LABEL = { long: 'Long straight', twin: 'Twin tails', bob: 'Bob cut', ponytail: 'Ponytail', braids: 'Twin braids', buns: 'Odango buns', round: 'Big & round', sharp: 'Sharp (tsurime)', gentle: 'Soft (tareme)', petite: 'Petite', slim: 'Slim', average: 'Average', curvy: 'Curvy', jacket: 'Cropped jacket', sailor: 'Sailor uniform', hoodie: 'Hoodie', kimono: 'Kimono', sweater: 'Knit sweater', star: 'Star pin', ribbon: 'Ribbon bow', catears: 'Cat ears', headphones: 'Headphones', flower: 'Flower clip', none: 'None' };
+    const LABEL = { straight: 'Long straight (new)', vest: 'School sweater vest', clip: 'Gold hair clips', long: 'Long layered', twin: 'Twin tails', bob: 'Bob cut', ponytail: 'Ponytail', braids: 'Twin braids', buns: 'Odango buns', round: 'Big & round', sharp: 'Sharp (tsurime)', gentle: 'Soft (tareme)', petite: 'Petite', slim: 'Slim', average: 'Average', curvy: 'Curvy', jacket: 'Cropped jacket', sailor: 'Sailor uniform', hoodie: 'Hoodie', kimono: 'Kimono', sweater: 'Knit sweater', star: 'Star pin', ribbon: 'Ribbon bow', catears: 'Cat ears', headphones: 'Headphones', flower: 'Flower clip', none: 'None' };
     const SW = {
-      hairColor: ['#4b3fc4', '#f58ab4', '#1d1b2e', '#e9a23b', '#cfe6ff', '#2e9a73', '#b4322f', '#7a4a2b', '#f2e9d8', '#2b6fd6'],
-      eyeColor: ['#4a6fe0', '#3fbf8a', '#d6405a', '#8a6af0', '#f0b429', '#2fb8d6', '#7a4a2b', '#e07ab0'],
+      hairColor: ['#3a2b30', '#4b3fc4', '#f58ab4', '#1d1b2e', '#e9a23b', '#cfe6ff', '#2e9a73', '#b4322f', '#7a4a2b', '#f2e9d8', '#2b6fd6'],
+      eyeColor: ['#8d6cf0', '#4a6fe0', '#3fbf8a', '#d6405a', '#8a6af0', '#f0b429', '#2fb8d6', '#7a4a2b', '#e07ab0'],
       skin: ['#fff0e8', '#ffe3d3', '#f6d2b8', '#e9bf9f', '#c99874', '#8d5a3c'],
-      outfitColor: ['#6aa6ff', '#c0407a', '#2f3d8f', '#ff7a59', '#1f6f5c', '#7b2d5c', '#2b2b3c', '#f2f2f7'],
-      accentColor: ['#63e6ec', '#ff5d8a', '#ffd45e', '#ffb6d0', '#2b2b3c', '#8a6af0', '#ff9ec2']
+      outfitColor: ['#2b3560', '#6aa6ff', '#c0407a', '#2f3d8f', '#ff7a59', '#1f6f5c', '#7b2d5c', '#2b2b3c', '#f2f2f7'],
+      accentColor: ['#ffd45e', '#63e6ec', '#ff5d8a', '#ffb6d0', '#2b2b3c', '#8a6af0', '#ff9ec2']
     };
     const group = (title, ...kids) => el('div', { class: 'nl-g' }, el('h3', {}, title), ...kids);
     const pick = (key, title) => {

@@ -1,15 +1,1 @@
-/* marketerr: registers the offline service worker and offers "Install app" where the browser allows it. */
-(function () {
-  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(\/admin|\/portal)/.test(location.pathname)) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
-  }
-  var ev = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); ev = e;
-    var host = document.querySelector('.sf-bottom'); if (!host || document.getElementById('mkInstall')) return;
-    var b = document.createElement('button'); b.id = 'mkInstall'; b.type = 'button'; b.textContent = 'Install app'; b.className = 'mk-calm-btn';
-    b.addEventListener('click', function () { if (!ev) return; ev.prompt(); ev.userChoice.then(function () { ev = null; b.remove(); try { if (window.gtag) window.gtag('event', 'pwa_install_prompt'); } catch (x) {} }); });
-    host.appendChild(b);
-  });
-  window.addEventListener('appinstalled', function () { var b = document.getElementById('mkInstall'); if (b) b.remove(); });
-})();
+(function(){"serviceWorker"in navigator&&location.protocol!=="file:"&&!/^(\/admin|\/portal)/.test(location.pathname)&&window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});var e=null;window.addEventListener("beforeinstallprompt",function(n){n.preventDefault(),e=n;var o=document.querySelector(".sf-bottom");if(!(!o||document.getElementById("mkInstall"))){var t=document.createElement("button");t.id="mkInstall",t.type="button",t.textContent="Install app",t.className="mk-calm-btn",t.addEventListener("click",function(){e&&(e.prompt(),e.userChoice.then(function(){e=null,t.remove();try{window.gtag&&window.gtag("event","pwa_install_prompt")}catch{}}))}),o.appendChild(t)}}),window.addEventListener("appinstalled",function(){var n=document.getElementById("mkInstall");n&&n.remove()})})();

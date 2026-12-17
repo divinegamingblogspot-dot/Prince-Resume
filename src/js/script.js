@@ -1,0 +1,701 @@
+let spotlight=null,spotlightRaf=0,spotX=innerWidth*.5,spotY=innerHeight*.5;
+/* The spotlight is a homepage-only effect; don't attach pointer listeners on inner routes. */
+if(!document.body.dataset.page){
+  spotlight=document.createElement('div');spotlight.className='spotlight';document.body.appendChild(spotlight);
+  if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    window.addEventListener('pointermove',e=>{spotX=e.clientX;spotY=e.clientY;if(!spotlightRaf)spotlightRaf=requestAnimationFrame(()=>{spotlight.style.setProperty('--mx',spotX+'px');spotlight.style.setProperty('--my',spotY+'px');spotlightRaf=0})},{passive:true});
+  }
+}
+/* Loader timing is controlled by the FINAL PORTFOLIO SYSTEM block below. */
+
+const menu=document.querySelector('.menu'),nav=document.querySelector('nav');if(menu&&nav){menu.setAttribute('aria-expanded','false');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close menu':'Open menu')});document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open menu')}));}
+const c=document.querySelector('.cursor'),d=document.querySelector('.cursor-dot');
+let cursorRaf=0,cx=0,cy=0;
+if(c&&d){
+  window.addEventListener('pointermove',e=>{cx=e.clientX;cy=e.clientY;if(!cursorRaf)cursorRaf=requestAnimationFrame(()=>{c.style.left=cx+'px';c.style.top=cy+'px';d.style.left=cx+'px';d.style.top=cy+'px';cursorRaf=0})},{passive:true});
+  document.querySelectorAll('a,.project,.skill').forEach(el=>{el.addEventListener('mouseenter',()=>{c.style.transform='translate(-50%,-50%) scale(1.6)'});el.addEventListener('mouseleave',()=>{c.style.transform='translate(-50%,-50%) scale(1)'})});
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}}));const rb=document.getElementById('recruiterBtn'),rp=document.getElementById('recruiterPanel');rb?.addEventListener('click',()=>{rp.classList.add('open');document.body.style.overflow='hidden'});document.getElementById('closeRecruiter')?.addEventListener('click',()=>{rp.classList.remove('open');document.body.style.overflow=''});document.addEventListener('keydown',e=>{if(e.key==='Escape'){rp?.classList.remove('open');document.body.style.overflow=''}});const input=document.getElementById('terminalInput'),tb=document.getElementById('terminalBody');const cmds={help:'commands: help · whoami · skills · projects · contact · clear',whoami:'marketerr — Operations × Digital × Automation',skills:'e-commerce · automation · SEO · Apps Script · JavaScript · AI workflows',projects:'multybyte-automation · eyenav-doc · me-n-u',contact:'demonicspirit888@gmail.com'};tb?.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input'))return;const current=e.target;const q=current.value.trim().toLowerCase();if(q==='clear'){tb.innerHTML='<div class="terminal-prompt">$ <input id="terminalInput" aria-label="Terminal command" placeholder="try: help"></div>';tb.querySelector('input')?.focus();return}const p=document.createElement('p');p.textContent=cmds[q]||'command not found — try: help';tb.insertBefore(p,tb.lastElementChild);current.value='';tb.lastElementChild?.querySelector('input')?.focus()});
+/* Add relevant artwork to each work experience without changing the content structure. */
+document.querySelectorAll('#experience .job').forEach((job,index)=>{
+  const visuals=['multybyte.svg','crafts.svg','paraxion.svg','unique-threads.svg'];
+  if(job.querySelector('.job-visual')) return;
+  const visual=document.createElement('div');
+  visual.className='job-visual';
+  visual.innerHTML='<img loading="lazy" alt="" src="images/'+visuals[index]+'"><span class="job-index">0'+(index+1)+'</span>';
+  job.insertBefore(visual,job.firstElementChild);
+});
+/* Smooth, throttled pointer tilt — avoids per-event layout churn. */
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(pointer:fine)').matches){
+  document.querySelectorAll('.project,.process-card,.build-grid>div,.edu-grid>div,.training-card').forEach(card=>{
+    let raf=0,px=0,py=0;
+    card.addEventListener('pointermove',e=>{
+      const r=card.getBoundingClientRect();
+      px=((e.clientX-r.left)/r.width-.5)*2.2;
+      py=((e.clientY-r.top)/r.height-.5)*-2.2;
+      if(!raf) raf=requestAnimationFrame(()=>{
+        card.style.transform='perspective(1000px) rotateX('+py+'deg) rotateY('+px+'deg) translate3d(0,-4px,0)';
+        raf=0;
+      });
+    },{passive:true});
+    card.addEventListener('pointerleave',()=>{
+      if(raf)cancelAnimationFrame(raf);raf=0;
+      card.style.transform='';
+    });
+  });
+}
+
+/* The shared pro-scrollbar owns reading progress on every route. */
+const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.08,rootMargin:'0px 0px -40px'});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+/* Hero area navigation: each numbered capability jumps to the relevant section and highlights it. */
+document.querySelectorAll('.hero-meta-link').forEach(link=>{
+  link.addEventListener('click',()=>{
+    document.querySelectorAll('.hero-meta-link').forEach(x=>x.classList.remove('active'));
+    link.classList.add('active');
+    const target=document.querySelector(link.getAttribute('href'));
+    if(target){
+      target.classList.remove('hero-focus');
+      requestAnimationFrame(()=>target.classList.add('hero-focus'));
+      setTimeout(()=>target.classList.remove('hero-focus'),900);
+    }
+  });
+});
+
+/* Guarantee local portfolio artwork for reliable GitHub Pages loading. */
+const localExperienceImages=['images/multybyte.svg','images/crafts.svg','images/paraxion.svg','images/unique-threads.svg'];
+document.querySelectorAll('.job-card img').forEach((img,i)=>{
+  if(localExperienceImages[i]) img.src=localExperienceImages[i];
+});
+
+/* Hero area navigation + live data panel. */
+const heroData={
+  operations:{index:'01',title:'OPERATIONS',text:'4 roles across e-commerce operations, fulfillment, inventory, warehouse coordination and customer-facing work.',meta:'Experience · Orders · Inventory · Warehouse'},
+  digital:{index:'02',title:'DIGITAL',text:'SEO, website management, social media marketing and digital promotion across practical business workflows.',meta:'SEO · Websites · Social · Marketing'},
+  automation:{index:'03',title:'AUTOMATION',text:'Google Sheets, Apps Script, JavaScript and API-driven workflows used to reduce repetitive operational work.',meta:'Sheets · Apps Script · JavaScript · APIs'},
+  ai:{index:'04',title:'AI / SOFTWARE',text:'AI workflows, Android experiments, voice interaction and GitHub-based software projects built around practical use cases.',meta:'AI · Android · Voice · GitHub'}
+};
+const detail=document.getElementById('heroDetailPanel');
+document.querySelectorAll('.hero-meta-link').forEach(link=>{
+  link.addEventListener('click',()=>{
+    document.querySelectorAll('.hero-meta-link').forEach(x=>x.classList.remove('active'));
+    link.classList.add('active');
+    const data=heroData[link.dataset.focus];
+    if(detail&&data){
+      detail.querySelector('.hero-detail-index').textContent=data.index;
+      detail.querySelector('strong').textContent=data.title;
+      detail.querySelector('p').textContent=data.text;
+      detail.querySelector('small').textContent=data.meta;
+      detail.classList.add('visible');
+    }
+    const target=document.querySelector(link.getAttribute('href'));
+    if(target){target.classList.remove('hero-focus');requestAnimationFrame(()=>target.classList.add('hero-focus'));setTimeout(()=>target.classList.remove('hero-focus'),900);}
+  });
+});
+
+/* ===== NOVA AI ASSISTANT ===== */
+(()=> {
+  const root=document.getElementById('pageBot'),orb=document.getElementById('botOrb'),chat=document.getElementById('botChat'),close=document.getElementById('botClose'),reaction=document.getElementById('botReaction'),messages=document.getElementById('botMessages'),form=document.getElementById('botForm'),input=document.getElementById('botInput');
+  if(!root||!orb) return;
+  const moods=['happy','wink','surprised','love'];
+  const reactions=['Ooo, nice choice ✦','I saw that click!','Hehe, exploring?','Good eye 👀','That part matters.','Boop! ✨','Okayyy, I like that.'];
+  let reactionTimer;
+  function mood(m,txt){
+    root.dataset.mood=m||'happy';
+    if(txt){reaction.textContent=txt;reaction.classList.add('show');clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>reaction.classList.remove('show'),2300);}
+  }
+  function toggle(open){
+    root.classList.toggle('nova-open',open);
+    chat.classList.toggle('open',open);
+    chat.setAttribute('aria-hidden',String(!open));
+    orb.setAttribute('aria-expanded',String(open));
+    if(open){
+      mood('happy','Ask me about marketerr ✦');
+      setTimeout(()=>input?.focus(),180);
+    }else{
+      root.classList.remove('walking');
+    }
+  }
+  orb.addEventListener('click',()=>toggle(!chat.classList.contains('open')));
+  close?.addEventListener('click',()=>toggle(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#pageBot')) return;
+    const el=e.target.closest('a,button,.system-card,.job-card,.range-card,.skill,.process-card,.training-card');
+    if(!el) return;
+    const label=(el.innerText||el.getAttribute('aria-label')||'that').replace(/\s+/g,' ').trim().slice(0,42);
+    mood(moods[Math.floor(Math.random()*moods.length)],reactions[Math.floor(Math.random()*reactions.length)]+' · '+label);
+  });
+  let lastX=innerWidth*.75,lastY=innerHeight*.8;
+  document.addEventListener('pointermove',e=>{
+    lastX=e.clientX;lastY=e.clientY;
+    const r=orb.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*.4);
+    if(Math.abs(dx)<260&&Math.abs(dy)<230){
+      const eyes=root.querySelectorAll('.bot-eye');
+      eyes.forEach(eye=>{const lim=2.2;eye.style.transform='translate('+Math.max(-lim,Math.min(lim,dx/70))+'px,'+Math.max(-lim,Math.min(lim,dy/80))+'px)'});
+    }
+  });
+  const replies=[
+    [/who is prince|about prince|tell me about prince/i,'marketerr is 22 and based in Delhi, India. marketerr works at the intersection of e-commerce operations, digital work, automation and practical software.'],
+    [/name|full name/i,'marketerr’s name is marketerr.'],
+    [/age|how old/i,'marketerr is 22 years old.'],
+    [/where.*(from|live)|location|delhi/i,'marketerr is based in Delhi, India.'],
+    [/why|purpose|motivation|what drives/i,'marketerr likes building useful things that solve real problems. marketerr moved toward Delhi for personal and career reasons and has focused on turning business work into better systems, automation and digital workflows.'],
+    [/experience|work|job|career/i,'marketerr has worked across e-commerce operations, management, telesales, orders and inventory — including Multybyte, Crafts Banaras, Paraxion and Unique Threads.'],
+    [/multybyte|current job|current work/i,'At Multybyte, marketerr works around wholesale e-commerce operations, product and SKU data, inventory, purchasing coordination, vendor workflows, warehouse coordination, packing/dispatch and website/data issues.'],
+    [/crafts|banaras/i,'At Crafts Banaras, marketerr handled e-commerce management, daily operations, team coordination, customer service, digital marketing, social media, orders, inventory and website work.'],
+    [/education|bhu|degree|study|college|school/i,'marketerr studied BA (Hons.) Economics at BHU and completed Class 12 in Commerce. marketerr’s CUET Reasoning percentile was 99.43%. marketerr also completed training in SEO, website building and social media marketing.'],
+    [/skill|stack|technology|tech|know/i,'marketerr’s toolkit includes Google Sheets, Google Apps Script, JavaScript, HTML/CSS, APIs, SEO, social media marketing, e-commerce operations, inventory, fulfillment, website management, AI workflows and business automation.'],
+    [/project|system|build|portfolio/i,'marketerr’s main systems include Multybyte automation, EyeNav → Doc, the private ME N U companion, and this portfolio/resume website.'],
+    [/multybyte.*automation|automation|sheet|apps script/i,'marketerr builds practical automation with Google Sheets, Apps Script, JavaScript and APIs — especially for product, image, purchasing, inventory and vendor workflows.'],
+    [/eyenav|doc|voice|android/i,'EyeNav evolved into Doc, an Android voice-assistant experiment focused on voice commands and hands-free interaction.'],
+    [/me n u|relationship companion|spreadsheet/i,'ME N U is a private relationship companion system marketerr built as a zero-cost personal project, with memories, tasks, coins, questions and an AI-style assistant.'],
+    [/ai|artificial intelligence|assistant|nova/i,'marketerr is interested in practical AI and software experiments. Nova is the portfolio assistant built to explain marketerr’s work, personality, skills, projects and background.'],
+    [/like|likes|favorite|hobby|interests|enjoy/i,'marketerr likes technology, automation, AI experiments, building websites and useful systems, gaming, bikes and creative digital projects. marketerr also enjoys Brawl Stars, Mortal Kombat and exploring games and anime-style entertainment.'],
+    [/bike|gt650|royal enfield/i,'One of marketerr’s bike goals is a Royal Enfield GT 650. marketerr has tied that goal to growing marketerr’s monthly income and savings.'],
+    [/gaming|game|games/i,'marketerr plays games including Brawl Stars and Mortal Kombat, and has also played Genshin Impact.'],
+    [/relationship|girlfriend|love|partner/i,'marketerr values close relationships and has built personal digital projects around memories, tasks and shared experiences. Nova keeps personal relationship details intentionally general rather than exposing private conversations.'],
+    [/personality|kind of person|character/i,'marketerr tends to be hands-on, ambitious and systems-focused. marketerr likes turning an idea into something working instead of stopping at a concept.'],
+    [/contact|email|hire|reach/i,'You can reach marketerr at demonicspirit888@gmail.com or use the Contact section.'],
+    [/hello|hi|hey|hii/i,'Heyyy ✦ I’m Nova. Ask me about marketerr, what marketerr likes, what marketerr builds, marketerr’s work, education, skills, projects or goals.']
+  ];
+  function answer(q){
+    const raw=String(q||'').trim();
+    if(/^(?:hi|hello|hey|hii|heyy)\\s+nova[?!., ]*$/i.test(raw)) return 'Hey! I’m Nova ✦ My name is Nova, I’m the AI assistant built into marketerr’s portfolio, and I’m here with you. You can talk to me directly — ask about me, what I can do, how I work, or anything about marketerr’s portfolio.';
+    const s=raw.toLowerCase().replace(/marketerr/g,'prince').replace(/^(?:and|also|okay|ok|so|hey|hi|hello)\\s+/i,'').replace(/\\s+/g,' ').trim();
+    // Nova self-identity must be checked before marketerr/topic rules.
+    if(/^(?:who are you|who r u|what are you|what is your identity|what's your identity|whats your identity|tell me about yourself|introduce yourself|about yourself|who is nova|who's nova|whos nova|what is nova|nova identity|nova kaun|nova kon|nova kya|tum kaun ho|tum kon ho|aap kaun ho|aap kon ho|tumhara naam kya hai|tumhari identity kya hai|tumhara role kya hai)(?:\\s+nova)?[?!., ]*$/i.test(s)){
+      return 'I’m Nova — the AI assistant built into marketerr’s portfolio. My name is Nova, and my role is to help visitors understand marketerr, marketerr’s resume, experience, skills, systems, projects and this website through conversation. You can also ask me about my own identity, purpose, capabilities and how I work.';
+    }
+    if(/^(are you an ai|are you real|are you a bot|are you conscious|are you sentient)$/i.test(s)){
+      return 'I’m Nova, an AI software assistant inside marketerr’s portfolio. I’m not a biological or sentient being and I don’t have private feelings or a human inner experience, but I maintain a consistent identity and conversational context.';
+    }
+    for(const [re,ans] of replies) if(re.test(q)) return ans;
+    return 'I’m still learning that one 😅 Try asking about marketerr’s experience, skills, projects, automation, AI, education or contact details.';
+  }
+  function addMsg(textValue,type){
+    const div=document.createElement('div');div.className='bot-msg '+type;div.textContent=textValue;messages.appendChild(div);messages.scrollTop=messages.scrollHeight;
+  }
+  function ask(q){
+    if(!q.trim())return;
+    addMsg(q.trim(),'user');mood(q.length>28?'surprised':'happy');
+    setTimeout(()=>{const directNovaGreeting=/^(?:hi|hello|hey|hii|heyy)\\s+nova[?!., ]*$/i.test(String(q||'').trim());const novaReply=directNovaGreeting?'Hey! I’m Nova ✦ My name is Nova, and I’m the AI assistant built into marketerr’s portfolio. I’m here with you — you can talk to me directly, ask about me, what I can do, how I work, or anything about marketerr’s portfolio.':(window.NovaAI&&typeof window.NovaAI.answer==='function'?window.NovaAI.answer(q):answer(q));addMsg(novaReply,'bot');mood(['happy','wink','love'][Math.floor(Math.random()*3)],'There you go ✦')},350);
+  }
+  form?.addEventListener('submit',e=>{e.preventDefault();const q=input.value;input.value='';ask(q)});
+  messages?.addEventListener('click',e=>{const b=e.target.closest('[data-bot-q]');if(b)ask(b.dataset.botQ)});
+  let scrollTimer;
+  function positionNova(){
+    const max=document.documentElement.scrollHeight-innerHeight;
+    const p=max>0?Math.max(0,Math.min(1,scrollY/max)):0;
+    const edge=24,botWidth=104;
+    /* the chat always opens on her left, so she never walks closer to the left edge than the chat is wide */
+    const maxX=innerWidth-botWidth-edge,minX=innerWidth>700?Math.min(maxX,350+92+16):edge;
+    const x=minX+(maxX-minX)*(1-p);
+    root.style.right='auto';
+    root.style.left=Math.max(8,x)+'px';
+    root.style.transition='left .7s cubic-bezier(.22,.7,.2,1)';
+    root.classList.toggle('nova-at-bottom',p>=.5);
+    root.classList.toggle('nova-at-top',p<.5);
+  }
+  window.addEventListener('scroll',()=>{
+    root.classList.add('walking');clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>root.classList.remove('walking'),180);
+    positionNova();
+    const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;
+    if(p>.93)mood('happy','We made it to the end! ✦');
+  },{passive:true});
+  window.addEventListener('resize',positionNova,{passive:true});
+  positionNova();
+  setTimeout(()=>mood('happy','Hi! I’m Nova ✦'),1200);
+})();
+
+/* ===== PREMIUM MOTION + PERFORMANCE LAYER ===== */
+(()=> {
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce) return;
+  document.querySelectorAll('.process-card,.job-card,.system-card,.range-card,.skill,.build-grid>div,.edu-grid>div').forEach((el,i)=>{
+    el.style.setProperty('--motion-delay',(i%6)*55+'ms');
+  });
+  document.querySelectorAll('.btn,.hero-meta-link,.nav-recruiter').forEach(el=>{
+    el.addEventListener('pointermove',e=>{
+      const r=el.getBoundingClientRect();
+      const x=(e.clientX-r.left-r.width/2)/r.width*7;
+      const y=(e.clientY-r.top-r.height/2)/r.height*7;
+      el.style.transform='translate('+x+'px,'+y+'px)';
+    });
+    el.addEventListener('pointerleave',()=>el.style.transform='');
+  });
+  document.querySelectorAll('.stats strong').forEach(el=>{
+    const raw=el.textContent.trim();
+    if(!/^\d+(\.\d+)?$/.test(raw)) return;
+    const target=parseFloat(raw), decimals=raw.includes('.')?raw.split('.')[1].length:0;
+    const io=new IntersectionObserver(entries=>{
+      if(!entries[0].isIntersecting)return;
+      io.disconnect();
+      const start=performance.now(),duration=900;
+      const tick=now=>{
+        const p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);
+        el.textContent=(target*ease).toFixed(decimals);
+        if(p<1)requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    },{threshold:.7});
+    io.observe(el);
+  });
+  document.querySelectorAll('img').forEach(img=>{
+    if(!img.hasAttribute('loading') && !img.closest('.hero')) img.loading='lazy';
+    img.decoding='async';
+  });
+})();
+
+
+/* ===== RECRUITER EXPERIENCE / INTERACTION PACK ===== */
+(()=> {
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Resume CTA: opens the clean printable resume; browser can Save as PDF. */
+  document.getElementById('downloadResume')?.addEventListener('click',()=>{});
+
+  /* Interactive skill constellation. */
+  const skillInfo={
+    systems:['Systems thinking','Connecting people, process, data and technology.'],
+    operations:['E-commerce operations','Orders, inventory, fulfillment, purchasing and warehouse workflows.'],
+    sheets:['Google Sheets','Structured operational data, formulas, validation and controlled workbooks.'],
+    automation:['Apps Script','Practical automation, retries, caching, locks and workflow protection.'],
+    web:['Web / SEO','Websites, search visibility, content structure and digital presence.'],
+    javascript:['JavaScript','Interactive web behavior, automation logic and API-connected experiences.'],
+    ai:['AI / Voice','AI experiments, voice interaction and Android assistant concepts.'],
+    marketing:['Digital marketing','SEO, websites and social media marketing supporting business growth.']
+  };
+  const info=document.getElementById('skillMapInfo');
+  document.querySelectorAll('.skill-node').forEach(node=>{
+    const show=()=>{
+      document.querySelectorAll('.skill-node').forEach(n=>n.classList.remove('active'));
+      node.classList.add('active');
+      const d=skillInfo[node.dataset.skill]||skillInfo.systems;
+      if(info) info.innerHTML='<strong>'+d[0]+'</strong><span>'+d[1]+'</span>';
+    };
+    node.addEventListener('mouseenter',show);
+    node.addEventListener('focus',show);
+    node.addEventListener('click',show);
+  });
+
+  /* Before → after micro demos. */
+  const demoSteps={
+    images:['Reading product URL…','Discovering og:image / CDN source…','Validating image source…','Retry + cache check…','✓ Image formula ready.'],
+    data:['Reading SKU rows…','Checking required fields…','Validating product / vendor mapping…','Applying controlled workflow…','✓ Data path ready.']
+  };
+  document.querySelectorAll('.demo-run').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const log=btn.parentElement.querySelector('.demo-log');
+      const steps=demoSteps[btn.dataset.demo]||demoSteps.images;
+      let i=0;
+      btn.disabled=true;
+      log.className='demo-log running';
+      const tick=()=>{
+        log.textContent=steps[i++];
+        if(i<steps.length) setTimeout(tick,360);
+        else {log.className='demo-log done';btn.disabled=false;}
+      };
+      tick();
+    });
+  });
+
+  /* Gentle card depth without fighting reveal transforms. */
+  if(!reduce){
+    document.querySelectorAll('.case-study,.automation-demo,.github-repo-card').forEach(card=>{
+      card.addEventListener('pointermove',e=>{
+        const r=card.getBoundingClientRect();
+        const rx=((e.clientY-r.top)/r.height-.5)*-2.2;
+        const ry=((e.clientX-r.left)/r.width-.5)*2.2;
+        card.style.transform='perspective(900px) rotateX('+rx+'deg) rotateY('+ry+'deg) translateY(-6px)';
+      });
+      card.addEventListener('pointerleave',()=>{card.style.transform=''});
+    });
+  }
+
+  /* Active navigation state while scrolling through the resume. */
+  const navLinks=[...document.querySelectorAll('header nav a[href^="#"]')];
+  const observed=[...document.querySelectorAll('main section[id]')];
+  if('IntersectionObserver' in window){
+    const navIO=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting)return;
+        navLinks.forEach(link=>link.classList.toggle('current',link.getAttribute('href')==='#'+entry.target.id));
+      });
+    },{rootMargin:'-35% 0px -55% 0px',threshold:0});
+    observed.forEach(s=>navIO.observe(s));
+  }
+
+  /* Scroll-linked visual depth, throttled through requestAnimationFrame. */
+  if(!reduce){
+    let raf=0;
+    const parallax=()=>{
+      raf=0;
+      const y=scrollY;
+      document.querySelectorAll('.section-heading-visual img').forEach((img,i)=>{
+        const r=img.parentElement.getBoundingClientRect();
+        if(r.bottom<0||r.top>innerHeight)return;
+        const shift=(r.top-innerHeight/2)*-0.035;
+        img.style.transform='translate3d(0,'+shift+'px,0) scale(1.04)';
+      });
+    };
+    addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(parallax)},{passive:true});
+    parallax();
+  }
+
+  /* Public GitHub activity: small, cached, non-blocking enhancement with local fallback. */
+  const repoWrap=document.getElementById('githubRepos'),status=document.getElementById('githubStatus');
+  const owner='divinegamingblogspot-dot';
+  const cached=(()=>{try{return JSON.parse(sessionStorage.getItem('princeGithubRepos')||'null')}catch{return null}})();
+  function renderRepos(repos){
+    if(!repoWrap||!Array.isArray(repos)||!repos.length)return;
+    repoWrap.innerHTML=repos.slice(0,6).map(r=>{
+      const desc=(r.description||'Public repository by marketerr.').replace(/[<>&"]/g,'');
+      return '<a class="github-repo-card" href="'+r.html_url+'" target="_blank" rel="noopener"><span>'+((r.language||'GITHUB')+' · PUBLIC').toUpperCase()+'</span><strong>'+r.name.replace(/[<>&"]/g,'')+'</strong><small>'+desc.slice(0,130)+'</small><b>★ '+r.stargazers_count+' · Open ↗</b></a>';
+    }).join('');
+  }
+  if(cached){renderRepos(cached);if(status)status.innerHTML='<span></span> Public repository snapshot loaded.';}
+  let ghFresh=false;try{ghFresh=cached&&Date.now()-(+sessionStorage.getItem('princeGithubAt')||0)<600000}catch(e){}
+  if(!ghFresh)fetch('https://api.github.com/users/'+owner+'/repos?sort=updated&per_page=6',{headers:{Accept:'application/vnd.github+json'}})
+    .then(r=>r.ok?r.json():Promise.reject())
+    .then(repos=>{
+      sessionStorage.setItem('princeGithubRepos',JSON.stringify(repos));sessionStorage.setItem('princeGithubAt',String(Date.now()));
+      renderRepos(repos);
+      if(status)status.innerHTML='<span></span> Live public repositories connected.';
+    })
+    .catch(()=>{if(status)status.innerHTML='<span></span> Using the built-in repository list.';});
+
+  /* Recruiter mode gets a direct keyboard shortcut for fast review. */
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+      e.preventDefault();
+      document.getElementById('recruiterBtn')?.click();
+    }
+  });
+
+  /* Mobile navigation closes after a destination is selected. */
+  document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('nav')?.classList.remove('open')));
+
+  /* Small performance wins for a static resume: defer non-critical image decoding and avoid layout work offscreen. */
+  document.querySelectorAll('img').forEach(img=>{
+    img.decoding='async';
+    if(!img.closest('.hero')) img.loading='lazy';
+  });
+
+  /* Keyboard-visible current nav state. */
+  const style=document.createElement('style');
+  style.textContent='header nav a.current{color:#f4f5f2} header nav a.current:after{content:"";display:block;height:1px;background:#6AA6FF;transform:scaleX(1);transform-origin:left}';
+  document.head.appendChild(style);
+})();
+
+/* ===== DETAIL PAGE NAVIGATION ===== */
+(()=>{const cards=document.querySelectorAll('.detail-card[data-detail]');cards.forEach(card=>{const open=()=>{if(card.dataset.detail) window.location.href=card.dataset.detail};card.addEventListener('click',e=>{if(e.target.closest('a,button,input,textarea,select'))return;open()});card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('a,button,input,textarea,select')){e.preventDefault();open()}})})})();
+
+/* Single motion observer. Keep native link navigation: a second page overlay
+   used to compete with the page loader and could make navigation feel doubled. */
+(()=>{
+  const sectionObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');sectionObserver.unobserve(entry.target)}});
+  },{threshold:.08,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.section,.contact,.capability-strip').forEach(el=>sectionObserver.observe(el));
+})();
+
+
+/* ===== UI UPGRADE PACK / 10-LAYER EXPERIENCE ===== */
+(()=> {
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const main=document.querySelector('main');
+  if(!main) return;
+
+  /* 1. Cinematic hero layer — injected so existing hero markup stays untouched. */
+  const hero=document.querySelector('.hero');
+  if(hero){
+    const cinematic=document.createElement('div'); cinematic.className='hero-cinematic'; cinematic.setAttribute('aria-hidden','true'); hero.prepend(cinematic);
+    const hud=document.createElement('div'); hud.className='hero-hud reveal';
+    hud.innerHTML='<b>MARKETERR.OS / ONLINE</b><span>BUILD · TEST · IMPROVE</span><span class="hud-live">● SYSTEM LIVE</span><i class="hud-line"></i>';
+    hero.appendChild(hud);
+  }
+
+  /* 2. Moving red/purple energy layer — visual only, no layout interaction. */
+  const energy=document.createElement('div'); energy.className='ui-energy'; energy.setAttribute('aria-hidden','true');
+  for(let i=0;i<4;i++) energy.appendChild(document.createElement('i'));
+  document.body.appendChild(energy);
+
+  /* 3. Scroll storytelling HUD. */
+  const story=document.createElement('div'); story.className='section-story'; story.innerHTML='<b>SCROLL / BUILD STORY</b><i></i>'; document.body.appendChild(story);
+
+  /* 4. Experience timeline enhancement. */
+  const exp=document.querySelector('#experience .experience-stack');
+  exp?.querySelectorAll('.job-card').forEach((card,i)=>card.dataset.timeline=String(i+1).padStart(2,'0'));
+
+  /* 5. Skills constellation. Add beside the existing skills UI without replacing it. */
+  const skills=document.querySelector('#skills');
+  if(skills && !skills.querySelector('.skills-constellation')){
+    const box=document.createElement('div'); box.className='skills-constellation';
+    box.innerHTML='<div class="skill-orbit"><div class="skill-core">MARKETERR<br>STACK</div><button class="skill-node-ui n1" data-skill-ui="OPERATIONS">OPERATIONS</button><button class="skill-node-ui n2" data-skill-ui="AUTOMATION">AUTOMATION</button><button class="skill-node-ui n3" data-skill-ui="AI / VOICE">AI / VOICE</button><button class="skill-node-ui n4" data-skill-ui="WEB / SEO">WEB / SEO</button><button class="skill-node-ui n5" data-skill-ui="JAVASCRIPT">JAVASCRIPT</button><button class="skill-node-ui n6" data-skill-ui="SHEETS">GOOGLE SHEETS</button></div><div class="skill-constellation-info" id="uiSkillInfo"><strong>Select a capability</strong><span>Explore how the pieces connect into one operating layer.</span></div>';
+    skills.appendChild(box);
+    const descriptions={
+      OPERATIONS:'Orders, inventory, fulfillment, purchasing and warehouse execution.',
+      AUTOMATION:'Apps Script, formulas, retries, caching, locks and controlled workflows.',
+      'AI / VOICE':'AI experiments, voice interaction and practical assistant concepts.',
+      'WEB / SEO':'Websites, search visibility, content structure and digital presence.',
+      JAVASCRIPT:'Interactive web behavior, automation logic and API-connected experiences.',
+      'GOOGLE SHEETS':'Structured operational data, formulas, validation and business workbooks.'
+    };
+    box.querySelectorAll('.skill-node-ui').forEach(n=>n.addEventListener('click',()=>{
+      box.querySelectorAll('.skill-node-ui').forEach(x=>x.classList.remove('active')); n.classList.add('active');
+      const d=descriptions[n.dataset.skillUi]; box.querySelector('#uiSkillInfo').innerHTML='<strong>'+n.dataset.skillUi+'</strong><span>'+d+'</span>';
+    }));
+  }
+
+  /* 6. Project cards: live-system status strip and lightweight counter. */
+  document.querySelectorAll('.system-card,.project').forEach((card,i)=>{
+    if(card.querySelector('.ui-counter')) return;
+    const c=document.createElement('div'); c.className='ui-counter';
+    c.innerHTML='<b>0'+((i%9)+1)+'</b> / SYSTEM MODULE';
+    const target=card.querySelector('.system-copy,.project-top');
+    (target||card).appendChild(c);
+  });
+
+  /* 7. Recruiter-friendly system status — non-blocking, purely visual. */
+  const status=document.createElement('div'); status.className='ui-counter'; status.style.position='fixed'; status.style.right='18px'; status.style.bottom='16px'; status.style.zIndex='8'; status.style.opacity='.7';
+  status.innerHTML='<b>99.9%</b> UI READY · <span style="color:#8B7CFF">●</span> MOTION';
+  document.body.appendChild(status);
+
+  /* 8. Magnetic controls, throttled through RAF to avoid pointer lag. */
+  if(!reduce){
+    const magnets=document.querySelectorAll('.btn,.nav-recruiter,.hero-meta-link,.system-copy a,.text-link');
+    magnets.forEach(el=>{
+      let raf=0,tx=0,ty=0;
+      const move=e=>{
+        const r=el.getBoundingClientRect(); tx=(e.clientX-(r.left+r.width/2))/r.width*8; ty=(e.clientY-(r.top+r.height/2))/r.height*8;
+        if(!raf) raf=requestAnimationFrame(()=>{raf=0;el.style.transform='translate3d('+tx+'px,'+ty+'px,0)'});
+      };
+      const leave=()=>{el.classList.remove('magnetic-active');el.style.transform='';};
+      el.addEventListener('pointerenter',()=>el.classList.add('magnetic-active')); el.addEventListener('pointermove',move); el.addEventListener('pointerleave',leave);
+    });
+  }
+
+  /* 9. Section progress color language — violet/red follows scroll depth. */
+  if(!reduce){
+    let raf=0;
+    const update=()=>{
+      raf=0;
+      const max=document.documentElement.scrollHeight-innerHeight, p=max?scrollY/max:0;
+      document.documentElement.style.setProperty('--scroll-energy',p);
+      const hue=p<.5?'#8B7CFF':'#22D3EE';
+      document.querySelector('.section-story i')?.style.setProperty('background','linear-gradient('+hue+',#292c35)');
+    };
+    addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(update)},{passive:true}); update();
+  }
+
+})();
+
+/* ===== NOVA GENERIC KNOWLEDGE + REASONING LAYER ===== */
+(()=> {
+  const root=document.getElementById('pageBot'), messages=document.getElementById('botMessages');
+  if(!root||!messages) return;
+  const form=document.getElementById('botForm'), input=document.getElementById('botInput');
+  const generic=[
+    [/what is ai|what is artificial intelligence/i,'AI (artificial intelligence) is software designed to perform tasks that normally require human-like capabilities such as pattern recognition, language understanding, prediction or decision support.'],
+    [/what is machine learning|define machine learning/i,'Machine learning is a branch of AI where systems learn patterns from data rather than being explicitly programmed with every rule.'],
+    [/what is javascript|what is html|what is css/i,'JavaScript adds behavior and logic to web pages; HTML structures content; CSS controls presentation and layout.'],
+    [/what is api|define api/i,'An API is a defined way for software systems to communicate, request data or trigger actions from another system.'],
+    [/what is seo|define seo/i,'SEO means search engine optimization: improving a website so search engines can understand, index and surface its useful content.'],
+    [/what is a database|define database/i,'A database is an organized system for storing and retrieving structured information efficiently.'],
+    [/capital of india|capital of india/i,'New Delhi is the capital of India.'],
+    [/largest planet/i,'Jupiter is the largest planet in our Solar System.'],
+    [/red planet/i,'Mars is commonly called the Red Planet because iron minerals on its surface give it a reddish appearance.'],
+    [/how many continents/i,'There are seven commonly recognized continents: Africa, Antarctica, Asia, Europe, North America, South America and Australia.'],
+    [/speed of light/i,'The speed of light in vacuum is approximately 299,792,458 metres per second.'],
+    [/water.*boil|boiling point/i,'At standard atmospheric pressure, water boils at 100°C (212°F). Boiling temperature changes with pressure and altitude.'],
+    [/photosynthesis/i,'Photosynthesis is the process by which plants, algae and some microorganisms use light energy to convert carbon dioxide and water into chemical energy, releasing oxygen in the process.'],
+    [/difference.*ram.*storage|ram vs storage/i,'RAM is fast working memory used while programs run; storage such as SSDs keeps data persistently when the device is powered off.'],
+    [/what is iq|meaning of iq/i,'IQ stands for intelligence quotient. Traditional IQ tests measure selected reasoning and problem-solving abilities; they do not capture every aspect of intelligence or human capability.'],
+    [/prime number/i,'A prime number is a whole number greater than 1 that has exactly two positive divisors: 1 and itself.'],
+    [/gravity/i,'Gravity is the attractive interaction associated with mass and energy. Near Earth’s surface it gives objects an acceleration of about 9.8 m/s² downward.'],
+    [/why is sky blue/i,'Earth’s sky appears blue mainly because air molecules scatter shorter blue wavelengths of sunlight more strongly than longer red wavelengths.'],
+    [/difference.*http.*https|http vs https/i,'HTTPS is HTTP protected by TLS encryption and authentication, helping protect data in transit between a browser and server.']
+  ];
+  const original=window.__novaOriginalAnswer;
+  function genericAnswer(q){
+    for(const [re,ans] of generic) if(re.test(q)) return ans;
+    const m=q.match(/(?:what is|calculate|solve|how much is)\s+(-?\d+(?:\.\d+)?)\s*([+\-*x×÷/])\s*(-?\d+(?:\.\d+)?)/i);
+    if(m){
+      const a=Number(m[1]),b=Number(m[3]),op=m[2];
+      let v=null;
+      if(op==='+')v=a+b; else if(op==='-')v=a-b; else if(op==='*'||op.toLowerCase()==='x'||op==='×')v=a*b; else if(op==='/'||op==='÷')v=b===0?null:a/b;
+      if(v!==null) return 'The answer is '+v+'.';
+      return 'Division by zero is undefined.';
+    }
+    return null;
+  }
+  function princeContext(q){
+    if(!/prince|dixit/i.test(q)) return '';
+    return ' If you mean marketerr specifically, I can also connect the answer to marketerr’s work, skills, projects or portfolio.';
+  }
+  function enhance(){
+    const originalForm=form; if(!originalForm)return;
+    originalForm.addEventListener('submit',e=>{
+      const q=input?.value?.trim(); if(!q)return;
+      const ans=genericAnswer(q);
+      if(!ans)return;
+      e.preventDefault();
+      const oldInput=input.value; input.value='';
+      const u=document.createElement('div');u.className='bot-msg user';u.textContent=oldInput;messages.appendChild(u);
+      setTimeout(()=>{const b=document.createElement('div');b.className='bot-msg bot';b.textContent=ans+princeContext(q);messages.appendChild(b);messages.scrollTop=messages.scrollHeight;},220);
+    },true);
+  }
+  enhance();
+})();
+
+/* ===== PAGE-AWARE CINEMATIC CONTEXT ===== */
+(()=>{const sections=[...document.querySelectorAll('.section,.inner-section')];if(!sections.length)return;const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;document.body.dataset.visual=el.dataset.visual||'violet';if(el.classList.contains('inner-section')&&!el.querySelector('.inner-section-nova')){const b=document.createElement('button');b.className='inner-section-nova';b.type='button';b.textContent='✦ ASK NOVA ABOUT THIS SECTION';b.dataset.askNova='Explain this section';el.appendChild(b)}}),{threshold:.35});sections.forEach((s,i)=>{s.dataset.visual=['violet','red','blue','acid'][i%4];io.observe(s)});if(reduce)document.body.dataset.visual='violet'})();
+
+/* ===== FINAL PORTFOLIO SYSTEM — ADDITIVE / DEFENSIVE ===== */
+(()=> {
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loader=document.getElementById('loader'),bar=loader?.querySelector('.loader-bar i'),pct=loader?.querySelector('#loaderPercent'),status=loader?.querySelector('#loaderStatus');
+  if(loader){
+    /* Original synthesized TVA-like soundscape: no copyrighted audio file is loaded. */
+    const startAudio=()=>{
+      if(reduce||window.__princeIntroAudioStarted)return;
+      window.__princeIntroAudioStarted=true;
+      try{
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC)return;
+        const ac=new AC();
+        const master=ac.createGain(); master.gain.setValueAtTime(0.0001,ac.currentTime); master.gain.exponentialRampToValueAtTime(.055,ac.currentTime+.65); master.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+4.8); master.connect(ac.destination);
+        const now=ac.currentTime;
+        const osc=(type,freq,start,dur,gain)=>{
+          const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(freq,now+start);o.frequency.exponentialRampToValueAtTime(Math.max(30,freq*.72),now+start+dur);g.gain.setValueAtTime(.0001,now+start);g.gain.exponentialRampToValueAtTime(gain,now+start+.18);g.gain.exponentialRampToValueAtTime(.0001,now+start+dur);o.connect(g).connect(master);o.start(now+start);o.stop(now+start+dur+.08);
+        };
+        /* Original deep suspense soundscape inspired by cinematic time-thriller tension. */
+        [38.9,43.65,49,55].forEach((f,i)=>osc('sawtooth',f,i*.52,3.7,.11));
+        osc('sine',65.4,.35,4.1,.13);
+        osc('triangle',98,.95,3.2,.055);
+        osc('sine',196,2.45,1.9,.035);
+        [0.35,1.22,2.08,2.94,3.80,4.48].forEach((t,i)=>osc('square',82.4+(i%3)*9.2,t,.12,.012));
+        setTimeout(()=>{try{ac.close()}catch(e){}},7600);
+        loader.classList.add('loader-audio-active');
+      }catch(e){}
+    };
+    const navEntry=performance.getEntriesByType('navigation')[0];
+    let cameFromInternalLink=false;
+    try { cameFromInternalLink=sessionStorage.getItem('prince:internal-navigation')==='1'; sessionStorage.removeItem('prince:internal-navigation'); } catch(e) {}
+    let introSeen=false;try{introSeen=sessionStorage.getItem('marketerr:intro')==='1'}catch(e){}
+    const homeIntro=/\/(?:index\.html)?$/i.test(location.pathname)&&!cameFromInternalLink&&!introSeen&&navEntry?.type!=='back_forward';
+    if(homeIntro){try{sessionStorage.setItem('marketerr:intro','1')}catch(e){}}
+    if(!homeIntro){
+      /* Inner pages use the cross-document transition, never a second full-screen loader. */
+      loader.classList.add('short-page-loader');
+      loader.style.opacity='0';loader.style.visibility='hidden';loader.style.pointerEvents='none';
+      loader.setAttribute('aria-hidden','true');
+      if(bar)bar.style.width='100%';if(pct)pct.textContent='100%';if(status)status.textContent='PAGE READY';
+    } else {
+      document.addEventListener('pointerdown',startAudio,{once:true,passive:true});
+      document.addEventListener('keydown',startAudio,{once:true});
+      const duration=600;
+      const stages=['INITIALIZING SYSTEM','LOADING PORTFOLIO','MAPPING EXPERIENCE','PREPARING SYSTEMS','READY TO EXPLORE'];
+      const start=performance.now();
+      let lastV=-1,lastIdx=-1;const frame=now=>{const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),v=Math.round(e*100),idx=Math.min(stages.length-1,Math.floor(p*stages.length));if(v!==lastV&&(v%5===0||v===100)){lastV=v;if(bar)bar.style.width=v+'%';if(pct)pct.textContent=String(v).padStart(2,'0')+'%'}if(idx!==lastIdx){lastIdx=idx;if(status)status.textContent=stages[idx]}if(p<1)requestAnimationFrame(frame)};requestAnimationFrame(frame);
+      const finishIntro=()=>{if(bar)bar.style.width='100%';if(pct)pct.textContent='100%';if(status)status.textContent='SYSTEM READY';setTimeout(()=>{loader.style.opacity='0';loader.style.visibility='hidden';loader.style.pointerEvents='none';loader.setAttribute('aria-hidden','true');setTimeout(()=>{loader.style.display='none'},900)},120);};
+      setTimeout(finishIntro,duration);
+    }
+  }
+  window.princeProfile=window.princeProfile||{identity:{name:'marketerr',location:'Delhi, India',focus:'E-commerce Operations × Digital × Automation'},contact:{phone:'+91 88878 31825',email:'demonicspirit888@gmail.com',github:'https://github.com/divinegamingblogspot-dot'},experience:[{company:'Multybyte Marketing India',role:'E-commerce Operations',period:'May 2026 — Present'},{company:'Crafts Banaras',role:'E-commerce Manager',period:'March 2025 — 2026'},{company:'Paraxion Management & Consultant Pvt. Ltd.',role:'Telesales Executive',period:'November 2024 — February 2025'},{company:'Unique Threads Sarees',role:'Orders & Inventory Manager',period:'May — October 2024'}],skills:['E-commerce Operations','Google Sheets','Apps Script','JavaScript','SEO','Digital Marketing','AI Workflows','HTML/CSS','APIs'],systems:['Multybyte Automation','Operational Spreadsheet Systems','AI / Software Experiments','ME N U','EyeNav / Doc','Portfolio / Resume System']};
+  const hero=document.querySelector('.hero');
+  if(hero&&!document.querySelector('.current-build')){const t=document.createElement('div');t.className='current-build';t.innerHTML='<span>CURRENTLY BUILDING <b>✦</b> DOC ANDROID VOICE ASSISTANT <b>✦</b> BUSINESS AUTOMATION <b>✦</b> AI WORKFLOWS <b>✦</b> PORTFOLIO SYSTEM <b>✦</b> CURRENTLY BUILDING <b>✦</b> DOC ANDROID VOICE ASSISTANT <b>✦</b></span>';hero.appendChild(t)}
+  const h=document.querySelector('.hero h1 em');
+  if(h&&!h.dataset.cycle){h.dataset.cycle='1';const roles=['systems','automations','workflows','digital systems'];let i=0;if(!reduce)setInterval(()=>{h.style.opacity='0';setTimeout(()=>{h.textContent=roles[++i%roles.length];h.style.opacity='1'},180)},3800)}
+  const commands=[['01','Home','Portfolio landing','index.html'],['02','About','How marketerr thinks','about.html'],['03','Experience','Career history','experience.html'],['05','Skills','Capability network','skills.html'],['06','Recruiter','Hiring dashboard','recruiter.html'],['07','Resume','ATS / recruiter / detailed','resume.html'],['08','Nova','AI portfolio intelligence','nova.html'],['09','Contact','Reach marketerr','contact.html'],['10','GitHub','Open GitHub profile','https://github.com/divinegamingblogspot-dot']];
+  let palette=document.getElementById('commandPalette');
+  if(!palette){palette=document.createElement('div');palette.id='commandPalette';palette.className='command-backdrop';palette.setAttribute('role','dialog');palette.setAttribute('aria-modal','true');palette.innerHTML='<div class="command-box"><div class="command-head"><input id="commandInput" aria-label="Search commands" placeholder="Search portfolio…"><kbd>ESC</kbd></div><div class="command-list" id="commandList"></div><div class="command-footer">↑ ↓ NAVIGATE · ENTER OPEN · CTRL/CMD K TO TOGGLE</div></div>';document.body.appendChild(palette)}
+  const ci=palette.querySelector('#commandInput'),cl=palette.querySelector('#commandList');const render=f=>{cl.innerHTML='';commands.filter(c=>(c[1]+' '+c[2]).toLowerCase().includes((f||'').toLowerCase())).forEach((c,n)=>{const b=document.createElement('button');b.className='command-item'+(n===0?' active':'');b.innerHTML='<b>'+c[0]+'</b><span>'+c[1]+'<small> — '+c[2]+'</small></span><small>↵</small>';b.dataset.action=c[3];cl.appendChild(b)})};render('');
+  const open=()=>{render('');palette.classList.add('open');ci.focus()},close=()=>palette.classList.remove('open');
+  const run=a=>{close();if(a==='__recruiter'){location.href='recruiter.html';return}if(a==='__nova'){if(document.querySelector('#pageBot')){document.querySelector('#botInput')?.focus()}else location.href='nova.html';return}if(/^https?:/.test(a)){window.open(a,'_blank','noopener');return}const hash=a.split('#')[1],el=hash&&document.getElementById(hash);if(el)el.scrollIntoView({behavior:reduce?'auto':'smooth'});else location.href=a};
+  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palette.classList.contains('open')?close():open()}if(e.key==='Escape')close();if(!palette.classList.contains('open'))return;const items=[...cl.querySelectorAll('.command-item')],active=items.findIndex(x=>x.classList.contains('active'));if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const next=(active+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach(x=>x.classList.remove('active'));items[next]?.classList.add('active')}if(e.key==='Enter'){e.preventDefault();items[active>=0?active:0]?.click()}});
+  ci?.addEventListener('input',()=>render(ci.value));cl?.addEventListener('click',e=>{const x=e.target.closest('.command-item');if(x)run(x.dataset.action)});palette.addEventListener('click',e=>{if(e.target===palette)close()});
+  document.querySelectorAll('.detail-card[role="link"]').forEach(card=>card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('a')){e.preventDefault();card.click()}}));document.querySelectorAll('img:not([alt])').forEach(img=>img.alt='Portfolio visual');
+  const systems=document.querySelector('#systems');
+  if(systems&&!systems.querySelector('.build-demo')){const demo=document.createElement('div');demo.className='build-demo';demo.innerHTML='<div class="build-demo-head"><strong>MULTYBYTE AUTOMATION / LIVE SYSTEM DEMO</strong><button class="demo-run" type="button">RUN DEMO</button></div><div class="build-steps"><div class="build-step"><b>01</b>READ SKU</div><div class="build-step"><b>02</b>DISCOVER URL</div><div class="build-step"><b>03</b>VALIDATE SOURCE</div><div class="build-step"><b>04</b>WRITE IMAGE</div><div class="build-step"><b>05</b>BACKUP / RETRY</div><div class="build-step"><b>06</b>COMPLETE</div></div><div class="demo-log" aria-live="polite">$ waiting for demo…</div>';systems.appendChild(demo);const steps=[...demo.querySelectorAll('.build-step')],log=demo.querySelector('.demo-log');demo.querySelector('.demo-run').addEventListener('click',()=>{steps.forEach(x=>x.classList.remove('active','done'));let n=0;log.textContent='$ workflow.start()';const next=()=>{if(n)steps[n-1].classList.add('done');if(n>=steps.length){log.innerHTML='<strong>✓ system complete</strong> — protected data flow demonstrated.';return}steps[n].classList.add('active');log.textContent='$ '+steps[n].textContent.replace(/^\d+/,'').trim().toLowerCase();n++;setTimeout(next,reduce?90:320)};next()})}
+  const about=document.querySelector('#about');
+  if(about&&!about.querySelector('.profile-dash')){const d=document.createElement('div');d.className='profile-dash';d.innerHTML='<div class="profile-dash-card"><h3>HOW I THINK</h3><p>Observe → break down → automate → validate → improve. The goal is a workflow people can actually use and maintain.</p></div><div class="profile-metrics"><div class="profile-metric"><small>FOCUS</small><b>Business systems</b></div><div class="profile-metric"><small>BUILDING</small><b>AI + automation</b></div><div class="profile-metric"><small>MODE</small><b>Practical</b></div><div class="profile-metric"><small>OUTPUT</small><b>Usable systems</b></div></div>';about.appendChild(d)}
+})();
+
+
+/* ===== PERFORMANCE PASS ===== */
+(()=>{const coarse=matchMedia('(pointer:coarse)').matches;if(coarse){document.querySelector('.cursor')?.remove();document.querySelector('.cursor-dot')?.remove()}document.querySelectorAll('img').forEach((img,i)=>{if(i>1&&!img.loading)img.loading='lazy';if(!img.decoding)img.decoding='async'});})();
+
+
+/* ===== UI UPGRADE JS — ADDITIVE / DEFENSIVE ===== */
+(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fine=matchMedia('(pointer:fine)').matches;
+ const header=document.querySelector('header');
+ let raf=0;
+ addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{header?.classList.toggle('scrolled',scrollY>18);raf=0})},{passive:true});
+ header?.classList.toggle('scrolled',scrollY>18);
+ /* Active navigation indicator, including inner pages. */
+ const file=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+ document.querySelectorAll('nav a').forEach(a=>{const href=(a.getAttribute('href')||'').split('#')[0].toLowerCase();if(href===file||((file==='index.html'||!file)&&href==='#home'))a.classList.add('active')});
+ /* Native navigation: leave browser navigation untouched. */
+ /* Mobile sticky high-value actions: Contact, Resume and Nova. */
+ if(matchMedia('(max-width:700px)').matches && !document.querySelector('.mobile-action-bar')){
+   const bar=document.createElement('div');bar.className='mobile-action-bar';bar.setAttribute('aria-label','Quick actions');
+   bar.innerHTML='<a href="contact.html">CONTACT</a><a href="resume.html">RESUME</a><button type="button" data-mobile-nova>NOVA ✦</button>';
+   document.body.appendChild(bar);
+   bar.querySelector('[data-mobile-nova]')?.addEventListener('click',()=>document.getElementById('botOrb')?.click());
+ }
+ /* Keep mobile interactions lightweight: no tilt, no pointer-follow spotlight work. */
+ if(!fine){document.querySelectorAll('.project,.process-card,.build-grid>div,.edu-grid>div,.training-card').forEach(el=>{el.style.willChange='auto'});}
+ /* Prevent accidental long-press selection on interactive controls while retaining text selection elsewhere. */
+ document.querySelectorAll('.btn,.menu,.bot-orb,.inner-cta,.demo-run').forEach(el=>el.style.webkitTapHighlightColor='transparent');
+ /* Respect reduced motion and avoid the page-exit animation in that mode. */
+ if(reduce)document.body.classList.add('motion-reduced');
+})();
+
+
+/* Mobile menu visual state — the primary menu handler above owns the toggle. */
+(()=>{const m=document.querySelector('.menu'),n=document.querySelector('nav');if(!m||!n)return;n.classList.remove('open');m.classList.remove('open');})();
+
+
+/* ===== UI 2.0 ENGINE — 3D INERTIA + MOBILE NAV + SEO + PERFORMANCE ===== */
+(()=>{
+'use strict';
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Better 3D: idle rotation + momentum, while preserving drag/wheel navigation. */
+const stage=document.getElementById('home3dStage'),cube=document.getElementById('home3dCube');
+if(stage&&cube&&!reduce){let rx=-18,ry=-32,lastX=0,lastY=0,vx=0,vy=0,drag=false,idle=0,raf=0,last=performance.now();
+ const draw=()=>{raf=0;cube.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)'};
+ let run=true,vis=true;const frame=(now)=>{if(!vis){run=false;return}run=true;const dt=Math.min(32,now-last);last=now;if(!drag){ry+=.012*dt+vx*.92;rx+=vy*.92;vx*=.94;vy*=.94;if(Math.abs(vx)+Math.abs(vy)<.002)idle+=dt;else idle=0;if(idle>1200)ry+=.008*dt}if(!raf)raf=requestAnimationFrame(frame);draw()};
+ const move=(x,y)=>{if(!drag)return;const dx=x-lastX,dy=y-lastY;ry+=dx*.72;rx-=dy*.72;vx=dx*.009;vy=-dy*.009;rx=Math.max(-70,Math.min(70,rx));lastX=x;lastY=y};
+ stage.addEventListener('pointerdown',e=>{drag=true;idle=0;lastX=e.clientX;lastY=e.clientY;stage.classList.add('dragging');stage.setPointerCapture?.(e.pointerId)});
+ stage.addEventListener('pointermove',e=>move(e.clientX,e.clientY));stage.addEventListener('pointerup',()=>{drag=false;stage.classList.remove('dragging')});stage.addEventListener('pointercancel',()=>{drag=false;stage.classList.remove('dragging')});stage.addEventListener('wheel',e=>{e.preventDefault();ry+=e.deltaY*.18;vx=e.deltaY*.001;idle=0},{passive:false});requestAnimationFrame(frame);draw();if('IntersectionObserver' in window){new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!run){run=true;last=performance.now();requestAnimationFrame(frame)}}).observe(stage)}document.addEventListener('visibilitychange',()=>{vis=!document.hidden&&vis;if(!document.hidden&&!run){vis=true;run=true;last=performance.now();requestAnimationFrame(frame)}});
+}
+/* Inner-page mobile menu: inject only when needed; existing desktop nav remains untouched. */
+const top=document.querySelector('.inner-top');
+if(top&&!top.querySelector('.inner-menu')){const nav=top.querySelector('.inner-nav'),b=document.createElement('button');b.className='inner-menu';b.type='button';b.setAttribute('aria-label','Open navigation');b.setAttribute('aria-expanded','false');b.innerHTML='<span></span><span></span>';top.insertBefore(b,nav);b.addEventListener('click',()=>{const open=nav.classList.toggle('open');b.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Close navigation':'Open navigation')});nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');b.classList.remove('open');b.setAttribute('aria-expanded','false')}));}
+/* Performance: prioritize first visible image, lazy-load the rest, decode asynchronously. */
+const imgs=[...document.images];imgs.forEach((img,i)=>{img.decoding='async';if(i===0){img.loading='eager';img.fetchPriority='high'}else if(!img.loading)img.loading='lazy'});
+/* Pause expensive ambient animation when the tab is hidden. */
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('tab-hidden',document.hidden));
+/* Lightweight structured SEO for pages that already have canonical metadata. */
+const canonical=document.querySelector('link[rel="canonical"]');
+if(canonical&&!document.querySelector('script[data-dynamic-schema]')){const path=location.pathname.split('/').pop()||'index.html',title=document.title,desc=document.querySelector('meta[name="description"]')?.content||'';const schema={'@context':'https://schema.org','@type':'WebPage','name':title,'description':desc,'url':canonical.href,'isPartOf':{'@type':'WebSite','name':'marketerr Portfolio','url':canonical.href.replace(/[^/]+$/,'')}};const s=document.createElement('script');s.type='application/ld+json';s.dataset.dynamicSchema='true';s.textContent=JSON.stringify(schema);document.head.appendChild(s);}
+/* Make external project/profile links explicit for search/accessibility without changing destinations. */
+document.querySelectorAll('a[href^="http"]:not([rel])').forEach(a=>a.rel='noopener');
+})();
+
+/* ===== 3D CORE + SPEED PACK ===== */
+(()=>{document.querySelectorAll('img').forEach((img,i)=>{img.decoding='async';if(i>0&&!img.hasAttribute('loading'))img.loading='lazy'});})();
+
+/* ===== TIMELINE + RESUME MICRO-INTERACTIONS ===== */
+(()=>{const bar=document.getElementById('timelineProgress');if(bar){const update=()=>{const box=bar.parentElement.getBoundingClientRect(),h=bar.parentElement.offsetHeight,p=Math.max(0,Math.min(1,(innerHeight-box.top)/(h+innerHeight)));bar.style.width=(p*100).toFixed(1)+'%'};addEventListener('scroll',update,{passive:true});addEventListener('resize',update,{passive:true});update()}document.querySelectorAll('[data-copy-resume]').forEach(b=>b.addEventListener('click',async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);b.textContent='COPIED ✓';setTimeout(()=>b.textContent='SHARE LINK',1500)}catch{b.textContent='COPY BLOCKED'}}))})();
+
+
+
+/* Theme controller moved to themes.js (single source of truth). */
+
+

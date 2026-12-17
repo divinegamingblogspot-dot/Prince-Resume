@@ -651,7 +651,7 @@
     const paintStage = () => { stageBot.innerHTML = NL.svg(cfg, 'a'); };
     const touch = () => { dirty = true; dot.hidden = false; dot.textContent = 'Unsaved changes'; saveBtn.disabled = false; m.set(''); paintStage(); };
     const controls = el('div', { class: 'nl-ctrls' });
-    const LABEL = { straight: 'Long straight (new)', vest: 'School sweater vest', clip: 'Gold hair clips', long: 'Long layered', twin: 'Twin tails', bob: 'Bob cut', ponytail: 'Ponytail', braids: 'Twin braids', buns: 'Odango buns', round: 'Big & round', sharp: 'Sharp (tsurime)', gentle: 'Soft (tareme)', petite: 'Petite', slim: 'Slim', average: 'Average', curvy: 'Curvy', jacket: 'Cropped jacket', sailor: 'Sailor uniform', hoodie: 'Hoodie', kimono: 'Kimono', sweater: 'Knit sweater', star: 'Star pin', ribbon: 'Ribbon bow', catears: 'Cat ears', headphones: 'Headphones', flower: 'Flower clip', none: 'None' };
+    const LABEL = { chin: 'Hand on chin', relaxed: 'Arms relaxed', straight: 'Long straight (new)', vest: 'School sweater vest', clip: 'Gold hair clips', long: 'Long layered', twin: 'Twin tails', bob: 'Bob cut', ponytail: 'Ponytail', braids: 'Twin braids', buns: 'Odango buns', round: 'Big & round', sharp: 'Sharp (tsurime)', gentle: 'Soft (tareme)', petite: 'Petite', slim: 'Slim', average: 'Average', curvy: 'Curvy', jacket: 'Cropped jacket', sailor: 'Sailor uniform', hoodie: 'Hoodie', kimono: 'Kimono', sweater: 'Knit sweater', star: 'Star pin', ribbon: 'Ribbon bow', catears: 'Cat ears', headphones: 'Headphones', flower: 'Flower clip', none: 'None' };
     const SW = {
       hairColor: ['#3a2b30', '#4b3fc4', '#f58ab4', '#1d1b2e', '#e9a23b', '#cfe6ff', '#2e9a73', '#b4322f', '#7a4a2b', '#f2e9d8', '#2b6fd6'],
       eyeColor: ['#8d6cf0', '#4a6fe0', '#3fbf8a', '#d6405a', '#8a6af0', '#f0b429', '#2fb8d6', '#7a4a2b', '#e07ab0'],
@@ -679,8 +679,8 @@
         el('div', { class: 'card' }, el('h2', {}, 'Quick looks'), el('p', { class: 'sub' }, 'Start from a ready-made character, then tweak anything below.'),
           el('div', { class: 'chips' }, NL.presets.map(([name, p]) => el('button', { type: 'button', class: 'chip', onclick: () => { cfg = NL.clean(p); build(); touch(); } }, name)))),
         el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Hair'), pick('hair', 'Hairstyle'), colour('hairColor', 'Hair colour')),
-        el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Face'), pick('eyeStyle', 'Eye shape'), colour('eyeColor', 'Eye colour'), colour('skin', 'Skin tone'), el('div', { class: 'row' }, toggle('blush', 'Blush'), toggle('ahoge', 'Ahoge (hair antenna)'))),
-        el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Body and outfit'), pick('body', 'Body type'), pick('outfit', 'Outfit'), colour('outfitColor', 'Outfit colour')),
+        el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Face'), pick('eyeStyle', 'Eye shape'), colour('eyeColor', 'Eye colour'), colour('skin', 'Skin tone'), el('div', { class: 'row' }, toggle('blush', 'Blush'), toggle('ahoge', 'Ahoge (hair antenna)'), toggle('shine', 'Hair shine'))),
+        el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Body and outfit'), pick('body', 'Body type'), pick('pose', 'Pose'), pick('outfit', 'Outfit'), colour('outfitColor', 'Outfit colour')),
         el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Accessory'), pick('accessory', 'Accessory'), colour('accentColor', 'Accessory and accent colour')));
     }
     saveBtn.onclick = async () => {

@@ -10,7 +10,7 @@ Contact: demonicspirit888@gmail.com
 ### 3D Elements: Interactive CSS 3D Models
 URL: https://marketerr.divinegamingblogspot.workers.dev/3d-elements
 Detailed interactive 3D models drawn in plain CSS with no 3D engine: space, science, geometry and machines. Each one explained in a line, from marketerr.
-Sections: All the 3D models available; Space 6; Science 4; Geometry 5; Machines 6; Networks & Cities 4; Megastructures 8; Nature 1
+Sections: Want the full-power 3D? Meet Helix.; All the 3D models available; Space 6; Science 4; Geometry 5; Machines 6; Networks & Cities 4; Megastructures 8; Nature 1
 
 ### About marketerr | E-commerce & Automation Professional
 URL: https://marketerr.divinegamingblogspot.workers.dev/about
@@ -45,6 +45,11 @@ Sections: Multybyte Marketing India ↗; Crafts Banaras ↗; Paraxion Management
 URL: https://marketerr.divinegamingblogspot.workers.dev/free-audit
 Request a free written website and SEO audit from marketerr Digital Systems, Delhi. Find out what is holding your site back and what to fix first.
 Sections: What the free audit looks at; Search visibility; Speed and mobile; Enquiries and structure; Shop and listing data; What I need and what to expect; What to send; What you will not get; After the audit
+
+### Helix: Interactive 3D DNA Model
+URL: https://marketerr.divinegamingblogspot.workers.dev/helix
+Helix is a real-time 3D DNA double helix you can orbit, zoom, unzip and fly through. Built with WebGL by marketerr, Delhi.
+Sections: Helix needs WebGL
 
 ### How a project works
 URL: https://marketerr.divinegamingblogspot.workers.dev/how-i-work
@@ -94,7 +99,7 @@ Sections: Four connected capabilities.; Websites & landing pages; Technical SEO 
 ### Work & Case Studies
 URL: https://marketerr.divinegamingblogspot.workers.dev/work
 Projects and case studies: Multybyte purchase automation, AURELIA storefront, Nova AI assistant and product data workflows, with the decisions behind each.
-Sections: Multybyte Purchase System; Nova; EyeNav / Doc; marketerr.OS + Supabase Backend; AURELIA; The decisions behind the builds.; Multybyte Operations Automation; AURELIA Storefront; marketerr.OS; Product Image Synchronisation
+Sections: The DNA double helix has its own page.; Multybyte Purchase System; Nova; EyeNav / Doc; marketerr.OS + Supabase Backend; AURELIA; The decisions behind the builds.; Multybyte Operations Automation; AURELIA Storefront; marketerr.OS
 
 ## Work and case studies
 

@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Helix: Interactive 3D DNA Model | marketerr</title><meta name="description" content="Helix is a real-time 3D DNA double helix you can orbit, zoom, unzip and fly through. Built with WebGL by marketerr, Delhi."><meta name="keywords" content="3D DNA model, interactive DNA helix, WebGL double helix, three.js DNA, marketerr Helix"><meta name="author" content="marketerr"><meta name="theme-color" content="#03050c"><link rel="canonical" href="https://marketerr.divinegamingblogspot.workers.dev/helix"><link rel="alternate" hreflang="en-IN" href="https://marketerr.divinegamingblogspot.workers.dev/helix"><link rel="alternate" hreflang="x-default" href="https://marketerr.divinegamingblogspot.workers.dev/helix"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="vendor/helix.js?v=c9bbf209"><meta property="og:type" content="website"><meta property="og:site_name" content="marketerr Portfolio"><meta property="og:locale" content="en_IN"><meta property="og:title" content="Helix: Interactive 3D DNA Model | marketerr"><meta property="og:description" content="A real-time 3D DNA double helix you can orbit, zoom, unzip and fly through."><meta property="og:url" content="https://marketerr.divinegamingblogspot.workers.dev/helix"><meta property="og:image" content="https://marketerr.divinegamingblogspot.workers.dev/images/share/3d-elements.jpg"><meta property="og:image:alt" content="Detailed 3D, built for the browser"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Helix: Interactive 3D DNA Model | marketerr"><meta name="twitter:description" content="A real-time 3D DNA double helix you can orbit, zoom, unzip and fly through."><meta name="twitter:image" content="https://marketerr.divinegamingblogspot.workers.dev/images/share/3d-elements.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://marketerr.divinegamingblogspot.workers.dev/"},{"@type":"ListItem","position":2,"name":"3D Elements","item":"https://marketerr.divinegamingblogspot.workers.dev/3d-elements"},{"@type":"ListItem","position":3,"name":"Helix","item":"https://marketerr.divinegamingblogspot.workers.dev/helix"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Helix: Interactive 3D DNA Model","url":"https://marketerr.divinegamingblogspot.workers.dev/helix","description":"A real-time 3D DNA double helix you can orbit, zoom, unzip and fly through.","isPartOf":{"@type":"WebSite","name":"marketerr Portfolio","url":"https://marketerr.divinegamingblogspot.workers.dev/"},"inLanguage":"en-IN"}</script><meta name="geo.region" content="IN-DL"><meta name="geo.placename" content="Delhi, India">
+<style>
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--hx-a:#6f9bff;--hx-b:#ff6a8a;--hx-ink:#eaf0ff;--hx-mute:#8f9cc4;--hx-line:rgba(160,185,255,.16);--hx-glass:rgba(8,12,28,.55)}
+*{box-sizing:border-box}html{background:#03050c;color-scheme:dark}
+body{margin:0;background:#03050c;color:var(--hx-ink);font:400 15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:#fff;color:#000;padding:10px 14px;border-radius:10px;font-weight:600}.skip:focus{top:12px}
+.hx{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+.hx-stage{position:absolute;inset:0}
+.hx-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
+.hx-stage canvas:active{cursor:grabbing}
+.hx-top{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:max(16px,env(safe-area-inset-top)) clamp(16px,3.2vw,44px) 0;pointer-events:none}
+.hx-top>*{pointer-events:auto}
+.hx-logo{font:700 22px "Space Grotesk",sans-serif;letter-spacing:-.03em;text-decoration:none}.hx-logo span{color:var(--hx-b)}
+.hx-nav{display:flex;gap:6px;font:600 13px "Space Grotesk",sans-serif}
+.hx-nav a{text-decoration:none;padding:9px 14px;border-radius:999px;border:1px solid transparent;color:var(--hx-mute);transition:.25s}
+.hx-nav a:hover,.hx-nav a:focus-visible{color:#fff;border-color:var(--hx-line);background:rgba(255,255,255,.05)}
+.hx-nav .cta{color:#03050c;background:linear-gradient(120deg,var(--hx-a),var(--hx-b));font-weight:700}
+.hx .mk-crumbs{position:absolute;z-index:5;top:64px;left:clamp(16px,3.2vw,44px);right:auto;font:600 12px Inter,sans-serif;color:var(--hx-mute)}
+.hx .mk-crumbs a{color:var(--hx-mute)}.hx .mk-crumbs [aria-current]{color:var(--hx-ink)}
+.hx-title{position:absolute;z-index:4;left:clamp(16px,3.2vw,44px);top:clamp(96px,17vh,150px);max-width:min(560px,60vw);pointer-events:none}
+.hx-title small{display:block;font:700 11px "Space Grotesk",sans-serif;letter-spacing:.32em;color:var(--hx-a);margin-bottom:10px}
+.hx-title h1{margin:0;font:700 clamp(56px,10vw,150px)/.88 "Space Grotesk",sans-serif;letter-spacing:-.055em;background:linear-gradient(100deg,#fff 10%,var(--hx-a) 55%,var(--hx-b));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 40px rgba(80,120,255,.25))}
+.hx-title p{margin:16px 0 0;max-width:420px;color:var(--hx-mute);font-size:clamp(13px,1.3vw,16px)}
+.hx-stats{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.hx-stats span{font:600 11px "Space Grotesk",sans-serif;letter-spacing:.08em;padding:7px 11px;border-radius:999px;border:1px solid var(--hx-line);background:var(--hx-glass);backdrop-filter:blur(8px);color:var(--hx-ink)}
+.hx-stats b{color:var(--hx-a);font-weight:700}
+.hx.focus .hx-title{opacity:0;transform:translateY(-6px)}.hx-title{transition:opacity .4s,transform .4s}
+.hx-info{position:absolute;z-index:6;right:clamp(16px,3.2vw,44px);top:clamp(92px,16vh,140px);width:min(300px,calc(100vw - 32px));padding:18px 18px 16px;border-radius:20px;border:1px solid var(--hx-line);background:var(--hx-glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 30px 80px -30px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
+.hx-info.on{opacity:1;transform:none}.hx-info.pin{pointer-events:auto}
+.hx-info small{font:700 10px "Space Grotesk",sans-serif;letter-spacing:.24em;color:var(--hx-mute)}
+.hx-pair{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
+.hx-chip{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font:700 24px "Space Grotesk",sans-serif;color:#05060f;box-shadow:0 0 30px -4px currentColor}
+.hx-chip.A{background:#ffc233;color:#05060f}.hx-chip.T{background:#19d3b5}.hx-chip.G{background:#9d6bff}.hx-chip.C{background:#ff7a45}
+.hx-pair i{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--hx-mute) 0 4px,transparent 4px 8px);opacity:.7}
+.hx-info h2{margin:0;font:600 15px "Space Grotesk",sans-serif}.hx-info p{margin:4px 0 0;color:var(--hx-mute);font-size:12.5px}
+.hx-x{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;border:1px solid var(--hx-line);background:transparent;color:var(--hx-mute);cursor:pointer;font-size:15px;line-height:1}
+.hx-dock{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:0 clamp(12px,3vw,40px) max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+.hx-dock>*{pointer-events:auto}
+.hx-bar{display:flex;gap:4px;padding:6px;border-radius:999px;border:1px solid var(--hx-line);background:var(--hx-glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 20px 60px -20px #000;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.hx-bar::-webkit-scrollbar{display:none}
+.hx-bar .sep{width:1px;margin:6px 4px;background:var(--hx-line);flex:none}
+.hx-bar button{flex:none;font:600 12.5px "Space Grotesk",sans-serif;color:var(--hx-mute);background:transparent;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.hx-bar button:hover,.hx-bar button:focus-visible{color:#fff;background:rgba(255,255,255,.07)}
+.hx-bar button[aria-pressed=true]{color:#03050c;background:linear-gradient(120deg,var(--hx-a),var(--hx-b))}
+.hx-bar svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hx-seq{display:flex;gap:3px;max-width:min(980px,100%);overflow-x:auto;padding:6px 4px;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.hx-seq::-webkit-scrollbar{display:none}
+.hx-seq button{flex:none;width:24px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);font:700 12px "Space Grotesk",sans-serif;cursor:pointer;transition:transform .15s,background .15s}
+.hx-seq button:hover,.hx-seq button.on{transform:translateY(-4px);background:rgba(255,255,255,.16)}
+.hx-seq button[data-b=A]{color:#ffc233}.hx-seq button[data-b=T]{color:#19d3b5}.hx-seq button[data-b=G]{color:#b58cff}.hx-seq button[data-b=C]{color:#ff8e5e}
+.hx-hint{font:500 12px Inter,sans-serif;color:var(--hx-mute);text-align:center}
+.hx-q{position:absolute;right:clamp(16px,3.2vw,44px);bottom:clamp(120px,18vh,150px);z-index:4;font:600 10px "Space Grotesk",sans-serif;letter-spacing:.18em;color:#55608a;pointer-events:none}
+.hx-fallback{position:absolute;inset:0;z-index:3;display:none;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#0b1330,#03050c 70%)}
+.hx-fallback.on{display:grid}.hx-fallback h2{font:700 28px "Space Grotesk",sans-serif;margin:0 0 8px}.hx-fallback p{color:var(--hx-mute);max-width:420px;margin:0 auto 16px}
+.hx-fallback a{display:inline-block;padding:11px 18px;border-radius:999px;background:linear-gradient(120deg,var(--hx-a),var(--hx-b));color:#03050c;font:700 13px "Space Grotesk",sans-serif;text-decoration:none}
+.hx-loading{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;transition:opacity .8s;font:600 11px "Space Grotesk",sans-serif;letter-spacing:.3em;color:var(--hx-mute)}
+.hx-loading.off{opacity:0}
+.hx-about{position:relative;background:#03050c;padding:clamp(56px,9vw,120px) clamp(18px,5vw,64px);border-top:1px solid var(--hx-line)}
+.hx-about .in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(24px,4vw,56px)}
+.hx-about h2{font:700 clamp(26px,3.4vw,40px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.03em;margin:0 0 14px}
+.hx-about h3{font:700 11px "Space Grotesk",sans-serif;letter-spacing:.24em;color:var(--hx-a);margin:0 0 10px}
+.hx-about p,.hx-about li{color:var(--hx-mute)}.hx-about ul{margin:0;padding-left:18px}.hx-about kbd{font:600 11px "Space Grotesk",sans-serif;padding:2px 7px;border-radius:6px;border:1px solid var(--hx-line);color:var(--hx-ink)}
+.hx-about .lead{grid-column:1/-1;max-width:760px}.hx-about .lead p{font-size:17px}
+.hx-foot{max-width:1080px;margin:clamp(40px,6vw,80px) auto 0;padding-top:22px;border-top:1px solid var(--hx-line);display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;font-size:13px;color:var(--hx-mute)}
+.hx-foot a{text-decoration:none;color:var(--hx-ink)}.hx-foot a:hover{color:var(--hx-a)}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--hx-a);outline-offset:3px}
+@media(max-width:760px){
+ .hx-nav a:not(.cta){display:none}.hx-title{top:92px;max-width:80vw}.hx-title p,.hx-stats{display:none}
+ .hx-info{top:auto;bottom:178px;right:50%;transform:translate(50%,8px)}.hx-info.on{transform:translate(50%,0)}
+ .hx-hint{font-size:11px}.hx-q{display:none}.hx .mk-crumbs{top:60px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><style id="mk-crumbs-css">.mk-crumbs{position:absolute;top:84px;left:clamp(18px,4vw,44px);right:clamp(18px,4vw,44px);z-index:6;font:600 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.01em;pointer-events:none}.mk-crumbs ol{display:flex;align-items:center;margin:0;padding:0;list-style:none;white-space:nowrap;overflow:hidden}.mk-crumbs li{display:inline-flex;align-items:center;min-width:0;white-space:nowrap;flex:none;margin:0;padding:0}.mk-crumbs li:last-child{flex:1 1 auto}.mk-crumbs li+li:before{content:"/";margin:0 8px;opacity:.4}.mk-crumbs a{color:inherit;opacity:.72;text-decoration:none;pointer-events:auto;white-space:nowrap}.mk-crumbs a:hover,.mk-crumbs a:focus-visible{opacity:1;text-decoration:underline}.mk-crumbs [aria-current]{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.mk-crumbs+.landing-hero{padding-top:132px}main.brief-wrap:has(>.mk-crumbs){padding-top:124px!important}html body main.inner-page.blog-article-page:has(>.mk-crumbs){padding-top:120px!important}@media(max-width:600px){.mk-crumbs{top:80px;font-size:11px}}@media print{.mk-crumbs{display:none}}</style></head>
+<body data-page="helix"><a class="skip" href="#about">Skip to the description</a>
+<main id="main-content" class="hx" aria-label="Helix, interactive 3D DNA model">
+<div class="hx-stage" id="hxStage"></div>
+<div class="hx-loading" id="hxLoading" aria-hidden="true">BUILDING HELIX</div>
+<div class="hx-fallback" id="hxFallback" role="alert"><div><h2>Helix needs WebGL</h2><p>This device or browser can't run the 3D scene. The description below still explains what it shows, and the rest of the site works as normal.</p><a href="/3d-elements">Browse 3D Elements</a></div></div>
+<header class="hx-top"><a class="hx-logo" href="/" aria-label="marketerr home">marketerr<span>.</span></a><nav class="hx-nav" aria-label="Helix"><a href="/work">Work</a><a href="/3d-elements">3D Elements</a><a href="/hire/">Hire</a><a class="cta" href="/start-a-project">Start a project</a></nav></header>
+<div class="mk-crumbs" role="navigation" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/3d-elements">3D Elements</a></li><li><span aria-current="page">Helix</span></li></ol></div>
+<div class="hx-title"><small>3D · DNA · REAL TIME</small><h1>Helix</h1><p>The structure behind every system, rendered live in your browser. Orbit it, unzip it, fly through it.</p><div class="hx-stats" aria-hidden="true"><span><b id="stPairs">--</b> BASE PAIRS</span><span><b>3.4</b> TURNS</span><span><b id="stBonds">--</b> H-BONDS</span></div></div>
+<aside class="hx-info" id="hxInfo" aria-live="polite"><button class="hx-x" id="hxClose" aria-label="Close base pair details" hidden>×</button><small id="infoK">BASE PAIR</small><div class="hx-pair"><div class="hx-chip" id="chipA">A</div><i></i><div class="hx-chip" id="chipB">T</div></div><h2 id="infoT"></h2><p id="infoP"></p></aside>
+<div class="hx-q" id="hxQ"></div>
+<div class="hx-dock">
+<div class="hx-seq" id="hxSeq" role="group" aria-label="Base sequence of strand A: choose a base pair to focus on it"></div>
+<div class="hx-bar" role="toolbar" aria-label="Helix controls">
+<button id="mAuto" type="button" aria-pressed="true" title="Replication cycle (automatic)"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>Replicate</button>
+<button id="mOpen" type="button" aria-pressed="false" title="Hold the strands apart"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 7l-4 5 4 5M17 7l4 5-4 5"/></svg>Open</button>
+<button id="mClosed" type="button" aria-pressed="false" title="Keep the strands zipped"><svg viewBox="0 0 24 24"><path d="M3 12h18M8 7l4 5 4-5M8 17l4-5 4 5"/></svg>Closed</button>
+<span class="sep"></span>
+<button id="bTour" type="button" aria-pressed="false" title="Cinematic camera fly-through (T)"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>Fly-through</button>
+<button id="bPal" type="button" title="Change colour palette (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/><path d="M12 21c-1.5 0-2-1.2-1.4-2.4.7-1.4 2.4-1.2 3-2.3"/></svg><span id="palName">Neon</span></button>
+<button id="bPause" type="button" aria-pressed="false" title="Pause the animation"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause</button>
+<button id="bZoom" type="button" aria-pressed="false" title="Let the mouse wheel zoom the model (otherwise the page scrolls)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/></svg>Wheel zoom</button>
+<span class="sep"></span>
+<button id="bReset" type="button" title="Reset the camera (R, or double-click)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Reset</button>
+<button id="bShot" type="button" title="Save a PNG of the current view"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snapshot</button>
+<button id="bFull" type="button" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Fullscreen</button>
+</div>
+<div class="hx-hint" id="hxHint">Drag to orbit · click a base pair to focus · Ctrl + scroll or pinch to zoom · double-click to reset</div>
+</div>
+</main>
+<section class="hx-about" id="about" aria-labelledby="aboutH"><div class="in">
+<div class="lead"><h3>ABOUT THIS PAGE</h3><h2 id="aboutH">A DNA double helix, drawn live in WebGL.</h2><p>Helix is a standalone showcase from marketerr. It runs entirely in your browser with no video: the two strands, every base plate and the particle streams around them are drawn in real time with three.js. It sits on its own page so the heavy graphics never slow down the rest of the site.</p></div>
+<div><h3>WHAT YOU'RE SEEING</h3><ul><li>Two backbone strands (blue and red in the Neon palette) wound into a right-handed helix with visible major and minor grooves.</li><li>Base plates colour-coded by base: adenine, thymine, guanine and cytosine. Purines are wider than pyrimidines, so every rung has the same width.</li><li>Hydrogen bonds between the plates: two for A and T, three for G and C.</li><li>A replication cycle: a glowing helicase ring climbs the helix and the pairs open behind it.</li></ul></div>
+<div><h3>CONTROLS</h3><ul><li><strong>Drag</strong> to orbit. <kbd>Ctrl</kbd> + scroll, a pinch, or the Wheel zoom button to zoom.</li><li><strong>Click</strong> a base pair, or pick one in the sequence strip, to fly to it and read its details.</li><li><strong>Replicate / Open / Closed</strong> controls the strands. <strong>Fly-through</strong> runs a camera tour.</li><li>Keys: <kbd>T</kbd> tour, <kbd>P</kbd> palette, <kbd>R</kbd> reset.</li></ul></div>
+<div><h3>AN HONEST NOTE</h3><p>The model is stylised for clarity. Proportions are simplified and the base sequence is generated from a fixed seed, so it is not a real gene. It adapts to your device: it starts at the highest quality your hardware suggests and steps down if frames run slow. With reduced motion turned on, it renders still frames and moves only when you do.</p></div>
+</div>
+<div class="hx-foot"><span>© 2026 marketerr · Delhi, India</span><span><a href="/work">Work</a> · <a href="/3d-elements">3D Elements</a> · <a href="/hire/">Hire</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a></span></div>
+</section>
+<script type="module">
+var $=function(i){return document.getElementById(i)},stage=$('hxStage'),api=null;
+var BN={A:'Adenine',T:'Thymine',G:'Guanine',C:'Cytosine'};
+var UIC={neon:['#6f9bff','#ff6a8a'],aurora:['#3cf0cd','#b58cff'],ember:['#ffb36b','#ff5c93']};
+function fail(){$('hxLoading').classList.add('off');$('hxFallback').classList.add('on');$('hxHint').hidden=true;document.querySelector('.hx-bar').hidden=true;$('hxSeq').hidden=true}
+var ok=false;try{var t=document.createElement('canvas');ok=!!(window.WebGLRenderingContext&&(t.getContext('webgl2')||t.getContext('webgl')))}catch(e){}
+var info=$('hxInfo'),pinned=false;
+function show(i,pin){$('chipA').textContent=i.a;$('chipA').className='hx-chip '+i.a;$('chipB').textContent=i.b;$('chipB').className='hx-chip '+i.b;
+ $('infoK').textContent=(pin?'FOCUSED · ':'')+'PAIR '+(i.pair+1)+' / '+i.total;$('infoT').textContent=i.aName+' + '+i.bName;
+ $('infoP').textContent=i.bonds+' hydrogen bonds'+(i.bonds===3?' (stronger pairing)':' (weaker pairing)');info.classList.add('on');info.classList.toggle('pin',!!pin);$('hxClose').hidden=!pin}
+function mark(i){var bs=$('hxSeq').children;for(var k=0;k<bs.length;k++)bs[k].classList.toggle('on',k===i)}
+var ui={
+ onHover:function(i){if(pinned)return;if(i){show(i,false);mark(i.pair)}else{info.classList.remove('on');mark(-1)}},
+ onFocus:function(i){pinned=!!i;document.querySelector('.hx').classList.toggle('focus',!!i);if(i){show(i,true);mark(i.pair);var b=$('hxSeq').children[i.pair];if(b&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}else{info.classList.remove('on','pin');mark(-1)}},
+ onTour:function(on){$('bTour').setAttribute('aria-pressed',on)},
+ fallback:fail,
+ onReady:function(a){api=a;$('hxLoading').classList.add('off');$('stPairs').textContent=a.pairs;
+  var bonds=0,seq=$('hxSeq');a.seq.forEach(function(p,i){bonds+=(p[0]==='G'||p[0]==='C')?3:2;var b=document.createElement('button');b.type='button';b.textContent=p[0];b.dataset.b=p[0];b.setAttribute('aria-label','Pair '+(i+1)+': '+BN[p[0]]+' and '+BN[p[1]]);b.addEventListener('click',function(){a.focus(i)});seq.appendChild(b)});
+  $('stBonds').textContent=bonds;var q=$('hxQ');q.textContent='RENDER · '+a.tier().toUpperCase();setTimeout(function(){q.textContent='RENDER · '+a.tier().toUpperCase()},9000)}
+};
+$('hxClose').addEventListener('click',function(){api&&api.reset()});
+if(!ok)fail();else import('./vendor/helix.js?v=1').then(function(m){if(!m.init(stage,ui))fail()}).catch(fail);
+function modeBtn(id,m){$(id).addEventListener('click',function(){if(!api)return;api.setMode(m);['mAuto','mOpen','mClosed'].forEach(function(x){$(x).setAttribute('aria-pressed',x===id)})})}
+modeBtn('mAuto','auto');modeBtn('mOpen','open');modeBtn('mClosed','closed');
+function tour(){if(!api)return;api.tour()}function pal(){if(!api)return;var n=api.nextPalette();$('palName').textContent=n;var k=n.toLowerCase(),c=UIC[k];document.documentElement.style.setProperty('--hx-a',c[0]);document.documentElement.style.setProperty('--hx-b',c[1])}
+function reset(){if(api)api.reset()}
+$('bTour').addEventListener('click',tour);$('bPal').addEventListener('click',pal);$('bReset').addEventListener('click',reset);
+$('bPause').addEventListener('click',function(){if(!api)return;var p=api.togglePause();this.setAttribute('aria-pressed',p);this.lastChild.textContent=p?'Play':'Pause'});
+$('bZoom').addEventListener('click',function(){if(!api)return;this.setAttribute('aria-pressed',api.setWheelZoom(this.getAttribute('aria-pressed')!=='true'))});
+$('bShot').addEventListener('click',function(){if(!api)return;api.snapshot(function(b){if(!b)return;var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='helix.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)})});
+$('bFull').addEventListener('click',function(){var r=document.querySelector('.hx');if(document.fullscreenElement)document.exitFullscreen();else if(r.requestFullscreen)r.requestFullscreen()});
+addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key.toLowerCase();if(k==='t')tour();else if(k==='p')pal();else if(k==='r')reset()});
+</script></body></html>

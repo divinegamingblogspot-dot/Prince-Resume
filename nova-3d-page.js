@@ -1,7 +1,7 @@
 /* Nova in 3D: lazy-loads the viewer only when the section scrolls into view, so it never slows the page down. */
 (function () {
   var box = document.getElementById('nova3d'); if (!box) return;
-  var started = false, handle = null, VER = '760c3cd5';
+  var started = false, handle = null, VER = '346cd7f5';
   function webgl() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
   function getCfg() {
     try { var j = JSON.parse(localStorage.getItem('mk:nova') || 'null'); if (j && j.v) return Promise.resolve(j.v); } catch (e) {}

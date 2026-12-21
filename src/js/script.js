@@ -596,12 +596,29 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     } else {
       document.addEventListener('pointerdown',startAudio,{once:true,passive:true});
       document.addEventListener('keydown',startAudio,{once:true});
-      const duration=600;
+      const duration=1600;
       const stages=['INITIALIZING SYSTEM','LOADING PORTFOLIO','MAPPING EXPERIENCE','PREPARING SYSTEMS','READY TO EXPLORE'];
-      const start=performance.now();
-      let lastV=-1,lastIdx=-1;const frame=now=>{const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),v=Math.round(e*100),idx=Math.min(stages.length-1,Math.floor(p*stages.length));if(v!==lastV&&(v%5===0||v===100)){lastV=v;if(bar)bar.style.width=v+'%';if(pct)pct.textContent=String(v).padStart(2,'0')+'%'}if(idx!==lastIdx){lastIdx=idx;if(status)status.textContent=stages[idx]}if(p<1)requestAnimationFrame(frame)};requestAnimationFrame(frame);
-      const finishIntro=()=>{if(bar)bar.style.width='100%';if(pct)pct.textContent='100%';if(status)status.textContent='SYSTEM READY';setTimeout(()=>{loader.style.opacity='0';loader.style.visibility='hidden';loader.style.pointerEvents='none';loader.setAttribute('aria-hidden','true');setTimeout(()=>{loader.style.display='none'},900)},120);};
-      setTimeout(finishIntro,duration);
+      /* Progress is driven by transform (compositor) instead of width (layout), updated every frame with an ease-out curve. */
+      if(bar){bar.style.width='100%';bar.style.transform='scaleX(0)'}
+      let lastV=-1,lastIdx=-1,start=0;
+      const frame=now=>{
+        if(!start)start=now;
+        const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),v=Math.round(e*100),idx=Math.min(stages.length-1,Math.floor(p*stages.length));
+        if(bar)bar.style.transform='scaleX('+e.toFixed(4)+')';
+        if(v!==lastV){lastV=v;if(pct)pct.textContent=String(v).padStart(2,'0')+'%'}
+        if(idx!==lastIdx){lastIdx=idx;if(status)status.textContent=stages[idx]}
+        if(p<1)requestAnimationFrame(frame);else finishIntro();
+      };
+      const finishIntro=()=>{
+        if(bar)bar.style.transform='scaleX(1)';if(pct)pct.textContent='100%';if(status)status.textContent='SYSTEM READY';
+        setTimeout(()=>{
+          loader.classList.add('loader-out');loader.setAttribute('aria-hidden','true');loader.style.pointerEvents='none';
+          let done=false;const end=()=>{if(done)return;done=true;loader.style.visibility='hidden';loader.style.display='none'};
+          loader.addEventListener('transitionend',e=>{if(e.target===loader&&e.propertyName==='opacity')end()});
+          setTimeout(end,1100);
+        },160);
+      };
+      requestAnimationFrame(frame);
     }
   }
   window.princeProfile=window.princeProfile||{identity:{name:'marketerr',location:'Delhi, India',focus:'E-commerce Operations × Digital × Automation'},contact:{phone:'+91 88878 31825',email:'demonicspirit888@gmail.com',github:'https://github.com/divinegamingblogspot-dot'},experience:[{company:'Multybyte Marketing India',role:'E-commerce Operations',period:'May 2026 — Present'},{company:'Crafts Banaras',role:'E-commerce Manager',period:'March 2025 — 2026'},{company:'Paraxion Management & Consultant Pvt. Ltd.',role:'Telesales Executive',period:'November 2024 — February 2025'},{company:'Unique Threads Sarees',role:'Orders & Inventory Manager',period:'May — October 2024'}],skills:['E-commerce Operations','Google Sheets','Apps Script','JavaScript','SEO','Digital Marketing','AI Workflows','HTML/CSS','APIs'],systems:['Multybyte Automation','Operational Spreadsheet Systems','AI / Software Experiments','ME N U','EyeNav / Doc','Portfolio / Resume System']};

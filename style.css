@@ -1469,3 +1469,39 @@ body.page-exit{opacity:1!important;transform:none!important}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation:none!important; }
 }
+
+
+/* ===== MARKETERR INTRO — SMOOTHNESS PASS (same animation, compositor-friendly) ===== */
+#loader{contain:layout paint style;transform:translateZ(0);transition:opacity .75s cubic-bezier(.4,0,.2,1),transform .75s cubic-bezier(.4,0,.2,1),visibility 0s linear .75s}
+#loader.loader-out{opacity:0!important;transform:scale(1.035) translateZ(0)}
+#loader .loader-inner{will-change:transform,opacity}
+/* each letter sits in a fixed-width box so swapping typefaces never reflows its neighbours */
+#loader .loader-name-morph{contain:layout style}
+#loader .loader-name-morph .morph-letter{width:.8em;min-width:0!important;contain:layout style;backface-visibility:hidden;will-change:transform,opacity}
+#loader .loader-name-morph .morph-dot{width:.3em;will-change:transform,opacity}
+/* progress bar: transform instead of width */
+#loader .loader-bar i{width:100%!important;transform-origin:0 50%;transform:scaleX(0);animation:none!important;will-change:transform;background-size:100% 100%}
+#loader .loader-scan{will-change:transform,opacity}
+@keyframes loaderScan{0%{transform:translateY(0);opacity:0}12%{opacity:.9}50%{opacity:.35}88%{opacity:.9}100%{transform:translateY(62vh);opacity:0}}
+/* typeface morph: filters removed from the keyframes (they repaint the glyph every frame); glow is a static shadow on the group.
+   Transforms/opacity keep their original timing; typeface steps are masked by the existing opacity dips. */
+@keyframes morphLetter{
+  0%{font-family:"Space Grotesk",sans-serif;font-weight:800;transform:translate3d(0,0,0) scaleX(1) skewX(0) rotate(0);opacity:1}
+  6%{transform:translate3d(0,-2px,0) scaleX(.94) skewX(-3deg);opacity:.9}
+  12%{font-family:Georgia,serif;font-weight:900;transform:translate3d(0,1px,0) scaleX(.82) skewX(-8deg) rotate(-1deg);opacity:.8}
+  18%{transform:translate3d(0,-1px,0) scaleX(.96) skewX(-4deg) rotate(1deg);opacity:.96}
+  25%{font-family:"Times New Roman",serif;font-weight:700;transform:translate3d(0,2px,0) scaleX(1.12) rotate(-2deg);opacity:.98}
+  32%{font-family:"Arial Black",Impact,sans-serif;font-weight:900;transform:translate3d(0,-2px,0) scaleX(.9) skewX(5deg) rotate(1deg);opacity:.85}
+  39%{transform:translate3d(0,1px,0) scaleX(1.02) skewX(1deg);opacity:1}
+  46%{font-family:"Courier New",monospace;font-weight:900;transform:translate3d(0,-1px,0) scaleX(1.04) scaleY(.86);opacity:.84}
+  53%{font-family:"Brush Script MT","Segoe Script",cursive;font-weight:700;transform:translate3d(0,2px,0) scaleX(.92) rotate(3deg);opacity:.88}
+  60%{transform:translate3d(0,-1px,0) scaleX(1.04) rotate(1deg);opacity:.98}
+  67%{font-family:Impact,"Arial Black",sans-serif;font-weight:900;transform:translate3d(0,1px,0) scaleX(1.14) skewX(-4deg);opacity:1}
+  74%{font-family:Georgia,serif;font-weight:900;transform:translate3d(0,-2px,0) scaleX(.78) scaleY(1.12) rotate(-3deg);opacity:.86}
+  81%{font-family:fantasy,"Times New Roman",serif;font-weight:900;transform:translate3d(0,1px,0) scaleX(1.08) skewY(2deg);opacity:.96}
+  88%{transform:translate3d(0,-1px,0) scaleX(.94) skewY(-1deg);opacity:.92}
+  94%{font-family:"Space Grotesk",sans-serif;font-weight:800;transform:translate3d(0,1px,0) scaleX(.96) skewX(1deg);opacity:.92}
+  100%{font-family:"Space Grotesk",sans-serif;font-weight:800;transform:translate3d(0,0,0) scaleX(1) skewX(0) rotate(0);opacity:1}
+}
+#loader .loader-name-morph{text-shadow:0 0 18px rgba(255,255,255,.12),0 0 60px rgba(106,166,255,.14),0 0 90px rgba(184,108,255,.08)}
+@media(prefers-reduced-motion:reduce){#loader .loader-bar i{transform:scaleX(1)}#loader{transition:opacity .2s linear}}

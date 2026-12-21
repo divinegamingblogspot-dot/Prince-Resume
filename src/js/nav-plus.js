@@ -41,7 +41,6 @@
       ['skills.html', 'Skills', 'Tools and capabilities'],
       ['how-i-work.html', 'How I work', 'Method and process'],
       ['3d-elements.html', '3D elements', 'Interactive CSS 3D models'],
-      ['helix.html', 'Helix', 'Real-time 3D DNA in your browser'],
       ['nova.html', 'Ask Nova', 'The portfolio assistant']
     ] },
     { id: 'about', label: 'About', items: [
@@ -52,7 +51,7 @@
     ] }
   ];
   var TOP_LEFT = [['index.html', 'Home']];
-  var TOP_RIGHT = [['blog.html', 'Blog'], ['contact.html', 'Contact']];
+  var TOP_RIGHT = [['blog.html', 'Blog'], ['helix.html', 'Helix'], ['contact.html', 'Contact']];
 
   var header = $('body > header') || $('header.inner-top');
   var nav = header && $('nav', header);

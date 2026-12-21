@@ -14,6 +14,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { AfterimagePass } from "three/examples/jsm/postprocessing/AfterimagePass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -248,20 +249,33 @@ export function init(root, ui) {
   scene.fog = new Fog(0x03050c, 18, 46);
 
   /* ---------- post: bloom, then lens FX (chromatic aberration, vignette, grain) ---------- */
-  var composer, bloom, fx;
+  var composer, bloom, fx, after;
   (function () {
     var rt = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: Q.msaa });
     composer = new EffectComposer(renderer, rt);
     composer.addPass(new RenderPass(scene, camera));
     bloom = new UnrealBloomPass(new Vector2(256, 256), 0.7, 0.55, 0.92); composer.addPass(bloom);
+    after = new AfterimagePass(0.88); after.enabled = false; composer.addPass(after);
     fx = new ShaderPass({
-      uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uCA: { value: 0.0016 }, uGrain: { value: 0.018 }, uVig: { value: 0.62 } },
+      uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uCA: { value: 0.0016 }, uGrain: { value: 0.018 }, uVig: { value: 0.62 },
+        uHolo: { value: 0 }, uGlitch: { value: 0 }, uHue: { value: 0 }, uPix: { value: 0 }, uKal: { value: 0 }, uFish: { value: 0 }, uTherm: { value: 0 }, uEdge: { value: 0 }, uRes: { value: new Vector2(1280, 720) } },
       vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-      fragmentShader: "uniform sampler2D tDiffuse; uniform float uTime,uCA,uGrain,uVig; varying vec2 vUv;"
+      fragmentShader: "uniform sampler2D tDiffuse; uniform float uTime,uCA,uGrain,uVig,uHolo,uGlitch,uHue,uPix,uKal,uFish,uTherm,uEdge; uniform vec2 uRes; varying vec2 vUv;"
         + "float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}"
-        + "void main(){ vec2 c=vUv-.5; float d=dot(c,c); vec2 o=c*d*uCA*9.; vec4 s=texture2D(tDiffuse,vUv);"
-        + "vec3 col=vec3(texture2D(tDiffuse,vUv+o).r,s.g,texture2D(tDiffuse,vUv-o).b);"
-        + "col*=1.-uVig*smoothstep(.08,.9,d*2.1); col+=(h(vUv*vec2(1731.,977.)+fract(uTime))-.5)*uGrain; gl_FragColor=vec4(col,1.); }"
+        + "vec3 hue(vec3 c,float a){ const vec3 k=vec3(.57735); float ca=cos(a),sa=sin(a); return c*ca+cross(k,c)*sa+k*dot(k,c)*(1.-ca); }"
+        + "float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}"
+        + "void main(){ vec2 uv=vUv; vec2 c0=uv-.5;"
+        + "if(uFish>.01){ c0*=1.+uFish*dot(c0,c0)*2.4; uv=c0+.5; }"
+        + "if(uKal>.02){ vec2 c=uv-.5; float a=atan(c.y,c.x),r=length(c); float n=6.,sg=6.28318/n; a=abs(mod(a,sg)-sg*.5); a+=uTime*.12*uKal; vec2 k=vec2(cos(a),sin(a))*r; uv=mix(uv,k+.5,min(1.,uKal)); }"
+        + "if(uPix>1.){ vec2 b=vec2(uPix)/uRes; uv=(floor(uv/b)+.5)*b; }"
+        + "float gs=0.; if(uGlitch>.01){ float tk=floor(uTime*9.); float band=floor(uv.y*26.+tk*3.7); float r=h(vec2(band,tk)); if(r>1.-.2*uGlitch) uv.x+=(h(vec2(band,3.+tk))-.5)*.14*uGlitch; gs=step(.78,h(vec2(tk,1.)))*.012*uGlitch; }"
+        + "float d=dot(uv-.5,uv-.5); vec2 o=(uv-.5)*d*uCA*9.+vec2(gs,0.);"
+        + "vec4 s=texture2D(tDiffuse,uv); vec3 col=vec3(texture2D(tDiffuse,uv+o).r,s.g,texture2D(tDiffuse,uv-o).b);"
+        + "if(uEdge>.01){ vec2 px=1./uRes; float e=abs(lum(texture2D(tDiffuse,uv+vec2(px.x,0.)).rgb)-lum(texture2D(tDiffuse,uv-vec2(px.x,0.)).rgb))+abs(lum(texture2D(tDiffuse,uv+vec2(0.,px.y)).rgb)-lum(texture2D(tDiffuse,uv-vec2(0.,px.y)).rgb)); col=mix(col,col*.12+vec3(.25,.9,1.)*smoothstep(.02,.22,e)*2.2,uEdge); }"
+        + "if(uTherm>.01){ float l=clamp(lum(col)*1.6,0.,1.); vec3 t=mix(vec3(0.,0.,.35),vec3(.7,0.,.55),smoothstep(0.,.3,l)); t=mix(t,vec3(1.,.45,0.),smoothstep(.3,.62,l)); t=mix(t,vec3(1.,1.,.75),smoothstep(.62,1.,l)); col=mix(col,t,uTherm); }"
+        + "if(uHue>.0001) col=hue(col,uHue);"
+        + "if(uHolo>.01){ float l=lum(col); vec3 hc=vec3(.35,.95,1.)*l*1.5+vec3(0.,.03,.05); col=mix(col,hc,uHolo*.8); col*=1.-uHolo*.22*(.5+.5*sin(uv.y*uRes.y*1.4-uTime*7.)); col*=1.-uHolo*.07*h(vec2(floor(uTime*22.),0.)); col+=uHolo*.1*vec3(.2,.8,1.)*smoothstep(.03,0.,abs(fract(uv.y*.7-uTime*.18)-.5)-.47); }"
+        + "col*=1.-uVig*smoothstep(.08,.9,d*2.1); col+=(h(uv*vec2(1731.,977.)+fract(uTime))-.5)*uGrain; gl_FragColor=vec4(col,1.); }"
     });
     composer.addPass(fx); composer.addPass(new OutputPass());
   })();
@@ -283,7 +297,7 @@ export function init(root, ui) {
     var dpr = Math.min(window.devicePixelRatio || 1, Q.dpr);
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     composer.setPixelRatio(dpr); composer.setSize(W, H); bloom.resolution.set(W * dpr * 0.5, H * dpr * 0.5);
-    camera.aspect = W / H;
+    camera.aspect = W / H; fx.uniforms.uRes.value.set(W * dpr, H * dpr);
     var f = camera.fov * Math.PI / 180, tn = Math.tan(f / 2);
     fitDist = Math.max(HEIGHT * 1.34 / (2 * tn), (RADIUS * 2 + 1.6) * 1.7 / (2 * tn * camera.aspect));
     camera.updateProjectionMatrix();
@@ -311,7 +325,9 @@ export function init(root, ui) {
     var f = (manual === null) ? forkAt(ms) : -1;
     for (var k = 0; k < N; k++) {
       var d = pdata[k], u = manual !== null ? manualU : (f < 0 ? 0 : smooth((f - d.pos) / 0.16));
-      setPair(k, u, introP >= 1 ? 1 : smooth((introP * 1.5 - d.pos * 0.9) * 2.6));
+      var amp = introP >= 1 ? 1 : smooth((introP * 1.5 - d.pos * 0.9) * 2.6);
+      if (introP >= 1) { if (fxV.wave > 0.01) amp *= 1 + fxV.wave * (0.2 + 0.4 * Math.max(0, Math.sin(k * 0.62 - clock * 0.0055))); if (dissT0 > -1e8) amp *= dissMul(d.pos); }
+      setPair(k, u, amp);
     }
     flush();
     var on = 0;
@@ -324,6 +340,76 @@ export function init(root, ui) {
       ring.rotation.z = ms * 0.0016; ring2.rotation.z = -ms * 0.0022;
     }
     forkLight.intensity = forkOn * (5 + 1.5 * Math.sin(ms * 0.012)); forkLight.position.set(0, forkY, 0);
+  }
+
+
+  /* ---------- FX lab: smooth toggles (post shader, bloom, motion, wire) and one-shot triggers ---------- */
+  var FX_LIST = [
+    { k: "holo", l: "Hologram", g: "Look" }, { k: "edge", l: "Neon edges", g: "Look" }, { k: "thermal", l: "Thermal", g: "Look" },
+    { k: "rainbow", l: "Rainbow", g: "Look" }, { k: "prism", l: "Prism", g: "Look" }, { k: "glitch", l: "Glitch", g: "Look" },
+    { k: "pixel", l: "Pixel", g: "Look" }, { k: "kaleido", l: "Kaleido", g: "Look" }, { k: "fisheye", l: "Fisheye", g: "Look" },
+    { k: "wire", l: "Wireframe", g: "Look" }, { k: "trails", l: "Trails", g: "Look" }, { k: "boost", l: "Overdrive", g: "Look" },
+    { k: "wave", l: "Wave", g: "Motion" }, { k: "storm", l: "Particle storm", g: "Motion" }, { k: "beat", l: "Heartbeat", g: "Motion" },
+    { k: "turbo", l: "Turbo spin", g: "Motion" }, { k: "slow", l: "Slow motion", g: "Motion" },
+    { k: "shock", l: "Shockwave", g: "Trigger", t: 1 }, { k: "flash", l: "Flash", g: "Trigger", t: 1 }, { k: "quake", l: "Quake", g: "Trigger", t: 1 },
+    { k: "vertigo", l: "Vertigo zoom", g: "Trigger", t: 1 }, { k: "dissolve", l: "Dissolve", g: "Trigger", t: 1 }, { k: "nova", l: "Supernova", g: "Trigger", t: 1 }
+  ];
+  var fxT = {}, fxV = {}; FX_LIST.forEach(function (f) { if (!f.t) { fxT[f.k] = 0; fxV[f.k] = 0; } });
+  var streamT = 0, timeScale = 1, flashA = 0, quakeA = 0, qOff = new Vector3(), stormBoost = 0, glitchBurst = 0;
+  var vert = { on: false, t0: 0, base: 0 }, dissT0 = -1e9, shocks = [], wireMats = [];
+  var shockGeo = new TorusGeometry(1, 0.05, 10, 128);
+  function addShock(delay, colr) {
+    var m = new Mesh(shockGeo, new MeshBasicMaterial({ color: colr.clone().multiplyScalar(5), transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending }));
+    m.rotation.x = Math.PI / 2; m.position.y = HOME_T.y; m.visible = false; scene.add(m); shocks.push({ m: m, t0: performance.now() + delay });
+  }
+  function fxStep(dt, instant) {
+    if (!(dt > 0)) dt = 0;
+    var k = instant ? 1 : Math.min(1, dt * 0.0062), key;
+    for (key in fxT) fxV[key] += (fxT[key] - fxV[key]) * k;
+    var u = fx.uniforms, now = performance.now();
+    u.uHolo.value = fxV.holo; u.uEdge.value = fxV.edge; u.uTherm.value = fxV.thermal; u.uKal.value = fxV.kaleido; u.uFish.value = fxV.fisheye * 0.9;
+    u.uPix.value = fxV.pixel > 0.02 ? 2 + fxV.pixel * 5 : 0; u.uHue.value = fxV.rainbow * clock * 0.0007;
+    glitchBurst = Math.max(0, glitchBurst - dt * 0.0012);
+    u.uGlitch.value = Math.min(1, fxV.glitch + glitchBurst); u.uCA.value = 0.0016 + fxV.prism * 0.011 + glitchBurst * 0.004;
+    after.enabled = fxT.trails > 0.5 || fxV.trails > 0.05;
+    flashA = Math.max(0, flashA - dt * 0.0016); stormBoost = Math.max(0, stormBoost - dt * 0.0005);
+    var pb = Math.pow(0.5 + 0.5 * Math.sin(clock * 0.0105), 8), beat = fxV.beat * pb;
+    bloom.strength = 0.7 + fxV.boost * 1.0 + flashA * 2.4 + beat * 0.55 + fxV.holo * 0.2;
+    bloom.radius = 0.55 + fxV.boost * 0.3; renderer.toneMappingExposure = 0.82 + fxV.boost * 0.14 + flashA * 0.4;
+    helix.scale.setScalar(1 + beat * 0.045);
+    controls.autoRotateSpeed = 0.9 + fxV.turbo * 7;
+    timeScale = 1 - fxV.slow * 0.78;
+    streamT += dt * timeScale * (1 + fxV.storm * 6 + stormBoost * 9);
+    /* shockwave rings */
+    for (var i = shocks.length - 1; i >= 0; i--) {
+      var sh = shocks[i], tt = (now - sh.t0) / 1700;
+      if (tt < 0) continue;
+      if (tt >= 1) { scene.remove(sh.m); sh.m.material.dispose(); shocks.splice(i, 1); continue; }
+      sh.m.visible = true; sh.m.scale.setScalar(0.6 + smooth(tt) * 17); sh.m.material.opacity = (1 - tt) * (1 - tt) * 0.95;
+    }
+    /* vertigo (dolly zoom) */
+    if (vert.on) {
+      var vt = (now - vert.t0) / 2200;
+      if (vt >= 1 || tour.on) { vert.on = false; camera.fov = 30; camera.updateProjectionMatrix(); var o2 = camera.position.clone().sub(controls.target); if (!tour.on) { o2.setLength(vert.base); camera.position.copy(controls.target).add(o2); } }
+      else {
+        camera.fov = 30 + 40 * Math.sin(Math.PI * vt) * Math.sin(Math.PI * vt); camera.updateProjectionMatrix();
+        var o3 = camera.position.clone().sub(controls.target); o3.setLength(vert.base * Math.tan(15 * Math.PI / 180) / Math.tan(camera.fov * Math.PI / 360)); camera.position.copy(controls.target).add(o3);
+      }
+    }
+  }
+  function setWire(on) { wireMats.forEach(function (m) { m.wireframe = on; }); }
+  function fxTrigger(name) {
+    if (name === "shock") { addShock(0, colA); addShock(260, colB); }
+    else if (name === "flash") { flashA = 1; glitchBurst = Math.max(glitchBurst, 0.25); }
+    else if (name === "quake") { quakeA = 1; glitchBurst = 0.5; }
+    else if (name === "vertigo") { if (!vert.on && !tour.on) { vert.on = true; vert.t0 = performance.now(); vert.base = camera.position.distanceTo(controls.target); } }
+    else if (name === "dissolve") { dissT0 = performance.now(); }
+    else if (name === "nova") { fxTrigger("shock"); fxTrigger("flash"); fxTrigger("quake"); stormBoost = 1; }
+    wake();
+  }
+  function dissMul(pos) {
+    var t = (performance.now() - dissT0) / 2800; if (t < 0 || t >= 1) return 1;
+    var v = Math.max(0, Math.min(1, t * 1.5 - pos * 0.5)); return 1 - Math.sin(Math.PI * v) * 0.98;
   }
 
   /* ---------- palettes ---------- */
@@ -390,7 +476,7 @@ export function init(root, ui) {
   /* ---------- loop ---------- */
   var raf = 0, visible = true, last = 0, clock = 0, frames = 0, acc = 0, steppedDown = 0, postT = 0;
   function draw() {
-    uniStream.uTime.value = uniStar.uTime.value = clock * 0.001; fx.uniforms.uTime.value = clock * 0.001;
+    uniStar.uTime.value = clock * 0.001; uniStream.uTime.value = streamT * 0.001; fx.uniforms.uTime.value = clock * 0.001;
     composer.render();
   }
   function stepDown() {
@@ -403,7 +489,7 @@ export function init(root, ui) {
   function frame(ts) {
     raf = 0;
     if (!visible || document.hidden) return;
-    var rdt = Math.min(250, ts - last || 16), dt = Math.min(48, rdt); last = ts; if (!paused) clock += dt;
+    var rdt = Math.min(250, ts - last || 16), dt = Math.min(48, rdt); last = ts; if (!paused) clock += dt * timeScale;
     frames++; acc += dt;
     if (frames === 80) { if (acc / frames > 27) stepDown(); frames = 0; acc = 0; if (steppedDown >= 3 || clock > 12000) frames = -1e9; }
 
@@ -423,6 +509,8 @@ export function init(root, ui) {
     rings.forEach(function (r, i) { var ph = ((clock * 0.00028) + i / 3) % 1; r.scale.setScalar(1.5 + ph * 8.5); r.material.opacity = (1 - ph) * (1 - ph) * 0.5 * smooth(ip); });
     stars.rotation.y = clock * 0.000012;
 
+    camera.position.sub(qOff); qOff.set(0, 0, 0);
+    fxStep(dt, false);
     if (tour.on) {
       tour.t += dt / tour.dur; var tt = smooth(Math.min(1, tour.t));
       camera.position.copy(tourPos.getPoint(tt)); controls.target.copy(tourLook.getPoint(tt)); camera.lookAt(controls.target);
@@ -435,6 +523,7 @@ export function init(root, ui) {
       }
       controls.update();
     }
+    if (quakeA > 0.002) { quakeA *= Math.pow(0.0025, dt / 1000); qOff.set((Math.random() - 0.5) * 0.5 * quakeA, (Math.random() - 0.5) * 0.4 * quakeA, (Math.random() - 0.5) * 0.3 * quakeA); camera.position.add(qOff); }
     if (!coarse && !drag() && ptr.in && ts - lastRay > 60) { lastRay = ts; setHover(pickPair()); }
     draw();
     raf = requestAnimationFrame(frame);
@@ -452,6 +541,8 @@ export function init(root, ui) {
   if (reduced) { applyPairs(0, 1); pulses.visible = false; } else applyPairs(0, 0.0001);
   resize(); draw(); start();
 
+  wireMats = [tubeA.userData.mat, tubeB.userData.mat, nodes.material, bases.material, links.material, hbonds.material].filter(Boolean);
+
   /* ---------- public api for the page's controls ---------- */
   var api = {
     seq: seq, pairs: N, tier: function () { return tierName + (steppedDown ? " (adaptive -" + steppedDown + ")" : ""); },
@@ -468,7 +559,18 @@ export function init(root, ui) {
     tour: function () { if (tour.on) { endTour(); } else startTour(); return tour.on; },
     focus: focusPair, reset: reset, setWheelZoom: function (v) { wheelZoom = !!v; return wheelZoom; },
     snapshot: function (cb) { draw(); canvas.toBlob(cb, "image/png"); },
-    fps: function () { return steppedDown; }
+    fps: function () { return steppedDown; },
+    fxList: FX_LIST,
+    fxState: function () { var o = {}; for (var kk in fxT) o[kk] = fxT[kk] > 0.5; return o; },
+    setFx: function (name, on) { if (!(name in fxT)) return false; fxT[name] = on ? 1 : 0; if (name === "wire") setWire(!!on); if (reduced) { fxStep(16, true); draw(); } else wake(); return !!on; },
+    toggleFx: function (name) { return api.setFx(name, !(fxT[name] > 0.5)); },
+    trigger: fxTrigger,
+    clearFx: function () { for (var kk in fxT) api.setFx(kk, false); },
+    randomFx: function () {
+      var tg = FX_LIST.filter(function (f) { return !f.t; }), picks = [], n = 3;
+      api.clearFx(); while (picks.length < n) { var f = tg[Math.floor(Math.random() * tg.length)]; if (picks.indexOf(f.k) < 0 && !(f.k === "slow" || f.k === "pixel" && picks.length > 0)) picks.push(f.k); }
+      picks.forEach(function (k2) { api.setFx(k2, true); }); return picks;
+    }
   };
   if (ui.onReady) ui.onReady(api);
   return api;

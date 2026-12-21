@@ -41,6 +41,7 @@
       ['skills.html', 'Skills', 'Tools and capabilities'],
       ['how-i-work.html', 'How I work', 'Method and process'],
       ['3d-elements.html', '3D elements', 'Interactive CSS 3D models'],
+      ['helix.html', 'Helix', 'Real-time 3D DNA in your browser'],
       ['nova.html', 'Ask Nova', 'The portfolio assistant']
     ] },
     { id: 'about', label: 'About', items: [

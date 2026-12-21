@@ -1505,3 +1505,6 @@ body.page-exit{opacity:1!important;transform:none!important}
 }
 #loader .loader-name-morph{text-shadow:0 0 18px rgba(255,255,255,.12),0 0 60px rgba(106,166,255,.14),0 0 90px rgba(184,108,255,.08)}
 @media(prefers-reduced-motion:reduce){#loader .loader-bar i{transform:scaleX(1)}#loader{transition:opacity .2s linear}}
+
+/* Nova shows only the look chosen in Admin: stay hidden until nova-girl.js has mounted it (no flash of a different version first) */
+#pageBot:not(.nova-on) .bot-character>*,#pageBot:not(.nova-on) .bot-shadow{visibility:hidden!important}

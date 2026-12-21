@@ -48,6 +48,66 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 - [Product Listing & Catalogue Optimisation](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/product-listing-optimisation): Product listing and catalogue optimisation for online stores and marketplaces: SKU data, titles, attributes, images and fewer returns, from a Delhi e-commerce operations specialist.
 - [E-commerce Metrics & ROAS Reporting](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-metrics-reporting): E-commerce metrics explained and reported clearly: conversion rate, AOV, CAC, ROAS, lifetime value, return rate and inventory turnover, with the lever behind each.
 
+## Hire and services pages (by role and service)
+- [Hire hub](https://marketerr.divinegamingblogspot.workers.dev/hire/): Index of every role and service page below
+
+### Roles (for recruiters and hiring managers)
+- [E-commerce Executive in Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-executive-delhi): Prince Dixit is a Delhi-based e-commerce professional with four roles since 2024: orders and inventory at a saree…
+- [E-commerce Operations Executive Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-operations-executive-delhi): E-commerce operations is where listings, stock, vendor orders and shipments have to agree with each other
+- [E-commerce Manager Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-manager-delhi): Prince worked as E-commerce Manager at Crafts Banaras from March 2025 to 2026, handling day-to-day running of an…
+- [SEO Executive Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/seo-executive-delhi): Prince does on-page SEO for Multybyte and technical SEO for his own studio site
+- [Digital Marketing Executive Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/digital-marketing-executive-delhi): Prince completed a digital marketing course covering SEO, website building and social media marketing, and applies it…
+- [Inventory Executive Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/inventory-executive-delhi): For an online store, wrong stock numbers mean oversold orders or hidden products
+- [Product Data Executive Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/product-data-executive-delhi): Clean product data drives search, filters and buyer trust
+- [Google Sheets and Apps Script Specialist](https://marketerr.divinegamingblogspot.workers.dev/hire/google-sheets-apps-script-specialist): Many business processes live in a spreadsheet
+- [Meta Ads Executive Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/meta-ads-executive-delhi): Meta Ads is part of the digital marketing Prince handles at Multybyte, next to on-page SEO and website fixes
+- [Website Developer Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/website-developer-delhi): Prince builds with HTML, CSS, JavaScript and APIs, and uses Supabase (PostgreSQL, authentication, storage, Row Level…
+- [Freelance Web Developer Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/freelance-web-developer-delhi): The marketerr studio takes small projects directly, led by Prince, with no agency layers between you and the person…
+- [Business Automation Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/business-automation-delhi): Automation here means removing repeated manual steps from processes a team already runs, starting with spreadsheets
+- [Purchase Coordinator E-commerce Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/purchase-coordinator-ecommerce-delhi): Purchasing for an online store means knowing what is in stock, what is selling and what the vendor can supply
+- [Order Dispatch Executive Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/order-dispatch-executive-delhi): Fulfilment is the step customers notice most
+- [Technical SEO Specialist Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/technical-seo-specialist-delhi): Technical SEO makes sure search engines can reach, read and trust a site’s pages
+- [Vendor Coordinator Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/vendor-coordinator-delhi): Vendor coordination keeps purchasing moving: knowing what to reorder, who supplies it and where the order stands
+- [Warehouse Coordination E-commerce Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/warehouse-coordinator-ecommerce-delhi): Online sales only work if the warehouse can pick, pack and dispatch what the site shows
+- [Website and App Bug Rectification](https://marketerr.divinegamingblogspot.workers.dev/hire/website-bug-fixing-executive-delhi): In a live store, small bugs cost orders: a wrong price, a broken link, a missing image
+- [Operations Analyst Google Sheets Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/operations-analyst-google-sheets-delhi): Operational spreadsheets are only useful if the data in them is right and the formulas survive daily edits
+- [Supabase Developer Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/supabase-developer-delhi): Prince builds with Supabase: PostgreSQL, authentication, storage and Row Level Security
+- [AI Workflow Specialist Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/ai-workflow-specialist-delhi): AI-assisted workflows are listed among Prince’s skills
+- [Lead Follow-up and Telesales Experience](https://marketerr.divinegamingblogspot.workers.dev/hire/sales-lead-follow-up-executive-delhi): Before moving into e-commerce operations, Prince worked as a Telesales Executive at Paraxion Management & Consultant Pvt
+- [Economics Graduate E-commerce Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/economics-graduate-ecommerce-delhi): Prince holds a BA (Hons.) Economics from Banaras Hindu University and scored in the 99.43 percentile in CUET Reasoning
+
+### Services (marketerr Digital Systems)
+- [Small Business Website Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/small-business-website-delhi): A small-business site should say what you sell, where you work and how to reach you, quickly, on a phone
+- [E-commerce Website Development Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-website-development-delhi): An online store needs product pages, a basket or enquiry flow, and a back office a team can use daily
+- [SEO Services for Small Business Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/seo-services-small-business-delhi): Small-business SEO is mostly fundamentals: clear pages, honest titles and a quick site
+- [Local SEO Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/local-seo-delhi): Local SEO connects your business to people searching nearby
+- [Technical SEO Audit India](https://marketerr.divinegamingblogspot.workers.dev/hire/technical-seo-audit-india): An audit lists what blocks search engines and visitors, ordered by impact
+- [Google Sheets Automation India](https://marketerr.divinegamingblogspot.workers.dev/hire/google-sheets-automation-india): Turn a manual spreadsheet routine into one that checks itself
+- [Apps Script Developer India](https://marketerr.divinegamingblogspot.workers.dev/hire/apps-script-developer-india): Apps Script runs inside Google Workspace, so it suits teams already on Sheets, Gmail and Drive
+- [Website Speed Optimization India](https://marketerr.divinegamingblogspot.workers.dev/hire/website-speed-optimization-india): Slow pages lose visitors, especially on mobile networks
+- [Inventory Management Sheet India](https://marketerr.divinegamingblogspot.workers.dev/hire/inventory-management-sheet-india): You may not need software yet: a well-built sheet can run stock for a small shop
+- [Meta Ads Management Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/meta-ads-management-delhi): Facebook and Instagram ads work best with a clear offer and a quick landing page
+- [Website Redesign Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/website-redesign-delhi): A redesign should keep what already works and fix what does not
+- [Free Website Audit Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/free-website-audit-delhi): A short written review of your site: search visibility, speed, structure and enquiry paths
+- [Free Demo Website Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/free-demo-website-delhi): See a working sample for your business first
+- [Product Data Cleanup E-commerce](https://marketerr.divinegamingblogspot.workers.dev/hire/product-data-cleanup-ecommerce): Messy titles, duplicate SKUs and missing images cost sales
+- [E-commerce SEO India](https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-seo-india): Online stores have different SEO problems from brochure sites: many similar pages, filters, thin product text and…
+- [On-page SEO Services India](https://marketerr.divinegamingblogspot.workers.dev/hire/on-page-seo-services-india): On-page SEO covers what is on each page: titles, headings, copy, images and internal links
+- [Schema Markup and Structured Data Service](https://marketerr.divinegamingblogspot.workers.dev/hire/structured-data-schema-markup-service): Structured data tells search engines what a page is about, such as an organisation, an article, a FAQ or a breadcrumb…
+- [llms.txt and AI Search Optimization](https://marketerr.divinegamingblogspot.workers.dev/hire/llms-txt-ai-search-optimization): AI assistants and search tools increasingly read websites
+- [Website Maintenance for Small Business](https://marketerr.divinegamingblogspot.workers.dev/hire/website-maintenance-small-business-india): A site needs small, regular care: content updates, link checks, speed checks and fixes after changes
+- [Landing Page Design Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/landing-page-design-delhi): A landing page has one job: help a visitor take one action, such as calling, booking or sending an enquiry
+- [Lead Generation Website India](https://marketerr.divinegamingblogspot.workers.dev/hire/lead-generation-website-india): A lead website needs a clear offer, an easy form and a way to follow up
+- [Booking System for Website India](https://marketerr.divinegamingblogspot.workers.dev/hire/booking-system-website-india): The studio site has a booking page with IST time slots
+- [Supabase Backend Development India](https://marketerr.divinegamingblogspot.workers.dev/hire/supabase-backend-development-india): Supabase gives a site a real database, sign-in, file storage and server functions without running servers
+- [Admin Panel Development India](https://marketerr.divinegamingblogspot.workers.dev/hire/admin-panel-development-india): An admin panel lets you manage content, leads and clients without touching code
+- [Purchase Order Tracking in Google Sheets](https://marketerr.divinegamingblogspot.workers.dev/hire/purchase-order-tracking-google-sheets): A purchase tracker answers three questions: what is needed, who is supplying it and where the order stands
+- [Order Management Sheet for E-commerce](https://marketerr.divinegamingblogspot.workers.dev/hire/order-management-sheet-ecommerce): Before software, many small stores run orders from a sheet
+- [Website Accessibility Audit India](https://marketerr.divinegamingblogspot.workers.dev/hire/accessibility-audit-website-india): Accessible sites work for more people and are usually easier to use for everyone
+- [Installable Offline Website (PWA)](https://marketerr.divinegamingblogspot.workers.dev/hire/pwa-offline-website-development): A progressive web app lets visitors install your site like an app, and view pages they already opened without a…
+- [Website for Service Business Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/website-for-service-business-delhi): Service businesses win work through trust and clarity: what you do, where, how you work and how to reach you
+- [Website Cost in Delhi and India](https://marketerr.divinegamingblogspot.workers.dev/hire/website-cost-delhi-india): Website prices vary because projects vary
+
 ## Blog and insights
 - [Blog](https://marketerr.divinegamingblogspot.workers.dev/blog): 15 practical field-note articles plus short insight notes
 - [A Technical SEO Checklist for Small Business Websites](https://marketerr.divinegamingblogspot.workers.dev/blog/technical-seo-checklist-for-small-business-websites)

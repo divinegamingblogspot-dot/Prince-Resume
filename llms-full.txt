@@ -22,7 +22,7 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/blog
 Practical articles on technical SEO, Google Sheets automation, e-commerce data, performance and reliable systems, plus short field notes from real projects.
 Sections: Break-Even ROAS; Shopify vs WooCommerce SEO; A Technical SEO Checklist for Small Business Websites; How Much Does a Business Website Cost in India? What Really Changes the Price; Google Sheets or Custom Software? How to Choose for Your Business; A Product Data Checklist for Better E-commerce Listings; Local SEO for Delhi Businesses: A Beginner's Guide; How to Write a Website Brief That Gets You an Accurate Quote; Automation Starts With the Workflow; Designing Reliable Google Sheets Automation
 
-### Book a Call
+### Book a Free Discovery Call
 URL: https://marketerr.divinegamingblogspot.workers.dev/book
 Book a short call with marketerr to talk about your website, SEO or automation project. Times in IST.
 
@@ -243,6 +243,278 @@ Sections: Technical foundations; Content architecture; Structured data; Technica
 URL: https://marketerr.divinegamingblogspot.workers.dev/landing-pages/shopify-woocommerce-seo
 SEO for Shopify and WooCommerce stores in India: collection and product page structure, duplicate-URL fixes, metadata, schema and speed.
 Sections: Collections and products; Duplicate and parameter URLs; Theme and app weight; Shopify and WooCommerce SEO: what is included; Platform audit; Collection page content; Product page templates; Structured data; Migration care; Reporting
+
+## Hire and services pages
+
+### Website Accessibility Audit India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/accessibility-audit-website-india
+Accessible sites work for more people and are usually easier to use for everyone. The studio site pages are accessibility-audited.
+Sections: Website Accessibility Audit India: what to know; Keyboard; Contrast; Labels; Motion; Structure; How a project with the studio runs; Frequently asked questions; Is it a legal certificate?; Can you fix issues?
+
+### Admin Panel Development India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/admin-panel-development-india
+An admin panel lets you manage content, leads and clients without touching code.
+Sections: Admin Panel Development India: what to know; Content editing; Leads and clients; Invoices; Members; Backups; How a project with the studio runs; Frequently asked questions; Do I need coding skills?; Can staff have limited access?
+
+### AI Workflow Specialist Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/ai-workflow-specialist-delhi
+AI-assisted workflows are listed among Prince’s skills. The practical examples are Nova, the site assistant, and AI-assisted drafting and checking…
+Sections: AI Workflow Specialist Delhi: what to know; Assistants; Drafting; Checks; Privacy; Limits; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Apps Script Developer India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/apps-script-developer-india
+Apps Script runs inside Google Workspace, so it suits teams already on Sheets, Gmail and Drive.
+Sections: Apps Script Developer India: what to know; Menus; Triggers; Mail and Drive; Web apps; Logs; How a project with the studio runs; Frequently asked questions; Secure?; Limits?
+
+### Booking System for Website India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/booking-system-website-india
+The studio site has a booking page with IST time slots. The same approach can be built for another business.
+Sections: Booking System for Website India: what to know; Time slots; Taken slots; Cancellations; Admin view; Your hours; How a project with the studio runs; Frequently asked questions; Does it sync with Google Calendar?; Payments?
+
+### Business Automation Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/business-automation-delhi
+Automation here means removing repeated manual steps from processes a team already runs, starting with spreadsheets.
+Sections: Business Automation Delhi: what to know; Mapping; Sheets automation; Internal tools; Alerts; Hand-over; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Digital Marketing Executive Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/digital-marketing-executive-delhi
+Prince completed a digital marketing course covering SEO, website building and social media marketing, and applies it at Multybyte through on-page SEO,…
+Sections: Digital Marketing Executive Delhi: what to know; Meta Ads; On-page SEO; Landing pages; Analytics; Content structure; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### E-commerce Executive in Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-executive-delhi
+Prince Dixit is a Delhi-based e-commerce professional with four roles since 2024: orders and inventory at a saree business, telesales, e-commerce…
+Sections: E-commerce Executive in Delhi: what to know; Product and SKU data; Inventory and purchasing; Dispatch; Website and app bugs; Automation; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### E-commerce Manager Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-manager-delhi
+Prince worked as E-commerce Manager at Crafts Banaras from March 2025 to 2026, handling day-to-day running of an online retail business, before moving…
+Sections: E-commerce Manager Delhi: what to know; Order fulfilment; Inventory; Website support; Digital marketing; Earlier groundwork; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### E-commerce Operations Executive Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-operations-executive-delhi
+E-commerce operations is where listings, stock, vendor orders and shipments have to agree with each other. Prince works in that space for a wholesale…
+Sections: E-commerce Operations Executive Delhi: what to know; SKU and product data; Vendor workflows; Warehouse coordination; Troubleshooting; Automation; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### E-commerce SEO India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-seo-india
+Online stores have different SEO problems from brochure sites: many similar pages, filters, thin product text and slow images.
+Sections: E-commerce SEO India: what to know; Product pages; Categories; Duplicates; Schema; Speed; How a project with the studio runs; Frequently asked questions; Do you guarantee rankings?; Do you need store access?
+
+### E-commerce Website Development Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/ecommerce-website-development-delhi
+An online store needs product pages, a basket or enquiry flow, and a back office a team can use daily.
+Sections: E-commerce Website Development Delhi: what to know; Catalogue; Search and filters; Delivery; Back office; SEO; How a project with the studio runs; Frequently asked questions; Is AURELIA a live store?; Payments?
+
+### Economics Graduate E-commerce Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/economics-graduate-ecommerce-delhi
+Prince holds a BA (Hons.) Economics from Banaras Hindu University and scored in the 99.43 percentile in CUET Reasoning. He studied Commerce in Class 12.
+Sections: Economics Graduate E-commerce Delhi: what to know; Analytical base; Reasoning; Commerce; Practice; Skills; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Free Demo Website Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/free-demo-website-delhi
+See a working sample for your business first.
+Sections: Free Demo Website Delhi: what to know; Concept; Sections; Brand; Live link; Scope; How a project with the studio runs; Frequently asked questions; Truly free?; Can I keep it?
+
+### Free Website Audit Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/free-website-audit-delhi
+A short written review of your site: search visibility, speed, structure and enquiry paths.
+Sections: Free Website Audit Delhi: what to know; Search; Speed; Structure; Actions; Next steps; How a project with the studio runs; Frequently asked questions; Cost?; What is needed?
+
+### Freelance Web Developer Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/freelance-web-developer-delhi
+The marketerr studio takes small projects directly, led by Prince, with no agency layers between you and the person building.
+Sections: Freelance Web Developer Delhi: what to know; Audit; Estimate; Sample; Portal; Process; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Google Sheets and Apps Script Specialist | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/google-sheets-apps-script-specialist
+Many business processes live in a spreadsheet. Prince automates them with Google Sheets and Apps Script, adding the safeguards that keep an automation…
+Sections: Google Sheets and Apps Script Specialist: what to know; Validation; Retries; Caching; Locks; Backup sync; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Google Sheets Automation India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/google-sheets-automation-india
+Turn a manual spreadsheet routine into one that checks itself.
+Sections: Google Sheets Automation India: what to know; Validation; Triggers; Imports; Summaries; Backups; How a project with the studio runs; Frequently asked questions; Is my data safe?; Minimum size?
+
+### Hire Prince Dixit and Studio Services in Delhi
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/index
+Pages for recruiters and hiring managers (roles such as e-commerce executive, SEO executive and inventory executive) and for businesses that need a website
+Sections: Roles; E-commerce Executive in Delhi; E-commerce Operations Executive Delhi; E-commerce Manager Delhi; SEO Executive Delhi; Digital Marketing Executive Delhi; Inventory Executive Delhi; Product Data Executive Delhi; Google Sheets and Apps Script Specialist; Meta Ads Executive Delhi
+
+### Inventory Executive Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/inventory-executive-delhi
+For an online store, wrong stock numbers mean oversold orders or hidden products. Prince has handled inventory at three employers, most recently in…
+Sections: Inventory Executive Delhi: what to know; Stock movement; Product availability; Purchasing; Warehouse; Sheets; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Inventory Management Sheet India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/inventory-management-sheet-india
+You may not need software yet: a well-built sheet can run stock for a small shop.
+Sections: Inventory Management Sheet India: what to know; Item list; Movements; Alerts; Suppliers; Reports; How a project with the studio runs; Frequently asked questions; GST?; Barcodes?
+
+### Landing Page Design Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/landing-page-design-delhi
+A landing page has one job: help a visitor take one action, such as calling, booking or sending an enquiry.
+Sections: Landing Page Design Delhi: what to know; One goal; Message match; Mobile first; Forms; Tracking; How a project with the studio runs; Frequently asked questions; How fast can it be live?; Can it connect to Meta Ads?
+
+### Lead Generation Website India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/lead-generation-website-india
+A lead website needs a clear offer, an easy form and a way to follow up. The studio platform includes a lead pipeline with follow-ups and call booking.
+Sections: Lead Generation Website India: what to know; Enquiry form; Pipeline; Follow-ups; Call booking; Source tracking; How a project with the studio runs; Frequently asked questions; Do I get an admin?; Will it bring leads by itself?
+
+### llms.txt and AI Search Optimization | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/llms-txt-ai-search-optimization
+AI assistants and search tools increasingly read websites. A clear structure, an llms.txt file and plain, accurate content help them describe your…
+Sections: llms.txt and AI Search Optimization: what to know; llms.txt; Full index; Consistent facts; Structured data; Crawl access; How a project with the studio runs; Frequently asked questions; Does llms.txt guarantee AI mentions?; Is it safe?
+
+### Local SEO Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/local-seo-delhi
+Local SEO connects your business to people searching nearby.
+Sections: Local SEO Delhi: what to know; Profile; Consistency; Local pages; Reviews; Schema; How a project with the studio runs; Frequently asked questions; Which area?; Fake reviews?
+
+### Meta Ads Executive Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/meta-ads-executive-delhi
+Meta Ads is part of the digital marketing Prince handles at Multybyte, next to on-page SEO and website fixes.
+Sections: Meta Ads Executive Delhi: what to know; Campaigns; Landing pages; Tracking; Reports; Budget sense; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Meta Ads Management Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/meta-ads-management-delhi
+Facebook and Instagram ads work best with a clear offer and a quick landing page.
+Sections: Meta Ads Management Delhi: what to know; Set-up; Creative; Landing page; Tracking; Reports; How a project with the studio runs; Frequently asked questions; Budget?; Results?
+
+### On-page SEO Services India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/on-page-seo-services-india
+On-page SEO covers what is on each page: titles, headings, copy, images and internal links.
+Sections: On-page SEO Services India: what to know; Titles and descriptions; Headings; Copy; Images; Internal links; How a project with the studio runs; Frequently asked questions; How long does it take?; Do you rewrite content?
+
+### Operations Analyst Google Sheets Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/operations-analyst-google-sheets-delhi
+Operational spreadsheets are only useful if the data in them is right and the formulas survive daily edits. Prince builds and maintains them for…
+Sections: Operations Analyst Google Sheets Delhi: what to know; Structure; Validation; Formulas; Automation; Summaries; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Order Dispatch Executive Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/order-dispatch-executive-delhi
+Fulfilment is the step customers notice most. Prince has handled dispatch workflows at Crafts Banaras and Unique Threads Sarees, and coordinates…
+Sections: Order Dispatch Executive Delhi: what to know; Orders; Packing; Stock; Queries; Process; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Order Management Sheet for E-commerce | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/order-management-sheet-ecommerce
+Before software, many small stores run orders from a sheet. A good one prevents missed orders and late dispatch.
+Sections: Order Management Sheet for E-commerce: what to know; Order log; Status; Stock link; Follow-ups; Daily view; How a project with the studio runs; Frequently asked questions; Can it import from my website?; When should I move to software?
+
+### Product Data Cleanup E-commerce | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/product-data-cleanup-ecommerce
+Messy titles, duplicate SKUs and missing images cost sales.
+Sections: Product Data Cleanup E-commerce: what to know; Duplicates; Titles; Attributes; Images; Import file; How a project with the studio runs; Frequently asked questions; File type?; Size?
+
+### Product Data Executive Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/product-data-executive-delhi
+Clean product data drives search, filters and buyer trust. Prince maintains SKU and product data for a wholesale e-commerce operation.
+Sections: Product Data Executive Delhi: what to know; Validation; Links and images; Retries and caching; Locks; Backups; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Purchase Coordinator E-commerce Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/purchase-coordinator-ecommerce-delhi
+Purchasing for an online store means knowing what is in stock, what is selling and what the vendor can supply. Prince coordinates purchasing and vendor…
+Sections: Purchase Coordinator E-commerce Delhi: what to know; Vendor workflows; Product data; Stock context; Sheets; Warehouse; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Purchase Order Tracking in Google Sheets | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/purchase-order-tracking-google-sheets
+A purchase tracker answers three questions: what is needed, who is supplying it and where the order stands.
+Sections: Purchase Order Tracking in Google Sheets: what to know; Requests; Vendors; Status; Alerts; History; How a project with the studio runs; Frequently asked questions; Can several people use it?; Can it email me?
+
+### Installable Offline Website (PWA) | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/pwa-offline-website-development
+A progressive web app lets visitors install your site like an app, and view pages they already opened without a connection.
+Sections: Installable Offline Website (PWA): what to know; Install; Offline pages; Fast repeat visits; Updates; Limits; How a project with the studio runs; Frequently asked questions; Is it for every business?; Does it work on iPhone?
+
+### Lead Follow-up and Telesales Experience | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/sales-lead-follow-up-executive-delhi
+Before moving into e-commerce operations, Prince worked as a Telesales Executive at Paraxion Management & Consultant Pvt. Ltd. (Nov 2024 to Feb 2025).
+Sections: Lead Follow-up and Telesales Experience: what to know; Communication; Follow-up; Conversations; Conversion; Pipeline; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### SEO Executive Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/seo-executive-delhi
+Prince does on-page SEO for Multybyte and technical SEO for his own studio site.
+Sections: SEO Executive Delhi: what to know; On-page fixes; Technical files; Structured data; Internal linking; Reporting; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### SEO Services for Small Business Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/seo-services-small-business-delhi
+Small-business SEO is mostly fundamentals: clear pages, honest titles and a quick site.
+Sections: SEO Services for Small Business Delhi: what to know; Audit; On-page; Local; Content; Tracking; How a project with the studio runs; Frequently asked questions; Guaranteed first page?; How soon will I see change?
+
+### Small Business Website Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/small-business-website-delhi
+A small-business site should say what you sell, where you work and how to reach you, quickly, on a phone.
+Sections: Small Business Website Delhi: what to know; Clear pages; Click to call; Local signals; Speed; Editing; How a project with the studio runs; Frequently asked questions; How much does it cost?; Can you redo my old site?
+
+### Schema Markup and Structured Data Service | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/structured-data-schema-markup-service
+Structured data tells search engines what a page is about, such as an organisation, an article, a FAQ or a breadcrumb trail.
+Sections: Schema Markup and Structured Data Service: what to know; Organisation and person; Articles and FAQs; Breadcrumbs; Local business; Testing; How a project with the studio runs; Frequently asked questions; Will it make me rank first?; Is it risky?
+
+### Supabase Backend Development India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/supabase-backend-development-india
+Supabase gives a site a real database, sign-in, file storage and server functions without running servers.
+Sections: Supabase Backend Development India: what to know; Database; Sign-in; Permissions; Storage; Functions; How a project with the studio runs; Frequently asked questions; Is it secure?; Hosting?
+
+### Supabase Developer Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/supabase-developer-delhi
+Prince builds with Supabase: PostgreSQL, authentication, storage and Row Level Security. The marketerr studio platform is the working example.
+Sections: Supabase Developer Delhi: what to know; PostgreSQL; Authentication; Row Level Security; Storage; Edge functions; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Technical SEO Audit India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/technical-seo-audit-india
+An audit lists what blocks search engines and visitors, ordered by impact.
+Sections: Technical SEO Audit India: what to know; Crawl; Speed; Structure; Data; Plan; How a project with the studio runs; Frequently asked questions; Is it free?; What do you need?
+
+### Technical SEO Specialist Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/technical-seo-specialist-delhi
+Technical SEO makes sure search engines can reach, read and trust a site’s pages.
+Sections: Technical SEO Specialist Delhi: what to know; Crawl and index; Speed; Schema; Links; Quality checks; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Vendor Coordinator Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/vendor-coordinator-delhi
+Vendor coordination keeps purchasing moving: knowing what to reorder, who supplies it and where the order stands. Prince handles vendor workflows as…
+Sections: Vendor Coordinator Delhi: what to know; Follow-up; Clean data; Sheets; Warehouse link; Hand-over; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Warehouse Coordination E-commerce Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/warehouse-coordinator-ecommerce-delhi
+Online sales only work if the warehouse can pick, pack and dispatch what the site shows. Prince coordinates packing and dispatch with the warehouse…
+Sections: Warehouse Coordination E-commerce Delhi: what to know; Packing; Dispatch; Stock checks; Issues; Records; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Website and App Bug Rectification | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-bug-fixing-executive-delhi
+In a live store, small bugs cost orders: a wrong price, a broken link, a missing image. Prince handles website and app bug rectification and digital…
+Sections: Website and App Bug Rectification: what to know; Clear reports; Testing; Workflow issues; Regression checks; Documentation; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Website Cost in Delhi and India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-cost-delhi-india
+Website prices vary because projects vary. The main drivers are page count, features, content and how fast you need it.
+Sections: Website Cost in Delhi and India: what to know; Pages; Features; Content; Speed; Support; How a project with the studio runs; Frequently asked questions; Is the estimator a fixed price?; Do you quote before work?
+
+### Website Developer Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-developer-delhi
+Prince builds with HTML, CSS, JavaScript and APIs, and uses Supabase (PostgreSQL, authentication, storage, Row Level Security) with Cloudflare hosting.…
+Sections: Website Developer Delhi: what to know; Front end; Backend; Admin; Accessibility; Performance; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Website for Service Business Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-for-service-business-delhi
+Service businesses win work through trust and clarity: what you do, where, how you work and how to reach you.
+Sections: Website for Service Business Delhi: what to know; Service pages; Process; FAQ; Contact; Local signals; How a project with the studio runs; Frequently asked questions; Can I show reviews?; Do you write the text?
+
+### Website Maintenance for Small Business | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-maintenance-small-business-india
+A site needs small, regular care: content updates, link checks, speed checks and fixes after changes.
+Sections: Website Maintenance for Small Business: what to know; Content updates; Link checks; Speed; Backups; Support; How a project with the studio runs; Frequently asked questions; Is there a monthly plan?; Can you maintain a site you did not build?
+
+### Website Redesign Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-redesign-delhi
+A redesign should keep what already works and fix what does not.
+Sections: Website Redesign Delhi: what to know; Audit; URL map; Layout; Content; Launch check; How a project with the studio runs; Frequently asked questions; Will I lose rankings?; Same domain?
+
+### Website Speed Optimization India | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-speed-optimization-india
+Slow pages lose visitors, especially on mobile networks.
+Sections: Website Speed Optimization India: what to know; Images; Fonts; Scripts; Caching; Layout; How a project with the studio runs; Frequently asked questions; How fast?; Design change?
 
 ## Blog articles
 

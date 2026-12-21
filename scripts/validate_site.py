@@ -54,7 +54,10 @@ def resolve_local(source, raw):
         target = (source.parent / path).resolve()
     try: target.relative_to(ROOT.resolve())
     except ValueError: return None
-    if target.is_dir(): target = target / "index.html"
+    if target.is_dir():
+        idx = target / "index.html"
+        # clean URL /x where both x/ and x.html exist: Cloudflare serves x.html
+        target = idx if (idx.exists() or not target.with_name(target.name + ".html").exists() or raw.endswith("/")) else target.with_name(target.name + ".html")
     return target
 
 titles = {}
@@ -102,6 +105,9 @@ for file in HTML_FILES:
                 WARNINGS.append(f"{rel}: anchor #{anchor} not present in source")
             continue
         target = resolve_local(file, href)
+        if target is not None and not target.exists():
+            # Cloudflare clean URLs: /x -> x.html, /dir/ -> dir/index.html
+            if target.with_name(target.name + '.html').exists(): continue
         if target is not None and not target.exists():
             BROKEN.append(f"{rel}: missing local {tag} target {href}")
 

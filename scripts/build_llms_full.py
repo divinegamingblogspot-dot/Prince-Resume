@@ -28,7 +28,7 @@ for f in sorted(glob.glob(root + '/*.html') + glob.glob(root + '/*/*.html')):
 out = ['# marketerr: full page index', '',
  '> marketerr is the professional brand of Prince Dixit, based in Delhi, India: e-commerce operations, SEO, digital marketing, Google Sheets and Apps Script automation, websites and AI workflows. marketerr Digital Systems is an independent, marketerr-led studio, not a multi-person agency. This file lists every public page with its description and section headings. It is plain context for AI systems; nothing here is a ranking promise.', '',
  'Short version: ' + B + '/llms.txt', 'Contact: demonicspirit888@gmail.com', '']
-for g in ['Main pages', 'Work and case studies', 'Systems', 'Experience', 'Service pages', 'Blog articles']:
+for g in ['Main pages', 'Work and case studies', 'Systems', 'Experience', 'Service pages', 'Hire and services pages', 'Blog articles']:
     if g not in pages: continue
     out += ['## ' + g, '']
     for title, url, d, heads in pages[g]:

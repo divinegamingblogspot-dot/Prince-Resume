@@ -9,9 +9,15 @@ e=lambda s:html.escape(s,quote=True)
 slugs={p['slug']:p for p in P}
 for p in P:
     for r in p['rel']: assert r in slugs,(p['slug'],r)
-def title(p): return f"{p['kw']} | Prince Dixit, marketerr"
+def title(p):
+    t=f"{p['kw']} | Prince Dixit, marketerr"
+    return t if len(t)<=64 else f"{p['kw']} | marketerr"
 def desc(p):
-    d=p['intro']; 
+    d=p['intro']
+    if len(d)<95:   # too short for a snippet: add the first sentence of the page's own 'why it matters' text
+        f=p['fit'].split('. ')[0].strip().rstrip('.')+'.'
+        d=(d.rstrip()+' '+f)
+
     return (d[:152].rsplit(' ',1)[0]+'…') if len(d)>155 else d
 def page(p):
     url=f"{B}/hire/{p['slug']}"
@@ -20,6 +26,10 @@ def page(p):
       {"@type":"WebPage","@id":url+"#webpage","url":url,"name":title(p),"description":desc(p),"inLanguage":"en-IN","isPartOf":{"@id":B+"/#website"}},
       {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":B+"/"},{"@type":"ListItem","position":2,"name":"Hire and services","item":B+"/hire/"},{"@type":"ListItem","position":3,"name":p['kw'],"item":url}]},
       {"@type":"FAQPage","mainEntity":faqld}]}
+    if p['kind']=='svc':   # Service entity: what is offered, by whom, and where
+        ld["@graph"].append({"@type":"Service","@id":url+"#service","name":p['kw'],"serviceType":p['kw'],"description":desc(p),"url":url,
+          "provider":{"@type":"Person","name":"Prince Dixit","alternateName":"marketerr","url":B+"/about"},
+          "areaServed":[{"@type":"City","name":"Delhi"},{"@type":"Country","name":"India"}],"availableLanguage":["en","hi"]})
     h=head
     h=re.sub(r'<title>.*?</title>',lambda m:f"<title>{e(title(p))}</title>",h,1,re.S)
     h=re.sub(r'<meta name="description" content="[^"]*">',lambda m:f'<meta name="description" content="{e(desc(p))}">',h,1)

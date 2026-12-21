@@ -75,6 +75,7 @@
       '<path d="M' + ox + ' ' + (cy - .4) + ' Q' + (ox + s * 2.4) + ' ' + (cy - 2.6) + ' ' + (ox + s * f[0]) + ' ' + (cy - f[1]) + '" class="lash" style="stroke-width:2.2"/>' +
       '<path d="M' + (cx + s * 8.2) + ' ' + (cy - 7) + ' Q' + (cx + s * 11.6) + ' ' + (cy - 7.2) + ' ' + (cx + s * 14.2) + ' ' + (cy - 4.2) + '" class="lash" style="stroke-width:1.2"/>' +
       '<path d="M' + (cx - 8) + ' ' + (cy + bot - .8) + ' Q' + cx + ' ' + (cy + bot + 1.8) + ' ' + (cx + 8) + ' ' + (cy + bot - .8) + '" class="ink" style="stroke-width:.6;opacity:.2"/>' +
+      '<path d="M' + (cx + s * 3) + ' ' + (cy + bot + 2.4) + ' l' + (s * 3.4) + ' 1.6" class="lash" style="stroke-width:.9;opacity:.8"/>' +
       '<path d="M' + (cx - 9) + ' ' + (cy - top - 2.6) + ' Q' + cx + ' ' + (cy - top - 6.2) + ' ' + (cx + 9) + ' ' + (cy - top - 2.6) + '" class="ink" style="stroke-width:.8;opacity:.36"/></g>' +
       '<path class="e-closed lash" d="M' + (cx - 9.6) + ' ' + (cy + 3.4) + ' Q' + cx + ' ' + (cy - 8.4) + ' ' + (cx + 9.6) + ' ' + (cy + 3.4) + '"/>' +
       '<path class="e-wink lash" d="M' + (cx - 9.6) + ' ' + (cy + 1) + ' Q' + cx + ' ' + (cy + 9.4) + ' ' + (cx + 9.6) + ' ' + (cy + 1) + '"/>' +
@@ -182,7 +183,7 @@
     var dark = mix(hc, '#000000', .45);
     var defs = '<defs>' +
       '<linearGradient id="ngIris' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(ec, '#000000', .55) + '"/><stop offset=".32" stop-color="' + mix(ec, '#000000', .06) + '"/><stop offset=".7" stop-color="' + mix(ec, '#ffffff', .28) + '"/><stop offset="1" stop-color="' + mix(ec, '#7fe8ff', .62) + '"/></linearGradient>' +
-      '<linearGradient id="ngHair' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#ffffff', .34) + '"/><stop offset=".5" stop-color="' + hc + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .35) + '"/></linearGradient>' +
+      '<linearGradient id="ngHair' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#8f84ff', .42) + '"/><stop offset=".5" stop-color="' + hc + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .35) + '"/></linearGradient>' +
       '<linearGradient id="ngHairS' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#000000', .1) + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .36) + '"/></linearGradient>' +
       '<linearGradient id="ngHairB' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#000000', .12) + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .34) + '"/></linearGradient>' +
       '<linearGradient id="ngVest' + u + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + mix(c.outfitColor, '#000000', .32) + '"/><stop offset=".24" stop-color="' + c.outfitColor + '"/><stop offset=".76" stop-color="' + c.outfitColor + '"/><stop offset="1" stop-color="' + mix(c.outfitColor, '#000000', .32) + '"/></linearGradient>' +
@@ -191,10 +192,10 @@
     var head = '<g class="head">' +
       (c.ahoge ? '<g class="ahoge"><path d="M60 22 C55 10 65 4 71 11" fill="none" stroke="' + hc + '" stroke-width="3" stroke-linecap="round"/></g>' : '') +
       L(accBehind(c) + bun(c)) +
-      '<path class="skin" fill="url(#ngSkin' + u + ')" d="M27.5 61 C27.5 39 43 32 60 32 C77 32 92.5 39 92.5 61 C92.5 76 85 90 70.5 99.5 Q60 110 49.5 99.5 C35 90 27.5 76 27.5 61Z"/>' +
+      '<path class="skin" fill="url(#ngSkin' + u + ')" stroke="' + mix(sk, '#6b3a3a', .42) + '" stroke-width=".8" stroke-linejoin="round" d="M27.5 61 C27.5 39 43 32 60 32 C77 32 92.5 39 92.5 61 C92.5 76 85 90 70.5 99.5 Q60 110 49.5 99.5 C35 90 27.5 76 27.5 61Z"/>' +
       '<path d="M27 64 C28 78 38 92 48 96 Q54 98 58 98.5 C46 95 33 86 30 72Z" fill="' + mix(sk, '#000000', .1) + '" opacity=".45"/>' +
       (c.hair === 'straight' ? '' : '<ellipse cx="28.5" cy="66" rx="3.2" ry="5" class="skin" fill="url(#ngSkin' + u + ')"/><ellipse cx="91.5" cy="66" rx="3.2" ry="5" class="skin" fill="url(#ngSkin' + u + ')"/>') +
-      '<path d="M58 99 Q60 101 62 99" fill="none" stroke="' + mix(sk, '#000000', .16) + '" stroke-width=".8" opacity=".5"/>' +
+      '<path d="M30 42 Q60 58 90 42 L90 52 Q60 64 30 52Z" fill="#7a4040" opacity=".13"/><path d="M58 99 Q60 101 62 99" fill="none" stroke="' + mix(sk, '#000000', .16) + '" stroke-width=".8" opacity=".5"/>' +
       '<ellipse cx="60" cy="88" rx="9" ry="3.2" fill="' + mix(sk, '#ffffff', .4) + '" opacity=".35"/>' +
       (c.blush ? '<g class="blush"><ellipse cx="38" cy="82" rx="7.4" ry="4.2"/><ellipse cx="82" cy="82" rx="7.4" ry="4.2"/></g><path d="M34.5 79.5 l2 -3 M38 80.5 l2 -3 M41.5 81 l2 -3 M76.5 81 l2 -3 M80 80.5 l2 -3 M83.5 79.5 l2 -3" stroke="#ff6f8f" stroke-width=".9" stroke-linecap="round" opacity=".55"/>' : '<g class="blush" style="display:none"></g>') +
       eye(45, 'l', c, u) + eye(75, 'r', c, u) +
@@ -214,6 +215,7 @@
   /* bangs: side-swept with strand detail, long face-framing locks */
       '<path class="hair" fill="url(#ngHair' + u + ')" d="M25 66 C18 20 102 20 95 66 C94 52 92 44 88 39 C85 48 79 51 73 51 C70 46 65 42 58 40 C55 45 48 50 41 51 C35 49 31 45 29 39 C26 46 25 55 25 66Z"/>' +
       '<path d="M52 28 C46 34 42 42 41 50 M70 28 C76 34 80 42 82 48" class="strand"/>' +
+      '<path class="hair" fill="url(#ngHair' + u + ')" d="M55.6 40 C55.8 48 57 54 58.8 58.6 C59.8 52 60 46 60.2 40Z"/><path class="hair" fill="url(#ngHair' + u + ')" d="M60.6 40 C61 47 62 52 63.8 56 C64.4 51 64.6 45 64.6 40Z"/><path d="M31 40 C28 47 27.5 54 29 60 M89 40 C92 47 92.5 54 91 60" fill="none" stroke="' + mix(hc, '#ffffff', .5) + '" stroke-width=".8" stroke-linecap="round" opacity=".4"/>' +
       (c.hair === 'straight' ? '<path class="hair" fill="url(#ngHair' + u + ')" d="M43 40 C43.4 45 44.4 49 46.6 51.6 C47.6 47 48.6 43 50 38Z"/><path class="hair" fill="url(#ngHair' + u + ')" d="M71 40 C71 45 70 49 68 51 C67 47 66.4 43 65.4 38Z"/>' +
         '<path d="M44 26 C38 32 34 40 33 50 M60 24 C56 32 50 40 47 46 M64 25 C68 32 74 38 77 44 M84 32 C86 38 87 44 87 52" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="1" stroke-linecap="round"/>' : '') +
       (c.shine ? '<path d="M37 38 C48 30 72 30 83 38" fill="none" stroke="' + mix(hc, '#ffffff', .7) + '" stroke-width="4" stroke-linecap="round" opacity=".3"/><path d="M43 35 C51 30 69 30 77 35" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>' : '') +

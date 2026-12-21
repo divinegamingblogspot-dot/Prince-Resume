@@ -445,7 +445,7 @@ export function init(root, ui) {
   }
   canvas.addEventListener("pointermove", function (e) { var r = canvas.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = true; });
   canvas.addEventListener("pointerleave", function () { ptr.in = false; setHover(-1); });
-  canvas.addEventListener("pointerdown", function (e) { downX = e.clientX; downY = e.clientY; downT = performance.now(); userMoved = true; if (tour.on) endTour(); focusTween = null; });
+  canvas.addEventListener("pointerdown", function (e) { downX = e.clientX; downY = e.clientY; downT = performance.now(); userMoved = true; if (tour.on) endTour(); if (cine.on) endCine(false); focusTween = null; });
   canvas.addEventListener("pointerup", function (e) {
     var r = canvas.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
     if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && performance.now() - downT < 400) { var pr = pickPair(); if (pr >= 0) focusPair(pr); else if (focusIdx >= 0) clearFocus(); }
@@ -472,6 +472,72 @@ export function init(root, ui) {
   }
   function startTour() { clearFocus(); tour.on = true; tour.t = 0; controls.enabled = false; controls.autoRotate = false; focusTween = null; if (ui.onTour) ui.onTour(true); wake(); }
   function endTour() { if (!tour.on) return; tour.on = false; controls.enabled = true; controls.autoRotate = !reduced && !paused; var look = tourLook.getPoint(Math.min(1, tour.t)); controls.target.copy(look); if (ui.onTour) ui.onTour(false); }
+
+
+  /* ---------- cinematic director: timed shots, cuts masked by flash/glitch, FX and mode driven per shot ---------- */
+  var cine = { on: false, t: 0, idx: -1, saved: null, fired: [], total: 0 };
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function ioC(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function eoE(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u >= 1 ? 1 : 1 - Math.pow(2, -9 * u); }
+  function eiE(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u <= 0 ? 0 : Math.pow(2, 9 * u - 9); }
+  var H2 = HEIGHT / 2;
+  /* f(u) -> [angle, radius, y, targetY, fov, roll]; kf = fitDist (wide framing) */
+  var SHOTS = [
+    { d: 7000, n: "GENESIS", s: "Every system starts as a code", mode: "auto", fx: [],
+      f: function (u, k) { var e = ioC(u); return [lerp(-.7, .5, e), k * lerp(1.55, .95, e), lerp(-H2 * 1.5, H2 * .1, e), lerp(-H2 * .7, 0, e), 30, 0]; } },
+    { d: 7000, n: "ASCENT", s: "Climbing the double helix", mode: "auto", fx: ["trails"], ev: [[3500, "shock"]],
+      f: function (u, k) { var e = ioC(u), r = Math.max(3.4, k * .34); return [lerp(.5, 4.7, e), r, lerp(-H2 * .95, H2 * .95, e), lerp(-H2 * .95, H2 * .95, e) + 1.1, 44, .14 * Math.sin(Math.PI * u)]; } },
+    { d: 6500, n: "DESCENT", s: "Straight down the spine", mode: "auto", fx: ["prism", "turbo"], ev: [[2600, "flash"]],
+      f: function (u, k) { var e = ioC(u), r = lerp(Math.max(3.2, k * .3), k * .62, eoE(u)); return [lerp(4.7, .9, e), r, lerp(H2 * .95, -H2 * .9, e), lerp(H2 * .95, -H2 * .9, e) - 1.2, 50, .3 * Math.sin(Math.PI * u) * (u < .5 ? 1 : -1)]; } },
+    { d: 6000, n: "DOLLY ZOOM", s: "The world stretches, the subject stays", mode: "auto", fx: ["holo"],
+      f: function (u, k) { var e = ioC(u), r0 = k * .55, r = lerp(r0, k * 1.7, e), c = r0 * Math.tan(35 * Math.PI / 180), fov = 2 * Math.atan(c / r) * 180 / Math.PI; return [lerp(.3, .75, e), r, H2 * .08, 0, fov, 0]; } },
+    { d: 7000, n: "UNZIP", s: "Two strands, three hydrogen bonds at a time", mode: "open", fx: ["holo", "edge"], ev: [[900, "shock"], [3600, "shock"]],
+      f: function (u, k) { var e = ioC(u); return [lerp(.6, 3.4, e), k * lerp(.74, .4, e), lerp(-H2 * .25, H2 * .3, e), lerp(-H2 * .2, H2 * .1, e), 34, .05 * Math.sin(2 * Math.PI * u)]; } },
+    { d: 7000, n: "INSIDE", s: "Fly the axis of the helix", mode: "closed", fx: ["wave", "prism"], up: "radial",
+      f: function (u, k) { var e = ioC(u), y = lerp(H2 * .95, -H2 * .95, e); return [lerp(0, 9.4, e), .36, y, y - 1.6, 82, 0]; } },
+    { d: 8200, n: "SUPERNOVA", s: "marketerr · Helix", mode: "auto", fx: ["boost", "beat", "rainbow"], ev: [[500, "nova"], [2800, "shock"], [4200, "flash"]],
+      f: function (u, k) { var e = eiE(u) * .35 + ioC(u) * .65; return [lerp(.8, -1.6, e), k * lerp(.5, 2.15, e), lerp(-H2 * .1, H2 * .45, e), lerp(0, H2 * .1, e), lerp(32, 26, e), 0]; } }
+  ];
+  SHOTS.forEach(function (sh) { cine.total += sh.d; });
+  var cinePos = new Vector3(), cineTgt = new Vector3(), cineUp = new Vector3();
+  function cineShot(i) {
+    var sh = SHOTS[i]; cine.idx = i; cine.fired = [];
+    api.clearFx(); sh.fx.forEach(function (k) { api.setFx(k, true); });
+    api.setMode(sh.mode);
+    if (i > 0) { flashA = Math.max(flashA, .6); glitchBurst = Math.max(glitchBurst, .4); }
+    var done = 0; for (var q = 0; q < i; q++) done += SHOTS[q].d;
+    if (ui.onShot) ui.onShot({ i: i, n: SHOTS.length, title: sh.n, sub: sh.s, at: done / cine.total, len: sh.d / cine.total });
+  }
+  function startCine() {
+    if (cine.on) return; if (tour.on) endTour(); clearFocus(); focusTween = null;
+    cine.saved = { fx: api.fxState(), mode: mode, paused: paused, fov: camera.fov };
+    cine.on = true; cine.t = 0; var skip = /[?&]cineat=(\d+)/.exec(location.search); if (skip) cine.t = Math.min(+skip[1] * 1000, cine.total - 500); controls.enabled = false; controls.autoRotate = false; paused = false; userMoved = true;
+    if (ui.onCine) ui.onCine(true); cineShot(0); wake();
+  }
+  function endCine(natural) {
+    if (!cine.on) return; cine.on = false; controls.enabled = true;
+    api.clearFx(); var sv = cine.saved; if (sv) { for (var kk in sv.fx) if (sv.fx[kk]) api.setFx(kk, true); api.setMode(sv.mode); }
+    camera.fov = 30; camera.up.set(0, 1, 0); camera.updateProjectionMatrix(); camera.rotation.z = 0;
+    controls.autoRotate = !reduced && !paused; controls.target.copy(cineTgt);
+    if (ui.onCine) ui.onCine(false); reset(); wake();
+  }
+  function cineStep(dt) {
+    cine.t += dt; var acc = 0, i = 0;
+    for (; i < SHOTS.length; i++) { if (cine.t < acc + SHOTS[i].d) break; acc += SHOTS[i].d; }
+    if (i >= SHOTS.length) { endCine(true); return; }
+    if (i !== cine.idx) cineShot(i);
+    var sh = SHOTS[i], lt = cine.t - acc, u = lt / sh.d;
+    (sh.ev || []).forEach(function (e, n) { if (!cine.fired[n] && lt >= e[0]) { cine.fired[n] = 1; fxTrigger(e[1]); } });
+    var c = sh.f(u, fitDist);
+    cinePos.set(HOME_T.x + Math.sin(c[0]) * c[1], HOME_T.y + c[2], HOME_T.z + Math.cos(c[0]) * c[1]);
+    cineTgt.set(HOME_T.x, HOME_T.y + c[3], HOME_T.z);
+    camera.position.copy(cinePos);
+    if (sh.up === "radial") camera.up.set(Math.sin(c[0]), 0, Math.cos(c[0])); else camera.up.set(0, 1, 0);
+    camera.lookAt(cineTgt); if (c[5]) camera.rotateZ(c[5]);
+    controls.target.copy(cineTgt);
+    if (Math.abs(camera.fov - c[4]) > .01) { camera.fov = c[4]; camera.updateProjectionMatrix(); }
+    if (ui.onCineProgress) ui.onCineProgress(cine.t / cine.total);
+  }
 
   /* ---------- loop ---------- */
   var raf = 0, visible = true, last = 0, clock = 0, frames = 0, acc = 0, steppedDown = 0, postT = 0;
@@ -511,7 +577,8 @@ export function init(root, ui) {
 
     camera.position.sub(qOff); qOff.set(0, 0, 0);
     fxStep(dt, false);
-    if (tour.on) {
+    if (cine.on) { cineStep(dt); }
+    else if (tour.on) {
       tour.t += dt / tour.dur; var tt = smooth(Math.min(1, tour.t));
       camera.position.copy(tourPos.getPoint(tt)); controls.target.copy(tourLook.getPoint(tt)); camera.lookAt(controls.target);
       if (tour.t >= 1) endTour();
@@ -556,6 +623,7 @@ export function init(root, ui) {
     },
     getMode: function () { return mode; },
     togglePause: function () { paused = !paused; controls.autoRotate = !paused && !reduced && !tour.on && focusIdx < 0; if (!paused) start(); return paused; },
+    cine: function () { if (cine.on) endCine(false); else startCine(); return cine.on; }, cineOn: function () { return cine.on; }, cineStop: function () { endCine(false); },
     tour: function () { if (tour.on) { endTour(); } else startTour(); return tour.on; },
     focus: focusPair, reset: reset, setWheelZoom: function (v) { wheelZoom = !!v; return wheelZoom; },
     snapshot: function (cb) { draw(); canvas.toBlob(cb, "image/png"); },

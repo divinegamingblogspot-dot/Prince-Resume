@@ -376,3 +376,37 @@ add('website-cost-delhi-india','svc','Website Cost in Delhi and India','What dec
  [('Pages','More pages mean more design and content.'),('Features','Forms, booking, admin and payments add work.'),('Content','Writing and images take time.'),('Speed','Rush work raises the range.'),('Support','Maintenance after launch is separate.')],
  [('Is the estimator a fixed price?','No, it is a guide.'),('Do you quote before work?','Yes, in writing.'),('Any free first step?','A free audit and a free sample site.')],
  ['small-business-website-delhi','website-redesign-delhi','free-demo-website-delhi'],'website cost India, website price Delhi')
+
+# ---- Dec 2026: merge pages that targeted the same search intent (old URLs 301 to the survivor via _redirects) ----
+MERGED = {
+ 'apps-script-developer-india':'google-sheets-automation-india',
+ 'google-sheets-apps-script-specialist':'google-sheets-automation-india',
+ 'order-dispatch-executive-delhi':'ecommerce-operations-executive-delhi',
+ 'freelance-web-developer-delhi':'website-developer-delhi',
+ 'meta-ads-executive-delhi':'meta-ads-management-delhi',
+ 'supabase-developer-delhi':'supabase-backend-development-india',
+ 'technical-seo-specialist-delhi':'technical-seo-audit-india',
+ 'warehouse-coordinator-ecommerce-delhi':'inventory-executive-delhi',
+ 'vendor-coordinator-delhi':'purchase-coordinator-ecommerce-delhi',
+}
+def _merge():
+    by={p['slug']:p for p in P}
+    for old,new in MERGED.items():
+        o,n=by[old],by[new]
+        have={b[0].lower() for b in n['bul']}
+        n['bul']=list(n['bul'])+[b for b in o['bul'] if b[0].lower() not in have]
+        hq={q[0].lower() for q in n['faq']}
+        n['faq']=list(n['faq'])+[q for q in o['faq'] if q[0].lower() not in hq]
+        ks=[k.strip() for k in n['keys'].split(',')]
+        for k in o['keys'].split(','):
+            if k.strip().lower() not in [x.lower() for x in ks]: ks.append(k.strip())
+        n['keys']=', '.join(ks)
+        n['bul']=n['bul'][:8]; n['faq']=n['faq'][:5]
+    P[:]=[p for p in P if p['slug'] not in MERGED]
+    for p in P:
+        r=[]
+        for s in p['rel']:
+            s=MERGED.get(s,s)
+            if s!=p['slug'] and s not in r: r.append(s)
+        p['rel']=r
+_merge()

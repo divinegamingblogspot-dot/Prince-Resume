@@ -122,3 +122,8 @@ html{overflow-x:clip}
 
 /* the page loader is only an intro on the home page; once marked short it must not keep animating */
 #loader.short-page-loader,#loader.short-page-loader *{display:none!important;animation:none!important}
+
+/* Case-study cards: keep text readable on the cream/day theme (cards had a dark gradient with dark text) */
+body[data-prince-theme] .case-grid .card{background:var(--os-surface,#fff)!important;border:1px solid var(--os-line,rgba(24,21,16,.14))!important;color:var(--os-text,#181510)!important}
+body[data-prince-theme] .case-grid .card h3{color:var(--os-text,#181510)!important}
+body[data-prince-theme] .case-grid .card p{color:var(--os-muted,#4a443b)!important}

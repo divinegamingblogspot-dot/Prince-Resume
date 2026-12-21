@@ -79,6 +79,6 @@ open('hire/index.html','w').write(h+main+tail)
 # sitemap
 s=open('sitemap.xml').read()
 s=re.sub(r'\s*<url><loc>[^<]*/hire/[^<]*</loc>.*?</url>','',s)
-add=''.join(f'  <url><loc>{B}/hire/{x}</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>\n' for x in ['']+[p['slug'] for p in P])
+add=''.join(f'  <url><loc>{B}/hire/{x}</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>\n' for x in ['']+[p['slug'] for p in P])
 s=s.replace('</urlset>',add+'</urlset>'); open('sitemap.xml','w').write(s)
 print(len(P),'pages + hub')

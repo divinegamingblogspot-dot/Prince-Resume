@@ -43,14 +43,10 @@ https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-opera
 https://marketerr.divinegamingblogspot.workers.dev/landing-pages/seo
 https://marketerr.divinegamingblogspot.workers.dev/nova
 https://marketerr.divinegamingblogspot.workers.dev/resume
-https://marketerr.divinegamingblogspot.workers.dev/systems/ai-software
 https://marketerr.divinegamingblogspot.workers.dev/systems/eyenav-doc
 https://marketerr.divinegamingblogspot.workers.dev/systems/me-n-u
-https://marketerr.divinegamingblogspot.workers.dev/systems/multybyte-automation
-https://marketerr.divinegamingblogspot.workers.dev/systems/operational-spreadsheets
 
 ## Day 5
-https://marketerr.divinegamingblogspot.workers.dev/systems/portfolio-system
 https://marketerr.divinegamingblogspot.workers.dev/work/case-ai-prototype
 https://marketerr.divinegamingblogspot.workers.dev/work/case-aurelia
 https://marketerr.divinegamingblogspot.workers.dev/work/case-image-sync

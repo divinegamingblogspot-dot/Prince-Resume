@@ -15,3 +15,33 @@
 /experience/paraxion-management-consultant-pvt-ltd-.html  /experience/paraxion        301
 /experience/unique-threads-sarees       /experience/unique-threads  301
 /experience/unique-threads-sarees.html  /experience/unique-threads  301
+
+# merged duplicate hire pages (Dec 2026)
+/hire/apps-script-developer-india  /hire/google-sheets-automation-india  301
+/hire/apps-script-developer-india.html  /hire/google-sheets-automation-india  301
+/hire/google-sheets-apps-script-specialist  /hire/google-sheets-automation-india  301
+/hire/google-sheets-apps-script-specialist.html  /hire/google-sheets-automation-india  301
+/hire/order-dispatch-executive-delhi  /hire/ecommerce-operations-executive-delhi  301
+/hire/order-dispatch-executive-delhi.html  /hire/ecommerce-operations-executive-delhi  301
+/hire/freelance-web-developer-delhi  /hire/website-developer-delhi  301
+/hire/freelance-web-developer-delhi.html  /hire/website-developer-delhi  301
+/hire/meta-ads-executive-delhi  /hire/meta-ads-management-delhi  301
+/hire/meta-ads-executive-delhi.html  /hire/meta-ads-management-delhi  301
+/hire/supabase-developer-delhi  /hire/supabase-backend-development-india  301
+/hire/supabase-developer-delhi.html  /hire/supabase-backend-development-india  301
+/hire/technical-seo-specialist-delhi  /hire/technical-seo-audit-india  301
+/hire/technical-seo-specialist-delhi.html  /hire/technical-seo-audit-india  301
+/hire/warehouse-coordinator-ecommerce-delhi  /hire/inventory-executive-delhi  301
+/hire/warehouse-coordinator-ecommerce-delhi.html  /hire/inventory-executive-delhi  301
+/hire/vendor-coordinator-delhi  /hire/purchase-coordinator-ecommerce-delhi  301
+/hire/vendor-coordinator-delhi.html  /hire/purchase-coordinator-ecommerce-delhi  301
+
+# merged systems pages into case studies (Dec 2026)
+/systems/portfolio-system  /work/case-prince-os  301
+/systems/portfolio-system.html  /work/case-prince-os  301
+/systems/operational-spreadsheets  /work/case-product-data  301
+/systems/operational-spreadsheets.html  /work/case-product-data  301
+/systems/multybyte-automation  /work/case-multybyte  301
+/systems/multybyte-automation.html  /work/case-multybyte  301
+/systems/ai-software  /work/case-ai-prototype  301
+/systems/ai-software.html  /work/case-ai-prototype  301

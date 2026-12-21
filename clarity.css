@@ -73,7 +73,7 @@ main :is(.inner-card,.mk-card,.process-card,.system-flow-card,.edu-grid>div,.bui
 html.mk-paused .hero *,html.mk-paused .hero *:before,html.mk-paused .hero *:after,html.mk-paused .inner-hero *,html.mk-paused .home-3d-stage *{animation-play-state:paused!important}
 #loader[style*="display: none"]{display:none!important}
 /* Nova: never show the previous character while the new one loads */
-#pageBot .bot-character>*:not(.ng){display:none!important}
+#pageBot .bot-character>*:not(.ng):not(.ng3){display:none!important}
 
 /* a11y: contrast fixes */
 body .article-hero .article-kicker{color:color-mix(in srgb,var(--theme-accent,#1d4ed8) 62%,var(--theme-text,#111))!important}

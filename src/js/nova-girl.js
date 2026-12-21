@@ -16,12 +16,14 @@
   var DEF = { hair: 'straight', hairColor: '#41335f', eyeColor: '#a56cf2', eyeStyle: 'round', skin: '#ffe6d8', body: 'slim', outfit: 'vest', outfitColor: '#2b3560', accessory: 'ribbon', accentColor: '#ff6fa8', pose: 'relaxed', blush: true, ahoge: true, shine: true };
   var PRESETS = [
     ['Nova (default)', {}],
-    ['Classic indigo', { hair: 'long', hairColor: '#4b3fc4', eyeColor: '#4a6fe0', skin: '#ffe3d3', outfit: 'jacket', outfitColor: '#6aa6ff', accessory: 'star', accentColor: '#63e6ec', ahoge: true }],
-    ['Sakura', { hair: 'twin', hairColor: '#f58ab4', eyeColor: '#3fbf8a', eyeStyle: 'gentle', skin: '#ffe9dd', body: 'slim', outfit: 'sailor', outfitColor: '#2f3d8f', accessory: 'ribbon', accentColor: '#ff5d8a' }],
+    ['Aqua pop', { hair: 'long', hairColor: '#2f5fd0', eyeColor: '#ff7aa8', eyeStyle: 'round', skin: '#ffe6d8', body: 'slim', outfit: 'sailor', outfitColor: '#24357a', accessory: 'ribbon', accentColor: '#3de8ff' }],
+    ['Sakura idol', { hair: 'twin', hairColor: '#f58ab4', eyeColor: '#7a6cf2', eyeStyle: 'gentle', skin: '#ffe9dd', body: 'slim', outfit: 'sailor', outfitColor: '#2f3d8f', accessory: 'ribbon', accentColor: '#c77dff' }],
     ['Midnight', { hair: 'bob', hairColor: '#1d1b2e', eyeColor: '#d6405a', eyeStyle: 'sharp', skin: '#fbdccb', body: 'slim', outfit: 'kimono', outfitColor: '#7b2d5c', accessory: 'flower', accentColor: '#ff9ec2' }],
+    ['Lavender dream', { hair: 'straight', hairColor: '#8f7be0', eyeColor: '#3fc4d8', eyeStyle: 'gentle', skin: '#fff0e8', body: 'slim', outfit: 'jacket', outfitColor: '#4b3fc4', accessory: 'star', accentColor: '#ffd0f0' }],
     ['Sunny', { hair: 'ponytail', hairColor: '#e9a23b', eyeColor: '#2f8fe0', eyeStyle: 'round', skin: '#f6d2b8', body: 'average', outfit: 'hoodie', outfitColor: '#ff7a59', accessory: 'headphones', accentColor: '#2b2b3c' }],
     ['Frost', { hair: 'long', hairColor: '#cfe6ff', eyeColor: '#8a6af0', eyeStyle: 'gentle', skin: '#fff0e8', body: 'slim', outfit: 'sweater', outfitColor: '#5d7bd6', accessory: 'catears', accentColor: '#ffb6d0' }],
-    ['Matcha', { hair: 'buns', hairColor: '#2e9a73', eyeColor: '#f0b429', eyeStyle: 'round', skin: '#e9bf9f', body: 'petite', outfit: 'jacket', outfitColor: '#1f6f5c', accessory: 'star', accentColor: '#ffd45e' }]
+    ['Matcha', { hair: 'buns', hairColor: '#2e9a73', eyeColor: '#f0b429', eyeStyle: 'round', skin: '#e9bf9f', body: 'petite', outfit: 'jacket', outfitColor: '#1f6f5c', accessory: 'star', accentColor: '#ffd45e' }],
+    ['Classic indigo', { hair: 'long', hairColor: '#4b3fc4', eyeColor: '#4a6fe0', skin: '#ffe3d3', outfit: 'jacket', outfitColor: '#6aa6ff', accessory: 'star', accentColor: '#63e6ec' }]
   ];
   function clean(c) {
     var o = {}, k; c = c && typeof c === 'object' ? c : {};
@@ -178,13 +180,15 @@
     return '';
   }
 
+  /* hair-tip colour follows the accent; very dark accents (e.g. headphones) fall back to a soft pink */
+  function tipCol(ac) { var h = String(ac || '').replace('#', ''); if (h.length !== 6) return '#ff7ad9'; var l = (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000; return l < 90 ? '#ff7ad9' : ac; }
   function svg(cfg, uid) {
     var c = clean(cfg), u = uid || '', hc = c.hairColor, ec = c.eyeColor, sk = c.skin, L = function (s) { return s.replace(/%U/g, u); };
     var dark = mix(hc, '#000000', .45);
     var defs = '<defs>' +
       '<linearGradient id="ngIris' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(ec, '#000000', .55) + '"/><stop offset=".32" stop-color="' + mix(ec, '#000000', .06) + '"/><stop offset=".7" stop-color="' + mix(ec, '#ffffff', .28) + '"/><stop offset="1" stop-color="' + mix(ec, '#7fe8ff', .62) + '"/></linearGradient>' +
       '<linearGradient id="ngHair' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#8f84ff', .42) + '"/><stop offset=".5" stop-color="' + hc + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .35) + '"/></linearGradient>' +
-      '<linearGradient id="ngHairS' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#000000', .1) + '"/><stop offset=".55" stop-color="' + hc + '"/><stop offset="1" stop-color="' + mix(hc, '#ff7ad9', .62) + '"/></linearGradient>' +
+      '<linearGradient id="ngHairS' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#000000', .1) + '"/><stop offset=".55" stop-color="' + hc + '"/><stop offset="1" stop-color="' + mix(hc, tipCol(c.accentColor), .66) + '"/></linearGradient>' +
       '<linearGradient id="ngHairB' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#000000', .12) + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .34) + '"/></linearGradient>' +
       '<linearGradient id="ngVest' + u + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + mix(c.outfitColor, '#000000', .32) + '"/><stop offset=".24" stop-color="' + c.outfitColor + '"/><stop offset=".76" stop-color="' + c.outfitColor + '"/><stop offset="1" stop-color="' + mix(c.outfitColor, '#000000', .32) + '"/></linearGradient>' +
       '<linearGradient id="ngSkin' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(sk, '#ffffff', .3) + '"/><stop offset="1" stop-color="' + sk + '"/></linearGradient>' +

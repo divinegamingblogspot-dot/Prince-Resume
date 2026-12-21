@@ -258,3 +258,6 @@ html body .cta-band,
 html body .site-footer{
   content-visibility:auto;contain-intrinsic-size:auto 720px;
 }
+
+/* Perf (Dec 2026): skip rendering of below-the-fold homepage sections until they scroll near the viewport. */
+.home-explore-section,.cta-band{content-visibility:auto;contain-intrinsic-size:auto 720px}

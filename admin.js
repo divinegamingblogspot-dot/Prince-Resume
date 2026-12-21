@@ -639,6 +639,7 @@
     return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'nova-girl.js?v=' + Date.now(); s.onload = res; s.onerror = () => rej(new Error('Nova library failed to load')); document.head.append(s); });
   }
   async function renderNovaLook() {
+    if (window.__nl3) { try { window.__nl3.dispose(); } catch (_) {} window.__nl3 = null; }
     const [{ data, error }] = await Promise.all([sb.from('site_settings').select('value').eq('key', 'nova_look').maybeSingle(), loadNovaLib().catch((e) => e)]);
     if (error) return view().replaceChildren(header('Nova look'), el('p', { class: 'empty' }, error.message));
     const NL = window.NovaLook;
@@ -649,7 +650,20 @@
     const saveBtn = el('button', { class: 'btn', type: 'button', disabled: true }, 'Save look'); const m = msgBox();
     const stageBot = el('div', { class: 'bot-character' }), stage = el('div', { class: 'nl-stage', id: 'pageBot', 'data-mood': 'idle' }, stageBot);
     const paintStage = () => { stageBot.innerHTML = NL.svg(cfg, 'a'); };
-    const touch = () => { dirty = true; dot.hidden = false; dot.textContent = 'Unsaved changes'; saveBtn.disabled = false; m.set(''); paintStage(); };
+    let h3 = null, mode = '3d', t3 = null, curMood = 'idle'; const stage3 = el('div', { class: 'nl-stage3' });
+    const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
+    const load3 = () => window.Nova3D ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'nova-3d.js?v=' + Date.now(); s.onload = res; s.onerror = () => rej(new Error('3D viewer failed to load')); document.head.append(s); });
+    const repaint = () => { paintStage(); if (mode === '3d' && h3) { clearTimeout(t3); t3 = setTimeout(() => h3.update(NL.clean(cfg)), 90); } };
+    const show = async (md) => {
+      mode = md; stage.hidden = md === '3d'; stage3.hidden = md !== '3d'; camRow.hidden = md !== '3d';
+      viewRow.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === md)));
+      if (md !== '3d') return;
+      try { await load3(); if (!h3) { h3 = window.Nova3D.mount(stage3, NL.clean(cfg), { camera: 'full' }); h3.mood(curMood); window.__nl3 = h3; } else h3.update(NL.clean(cfg)); }
+      catch (e) { mode = '2d'; stage.hidden = false; stage3.hidden = true; camRow.hidden = true; m.set(e.message + '. Showing the 2D preview instead.', 'err'); }
+    };
+    const viewRow = el('div', { class: 'chips', style: 'margin-bottom:10px' }, [['3d', '3D model'], ['2d', '2D drawing']].map(([v, t]) => el('button', { type: 'button', class: 'chip', 'data-v': v, 'aria-pressed': v === '3d', onclick: () => { if (v === '3d' && !hasGL) return m.set('This browser has WebGL turned off, so the 3D preview cannot run.', 'err'); show(v); } }, t)));
+    const camRow = el('div', { class: 'chips', style: 'margin-top:10px' }, [['full', 'Full body'], ['upper', 'Upper body'], ['bust', 'Bust'], ['face', 'Face']].map(([v, t]) => el('button', { type: 'button', class: 'chip', 'data-c': v, 'aria-pressed': v === 'full', onclick: (e) => { h3 && h3.cam(v); camRow.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, t)));
+    const touch = () => { dirty = true; dot.hidden = false; dot.textContent = 'Unsaved changes'; saveBtn.disabled = false; m.set(''); repaint(); };
     const controls = el('div', { class: 'nl-ctrls' });
     const LABEL = { chin: 'Hand on chin all the time', relaxed: 'Normal arms (chin only when thinking)', straight: 'Long straight (new)', vest: 'School sweater vest', clip: 'Gold hair clips', long: 'Long layered', twin: 'Twin tails', bob: 'Bob cut', ponytail: 'Ponytail', braids: 'Twin braids', buns: 'Odango buns', round: 'Big & round', sharp: 'Sharp (tsurime)', gentle: 'Soft (tareme)', petite: 'Petite', slim: 'Slim', dress: 'Evening dress', blazer: 'Power blazer', swimsuit: 'Swimsuit', bikini: 'Beach bikini', curvy: 'Curvy', average: 'Average', curvy: 'Curvy', jacket: 'Cropped jacket', sailor: 'Sailor uniform', hoodie: 'Hoodie', kimono: 'Kimono', sweater: 'Knit sweater', star: 'Star pin', ribbon: 'Ribbon bow', catears: 'Cat ears', headphones: 'Headphones', flower: 'Flower clip', none: 'None' };
     const SW = {
@@ -696,14 +710,14 @@
       try { localStorage.setItem('mk:nova', JSON.stringify({ v: NL.clean(value), t: Date.now() })); sessionStorage.removeItem('mk:c:settings'); } catch (_) {}
       m.set('Saved ✓ Nova now looks like this on the website. Visitors see it on their next page load (within about 5 minutes).', 'ok');
     };
-    const moods = el('div', { class: 'chips' }, ['idle', 'happy', 'wink', 'surprised', 'love', 'thinking', 'excited'].map((k) => el('button', { type: 'button', class: 'chip', 'aria-pressed': k === 'idle', onclick: (e) => { stage.dataset.mood = k; moods.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, k)));
+    const moods = el('div', { class: 'chips' }, ['idle', 'happy', 'wink', 'surprised', 'love', 'thinking', 'excited'].map((k) => el('button', { type: 'button', class: 'chip', 'aria-pressed': k === 'idle', onclick: (e) => { stage.dataset.mood = k; curMood = k; h3 && h3.mood(k); moods.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, k)));
     const rnd = (a) => a[Math.floor(Math.random() * a.length)];
     const shuffle = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { Object.keys(NL.options).forEach((k) => { cfg[k] = rnd(NL.options[k]); }); ['hairColor', 'eyeColor', 'skin', 'outfitColor', 'accentColor'].forEach((k) => { cfg[k] = rnd(SW[k]); }); build(); touch(); } }, 'Surprise me');
     const reset = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { cfg = NL.clean({}); build(); touch(); } }, 'Reset to default');
-    build(); paintStage();
+    build(); paintStage(); if (hasGL) show('3d'); else { viewRow.hidden = true; stage3.hidden = true; camRow.hidden = true; }
     view().replaceChildren(
       header('Nova look', 'Design how Nova, the site assistant, looks: hair, eyes, skin, outfit, body type and accessory. Pick, preview on the left, then Save. The change appears on every page of the website.', el('div', { class: 'row' }, dot, saveBtn)), m,
-      el('div', { class: 'nl-wrap' }, el('div', { class: 'nl-side' }, el('div', { class: 'card' }, el('h2', {}, 'Live preview'), stage, el('p', { class: 'sub', style: 'margin:8px 0 6px' }, 'Try her expressions:'), moods, el('div', { class: 'row', style: 'margin-top:12px' }, shuffle, reset))), controls));
+      el('div', { class: 'nl-wrap' }, el('div', { class: 'nl-side' }, el('div', { class: 'card' }, el('h2', {}, 'Live preview'), viewRow, stage, stage3, camRow, el('p', { class: 'sub', style: 'margin:8px 0 6px' }, 'Try her expressions:'), moods, el('div', { class: 'row', style: 'margin-top:12px' }, shuffle, reset))), controls));
   }
 
   async function renderThree() {

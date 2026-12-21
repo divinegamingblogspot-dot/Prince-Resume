@@ -102,6 +102,13 @@
   var ok = false; try { var t = document.createElement('canvas'); ok = !!(window.WebGLRenderingContext && (t.getContext('webgl2') || t.getContext('webgl'))); } catch (e) {}
   /* the 140 KB 3D engine is only fetched when the model is about to scroll into view */
   function boot() { var go = function () { start3d(); }; if (document.readyState === 'complete') (window.requestIdleCallback || setTimeout)(go, { timeout: 1200 }); else window.addEventListener('load', function () { (window.requestIdleCallback || setTimeout)(go, { timeout: 1200 }); }); }
-  function start3d() { if (ok) import('./vendor/dna-three.js?v=5').then(function (m) { m.init(stage, run2d); }).catch(run2d); else run2d(); }
+  function start3d() {
+    if (!ok) { run2d(); return; }
+    // new high-detail scene first; if it fails to load or init, fall back to the previous scene, then to the 2D canvas
+    function legacy() { import('./vendor/dna-three.js?v=5').then(function (m) { m.init(stage, run2d); }).catch(run2d); }
+    import('./vendor/dna-pro.js?v=1').then(function (m) {
+      try { m.init(stage, run2d); } catch (e) { var c = stage.querySelector('canvas'); if (c) c.remove(); legacy(); }
+    }).catch(legacy);
+  }
   if ('IntersectionObserver' in window) { var once = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { once.disconnect(); boot(); } }, { rootMargin: '400px' }); once.observe(stage); } else boot();
 })();

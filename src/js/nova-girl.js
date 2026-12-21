@@ -13,7 +13,7 @@
     pose: ['chin', 'relaxed'],
     accessory: ['clip', 'star', 'ribbon', 'catears', 'headphones', 'flower', 'none']
   };
-  var DEF = { hair: 'straight', hairColor: '#41335f', eyeColor: '#8d6cf0', eyeStyle: 'round', skin: '#ffe6d8', body: 'slim', outfit: 'vest', outfitColor: '#2b3560', accessory: 'clip', accentColor: '#ffd45e', pose: 'relaxed', blush: true, ahoge: true, shine: true };
+  var DEF = { hair: 'straight', hairColor: '#41335f', eyeColor: '#a56cf2', eyeStyle: 'round', skin: '#ffe6d8', body: 'slim', outfit: 'vest', outfitColor: '#2b3560', accessory: 'ribbon', accentColor: '#ff6fa8', pose: 'relaxed', blush: true, ahoge: true, shine: true };
   var PRESETS = [
     ['Nova (default)', {}],
     ['Classic indigo', { hair: 'long', hairColor: '#4b3fc4', eyeColor: '#4a6fe0', skin: '#ffe3d3', outfit: 'jacket', outfitColor: '#6aa6ff', accessory: 'star', accentColor: '#63e6ec', ahoge: true }],
@@ -184,7 +184,7 @@
     var defs = '<defs>' +
       '<linearGradient id="ngIris' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(ec, '#000000', .55) + '"/><stop offset=".32" stop-color="' + mix(ec, '#000000', .06) + '"/><stop offset=".7" stop-color="' + mix(ec, '#ffffff', .28) + '"/><stop offset="1" stop-color="' + mix(ec, '#7fe8ff', .62) + '"/></linearGradient>' +
       '<linearGradient id="ngHair' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#8f84ff', .42) + '"/><stop offset=".5" stop-color="' + hc + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .35) + '"/></linearGradient>' +
-      '<linearGradient id="ngHairS' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#000000', .1) + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .36) + '"/></linearGradient>' +
+      '<linearGradient id="ngHairS' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#000000', .1) + '"/><stop offset=".55" stop-color="' + hc + '"/><stop offset="1" stop-color="' + mix(hc, '#ff7ad9', .62) + '"/></linearGradient>' +
       '<linearGradient id="ngHairB' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(hc, '#000000', .12) + '"/><stop offset="1" stop-color="' + mix(hc, '#000000', .34) + '"/></linearGradient>' +
       '<linearGradient id="ngVest' + u + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + mix(c.outfitColor, '#000000', .32) + '"/><stop offset=".24" stop-color="' + c.outfitColor + '"/><stop offset=".76" stop-color="' + c.outfitColor + '"/><stop offset="1" stop-color="' + mix(c.outfitColor, '#000000', .32) + '"/></linearGradient>' +
       '<linearGradient id="ngSkin' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix(sk, '#ffffff', .3) + '"/><stop offset="1" stop-color="' + sk + '"/></linearGradient>' +

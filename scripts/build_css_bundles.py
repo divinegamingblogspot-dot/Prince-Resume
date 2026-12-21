@@ -5,7 +5,7 @@ Run from the repo root after ANY edit to a source stylesheet:  python3 scripts/b
 (home.min.css for the homepage is built by scripts/build-home-css.sh.)"""
 import glob, hashlib, re, subprocess
 BASE = ['style', 'inner']
-TAIL = ['pro-enhancements', 'themes', 'design', 'refine', 'tidy', 'clarity']
+TAIL = ['pro-enhancements', 'themes', 'design', 'refine', 'tidy', 'clarity', 'finish']
 BUNDLES = {
     'bundle-inner.min.css': BASE + TAIL,
     'bundle-post.min.css': BASE + ['blog'] + TAIL,

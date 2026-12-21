@@ -177,7 +177,7 @@
   }
   var NAVV = /^(?:please |nova )?(?:open|go to|goto|take me to|navigate to|visit|show me the|show me|bring up|jao|kholo|khol do|le chalo)\s+(?:the |my |your )?(.+?)(?: page| section)?[.!? ]*$/;
   var ALIAS = [
-    [/home|homepage|main page|start/, '/'], [/blog|articles|posts/, '/blog'], [/contact/, '/contact'], [/resume|cv/, '/resume'], [/recruiter/, '/recruiter'], [/studio/, '/studio'], [/work|case stud/, '/work'], [/about/, '/about'],
+    [/helix|dna|double helix|3d dna/, '/helix'], [/home|homepage|main page|start/, '/'], [/blog|articles|posts/, '/blog'], [/contact/, '/contact'], [/resume|cv/, '/resume'], [/recruiter/, '/recruiter'], [/studio/, '/studio'], [/work|case stud/, '/work'], [/about/, '/about'],
     [/audit/, '/free-audit'], [/estimat|quote|cost calc|pricing/, '/quote-estimator'], [/start a project|project brief|brief/, '/start-a-project'], [/book|call/, '/book'], [/demo/, '/demo-builder'], [/how i work|process/, '/how-i-work'],
     [/google ads|shopping ads/, '/landing-pages/google-ads-ecommerce'], [/meta ads|facebook ads/, '/landing-pages/meta-ads-ecommerce'], [/shopify|woocommerce/, '/landing-pages/shopify-woocommerce-seo'], [/marketplace|amazon|flipkart|meesho/, '/landing-pages/marketplace-listing-optimisation'],
     [/speed|core web/, '/landing-pages/ecommerce-site-speed'], [/ecommerce seo|e commerce seo/, '/landing-pages/ecommerce-seo'], [/technical seo|seo/, '/landing-pages/seo'], [/automation/, '/landing-pages/automation'], [/privacy/, '/privacy'], [/skills/, '/skills'], [/experience/, '/experience'], [/3d/, '/3d-elements']

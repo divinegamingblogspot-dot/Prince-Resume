@@ -24,11 +24,14 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   else if(parts[0]==='blog')active='blog';
   else if(parts[0]==='systems')active='systems';
   if(file==='3d-elements')active='3d';
-  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Studio','studio.html'],['career','Career','experience.html'],['profile','Profile','recruiter.html'],['3d','3D Elements','3d-elements.html'],['blog','Blog','blog.html'],['contact','Contact','contact.html']];
-  const GROUP=['studio','career','profile','3d'];
+  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Services','studio.html'],['career','Career','experience.html'],['profile','Profile','recruiter.html'],['3d','3D Elements','3d-elements.html'],['blog','Blog','blog.html'],['helix','Helix','helix.html'],['contact','Contact','contact.html']];
+  const GROUP=[];
+  /* Career, Profile and 3D Elements now live inside the About and Work menus, so they highlight those. */
+  if(active==='career'||active==='profile')active='about';
+  if(active==='3d')active='work';
   const link=([key,label,href])=>'<a href="'+route(href)+'"'+(key===active?' class="active" aria-current="page"':'')+'>'+label+'</a>';
   const navHTML=()=>{const by=Object.fromEntries(items.map(i=>[i[0],i]));
-    return ['home','about','work','blog','contact'].map(k=>link(by[k])).join('')+'<div class="nav-more"><button type="button" class="nav-more-btn'+(GROUP.includes(active)?' active':'')+'" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button><div class="nav-more-menu">'+GROUP.map(k=>link(by[k])).join('')+'</div></div>'};
+    return ['home','studio','work','about','blog','helix','contact'].map(k=>link(by[k])).join('')+(GROUP.length?'<div class="nav-more"><button type="button" class="nav-more-btn'+(GROUP.includes(active)?' active':'')+'" aria-haspopup="true" aria-expanded="false">More<i aria-hidden="true"></i></button><div class="nav-more-menu">'+GROUP.map(k=>link(by[k])).join('')+'</div></div>':'')};
   const logo=document.createElement('a');
   logo.className='inner-logo';logo.href=route('index.html');logo.setAttribute('aria-label','marketerr home');logo.innerHTML='M<span>.</span>';
   let menu=document.createElement('button');

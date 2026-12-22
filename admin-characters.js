@@ -136,8 +136,8 @@
     async function refresh() {
       const r = await sb.from('nova_characters').select('*').order('created_at', { ascending: false });
       if (r.error) return msg.set('Could not load characters: ' + r.error.message, 'err');
-      const builtin = el('div', { class: active ? 'card' : 'card live' }, el('b', {}, 'Nova (built-in)'), el('p', { class: 'sub' }, active ? 'Always available' : 'Live on the site'),
-        active ? el('button', { class: 'btn sm', type: 'button', onclick: () => run(async () => { await setActive(''); onChange(); }) }, 'Use built-in') : null);
+      const builtin = el('div', { class: active ? 'card' : 'card live' }, el('b', {}, 'Nova (2D)'), el('p', { class: 'sub' }, active ? 'Always available' : 'Live on the site'),
+        active ? el('button', { class: 'btn sm', type: 'button', onclick: () => run(async () => { await setActive(''); onChange(); }) }, 'Use 2D Nova') : null);
       const small = (title, ...btns) => el('div', { class: 'card' }, el('b', {}, title), el('div', { class: 'row' }, ...btns));
       ready.replaceChildren(...builtins.filter((m) => !gone.includes(m.id)).map((m) => small(m.name + (active.split(':')[0] === m.id ? ' · LIVE' : ''),
         el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => setArchivedBuiltin(m.id, true)) }, 'Archive'))));
@@ -272,7 +272,7 @@
     refresh();
     return el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Custom characters'),
       el('p', { class: 'sub' }, 'ZIP with a .vrm, .glb, .gltf or .fbx model (textures as PNG, JPG or WebP), or 2D sprites named idle, talk, blink, wave (PNG or WebP). Up to 50 MB. Only use characters whose licence allows a business website.'),
-      drop, input, msg, list, editor, builtins.length ? el('h3', { style: 'margin-top:14px' }, 'Ready-made Nova models') : '', ready, shelf);
+      drop, input, msg, list, editor, builtins.length ? el('h3', { style: 'margin-top:14px' }, 'Ready-made 3D characters') : '', ready, shelf);
   }
   window.MKCharacters = { card, readZip };
 })();

@@ -651,40 +651,37 @@
     const saveBtn = el('button', { class: 'btn', type: 'button', disabled: true }, 'Save look'); const m = msgBox();
     const stageBot = el('div', { class: 'bot-character' }), stage = el('div', { class: 'nl-stage', id: 'pageBot', 'data-mood': 'idle' }, stageBot);
     const paintStage = () => { stageBot.innerHTML = NL.svg(cfg, 'a'); };
-    let siteView = (data && data.value && data.value.view === '2d') ? '2d' : '3d';
     let model = (data && data.value && data.value.model) || '';
-    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=9' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
+    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=10' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
     const MODELS = window.MKModel ? window.MKModel.list : [];
     let archivedIds = [];
     try { const a = await sb.from('site_settings').select('value').eq('key', 'nova_archived').maybeSingle(); archivedIds = (a.data && a.data.value && a.data.value.ids) || []; } catch (_) {}
+    if (model && !(window.MKModel && window.MKModel.has(model))) model = '';
+    let siteView = model ? '3d' : '2d';
     let h3 = null, shown = null, mode = siteView, t3 = null, curMood = 'idle'; const stage3 = el('div', { class: 'nl-stage3' });
     const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
-    const load3 = () => window.Nova3D ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'nova-3d.js?v=' + Date.now(); s.onload = res; s.onerror = () => rej(new Error('3D viewer failed to load')); document.head.append(s); });
     const repaint = () => { paintStage(); if (mode === '3d' && h3) { clearTimeout(t3); t3 = setTimeout(() => h3 && h3.update(NL.clean(cfg)), 90); } };
     const show = async (md) => {
       mode = md; stage.hidden = md === '3d'; stage3.hidden = md !== '3d'; camRow.hidden = md !== '3d';
-      viewRow.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === md)));
       if (md !== '3d') return;
       try {
         const want = model;
         if (h3 && shown !== want) { h3.dispose(); h3 = null; stage3.replaceChildren(); }
         if (!h3) {
-          let h;
-          if (want) { stage3.replaceChildren(); h = await window.MKModel.mount(stage3, want, { camera: 'full' }); }
-          else { await load3(); h = window.Nova3D.mount(stage3, NL.clean(cfg), { camera: 'full' }); }
+          stage3.replaceChildren();
+          const h = await window.MKModel.mount(stage3, want, { camera: 'full' });
           if (want !== model || h3) { h.dispose(); return; }
           h3 = h; shown = want; h3.mood(curMood); window.__nl3 = h3;
-        } else h3.update(NL.clean(cfg));
+        }
       }
       catch (e) { mode = '2d'; stage.hidden = false; stage3.hidden = true; camRow.hidden = true; m.set(e.message + '. Showing the 2D preview instead.', 'err'); }
     };
-    const viewRow = el('div', { class: 'chips', style: 'margin-bottom:10px' }, [['3d', '3D model'], ['2d', '2D drawing']].map(([v, t]) => el('button', { type: 'button', class: 'chip', 'data-v': v, 'aria-pressed': v === siteView, onclick: () => { if (v === '3d' && !hasGL) return m.set('This browser has WebGL turned off, so the 3D preview cannot run.', 'err'); siteView = v; if (v === '2d') { model = ''; wardrobe(); modelRow.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(!b.dataset.m))); } show(v); touch(); } }, t)));
     const camRow = el('div', { class: 'chips', style: 'margin-top:10px' }, [['full', 'Full body'], ['upper', 'Upper body'], ['bust', 'Bust'], ['face', 'Face']].map(([v, t]) => el('button', { type: 'button', class: 'chip', 'data-c': v, 'aria-pressed': v === 'full', onclick: (e) => { h3 && h3.cam(v); camRow.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, t)));
     const touch = () => { dirty = true; dot.hidden = false; dot.textContent = 'Unsaved changes'; saveBtn.disabled = false; m.set(''); repaint(); };
     const controls = el('div', { class: 'nl-ctrls' });
-    const modelRow = el('div', { class: 'chips', style: 'margin-bottom:10px' }, [{ id: '', name: 'Nova (built-in)' }].concat(MODELS.filter((x) => !archivedIds.includes(x.id))).map((x) => el('button', { type: 'button', class: 'chip', 'data-m': x.id, 'aria-pressed': x.id === model.split(':')[0], onclick: () => {
+    const modelRow = el('div', { class: 'chips', style: 'margin-bottom:10px' }, [{ id: '', name: 'Nova (2D)' }].concat(MODELS.filter((x) => !archivedIds.includes(x.id))).map((x) => el('button', { type: 'button', class: 'chip', 'data-m': x.id, 'aria-pressed': x.id === model.split(':')[0], onclick: () => {
       if (x.id && !hasGL) return m.set('This browser has WebGL turned off, so 3D models cannot run.', 'err');
-      model = x.id; if (model) siteView = '3d';
+      model = x.id; siteView = model ? '3d' : '2d';
       modelRow.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === model)));
       wardrobe(); touch(); show(siteView);
     } }, x.name)));
@@ -695,7 +692,7 @@
       if (!def || !def.options) return wardrobeBox.replaceChildren();
       const chosen = window.MKModel.choices(model);
       wardrobeBox.replaceChildren(...def.options.map((g) => el('div', {}, el('p', { class: 'sub', style: 'margin:0 0 6px' }, g.title + ':'),
-        el('div', { class: 'chips', style: 'margin-bottom:10px' }, g.items.map(([v, t]) => el('button', { type: 'button', class: 'chip', 'aria-pressed': chosen[g.key] === v, onclick: () => {
+        el('div', { class: 'chips', style: 'margin-bottom:10px' }, g.items.map(([v, t]) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(chosen[g.key] === v), onclick: () => {
           chosen[g.key] = v; model = [def.id].concat(def.options.map((o) => chosen[o.key])).join(':');
           wardrobe(); touch(); show(siteView);
         } }, t))))));
@@ -744,16 +741,16 @@
       if (!ok) { m.set('The save did not read back. Check that you are signed in as an admin and try again.', 'err'); dot.textContent = 'Not saved'; saveBtn.disabled = false; return; }
       dirty = false; dot.hidden = true;
       try { localStorage.setItem('mk:nova', JSON.stringify({ v: NL.clean(value), view: siteView, m: model, t: Date.now() })); sessionStorage.removeItem('mk:c:settings'); } catch (_) {}
-      m.set('Saved ✓ The website now shows ' + (model ? (MODELS.find((x) => x.id === model.split(':')[0]) || { name: 'your custom character' }).name : 'Nova as the ' + (siteView === '3d' ? '3D model' : '2D drawing')) + ' only, on every page. Visitors see it on their next page load (within about 5 minutes).', 'ok');
+      m.set('Saved ✓ The website now shows ' + (model ? (MODELS.find((x) => x.id === model.split(':')[0]) || { name: 'your custom character' }).name : '2D Nova') + ' only, on every page. Visitors see it on their next page load (within about 5 minutes).', 'ok');
     };
     const moods = el('div', { class: 'chips' }, ['idle', 'happy', 'wink', 'surprised', 'love', 'thinking', 'excited'].map((k) => el('button', { type: 'button', class: 'chip', 'aria-pressed': k === 'idle', onclick: (e) => { stage.dataset.mood = k; curMood = k; h3 && h3.mood(k); moods.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, k)));
     const rnd = (a) => a[Math.floor(Math.random() * a.length)];
     const shuffle = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { Object.keys(NL.options).forEach((k) => { cfg[k] = rnd(NL.options[k]); }); ['hairColor', 'eyeColor', 'skin', 'outfitColor', 'accentColor'].forEach((k) => { cfg[k] = rnd(SW[k]); }); build(); touch(); } }, 'Surprise me');
     const reset = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { cfg = NL.clean({}); build(); touch(); } }, 'Reset to default');
-    build(); paintStage(); if (hasGL) show(siteView); else { viewRow.hidden = true; stage3.hidden = true; camRow.hidden = true; }
+    build(); paintStage(); if (hasGL) show(siteView); else { stage3.hidden = true; camRow.hidden = true; }
     view().replaceChildren(
-      header('Nova look', 'Design how Nova, the site assistant, looks: hair, eyes, skin, outfit, body type and accessory. Pick, preview on the left, then Save. The 3D model / 2D drawing switch decides which ONE version the website loads on every page; the other one is never loaded.', el('div', { class: 'row' }, dot, saveBtn)), m,
-      el('div', { class: 'nl-wrap' }, el('div', { class: 'nl-side' }, el('div', { class: 'card' }, el('h2', {}, 'Live preview'), el('p', { class: 'sub', style: 'margin:0 0 6px' }, 'Character (all pages). The hair and outfit options apply to Nova (built-in) only:'), modelRow, wardrobeBox, el('p', { class: 'sub', style: 'margin:0 0 6px' }, 'Show on the website:'), viewRow, stage, stage3, camRow, el('p', { class: 'sub', style: 'margin:8px 0 6px' }, 'Try her expressions:'), moods, el('div', { class: 'row', style: 'margin-top:12px' }, shuffle, reset))), controls),
+      header('Nova look', 'Design how Nova, the site assistant, looks: hair, eyes, skin, outfit, body type and accessory. Choose 2D Nova or 3D Aiko on the left, preview, then Save. The website loads only the one you choose, on every page.', el('div', { class: 'row' }, dot, saveBtn)), m,
+      el('div', { class: 'nl-wrap' }, el('div', { class: 'nl-side' }, el('div', { class: 'card' }, el('h2', {}, 'Live preview'), el('p', { class: 'sub', style: 'margin:0 0 6px' }, 'Character (all pages). The cards on the right style 2D Nova only:'), modelRow, wardrobeBox, stage, stage3, camRow, el('p', { class: 'sub', style: 'margin:8px 0 6px' }, 'Try her expressions:'), moods, el('div', { class: 'row', style: 'margin-top:12px' }, shuffle, reset))), controls),
       window.MKCharacters && window.MARKETERR_SUPABASE ? window.MKCharacters.card({ sb, el, msgBox, active: (data && data.value && data.value.model) || '', builtins: MODELS, archived: archivedIds, onChange: () => renderNovaLook() }) : '');
   }
 

@@ -1,7 +1,7 @@
-/* Nova in 3D: lazy-loads the viewer only when the section scrolls into view, so it never slows the page down. */
+/* 3D character: lazy-loads the viewer only when the section scrolls into view, so it never slows the page down. */
 (function () {
   var box = document.getElementById('nova3d'); if (!box) return;
-  var started = false, handle = null, VER = '7a08f711';
+  var started = false, handle = null;
   function webgl() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
   function getCfg() {
     try { var j = JSON.parse(localStorage.getItem('mk:nova') || 'null'); if (j && j.v) return Promise.resolve(Object.assign({}, j.v, { model: j.m || '' })); } catch (e) {}
@@ -12,19 +12,18 @@
     }
     return Promise.resolve({});
   }
-  function loadLib() { return new Promise(function (res, rej) { if (window.Nova3D) return res(); var s = document.createElement('script'); s.src = 'nova-3d.js?v=' + VER; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-  function loadModels() { return new Promise(function (res, rej) { if (window.MKModel) return res(); var s = document.createElement('script'); s.src = 'nova-models.js?v=9'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  function loadModels() { return new Promise(function (res, rej) { if (window.MKModel) return res(); var s = document.createElement('script'); s.src = 'nova-models.js?v=10'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   function fallback(msg) { box.classList.add('nova3d-off'); box.innerHTML = '<p class="nova3d-msg">' + msg + '</p>'; }
   function start() {
     if (started) return; started = true;
     if (!webgl()) return fallback('Nova in 3D needs WebGL, which this browser has turned off. Chat with her using the button at the bottom right instead.');
     getCfg().then(function (raw) {
       var id = raw && raw.model;
-      function builtIn() { return loadLib().then(function () { var NL = window.NovaLook; return window.Nova3D.mount(box, NL ? NL.clean(raw) : raw, { camera: 'full' }); }); }
-      if (id) return loadModels().then(function () { return window.MKModel.mount(box, id, { camera: 'full' }); }).catch(function () { box.innerHTML = ''; return builtIn(); });
-      return builtIn();
-    }).then(function (h) { handle = h; box.classList.add('nova3d-ready'); })
-      .catch(function () { fallback('Nova in 3D could not load right now. Please refresh to try again.'); });
+      /* the section is only for the 3D character; with 2D Nova chosen it is left out */
+      if (!/^(aiko(:|$)|custom:)/.test(id || '')) { var sec = box.closest('.nova3d-sec'); if (sec) sec.style.display = 'none'; return null; }
+      return loadModels().then(function () { return window.MKModel.mount(box, id, { camera: 'full' }); });
+    }).then(function (h) { if (h) { handle = h; box.classList.add('nova3d-ready'); } })
+      .catch(function () { fallback('The 3D character could not load right now. Please refresh to try again.'); });
   }
   var bar = document.querySelector('.nova3d-ctrl');
   if (bar) bar.addEventListener('click', function (e) {

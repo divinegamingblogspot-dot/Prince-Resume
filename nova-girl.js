@@ -7,27 +7,26 @@ function webglOK(){if(gl===null){try{var cv=document.createElement("canvas");gl=
 function want3(v){var n=navigator.connection;return v==="3d"&&webglOK()&&!(n&&n.saveData)}
 function ready(){y.classList.add("nova-on")}
 function N3(c){try{g3&&g3.update(window.NovaLook.clean(c||{}))}catch(e){}}
-function load3(){if(window.Nova3D)return Promise.resolve();return p3||(p3=new Promise(function(res,rej){var me=document.querySelector('script[src*="nova-girl.js"]'),sc=document.createElement("script");sc.src=(me?me.src.replace(/nova-girl\.js.*/,""):"")+"nova-3d.js?v=7a08f711";sc.onload=res;sc.onerror=function(){p3=null;rej(new Error("3d"))};document.head.appendChild(sc)}))}
-function loadM(){if(window.MKModel)return Promise.resolve();return new Promise(function(res,rej){var me=document.querySelector('script[src*="nova-girl.js"]'),sc=document.createElement("script");sc.src=(me?me.src.replace(/nova-girl\.js.*/,""):"")+"nova-models.js?v=9";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function loadM(){if(window.MKModel)return Promise.resolve();return new Promise(function(res,rej){var me=document.querySelector('script[src*="nova-girl.js"]'),sc=document.createElement("script");sc.src=(me?me.src.replace(/nova-girl\.js.*/,""):"")+"nova-models.js?v=10";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function unmount3(){gen++;try{g3&&g3.dispose()}catch(e){}g3=null;box3&&box3.remove();box3=null;y.classList.remove("ng3-on")}
 function show2d(){busy3=false;unmount3();R(S);ready()}
 function show3d(){
   busy3=true;y.classList.add("ng3-on");var my=++gen,id=MODEL;
-  var p=(id?loadM():load3()).then(function(){
+  var p=loadM().then(function(){
     if(my!==gen)return;
     box3=document.createElement("div");box3.className="ng3";L.appendChild(box3);
     var o={camera:"full",span:1.5,interactive:false};
-    return (id?window.MKModel.mount(box3,id,o):Promise.resolve(window.Nova3D.mount(box3,window.NovaLook.clean(S||{}),o))).then(function(h){
+    return window.MKModel.mount(box3,id,o).then(function(h){
       if(my!==gen){h.dispose();return}
       g3=h;g3.mood(y.dataset.mood||"idle");
       if(!mo3){mo3=new MutationObserver(function(){if(!g3)return;g3.mood(y.dataset.mood||"idle");var o=y.classList.contains("nova-open");o&&!wasOpen&&g3.gesture("wave");wasOpen=o});mo3.observe(y,{attributes:true,attributeFilter:["data-mood","class"]})}
       return new Promise(function(res){requestAnimationFrame(function(){requestAnimationFrame(res)})});
     });
   });
-  return p.then(function(){if(my===gen){busy3=false;ready()}},function(){if(my!==gen)return;if(id){MODEL="";unmount3();show3d()}else{busy3=false;show2d()}});
+  return p.then(function(){if(my===gen){busy3=false;ready()}},function(){if(my!==gen)return;busy3=false;show2d()});
 }
 function apply(view,look,model){
-  model=typeof model==="string"?model:"";if(model!==MODEL){MODEL=model;if(g3||busy3){unmount3();busy3=false}}
+  model=typeof model==="string"&&/^(aiko(:|$)|custom:)/.test(model)?model:"";view=model?"3d":"2d";if(model!==MODEL){MODEL=model;if(g3||busy3){unmount3();busy3=false}}
   var look2=look?b(look):null,viewChanged=view!==VIEW,lookChanged=JSON.stringify(b(look2))!==JSON.stringify(b(S));
   S=look2;VIEW=view;
   if(want3(view)){

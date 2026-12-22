@@ -44,7 +44,11 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   const existingNav=header.querySelector('nav.inner-nav'),existingMenu=header.querySelector('button.inner-menu'),existingLogo=header.querySelector('a.inner-logo');
   const wanted=sig(nav)+'|'+ctaHref;
   header.className='inner-top';
-  if(existingNav&&existingMenu&&existingLogo&&sig(existingNav)===wanted){
+  if(existingNav&&existingMenu&&existingNav.classList.contains('mk-nav')){
+    /* nav-plus.js already built the final menu before first paint: keep it, only take over the menu button */
+    const cleanMenu=existingMenu.cloneNode(true);existingMenu.replaceWith(cleanMenu);
+    nav=existingNav;menu=cleanMenu;
+  }else if(existingNav&&existingMenu&&existingLogo&&sig(existingNav)===wanted){
     /* swap in clean copies in the same task (no repaint) so toggles bound earlier by other scripts cannot fire twice */
     const cleanNav=existingNav.cloneNode(true),cleanMenu=existingMenu.cloneNode(true);
     existingNav.replaceWith(cleanNav);existingMenu.replaceWith(cleanMenu);

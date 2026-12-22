@@ -51,7 +51,7 @@
     ] }
   ];
   var TOP_LEFT = [['index.html', 'Home']];
-  var TOP_RIGHT = [['blog.html', 'Blog'], ['helix.html', 'Helix'], ['contact.html', 'Contact']];
+  var TOP_RIGHT = [['blog.html', 'Blog'], ['play.html', 'Games'], ['helix.html', 'Helix'], ['contact.html', 'Contact']];
 
   var header = $('body > header') || $('header.inner-top');
   var nav = header && $('nav', header);
@@ -178,9 +178,10 @@
   if (window.ResizeObserver) new ResizeObserver(setHH).observe(header);
 
   /* ---------- sub bar: breadcrumbs + On this page ---------- */
-  var main = $('main') || $('#main-content') || document.body;
+  var main = document.body;
   var heads = [];
   function collectHeads() {
+    main = $('main') || $('#main-content') || document.body;
     heads = $$('h2', main).filter(function (h) { return h.offsetParent !== null && !h.closest('header,footer,nav,[aria-hidden=true],dialog') && h.textContent.trim().length > 2; });
     heads.forEach(function (h, i) { if (!h.id) h.id = 'sec-' + (i + 1) + '-' + h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32).replace(/-$/, ''); });
   }
@@ -203,7 +204,7 @@
     }
     var showJump = heads.length >= 3;
     if (!crumbs && !showJump) return;
-    var sub = document.createElement('div'); sub.className = 'mk-sub'; sub.setAttribute('role', 'navigation'); sub.setAttribute('aria-label', 'Page navigation');
+    var sub = document.createElement('div'); sub.className = 'mk-sub' + (getComputedStyle(header).position === 'fixed' && scrollY < innerHeight * .6 ? ' late' : ''); sub.setAttribute('role', 'navigation'); sub.setAttribute('aria-label', 'Page navigation');
     sub.innerHTML = (crumbs ? '<ol aria-label="Breadcrumb">' + crumbs + '</ol>' : '<span class="mk-here" aria-live="polite"></span>') +
       (showJump ? '<div class="mk-jump"><button type="button" aria-expanded="false" aria-haspopup="true">On this page<i style="width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)" aria-hidden="true"></i></button><ul class="mk-jl">' +
         heads.map(function (h) { return '<li><a href="#' + h.id + '" data-id="' + h.id + '">' + esc(h.textContent.replace(/\s+/g, ' ').trim()) + '</a></li>'; }).join('') + '<li><a href="#" data-top>Back to top \u2191</a></li></ul></div>' : '') +

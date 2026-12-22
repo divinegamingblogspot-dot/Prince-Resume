@@ -260,7 +260,7 @@ window.NovaAI={answer,knowledge:KNOW,version:'5.0-local-domain-cognitive'};
       }
     });
     document.addEventListener('click',function(e){
-      if(!nav.contains(e.target)&&!menu.contains(e.target)){
+      if(!nav.contains(e.target)&&!(e.target.closest&&e.target.closest(".inner-menu"))){
         nav.classList.remove('open');
         menu.classList.remove('open');
         menu.setAttribute('aria-expanded','false');

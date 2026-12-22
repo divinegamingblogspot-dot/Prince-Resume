@@ -13,15 +13,16 @@
     return Promise.resolve({});
   }
   function loadLib() { return new Promise(function (res, rej) { if (window.Nova3D) return res(); var s = document.createElement('script'); s.src = 'nova-3d.js?v=' + VER; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-  function loadModels() { return new Promise(function (res, rej) { if (window.MKModel) return res(); var s = document.createElement('script'); s.src = 'nova-models.js?v=3'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  function loadModels() { return new Promise(function (res, rej) { if (window.MKModel) return res(); var s = document.createElement('script'); s.src = 'nova-models.js?v=4'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   function fallback(msg) { box.classList.add('nova3d-off'); box.innerHTML = '<p class="nova3d-msg">' + msg + '</p>'; }
   function start() {
     if (started) return; started = true;
     if (!webgl()) return fallback('Nova in 3D needs WebGL, which this browser has turned off. Chat with her using the button at the bottom right instead.');
     getCfg().then(function (raw) {
       var id = raw && raw.model;
-      if (id) return loadModels().then(function () { return window.MKModel.mount(box, id, { camera: 'full' }); });
-      return loadLib().then(function () { var NL = window.NovaLook; return window.Nova3D.mount(box, NL ? NL.clean(raw) : raw, { camera: 'full' }); });
+      function builtIn() { return loadLib().then(function () { var NL = window.NovaLook; return window.Nova3D.mount(box, NL ? NL.clean(raw) : raw, { camera: 'full' }); }); }
+      if (id) return loadModels().then(function () { return window.MKModel.mount(box, id, { camera: 'full' }); }).catch(function () { box.innerHTML = ''; return builtIn(); });
+      return builtIn();
     }).then(function (h) { handle = h; box.classList.add('nova3d-ready'); })
       .catch(function () { fallback('Nova in 3D could not load right now. Please refresh to try again.'); });
   }

@@ -31,9 +31,27 @@
       '@keyframes mkmHop{50%{transform:translateY(-6px)}}@keyframes mkmSway{33%{transform:rotate(3deg)}66%{transform:rotate(-3deg)}}@keyframes mkmPop{50%{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){.mkm{animation:none!important}}';
     document.head.appendChild(st);
   }
+  /* imported characters: the saved id is "custom:<uuid>:<rev>"; its settings live next to the files in storage */
+  var CUSTOM = /^custom:([0-9a-f-]{36}):(\d+)$/, viewP = null;
+  function viewer() {
+    if (window.MKCustom) return Promise.resolve();
+    return viewP || (viewP = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=1';
+      s.onload = res; s.onerror = function () { viewP = null; rej(new Error('Character viewer failed to load')); }; document.head.appendChild(s);
+    }));
+  }
+  function mountCustom(host, id, opts) {
+    var p = CUSTOM.exec(id), x = window.MARKETERR_SUPABASE;
+    if (!p || !x || !x.url) return Promise.reject(new Error('Unknown character'));
+    var cfgP = fetch(x.url.replace(/\/$/, '') + '/storage/v1/object/public/characters/' + p[1] + '/nova.json?v=' + p[2])
+      .then(function (r) { if (!r.ok) throw new Error('Character not found'); return r.json(); });
+    return Promise.all([cfgP, viewer()]).then(function (a) { return window.MKCustom.mountConfig(host, a[0], opts); });
+  }
   /* returns the same handle shape as Nova3D.mount; rejects if the model cannot be shown */
   function mount(host, id, opts) {
-    var m = find(id); opts = opts || {};
+    opts = opts || {};
+    if (CUSTOM.test(id)) return mountCustom(host, id, opts);
+    var m = find(id);
     if (!m) return Promise.reject(new Error('Unknown model'));
     css();
     return lib().then(function () {
@@ -70,5 +88,5 @@
       });
     });
   }
-  window.MKModel = { list: LIST, has: function (id) { return !!find(id); }, mount: mount };
+  window.MKModel = { list: LIST, has: function (id) { return CUSTOM.test(id) || !!find(id); }, mount: mount };
 })();

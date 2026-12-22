@@ -1,0 +1,221 @@
+/* Admin > Nova look > Custom characters: import a ZIP (VRM / GLB / glTF or 2D sprite set), preview, tune, activate, delete.
+   Writes are protected by Row Level Security and storage policies; the checks here only give early, readable errors. */
+(function () {
+  'use strict';
+  const BUCKET = 'characters';
+  const MAX_ZIP = 50 * 1048576, MAX_OUT = 120 * 1048576, MAX_FILE = 50 * 1048576, MAX_FILES = 300;
+  const MIME = { glb: 'model/gltf-binary', vrm: 'model/gltf-binary', gltf: 'model/gltf+json', bin: 'application/octet-stream', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', json: 'application/json' };
+  const SPRITES = ['idle', 'talk', 'blink', 'wave', 'happy', 'wink', 'surprised', 'love', 'thinking', 'excited', 'sad', 'confused'];
+  const MOODS = ['idle', 'wave', 'happy', 'speaking', 'thinking'];
+  const ext = (p) => (p.split('.').pop() || '').toLowerCase();
+  const mb = (n) => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + ' MB';
+  const clean = (p) => p.split('/').map((s) => s.replace(/[^A-Za-z0-9._ ()-]+/g, '_')).join('/');
+  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
+  const json = (u8) => JSON.parse(new TextDecoder().decode(u8));
+
+  /* ZIP -> { type, main, files:{path:bytes}, config, size } ; throws a readable Error */
+  async function readZip(file) {
+    if (ext(file.name) !== 'zip') throw new Error('Choose a .zip file.');
+    if (file.size > MAX_ZIP) throw new Error('The ZIP is ' + mb(file.size) + '. The limit is ' + mb(MAX_ZIP) + '.');
+    await load();
+    const data = new Uint8Array(await file.arrayBuffer());
+    let count = 0, total = 0, bad = null;
+    const raw = await new Promise((res, rej) => window.MKCustom.unzip(data, {
+      filter: (f) => {
+        const n = f.name.replace(/\\/g, '/');
+        if (bad || n.endsWith('/') || /(^|\/)(__MACOSX\/|\.DS_Store$|Thumbs\.db$)|\.(txt|md|pdf)$|(^|\/)LICEN[CS]E[^/]*$/i.test(n)) return false;
+        const e = ext(n);
+        if (n.startsWith('/') || /(^|\/)\.\.(\/|$)|^[A-Za-z]:/.test(n)) bad = 'Unsafe file path in the ZIP: ' + n;
+        else if (e === 'fbx') bad = 'FBX is not supported. Convert it to GLB (Blender: File > Export > glTF 2.0) or VRM, then zip it again.';
+        else if (e === 'moc3' || /\.model3\.json$/i.test(n)) bad = 'Live2D is not supported yet (it needs Live2D’s separately licensed runtime). Use VRM, GLB or a sprite set.';
+        else if (e === 'zip') bad = 'A ZIP inside the ZIP is not allowed: ' + n;
+        else if (!MIME[e]) bad = 'File type not allowed: ' + n;
+        else if (++count > MAX_FILES) bad = 'Too many files. The limit is ' + MAX_FILES + '.';
+        else if (f.originalSize > MAX_FILE) bad = n + ' is over ' + mb(MAX_FILE) + '.';
+        else if ((total += f.originalSize) > MAX_OUT) bad = 'Unzipped size is over ' + mb(MAX_OUT) + '.';
+        return !bad;
+      }
+    }, (err, out) => (err ? rej(new Error('Could not read the ZIP: ' + err.message)) : res(out))));
+    if (bad) throw new Error(bad);
+    let names = Object.keys(raw);
+    if (!names.length) throw new Error('The ZIP has no usable files.');
+    /* drop a single wrapping folder */
+    const top = names[0].split('/')[0] + '/';
+    const strip = names.every((n) => n.startsWith(top)) ? top.length : 0;
+    const files = {};
+    names.forEach((n) => { files[n.slice(strip).replace(/\\/g, '/')] = raw[n]; });
+    names = Object.keys(files);
+
+    let manifest = {};
+    if (files['manifest.json']) { try { manifest = json(files['manifest.json']); } catch (_) { throw new Error('manifest.json is not valid JSON.'); } delete files['manifest.json']; names = Object.keys(files); }
+    delete files['nova.json']; delete files['thumb.png']; names = Object.keys(files);
+
+    const models = names.filter((n) => /\.(vrm|glb|gltf)$/i.test(n));
+    const config = { name: String(manifest.name || file.name.replace(/\.zip$/i, '')).slice(0, 60), scale: Number(manifest.scale) || 1, x: Number(manifest.x) || 0, y: Number(manifest.y) || 0, rot: Number(manifest.rotation) || 0, anims: manifest.animations && typeof manifest.animations === 'object' ? manifest.animations : {} };
+
+    /* storage only accepts plain ASCII names, so rename and fix the references inside .gltf files */
+    const renamed = {};
+    names.forEach((n) => { let to = clean(n), i = 1; while (renamed[to]) to = clean(n).replace(/(\.[^.]*)?$/, '_' + i++ + '$1'); renamed[to] = n; });
+    const newName = {}; Object.keys(renamed).forEach((to) => { newName[renamed[to]] = to; });
+
+    if (models.length) {
+      const wanted = manifest.main && files[manifest.main] ? manifest.main : null;
+      const main = wanted || models.find((n) => /\.vrm$/i.test(n)) || models.find((n) => /\.glb$/i.test(n)) || models[0];
+      if (ext(main) !== 'gltf') {
+        const b = files[main];
+        if (b.length < 20 || new TextDecoder().decode(b.subarray(0, 4)) !== 'glTF') throw new Error(main + ' is not a valid ' + ext(main).toUpperCase() + ' file.');
+      }
+      const head = ext(main) === 'gltf' ? json(files[main]) : json(files[main].subarray(20, 20 + new DataView(files[main].buffer, files[main].byteOffset).getUint32(12, true)));
+      const need = (head.extensionsRequired || []).filter((x) => x === 'KHR_draco_mesh_compression' || x === 'KHR_texture_basisu');
+      if (need.length) throw new Error('This model uses compression the site cannot read (' + need.join(', ') + '). Export it again without Draco or KTX2.');
+      if (ext(main) === 'gltf') {
+        const dir = main.includes('/') ? main.slice(0, main.lastIndexOf('/') + 1) : '';
+        [...(head.buffers || []), ...(head.images || [])].forEach((r) => {
+          if (!r.uri || /^data:/i.test(r.uri)) return;
+          const path = new URL(r.uri, 'https://z/' + dir).pathname.slice(1);
+          const real = decodeURIComponent(path);
+          if (/^[a-z]+:|^\/\//i.test(r.uri) || !files[real]) throw new Error('The .gltf file points to a missing or outside file: ' + r.uri);
+          const to = newName[real], from = newName[main].split('/').slice(0, -1), t = to.split('/');
+          while (from.length && t.length > 1 && from[0] === t[0]) { from.shift(); t.shift(); }
+          r.uri = [...from.map(() => '..'), ...t].map(encodeURIComponent).join('/');
+        });
+        files[main] = new TextEncoder().encode(JSON.stringify(head));
+      }
+      Object.assign(config, { type: '3d', main: newName[main] });
+    } else {
+      const map = {};
+      SPRITES.forEach((k) => {
+        const given = manifest.sprites && manifest.sprites[k];
+        const hit = given && files[given] ? given : names.find((n) => new RegExp('(^|/)' + k + '\\.(png|webp|jpe?g)$', 'i').test(n));
+        if (hit) map[k] = newName[hit];
+      });
+      if (!map.idle) throw new Error('No model (.vrm, .glb, .gltf) and no idle.png / idle.webp found.');
+      Object.assign(config, { type: 'sprite', files: map });
+    }
+    const out = {}; names.forEach((n) => { out[newName[n]] = files[n]; });
+    return { config, files: out, size: Object.values(out).reduce((a, b) => a + b.length, 0) };
+  }
+
+  function card({ sb, el, msgBox, active, onChange }) {
+    const base = window.MARKETERR_SUPABASE.url.replace(/\/$/, '') + '/storage/v1/object/public/' + BUCKET + '/';
+    const msg = msgBox(), list = el('div', { class: 'row', style: 'align-items:stretch;gap:12px;flex-wrap:wrap' }), editor = el('div', {});
+    let handle = null;
+    const closeEditor = () => { if (handle) handle.dispose(); handle = null; if (window.__nlc) window.__nlc = null; editor.replaceChildren(); };
+    const must = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };
+    const put = async (path, body, type) => must(await sb.storage.from(BUCKET).upload(path, new Blob([body], { type }), { upsert: true, contentType: type, cacheControl: '3600' }));
+    const writeConfig = (row) => put(row.id + '/nova.json', JSON.stringify(Object.assign({}, row.config, { name: row.name, rev: row.rev, base: base + row.id + '/' })), 'application/json');
+    const key = (row) => 'custom:' + row.id + ':' + row.rev;
+
+    /* point the site at a character ('' = built-in Nova) */
+    async function setActive(model) {
+      const cur = must(await sb.from('site_settings').select('value').eq('key', 'nova_look').maybeSingle());
+      const value = Object.assign({}, (cur && cur.value) || {}, { v: 1, model });
+      if (model) value.view = '3d';
+      must(await sb.from('site_settings').upsert({ key: 'nova_look', value }, { onConflict: 'key' }));
+      try { localStorage.removeItem('mk:nova'); } catch (_) {}
+      active = model;
+    }
+
+    async function refresh() {
+      const r = await sb.from('nova_characters').select('*').order('created_at', { ascending: false });
+      if (r.error) return msg.set('Could not load characters: ' + r.error.message, 'err');
+      const builtin = el('div', { class: 'card', style: 'width:180px' }, el('b', {}, 'Nova (built-in)'), el('p', { class: 'sub' }, active ? 'Always available' : 'Live on the site'),
+        active ? el('button', { class: 'btn sm', type: 'button', onclick: () => run(async () => { await setActive(''); onChange(); }) }, 'Use built-in') : null);
+      list.replaceChildren(builtin, ...r.data.map((row) => {
+        const live = active.startsWith('custom:' + row.id + ':');
+        return el('div', { class: 'card', style: 'width:180px' },
+          row.thumb ? el('img', { src: base + row.id + '/' + row.thumb.split('/').map(encodeURIComponent).join('/') + '?v=' + row.rev, alt: '', style: 'width:100%;height:150px;object-fit:contain' }) : null,
+          el('b', {}, row.name), el('p', { class: 'sub' }, (row.type === 'sprite' ? '2D sprites' : '3D model') + ' · ' + mb(row.size_bytes) + (live ? ' · LIVE' : row.status === 'draft' ? ' · draft' : '')),
+          el('div', { class: 'row', style: 'flex-wrap:wrap' },
+            live ? null : el('button', { class: 'btn sm', type: 'button', onclick: () => run(() => activate(row)) }, 'Activate'),
+            el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => edit(row)) }, 'Edit'),
+            el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => remove(row, live)) }, 'Delete')));
+      }));
+    }
+    async function run(fn) { try { await fn(); } catch (e) { msg.set(e.message, 'err'); } }
+
+    async function activate(row) {
+      await writeConfig(row);
+      must(await sb.from('nova_characters').update({ status: 'ready' }).eq('id', row.id));
+      await setActive(key(row)); onChange();
+    }
+
+    async function remove(row, live) {
+      if (!confirm('Delete "' + row.name + '" and all its files? This cannot be undone.' + (live ? ' The site will go back to built-in Nova.' : ''))) return;
+      if (live) await setActive('');
+      const paths = row.files.concat(['nova.json', 'thumb.png']).map((p) => row.id + '/' + p);
+      must(await sb.storage.from(BUCKET).remove(paths));
+      must(await sb.from('nova_characters').delete().eq('id', row.id));
+      closeEditor(); msg.set('Deleted.', 'ok');
+      if (live) onChange(); else await refresh();
+    }
+
+    async function edit(row, fresh) {
+      await load(); closeEditor();
+      const stage = el('div', { style: 'position:relative;width:100%;max-width:320px;height:420px;margin:0 auto' });
+      const name = el('input', { type: 'text', value: row.name, maxlength: 60, 'aria-label': 'Character name' });
+      const anims = Object.assign({}, row.config.anims);
+      const cfg = Object.assign({}, row.config, { anims, name: row.name, rev: row.rev, base: base + row.id + '/' });
+      const slider = (k, label, min, max, step) => el('label', { style: 'display:block' }, el('span', {}, label), el('input', { type: 'range', min, max, step, value: cfg[k] == null ? (k === 'scale' ? 1 : 0) : cfg[k], style: 'width:100%', oninput: (e) => { cfg[k] = +e.target.value; handle && handle.tune({ [k]: cfg[k] }); } }));
+      const tests = el('div', { class: 'chips' }, ['idle', 'happy', 'wink', 'speaking', 'thinking', 'surprised', 'wave'].map((k) => el('button', { type: 'button', class: 'chip', onclick: () => { if (!handle) return; if (k === 'wave') handle.gesture('wave'); else handle.mood(k); } }, k)));
+      const maps = el('div', {});
+      const save = async () => {
+        const next = Object.assign({}, row, { name: name.value.trim().slice(0, 60) || row.name, rev: row.rev + 1, config: Object.assign({}, row.config, { scale: cfg.scale, x: cfg.x, y: cfg.y, rot: cfg.rot, anims }) });
+        const shot = handle && handle.snapshot();
+        if (shot) { await put(row.id + '/thumb.png', await (await fetch(shot)).blob(), 'image/png'); next.thumb = 'thumb.png'; }
+        await writeConfig(next);
+        must(await sb.from('nova_characters').update({ name: next.name, rev: next.rev, config: next.config, thumb: next.thumb }).eq('id', row.id));
+        const live = active.startsWith('custom:' + row.id + ':');
+        Object.assign(row, next);
+        if (live) await setActive(key(row));
+        return live;
+      };
+      editor.replaceChildren(el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, 'Preview and settings'), stage, tests,
+        el('label', { style: 'display:block' }, el('span', {}, 'Name'), name),
+        slider('scale', 'Size', 0.4, 2, 0.01), slider('x', 'Left / right', -50, 50, 1), slider('y', 'Down / up', -50, 50, 1), slider('rot', 'Turn', -180, 180, 1), maps,
+        el('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap' },
+          el('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const live = await save(); closeEditor(); msg.set(live ? 'Saved. The site shows the change within about 5 minutes.' : 'Saved as draft.', 'ok'); await refresh(); }) }, fresh ? 'Save draft' : 'Save'),
+          el('button', { class: 'btn', type: 'button', onclick: () => run(async () => { await save(); await activate(row); }) }, 'Save and activate'),
+          el('button', { class: 'btn ghost', type: 'button', onclick: closeEditor }, 'Close'))));
+      handle = await window.MKCustom.mountConfig(stage, cfg, { camera: 'full' });
+      window.__nlc = handle;
+      if (handle.clips && handle.clips.length) maps.replaceChildren(el('p', { class: 'sub' }, 'Animations in this file:'), ...MOODS.map((k) => el('label', { style: 'display:block' }, el('span', {}, k + ' '), el('select', { value: anims[k] || '', onchange: (e) => { if (e.target.value) anims[k] = e.target.value; else delete anims[k]; handle.tune({ anims }); } }, el('option', { value: '' }, 'Automatic'), handle.clips.map((c) => el('option', { value: c }, c))))));
+      if (fresh) { await save(); await refresh(); }
+    }
+
+    async function importZip(file) {
+      closeEditor(); msg.set('Checking the ZIP…');
+      const pack = await readZip(file);
+      const names = Object.keys(pack.files);
+      editor.replaceChildren(el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, pack.config.name),
+        el('p', { class: 'sub' }, (pack.config.type === 'sprite' ? '2D sprite set (' + Object.keys(pack.config.files).join(', ') + ')' : '3D model: ' + pack.config.main) + ' · ' + names.length + ' files · ' + mb(pack.size)),
+        el('ul', { class: 'list' }, names.slice(0, 30).map((n) => el('li', {}, el('span', {}, n), el('span', {}, mb(pack.files[n].length))))),
+        el('div', { class: 'row' },
+          el('button', { class: 'btn', type: 'button', onclick: (e) => { e.currentTarget.disabled = true; run(() => upload(pack)); } }, 'Upload and preview'),
+          el('button', { class: 'btn ghost', type: 'button', onclick: () => { closeEditor(); msg.set(''); } }, 'Cancel'))));
+      msg.set('Checks passed.', 'ok');
+    }
+
+    async function upload(pack) {
+      const id = crypto.randomUUID(), names = Object.keys(pack.files), done = [];
+      const { name, scale, x, y, rot, ...rest } = pack.config;
+      const row = { id, name, type: rest.type === 'sprite' ? 'sprite' : '3d', size_bytes: pack.size, files: names, rev: 1, status: 'draft', thumb: rest.type === 'sprite' ? rest.files.idle : null, config: Object.assign({ scale, x, y, rot }, rest) };
+      try {
+        for (const n of names) { msg.set('Uploading ' + (done.length + 1) + ' of ' + names.length + '…'); await put(id + '/' + n, pack.files[n], MIME[ext(n)]); done.push(id + '/' + n); }
+        must(await sb.from('nova_characters').insert(row));
+      } catch (e) { if (done.length) await sb.storage.from(BUCKET).remove(done); throw e; }
+      msg.set('Uploaded as a draft. Check the preview, then activate.', 'ok');
+      await refresh(); await edit(row, true);
+    }
+
+    const pickFile = (f) => { if (f) run(() => importZip(f)); };
+    const input = el('input', { type: 'file', accept: '.zip,application/zip', style: 'display:none', onchange: (e) => { pickFile(e.target.files[0]); e.target.value = ''; } });
+    const drop = el('button', { type: 'button', class: 'btn ghost', style: 'width:100%;padding:22px;border-style:dashed;margin:10px 0', onclick: () => input.click(),
+      ondragover: (e) => { e.preventDefault(); }, ondrop: (e) => { e.preventDefault(); pickFile(e.dataTransfer.files[0]); } }, 'Drop a character ZIP here, or click to choose');
+    refresh();
+    return el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Custom characters'),
+      el('p', { class: 'sub' }, 'ZIP with a .vrm, .glb or .gltf model, or 2D sprites named idle, talk, blink, wave (PNG or WebP). Up to 50 MB. Only use characters whose licence allows a business website.'),
+      drop, input, msg, list, editor);
+  }
+  window.MKCharacters = { card, readZip };
+})();

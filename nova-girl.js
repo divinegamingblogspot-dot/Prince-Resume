@@ -8,7 +8,7 @@ function want3(v){var n=navigator.connection;return v==="3d"&&webglOK()&&!(n&&n.
 function ready(){y.classList.add("nova-on")}
 function N3(c){try{g3&&g3.update(window.NovaLook.clean(c||{}))}catch(e){}}
 function load3(){if(window.Nova3D)return Promise.resolve();return p3||(p3=new Promise(function(res,rej){var me=document.querySelector('script[src*="nova-girl.js"]'),sc=document.createElement("script");sc.src=(me?me.src.replace(/nova-girl\.js.*/,""):"")+"nova-3d.js?v=7a08f711";sc.onload=res;sc.onerror=function(){p3=null;rej(new Error("3d"))};document.head.appendChild(sc)}))}
-function loadM(){if(window.MKModel)return Promise.resolve();return new Promise(function(res,rej){var me=document.querySelector('script[src*="nova-girl.js"]'),sc=document.createElement("script");sc.src=(me?me.src.replace(/nova-girl\.js.*/,""):"")+"nova-models.js?v=6";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function loadM(){if(window.MKModel)return Promise.resolve();return new Promise(function(res,rej){var me=document.querySelector('script[src*="nova-girl.js"]'),sc=document.createElement("script");sc.src=(me?me.src.replace(/nova-girl\.js.*/,""):"")+"nova-models.js?v=7";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function unmount3(){gen++;try{g3&&g3.dispose()}catch(e){}g3=null;box3&&box3.remove();box3=null;y.classList.remove("ng3-on")}
 function show2d(){busy3=false;unmount3();R(S);ready()}
 function show3d(){

@@ -28,3 +28,5 @@ create policy "admin edits characters" on storage.objects for update to authenti
   using (bucket_id = 'characters' and public.admin_can_any(array['content','three']));
 create policy "admin deletes characters" on storage.objects for delete to authenticated
   using (bucket_id = 'characters' and public.admin_can_any(array['content','three']));
+-- migration "nova_characters_archive"
+alter table public.nova_characters add column if not exists archived boolean not null default false;

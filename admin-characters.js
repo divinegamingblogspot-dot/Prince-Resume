@@ -10,7 +10,7 @@
   const ext = (p) => (p.split('.').pop() || '').toLowerCase();
   const mb = (n) => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + ' MB';
   const clean = (p) => p.split('/').map((s) => s.replace(/[^A-Za-z0-9._ ()-]+/g, '_')).join('/');
-  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=3'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
+  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=4'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
   const json = (u8) => JSON.parse(new TextDecoder().decode(u8));
 
   /* ZIP -> { type, main, files:{path:bytes}, config, size } ; throws a readable Error */
@@ -96,9 +96,27 @@
     return { config, files: out, size: Object.values(out).reduce((a, b) => a + b.length, 0) };
   }
 
-  function card({ sb, el, msgBox, active, onChange }) {
+  function card({ sb, el, msgBox, active, builtins = [], archived = [], onChange }) {
     const base = window.MARKETERR_SUPABASE.url.replace(/\/$/, '') + '/storage/v1/object/public/' + BUCKET + '/';
-    const msg = msgBox(), list = el('div', { class: 'row', style: 'align-items:stretch;gap:12px;flex-wrap:wrap' }), editor = el('div', {});
+    const rowStyle = 'align-items:stretch;gap:12px;flex-wrap:wrap';
+    const msg = msgBox(), list = el('div', { class: 'row', style: rowStyle }), editor = el('div', {}), ready = el('div', { class: 'row', style: rowStyle }), oldList = el('div', { class: 'row', style: rowStyle });
+    const shelf = el('details', { style: 'margin-top:14px' }, el('summary', {}, 'Archived models'), oldList);
+    let gone = archived.slice();
+
+    /* ready-made Nova models: archiving only hides them from the picker, so it can always be undone */
+    async function setArchivedBuiltin(id, on) {
+      const next = on ? [...new Set([...gone, id])] : gone.filter((x) => x !== id);
+      must(await sb.from('site_settings').upsert({ key: 'nova_archived', value: { ids: next } }, { onConflict: 'key' }));
+      if (on && active === id) await setActive('');
+      gone = next; onChange();
+    }
+    async function setArchived(row, on, live) {
+      must(await sb.from('nova_characters').update({ archived: on }).eq('id', row.id));
+      if (on && live) await setActive('');
+      if (on) closeEditor();
+      msg.set(on ? 'Archived. You can restore it below.' : 'Restored.', 'ok');
+      if (on && live) onChange(); else await refresh();
+    }
     let handle = null;
     const closeEditor = () => { if (handle) handle.dispose(); handle = null; if (window.__nlc) window.__nlc = null; editor.replaceChildren(); };
     const must = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };
@@ -121,7 +139,15 @@
       if (r.error) return msg.set('Could not load characters: ' + r.error.message, 'err');
       const builtin = el('div', { class: 'card', style: 'width:180px' }, el('b', {}, 'Nova (built-in)'), el('p', { class: 'sub' }, active ? 'Always available' : 'Live on the site'),
         active ? el('button', { class: 'btn sm', type: 'button', onclick: () => run(async () => { await setActive(''); onChange(); }) }, 'Use built-in') : null);
-      list.replaceChildren(builtin, ...r.data.map((row) => {
+      const small = (title, ...btns) => el('div', { class: 'card', style: 'width:180px' }, el('b', {}, title), el('div', { class: 'row', style: 'flex-wrap:wrap;margin-top:8px' }, ...btns));
+      ready.replaceChildren(...builtins.filter((m) => !gone.includes(m.id)).map((m) => small(m.name + (active === m.id ? ' · LIVE' : ''),
+        el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => setArchivedBuiltin(m.id, true)) }, 'Archive'))));
+      const old = builtins.filter((m) => gone.includes(m.id)).map((m) => small(m.name, el('button', { class: 'btn sm', type: 'button', onclick: () => run(() => setArchivedBuiltin(m.id, false)) }, 'Restore')))
+        .concat(r.data.filter((row) => row.archived).map((row) => small(row.name,
+          el('button', { class: 'btn sm', type: 'button', onclick: () => run(() => setArchived(row, false)) }, 'Restore'),
+          el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => remove(row, false)) }, 'Delete'))));
+      oldList.replaceChildren(...(old.length ? old : [el('p', { class: 'sub' }, 'Nothing archived.')]));
+      list.replaceChildren(builtin, ...r.data.filter((row) => !row.archived).map((row) => {
         const live = active.startsWith('custom:' + row.id + ':');
         return el('div', { class: 'card', style: 'width:180px' },
           row.thumb ? el('img', { src: base + row.id + '/' + row.thumb.split('/').map(encodeURIComponent).join('/') + '?v=' + row.rev, alt: '', style: 'width:100%;height:150px;object-fit:contain' }) : null,
@@ -129,6 +155,7 @@
           el('div', { class: 'row', style: 'flex-wrap:wrap' },
             live ? null : el('button', { class: 'btn sm', type: 'button', onclick: () => run(() => activate(row)) }, 'Activate'),
             el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => edit(row)) }, 'Edit'),
+            el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => setArchived(row, true, live)) }, 'Archive'),
             el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => remove(row, live)) }, 'Delete')));
       }));
     }
@@ -158,9 +185,11 @@
       const cfg = Object.assign({}, row.config, { anims, name: row.name, rev: row.rev, base: base + row.id + '/' });
       const slider = (k, label, min, max, step) => el('label', { style: 'display:block' }, el('span', {}, label), el('input', { type: 'range', min, max, step, value: cfg[k] == null ? (k === 'scale' ? 1 : 0) : cfg[k], style: 'width:100%', oninput: (e) => { cfg[k] = +e.target.value; handle && handle.tune({ [k]: cfg[k] }); } }));
       const tests = el('div', { class: 'chips' }, ['idle', 'happy', 'excited', 'love', 'wink', 'speaking', 'thinking', 'surprised', 'wave'].map((k) => el('button', { type: 'button', class: 'chip', onclick: () => { if (!handle) return; if (k === 'wave') handle.gesture('wave'); else handle.mood(k); } }, k)));
+      const tints = Object.assign({}, row.config.tints), colours = el('div', {});
+      cfg.tints = tints;
       const maps = el('div', {}), made = el('p', { class: 'sub' }, 'Generating animations…');
       const save = async () => {
-        const next = Object.assign({}, row, { name: name.value.trim().slice(0, 60) || row.name, rev: row.rev + 1, config: Object.assign({}, row.config, { scale: cfg.scale, x: cfg.x, y: cfg.y, rot: cfg.rot, anims }) });
+        const next = Object.assign({}, row, { name: name.value.trim().slice(0, 60) || row.name, rev: row.rev + 1, config: Object.assign({}, row.config, { scale: cfg.scale, x: cfg.x, y: cfg.y, rot: cfg.rot, height: cfg.height || 'auto', tints, anims }) });
         const shot = handle && handle.snapshot();
         if (shot) { await put(row.id + '/thumb.png', await (await fetch(shot)).blob(), 'image/png'); next.thumb = 'thumb.png'; }
         await writeConfig(next);
@@ -172,7 +201,9 @@
       };
       editor.replaceChildren(el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, 'Preview and settings'), stage, made, tests,
         el('label', { style: 'display:block' }, el('span', {}, 'Name'), name),
-        slider('scale', 'Size', 0.4, 2, 0.01), slider('x', 'Left / right', -50, 50, 1), slider('y', 'Down / up', -50, 50, 1), slider('rot', 'Turn', -180, 180, 1), maps,
+        slider('scale', 'Size', 0.4, 2, 0.01), slider('x', 'Left / right', -50, 50, 1), slider('y', 'Down / up', -50, 50, 1), slider('rot', 'Turn', -180, 180, 1),
+        el('label', { style: 'display:block' }, el('span', {}, 'Height '), el('select', { value: cfg.height || 'auto', onchange: (e) => { cfg.height = e.target.value; handle && handle.tune({ height: cfg.height }); } }, [['auto', 'Automatic (from the character)'], ['short', 'Short'], ['medium', 'Medium'], ['tall', 'Tall']].map(([v, t]) => el('option', { value: v }, t)))),
+        colours, maps,
         el('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap' },
           el('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const live = await save(); closeEditor(); msg.set(live ? 'Saved. The site shows the change within about 5 minutes.' : 'Saved as draft.', 'ok'); await refresh(); }) }, fresh ? 'Save draft' : 'Save'),
           el('button', { class: 'btn', type: 'button', onclick: () => run(async () => { await save(); await activate(row); }) }, 'Save and activate'),
@@ -180,6 +211,14 @@
       handle = await window.MKCustom.mountConfig(stage, cfg, { camera: 'full' });
       window.__nlc = handle;
       made.textContent = 'Animations ready automatically: ' + handle.made.join(', ') + '.';
+      /* outfit and hair colours: whatever parts this character has, without skin, face and eyes */
+      const wear = (handle.parts || []).filter((p) => !/(skin|face|eye|mouth|brow|lash|highlight|iris|white|teeth|tongue|body_00)/i.test(p)).slice(0, 24);
+      if (wear.length) {
+        const label = (p) => p.replace(/^N\d+_\d+_\d+_/, '').replace(/_\d+_(CLOTH|HAIR)( \(Instance\))?$/i, '').replace(/_/g, ' ');
+        const inputs = wear.map((p) => el('input', { type: 'color', value: tints[p] || '#ffffff', 'aria-label': label(p) + ' colour', oninput: (e) => { tints[p] = e.target.value; handle.tune({ tints }); } }));
+        colours.replaceChildren(el('p', { class: 'sub' }, 'Outfit and hair colours (white keeps the original):'), ...wear.map((p, i) => el('label', { style: 'display:flex;gap:8px;align-items:center' }, inputs[i], el('span', {}, label(p)))),
+          el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { wear.forEach((p, i) => { delete tints[p]; inputs[i].value = '#ffffff'; }); handle.tune({ tints }); } }, 'Original colours'));
+      }
       if (handle.clips && handle.clips.length) maps.replaceChildren(el('p', { class: 'sub' }, 'Animations in this file:'), ...MOODS.map((k) => el('label', { style: 'display:block' }, el('span', {}, k + ' '), el('select', { value: anims[k] || '', onchange: (e) => { if (e.target.value) anims[k] = e.target.value; else delete anims[k]; handle.tune({ anims }); } }, el('option', { value: '' }, 'Automatic'), handle.clips.map((c) => el('option', { value: c }, c))))));
       if (fresh) { await save(); await refresh(); }
     }
@@ -216,7 +255,7 @@
     refresh();
     return el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Custom characters'),
       el('p', { class: 'sub' }, 'ZIP with a .vrm, .glb, .gltf or .fbx model (textures as PNG, JPG or WebP), or 2D sprites named idle, talk, blink, wave (PNG or WebP). Up to 50 MB. Only use characters whose licence allows a business website.'),
-      drop, input, msg, list, editor);
+      drop, input, msg, list, editor, builtins.length ? el('h3', { style: 'margin-top:14px' }, 'Ready-made Nova models') : '', ready, shelf);
   }
   window.MKCharacters = { card, readZip };
 })();

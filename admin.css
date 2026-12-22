@@ -467,3 +467,25 @@ input[type=color]{width:36px;height:28px;padding:2px;border:1px solid var(--line
 .nc-actions{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
 @media(max-width:860px){.nc-edit{grid-template-columns:1fr}.nc-view{position:static}}
 @media(max-width:640px){.btn{white-space:normal}}
+
+/* Nova look: three clear steps */
+.nl-step{font-size:15px;margin:6px 0 10px}
+.nl-who{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.nl-whobtn{flex:1 1 180px;max-width:300px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 18px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font:inherit}
+.nl-whobtn b{font-size:17px}.nl-whobtn span{font-size:13px;color:var(--mute)}.nl-whobtn em{font-style:normal;font-size:12px;font-weight:700;color:var(--accent)}
+.nl-whobtn[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.nl-card{margin-bottom:12px}.nl-card h2{margin-bottom:10px}
+.nl-tools{gap:8px;margin-bottom:10px}.nl-tools[hidden],.nl-cam[hidden]{display:none}
+.nl-cam{margin-top:10px}.nl-side .card>.chips:last-child{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.nl-side{max-height:calc(100vh - 24px);overflow:auto}
+.nl-side .nl-stage3{height:min(46vh,460px);min-height:300px}
+.nl-stage3:empty:after{content:"Loading\2026";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px}
+ .nl-stage .bot-character.nl-mv-jump{animation:nlJump .8s ease infinite} .nl-stage .bot-character.nl-mv-spin{animation:nlSpin 1.6s linear infinite} .nl-stage .bot-character.nl-mv-dance{animation:nlDance 1s ease-in-out infinite} .nl-stage .bot-character.nl-mv-sway{animation:nlDance 2.4s ease-in-out infinite}
+ .nl-stage .bot-character.nl-mv-shake{animation:nlShake .4s linear infinite} .nl-stage .bot-character.nl-mv-pop{animation:nlPop .6s ease infinite} .nl-stage .bot-character.nl-mv-bow{animation:nlBow 2s ease-in-out infinite} .nl-stage .bot-character.nl-mv-droop{animation:nlBow 4s ease-in-out infinite}
+@keyframes nlJump{40%{transform:translateY(-34px)}}@keyframes nlSpin{to{transform:rotateY(360deg)}}@keyframes nlDance{25%{transform:translateX(-14px) rotate(-6deg)}75%{transform:translateX(14px) rotate(6deg)}}
+@keyframes nlShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@keyframes nlPop{50%{transform:scale(1.07)}}@keyframes nlBow{50%{transform:translateY(12px) scale(1,.94)}}
+@media(max-width:860px){.nl-side{max-height:none;overflow:visible}}
+@media(prefers-reduced-motion:reduce){[class*=nl-mv-]{animation:none!important}}
+
+#pageBot.nl-stage .bot-character{position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;transform:none}
+#pageBot.nl-stage .bot-character .ng{width:224px!important;height:280px!important;left:calc(50% - 112px)!important;right:auto!important;top:auto!important;bottom:4px!important;margin:0!important}

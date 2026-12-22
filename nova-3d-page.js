@@ -12,7 +12,7 @@
     }
     return Promise.resolve({});
   }
-  function loadModels() { return new Promise(function (res, rej) { if (window.MKModel) return res(); var s = document.createElement('script'); s.src = 'nova-models.js?v=10'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  function loadModels() { return new Promise(function (res, rej) { if (window.MKModel) return res(); var s = document.createElement('script'); s.src = 'nova-models.js?v=11'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   function fallback(msg) { box.classList.add('nova3d-off'); box.innerHTML = '<p class="nova3d-msg">' + msg + '</p>'; }
   function start() {
     if (started) return; started = true;

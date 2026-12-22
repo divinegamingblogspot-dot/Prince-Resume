@@ -646,59 +646,74 @@
     const NL = window.NovaLook;
     if (!NL) return view().replaceChildren(header('Nova look'), el('p', { class: 'empty' }, 'The Nova drawing library could not load. Refresh and try again.'));
     NL.injectCss();
-    let cfg = NL.clean(data && data.value), dirty = false, saving = false;
+    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=11' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
+    const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
+    const AIKO = window.MKModel && window.MKModel.list.find((x) => x.id === 'aiko');
+    let cfg = NL.clean(data && data.value), saving = false;
+    let model = (data && data.value && data.value.model) || '';
+    if (model && !(window.MKModel && window.MKModel.has(model))) model = '';
+    let saved = model, lastAiko = model.startsWith('aiko') ? model : 'aiko';
+    const imported = model.startsWith('custom:') ? model : '';
+    const kind = () => (!model ? 'nova' : model.startsWith('custom:') ? 'custom' : 'aiko');
+    const NAME = { nova: 'Nova', aiko: 'Aiko', custom: 'your imported character' };
+
     const dot = el('span', { class: 'th-dirty', hidden: true }, 'Unsaved changes');
     const saveBtn = el('button', { class: 'btn', type: 'button', disabled: true }, 'Save look'); const m = msgBox();
+    const touch = () => { dot.hidden = false; dot.textContent = 'Unsaved changes'; saveBtn.disabled = false; m.set(''); };
+    const chip = (text, on, click) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(!!on), onclick: click }, text);
+    const card = (title, ...kids) => el('div', { class: 'card nl-card' }, el('h2', {}, title), ...kids);
+    const row = (title, ...kids) => el('div', { class: 'nl-g' }, el('h3', {}, title), ...kids);
+
+    /* ---- preview ---- */
     const stageBot = el('div', { class: 'bot-character' }), stage = el('div', { class: 'nl-stage', id: 'pageBot', 'data-mood': 'idle' }, stageBot);
-    const paintStage = () => { stageBot.innerHTML = NL.svg(cfg, 'a'); };
-    let model = (data && data.value && data.value.model) || '';
-    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=10' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
-    const MODELS = window.MKModel ? window.MKModel.list : [];
-    let archivedIds = [];
-    try { const a = await sb.from('site_settings').select('value').eq('key', 'nova_archived').maybeSingle(); archivedIds = (a.data && a.data.value && a.data.value.ids) || []; } catch (_) {}
-    if (model && !(window.MKModel && window.MKModel.has(model))) model = '';
-    let siteView = model ? '3d' : '2d';
-    let h3 = null, shown = null, mode = siteView, t3 = null, curMood = 'idle'; const stage3 = el('div', { class: 'nl-stage3' });
-    const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
-    const repaint = () => { paintStage(); if (mode === '3d' && h3) { clearTimeout(t3); t3 = setTimeout(() => h3 && h3.update(NL.clean(cfg)), 90); } };
-    const show = async (md) => {
-      mode = md; stage.hidden = md === '3d'; stage3.hidden = md !== '3d'; camRow.hidden = md !== '3d';
-      if (md !== '3d') return;
+    const stage3 = el('div', { class: 'nl-stage3' });
+    let h3 = null, shown = null, move = 'idle';
+    let cam = 'full';
+    const camRow = el('div', { class: 'chips nl-cam' });
+    const paintCam = () => camRow.replaceChildren(...[['full', 'Full body'], ['upper', 'Upper body'], ['face', 'Face']].map(([v, t]) => chip(t, cam === v, () => { cam = v; h3 && h3.cam(v); paintCam(); })));
+    /* one list of moves for both characters: [key, label, 2D face, 2D motion] */
+    const MOVES = [['idle', 'Calm', 'idle', ''], ['happy', 'Smile', 'happy', ''], ['flirty', 'Flirty wink', 'wink', 'sway'], ['love', 'Blush', 'love', ''], ['surprised', 'Wow', 'surprised', 'pop'],
+      ['thinking', 'Think', 'thinking', ''], ['wave', 'Wave', 'happy', 'sway'], ['excited', 'Jump', 'excited', 'jump'], ['spin', '360 spin', 'happy', 'spin'], ['dance', 'Dance', 'excited', 'dance'],
+      ['laugh', 'Laugh', 'excited', 'shake'], ['clap', 'Clap', 'happy', 'pop'], ['namaste', 'Namaste', 'happy', 'bow'], ['angry', 'Angry', 'thinking', 'shake'], ['sad', 'Sad', 'thinking', 'droop'], ['speaking', 'Talk', 'speaking', '']];
+    const moveRow = el('div', { class: 'chips' });
+    const playMove = () => {
+      if (kind() === 'nova') {
+        const d = MOVES.find((x) => x[0] === move);
+        stage.dataset.mood = d[2]; stageBot.className = 'bot-character'; void stageBot.offsetWidth; if (d[3]) stageBot.classList.add('nl-mv-' + d[3]);
+      } else if (h3) h3.mood(move);
+    };
+    const paintMoves = () => moveRow.replaceChildren(...MOVES.map(([k, t]) => chip(t, move === k, () => { move = k; paintMoves(); playMove(); })));
+    const preview = async () => {
+      const is3 = kind() !== 'nova';
+      stage.hidden = is3; stage3.hidden = !is3; camRow.hidden = !is3;
+      if (!is3) { if (h3) { h3.dispose(); h3 = null; shown = null; } stage3.replaceChildren(); stageBot.innerHTML = NL.svg(cfg, 'a'); playMove(); return; }
+      if (h3 && shown === model) return;
+      const want = model;
+      if (h3) { h3.dispose(); h3 = null; }
+      stage3.replaceChildren();
       try {
-        const want = model;
-        if (h3 && shown !== want) { h3.dispose(); h3 = null; stage3.replaceChildren(); }
-        if (!h3) {
-          stage3.replaceChildren();
-          const h = await window.MKModel.mount(stage3, want, { camera: 'full' });
-          if (want !== model || h3) { h.dispose(); return; }
-          h3 = h; shown = want; h3.mood(curMood); window.__nl3 = h3;
-        }
-      }
-      catch (e) { mode = '2d'; stage.hidden = false; stage3.hidden = true; camRow.hidden = true; m.set(e.message + '. Showing the 2D preview instead.', 'err'); }
+        const h = await window.MKModel.mount(stage3, want, { camera: 'full' });
+        if (want !== model || h3) { h.dispose(); return; }
+        h3 = h; shown = want; window.__nl3 = h; if (cam !== 'full') h.cam(cam); h.mood(move);
+      } catch (e) { m.set(e.message + '. Please refresh and try again.', 'err'); }
     };
-    const camRow = el('div', { class: 'chips', style: 'margin-top:10px' }, [['full', 'Full body'], ['upper', 'Upper body'], ['bust', 'Bust'], ['face', 'Face']].map(([v, t]) => el('button', { type: 'button', class: 'chip', 'data-c': v, 'aria-pressed': v === 'full', onclick: (e) => { h3 && h3.cam(v); camRow.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, t)));
-    const touch = () => { dirty = true; dot.hidden = false; dot.textContent = 'Unsaved changes'; saveBtn.disabled = false; m.set(''); repaint(); };
-    const controls = el('div', { class: 'nl-ctrls' });
-    const modelRow = el('div', { class: 'chips', style: 'margin-bottom:10px' }, [{ id: '', name: 'Nova (2D)' }].concat(MODELS.filter((x) => !archivedIds.includes(x.id))).map((x) => el('button', { type: 'button', class: 'chip', 'data-m': x.id, 'aria-pressed': x.id === model.split(':')[0], onclick: () => {
-      if (x.id && !hasGL) return m.set('This browser has WebGL turned off, so 3D models cannot run.', 'err');
-      model = x.id; siteView = model ? '3d' : '2d';
-      modelRow.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === model)));
-      wardrobe(); touch(); show(siteView);
-    } }, x.name)));
-    /* outfit, hairstyle and body chips for characters that ship with a wardrobe */
-    const wardrobeBox = el('div', {});
-    const wardrobe = () => {
-      const def = MODELS.find((x) => x.id === model.split(':')[0]);
-      if (!def || !def.options) return wardrobeBox.replaceChildren();
-      const chosen = window.MKModel.choices(model);
-      wardrobeBox.replaceChildren(...def.options.map((g) => el('div', {}, el('p', { class: 'sub', style: 'margin:0 0 6px' }, g.title + ':'),
-        el('div', { class: 'chips', style: 'margin-bottom:10px' }, g.items.map(([v, t]) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(chosen[g.key] === v), onclick: () => {
-          chosen[g.key] = v; model = [def.id].concat(def.options.map((o) => chosen[o.key])).join(':');
-          wardrobe(); touch(); show(siteView);
-        } }, t))))));
+
+    /* ---- step 1: who is on the website ---- */
+    const who = el('div', { class: 'nl-who' });
+    const pickWho = (next) => {
+      if (next && !hasGL) return m.set('This browser has WebGL turned off, so 3D characters cannot run.', 'err');
+      model = next; move = 'idle'; touch(); render();
     };
-    wardrobe();
-    const LABEL = { chin: 'Hand on chin all the time', relaxed: 'Normal arms (chin only when thinking)', straight: 'Long straight (new)', vest: 'School sweater vest', clip: 'Gold hair clips', long: 'Long layered', twin: 'Twin tails', bob: 'Bob cut', ponytail: 'Ponytail', braids: 'Twin braids', buns: 'Odango buns', round: 'Big & round', sharp: 'Sharp (tsurime)', gentle: 'Soft (tareme)', petite: 'Petite', slim: 'Slim', dress: 'Evening dress', gown: 'Evening gown', cocktail: 'Cocktail dress', qipao: 'Silk qipao', monokini: 'Plunge monokini', street: 'Street crop set', sport: 'Sport set', blazer: 'Power blazer', swimsuit: 'Swimsuit', bikini: 'Beach bikini', curvy: 'Curvy', average: 'Average', curvy: 'Curvy', jacket: 'Cropped jacket', sailor: 'Sailor uniform', hoodie: 'Hoodie', kimono: 'Kimono', sweater: 'Knit sweater', star: 'Star pin', ribbon: 'Ribbon bow', catears: 'Cat ears', headphones: 'Headphones', flower: 'Flower clip', none: 'None' };
+    const whoBtn = (title, sub, on, live, click) => el('button', { type: 'button', class: 'nl-whobtn', 'aria-pressed': String(on), onclick: click },
+      el('b', {}, title), el('span', {}, sub), live ? el('em', {}, 'Live on your site') : '');
+    const paintWho = () => who.replaceChildren(
+      whoBtn('Nova', '2D drawing', kind() === 'nova', !saved, () => pickWho('')),
+      AIKO ? whoBtn('Aiko', '3D character', kind() === 'aiko', saved.startsWith('aiko'), () => pickWho(lastAiko)) : '',
+      imported ? whoBtn('Imported', '3D character you added', kind() === 'custom', saved === imported, () => pickWho(imported)) : '');
+
+    /* ---- step 3: options for the chosen character only, in the same order for both ---- */
+    const options = el('div', { class: 'nl-ctrls' });
+    const LABEL = { chin: 'Hand on chin all the time', relaxed: 'Normal arms (chin only when thinking)', straight: 'Long straight (new)', vest: 'School sweater vest', vneck: 'V-neck blouse', vblazer: 'V-neck blazer', clip: 'Gold hair clips', long: 'Long layered', twin: 'Twin tails', bob: 'Bob cut', ponytail: 'Ponytail', braids: 'Twin braids', buns: 'Odango buns', round: 'Big & round', sharp: 'Sharp (tsurime)', gentle: 'Soft (tareme)', petite: 'Petite', slim: 'Slim', dress: 'Evening dress', gown: 'Evening gown', cocktail: 'Cocktail dress', qipao: 'Silk qipao', monokini: 'Plunge monokini', street: 'Street crop set', sport: 'Sport set', blazer: 'Power blazer', swimsuit: 'Swimsuit', bikini: 'Beach bikini', curvy: 'Curvy', average: 'Average', jacket: 'Cropped jacket', sailor: 'Sailor uniform', hoodie: 'Hoodie', kimono: 'Kimono', sweater: 'Knit sweater', star: 'Star pin', ribbon: 'Ribbon bow', catears: 'Cat ears', headphones: 'Headphones', flower: 'Flower clip', none: 'None' };
     const SW = {
       hairColor: ['#3a2b30', '#4b3fc4', '#f58ab4', '#1d1b2e', '#e9a23b', '#cfe6ff', '#2e9a73', '#b4322f', '#7a4a2b', '#f2e9d8', '#2b6fd6'],
       eyeColor: ['#8d6cf0', '#4a6fe0', '#3fbf8a', '#d6405a', '#8a6af0', '#f0b429', '#2fb8d6', '#7a4a2b', '#e07ab0'],
@@ -706,52 +721,67 @@
       outfitColor: ['#2b3560', '#6aa6ff', '#c0407a', '#2f3d8f', '#ff7a59', '#1f6f5c', '#7b2d5c', '#2b2b3c', '#f2f2f7'],
       accentColor: ['#ffd45e', '#63e6ec', '#ff5d8a', '#ffb6d0', '#2b2b3c', '#8a6af0', '#ff9ec2']
     };
-    const group = (title, ...kids) => el('div', { class: 'nl-g' }, el('h3', {}, title), ...kids);
-    const pick = (key, title) => {
-      const wrap = el('div', { class: 'chips' });
-      NL.options[key].forEach((v) => wrap.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': cfg[key] === v, onclick: () => { cfg[key] = v; wrap.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === wrap.querySelector('[data-v="' + v + '"]')))); touch(); }, 'data-v': v }, LABEL[v] || v)));
-      return group(title, wrap);
+    const changed = () => { touch(); render(); };
+    const pick = (key, title) => row(title, el('div', { class: 'chips' }, NL.options[key].map((v) => chip(LABEL[v] || v, cfg[key] === v, () => { cfg[key] = v; changed(); }))));
+    const colour = (key, title) => row(title, el('div', { class: 'nl-sw' },
+      SW[key].map((c) => el('button', { type: 'button', class: 'nl-dot', style: 'background:' + c, 'aria-label': title + ' ' + c, 'aria-pressed': String(cfg[key] === c), onclick: () => { cfg[key] = c; changed(); } })),
+      el('input', { type: 'color', value: cfg[key], 'aria-label': title + ' custom colour', onchange: (e) => { cfg[key] = e.target.value; changed(); } })));
+    const toggle = (key, title) => el('label', { class: 'th-b' }, el('input', { type: 'checkbox', checked: cfg[key], onchange: (e) => { cfg[key] = e.target.checked; changed(); } }), el('span', {}, el('b', {}, title)));
+    const AIKO_LOOKS = [['Office day', 'aiko:office:ponytail:curvy'], ['Boss lady', 'aiko:boss:bob:curvy'], ['Party night', 'aiko:party:long:curvy'], ['Red carpet', 'aiko:gown:ponytail:curvy'], ['Festive', 'aiko:saree:long:curvy'], ['Wedding guest', 'aiko:lehenga:bob:curvy'], ['Weekend', 'aiko:sassy:twintails:curvy'], ['Cosy morning', 'aiko:bathrobe:ponytail:curvy']];
+    const setAiko = (id) => { model = lastAiko = id; changed(); };
+    const paintOptions = () => {
+      const k = kind();
+      if (k === 'custom') return options.replaceChildren(card('Your imported character', el('p', { class: 'sub' }, 'Edit its animations and colours in the character library below.')));
+      if (k === 'aiko') {
+        const chosen = window.MKModel.choices(model);
+        return options.replaceChildren(
+          card('Quick looks', el('div', { class: 'chips' }, AIKO_LOOKS.map(([t, id]) => chip(t, model === id, () => setAiko(id))))),
+          ...AIKO.options.map((g) => card(g.title, el('div', { class: 'chips' }, g.items.map(([v, t]) => chip(t, chosen[g.key] === v, () => { chosen[g.key] = v; setAiko(['aiko'].concat(AIKO.options.map((o) => chosen[o.key])).join(':')); }))))));
+      }
+      options.replaceChildren(
+        card('Quick looks', el('div', { class: 'chips' }, NL.presets.map(([name, p]) => chip(name, false, () => { cfg = NL.clean(p); changed(); })))),
+        card('Outfit', pick('outfit', 'Style'), colour('outfitColor', 'Colour')),
+        card('Hairstyle', pick('hair', 'Style'), colour('hairColor', 'Colour')),
+        card('Body type', pick('body', 'Shape'), pick('pose', 'Arms')),
+        card('Face', pick('eyeStyle', 'Eye shape'), colour('eyeColor', 'Eye colour'), colour('skin', 'Skin tone'), el('div', { class: 'row' }, toggle('blush', 'Blush'), toggle('ahoge', 'Ahoge (hair antenna)'), toggle('shine', 'Hair shine'))),
+        card('Accessory', pick('accessory', 'Item'), colour('accentColor', 'Colour')));
     };
-    const colour = (key, title) => {
-      const wrap = el('div', { class: 'nl-sw' });
-      const inp = el('input', { type: 'color', value: cfg[key], 'aria-label': title + ' custom colour', oninput: (e) => { cfg[key] = e.target.value; mark(); touch(); } });
-      const mark = () => wrap.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === cfg[key])));
-      SW[key].forEach((c) => wrap.append(el('button', { type: 'button', class: 'nl-dot', style: 'background:' + c, 'data-c': c, 'aria-label': title + ' ' + c, 'aria-pressed': cfg[key] === c, onclick: () => { cfg[key] = c; inp.value = c; mark(); touch(); } })));
-      wrap.append(inp); wrap.refresh = () => { inp.value = cfg[key]; mark(); };
-      return group(title, wrap);
-    };
-    const toggle = (key, title) => el('label', { class: 'th-b' }, el('input', { type: 'checkbox', checked: cfg[key], onchange: (e) => { cfg[key] = e.target.checked; touch(); } }), el('span', {}, el('b', {}, title)));
-    function build() {
-      controls.replaceChildren(
-        el('div', { class: 'card' }, el('h2', {}, 'Quick looks'), el('p', { class: 'sub' }, 'Start from a ready-made character, then tweak anything below.'),
-          el('div', { class: 'chips' }, NL.presets.map(([name, p]) => el('button', { type: 'button', class: 'chip', onclick: () => { cfg = NL.clean(p); build(); touch(); } }, name)))),
-        el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Hair'), pick('hair', 'Hairstyle'), colour('hairColor', 'Hair colour')),
-        el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Face'), pick('eyeStyle', 'Eye shape'), colour('eyeColor', 'Eye colour'), colour('skin', 'Skin tone'), el('div', { class: 'row' }, toggle('blush', 'Blush'), toggle('ahoge', 'Ahoge (hair antenna)'), toggle('shine', 'Hair shine'))),
-        el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Body and outfit'), pick('body', 'Body type'), pick('pose', 'Pose'), pick('outfit', 'Outfit'), colour('outfitColor', 'Outfit colour')),
-        el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Accessory'), pick('accessory', 'Accessory'), colour('accentColor', 'Accessory and accent colour')));
+
+    const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+    const shuffle = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => {
+      if (kind() === 'aiko') return setAiko(['aiko'].concat(AIKO.options.map((g) => rnd(g.items)[0])).join(':'));
+      Object.keys(NL.options).forEach((k) => { cfg[k] = rnd(NL.options[k]); }); Object.keys(SW).forEach((k) => { cfg[k] = rnd(SW[k]); }); changed();
+    } }, 'Surprise me');
+    const reset = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { move = 'idle'; if (kind() === 'aiko') return setAiko('aiko'); cfg = NL.clean({}); changed(); } }, 'Reset to default');
+    const tools = el('div', { class: 'row nl-tools' }, shuffle, reset);
+    const step3 = el('h2', { class: 'nl-step' });
+    function render() {
+      const k = kind(); tools.hidden = k === 'custom';
+      step3.textContent = '3. Dress up ' + NAME[k];
+      paintWho(); paintMoves(); paintCam(); paintOptions(); preview();
     }
+
     saveBtn.onclick = async () => {
       if (saving) return; saving = true; saveBtn.disabled = true; dot.hidden = false; dot.textContent = 'Saving...';
-      const value = Object.assign({ v: 1, view: siteView, model: model }, NL.clean(cfg));
+      const value = Object.assign({ v: 1, view: model ? '3d' : '2d', model: model }, NL.clean(cfg));
       const { error: er } = await sb.from('site_settings').upsert({ key: 'nova_look', value }, { onConflict: 'key' });
       let ok = false;
-      if (!er) { const { data: back } = await sb.from('site_settings').select('value').eq('key', 'nova_look').maybeSingle(); ok = !!(back && back.value && back.value.hair === value.hair && back.value.hairColor === value.hairColor && (back.value.model || '') === model); }
+      if (!er) { const { data: back } = await sb.from('site_settings').select('value').eq('key', 'nova_look').maybeSingle(); ok = !!(back && back.value && back.value.hair === value.hair && back.value.hairColor === value.hairColor && (back.value.model || '') === value.model); }
       saving = false;
-      if (er) { m.set('Not saved: ' + er.message, 'err'); dot.textContent = 'Not saved'; saveBtn.disabled = false; return; }
-      if (!ok) { m.set('The save did not read back. Check that you are signed in as an admin and try again.', 'err'); dot.textContent = 'Not saved'; saveBtn.disabled = false; return; }
-      dirty = false; dot.hidden = true;
-      try { localStorage.setItem('mk:nova', JSON.stringify({ v: NL.clean(value), view: siteView, m: model, t: Date.now() })); sessionStorage.removeItem('mk:c:settings'); } catch (_) {}
-      m.set('Saved ✓ The website now shows ' + (model ? (MODELS.find((x) => x.id === model.split(':')[0]) || { name: 'your custom character' }).name : '2D Nova') + ' only, on every page. Visitors see it on their next page load (within about 5 minutes).', 'ok');
+      if (er || !ok) { m.set(er ? 'Not saved: ' + er.message : 'The save did not read back. Check that you are signed in as an admin and try again.', 'err'); dot.textContent = 'Not saved'; saveBtn.disabled = false; return; }
+      saved = value.model; dot.hidden = true; paintWho();
+      try { localStorage.setItem('mk:nova', JSON.stringify({ v: NL.clean(value), view: value.view, m: saved, t: Date.now() })); sessionStorage.removeItem('mk:c:settings'); } catch (_) {}
+      m.set('Saved ✓ ' + NAME[kind()] + ' is now on every page. Visitors see the change on their next page load (within about 5 minutes).', 'ok');
     };
-    const moods = el('div', { class: 'chips' }, ['idle', 'happy', 'wink', 'surprised', 'love', 'thinking', 'excited'].map((k) => el('button', { type: 'button', class: 'chip', 'aria-pressed': k === 'idle', onclick: (e) => { stage.dataset.mood = k; curMood = k; h3 && h3.mood(k); moods.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, k)));
-    const rnd = (a) => a[Math.floor(Math.random() * a.length)];
-    const shuffle = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { Object.keys(NL.options).forEach((k) => { cfg[k] = rnd(NL.options[k]); }); ['hairColor', 'eyeColor', 'skin', 'outfitColor', 'accentColor'].forEach((k) => { cfg[k] = rnd(SW[k]); }); build(); touch(); } }, 'Surprise me');
-    const reset = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { cfg = NL.clean({}); build(); touch(); } }, 'Reset to default');
-    build(); paintStage(); if (hasGL) show(siteView); else { stage3.hidden = true; camRow.hidden = true; }
+
     view().replaceChildren(
-      header('Nova look', 'Design how Nova, the site assistant, looks: hair, eyes, skin, outfit, body type and accessory. Choose 2D Nova or 3D Aiko on the left, preview, then Save. The website loads only the one you choose, on every page.', el('div', { class: 'row' }, dot, saveBtn)), m,
-      el('div', { class: 'nl-wrap' }, el('div', { class: 'nl-side' }, el('div', { class: 'card' }, el('h2', {}, 'Live preview'), el('p', { class: 'sub', style: 'margin:0 0 6px' }, 'Character (all pages). The cards on the right style 2D Nova only:'), modelRow, wardrobeBox, stage, stage3, camRow, el('p', { class: 'sub', style: 'margin:8px 0 6px' }, 'Try her expressions:'), moods, el('div', { class: 'row', style: 'margin-top:12px' }, shuffle, reset))), controls),
-      window.MKCharacters && window.MARKETERR_SUPABASE ? window.MKCharacters.card({ sb, el, msgBox, active: (data && data.value && data.value.model) || '', builtins: MODELS, archived: archivedIds, onChange: () => renderNovaLook() }) : '');
+      header('Nova look', 'Choose your character, try her moves, dress her up, then press Save look.', el('div', { class: 'row' }, dot, saveBtn)), m,
+      el('h2', { class: 'nl-step' }, '1. Who is on your website?'), who,
+      el('div', { class: 'nl-wrap' },
+        el('div', { class: 'nl-side' }, el('h2', { class: 'nl-step' }, '2. Preview and moves'), el('div', { class: 'card' }, stage, stage3, camRow, moveRow)),
+        el('div', {}, step3, tools, options)),
+      window.MKCharacters && window.MARKETERR_SUPABASE ? window.MKCharacters.card({ sb, el, msgBox, active: saved, builtins: [], archived: [], onChange: () => renderNovaLook() }) : '');
+    render();
   }
 
   async function renderThree() {

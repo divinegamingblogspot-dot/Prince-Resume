@@ -9,6 +9,7 @@
         ['casual', 'Casual'], ['office', 'Office wear'], ['dress', 'Red dress'], ['bikini', 'Bikini'],
         ['party', 'Party: black mini dress'], ['gown', 'Classy: emerald gown'], ['sassy', 'Sassy: top and denim skirt'], ['biker', 'Sassy: biker jacket'],
         ['boss', 'Bossy: power suit'], ['executive', 'Bossy: shirt and tie'],
+        ['bathrobe', 'Cosy: bathrobe'],
         ['saree', 'Traditional: saree'], ['lehenga', 'Traditional: lehenga'], ['kurti', 'Traditional: kurti and dupatta'], ['kimono', 'Traditional: kimono']] },
       { key: 'hair', title: 'Hairstyle', items: [['long', 'Long layered'], ['bob', 'Bob cut'], ['ponytail', 'Ponytail'], ['twintails', 'Twin tails']] },
       { key: 'body', title: 'Body type', items: [['curvy', 'Curvy'], ['slim', 'Slim'], ['athletic', 'Athletic']] }
@@ -46,8 +47,8 @@
     var c = choices(id), hide = [], morphs = {};
     m.options[1].items.forEach(function (x) { if (x[0] !== c.hair) hide.push('HAIR_' + x[0] + '__all'); });
     if (c.body !== 'curvy') morphs['body_' + c.body] = 1;
-    return show(host, { type: '3d', main: c.outfit + '.glb', base: BASE + 'models/' + m.id + '/', rev: 2, name: 'Aiko', motion: 'file', clipFace: true, hide: hide, morphs: morphs,
-      anims: { idle: 'Idle', listening: 'Idle', happy: 'Smile', excited: 'Smile', wink: 'Smile', love: 'Blush', surprised: 'Wow', thinking: 'Think', confused: 'Think', concerned: 'Think', speaking: 'Talk', wave: 'Wave_Hello' } }, opts);
+    return show(host, { type: '3d', main: c.outfit + '.glb', base: BASE + 'models/' + m.id + '/', rev: 3, name: 'Aiko', motion: 'file', clipFace: true, hide: hide, morphs: morphs,
+      anims: { idle: 'Idle', listening: 'Idle', happy: 'Smile', excited: 'Jump', wink: 'Flirty', flirty: 'Flirty', spin: 'Spin', dance: 'Dance', laugh: 'Laugh', clap: 'Clap', namaste: 'Namaste', angry: 'Angry', sad: 'Sad', love: 'Blush', surprised: 'Wow', thinking: 'Think', confused: 'Think', concerned: 'Think', speaking: 'Talk', wave: 'Wave_Hello' } }, opts);
   }
   function mount(host, id, opts) {
     opts = opts || {};

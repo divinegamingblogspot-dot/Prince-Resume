@@ -10,9 +10,9 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 - [Home](https://marketerr.divinegamingblogspot.workers.dev/): Portfolio entry point
 - [About](https://marketerr.divinegamingblogspot.workers.dev/about): Who marketerr is, how he works, education
 - [Experience](https://marketerr.divinegamingblogspot.workers.dev/experience): E-commerce operations, retail, sales and digital work, plus current focus
-- [Skills](https://marketerr.divinegamingblogspot.workers.dev/skills): E-commerce, SEO, Google Sheets, Apps Script, JavaScript, APIs, AI workflows
+- [Skills](https://marketerr.divinegamingblogspot.workers.dev/resume): E-commerce, SEO, Google Sheets, Apps Script, JavaScript, APIs, AI workflows
 - [Resume](https://marketerr.divinegamingblogspot.workers.dev/resume): Detailed, ATS-friendly resume
-- [Recruiter view](https://marketerr.divinegamingblogspot.workers.dev/recruiter): Fast overview for hiring teams
+- [Recruiter view](https://marketerr.divinegamingblogspot.workers.dev/resume): Fast overview for hiring teams
 - [Contact](https://marketerr.divinegamingblogspot.workers.dev/contact): Email, phone and GitHub
 
 ## Projects and case studies
@@ -27,7 +27,7 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 
 ## marketerr Digital Systems (studio and services)
 - [Studio](https://marketerr.divinegamingblogspot.workers.dev/studio): Independent, marketerr-led studio for practical websites and landing pages, technical SEO, e-commerce experiences and workflow automation. It is not a multi-person agency.
-- [How I work](https://marketerr.divinegamingblogspot.workers.dev/how-i-work): The six-step project process, what each side does, and answers to common questions.
+- [How I work](https://marketerr.divinegamingblogspot.workers.dev/studio): The six-step project process, what each side does, and answers to common questions.
 - [3D Elements](https://marketerr.divinegamingblogspot.workers.dev/3d-elements): Detailed interactive 3D models drawn with plain CSS.
 - [Book a call](https://marketerr.divinegamingblogspot.workers.dev/book): Book a free call.
 - [Cost estimator](https://marketerr.divinegamingblogspot.workers.dev/quote-estimator): Interactive estimated price range in INR for websites, SEO and automation; a guide, not a fixed quote.

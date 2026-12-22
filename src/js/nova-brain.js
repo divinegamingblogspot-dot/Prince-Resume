@@ -24,13 +24,13 @@
   /* ---------- curated knowledge (matches the live pages; no invented claims) ---------- */
   var L = {
     audit: { u: '/free-audit', t: 'Free website audit' }, est: { u: '/quote-estimator', t: 'Cost estimator' }, proj: { u: '/start-a-project', t: 'Start a project' },
-    how: { u: '/how-i-work', t: 'How I work' }, contact: { u: '/contact', t: 'Contact' }, book: { u: '/book', t: 'Book a free call' }, demo: { u: '/demo-builder', t: 'Free demo builder' },
+    how: { u: '/studio', t: 'How I work' }, contact: { u: '/contact', t: 'Contact' }, book: { u: '/book', t: 'Book a free call' }, demo: { u: '/demo-builder', t: 'Free demo builder' },
     studio: { u: '/studio', t: 'Studio overview' }, meta: { u: '/landing-pages/meta-ads-ecommerce', t: 'Meta Ads for e-commerce' }, gads: { u: '/landing-pages/google-ads-ecommerce', t: 'Google Ads for e-commerce' },
     seo: { u: '/landing-pages/ecommerce-seo', t: 'E-commerce SEO' }, shop: { u: '/landing-pages/shopify-woocommerce-seo', t: 'Shopify and WooCommerce SEO' }, mkt: { u: '/landing-pages/marketplace-listing-optimisation', t: 'Marketplace listings' },
     speed: { u: '/landing-pages/ecommerce-site-speed', t: 'Site speed' }, listing: { u: '/landing-pages/product-listing-optimisation', t: 'Product listing optimisation' }, metrics: { u: '/landing-pages/ecommerce-metrics-reporting', t: 'Metrics and ROAS reporting' },
     tech: { u: '/landing-pages/seo', t: 'Technical SEO' }, auto: { u: '/landing-pages/automation', t: 'Automation' }, ops: { u: '/landing-pages/ecommerce-operations', t: 'E-commerce operations' },
     roas: { u: '/blog/break-even-roas-for-indian-online-stores', t: 'Break-even ROAS guide' }, vs: { u: '/blog/shopify-vs-woocommerce-seo', t: 'Shopify vs WooCommerce SEO' }, blog: { u: '/blog', t: 'Blog' },
-    work: { u: '/work', t: 'Work and case studies' }, resume: { u: '/resume', t: 'Resume' }, recruiter: { u: '/recruiter', t: 'Recruiter profile' }, privacy: { u: '/privacy', t: 'Privacy' }
+    work: { u: '/work', t: 'Work and case studies' }, resume: { u: '/resume', t: 'Resume' }, recruiter: { u: '/resume', t: 'Recruiter profile' }, privacy: { u: '/privacy', t: 'Privacy' }
   };
   var T = [
     { id: 'services', kw: ['services', 'what do you offer', 'what services', 'what can you do for my business', 'offerings', 'kya kaam', 'kya services', 'hire you', 'work with you'],
@@ -177,10 +177,10 @@
   }
   var NAVV = /^(?:please |nova )?(?:open|go to|goto|take me to|navigate to|visit|show me the|show me|bring up|jao|kholo|khol do|le chalo)\s+(?:the |my |your )?(.+?)(?: page| section)?[.!? ]*$/;
   var ALIAS = [
-    [/helix|dna|double helix|3d dna/, '/helix'], [/home|homepage|main page|start/, '/'], [/blog|articles|posts/, '/blog'], [/contact/, '/contact'], [/resume|cv/, '/resume'], [/recruiter/, '/recruiter'], [/studio/, '/studio'], [/work|case stud/, '/work'], [/about/, '/about'],
-    [/audit/, '/free-audit'], [/estimat|quote|cost calc|pricing/, '/quote-estimator'], [/start a project|project brief|brief/, '/start-a-project'], [/book|call/, '/book'], [/demo/, '/demo-builder'], [/how i work|process/, '/how-i-work'],
+    [/helix|dna|double helix|3d dna/, '/helix'], [/home|homepage|main page|start/, '/'], [/blog|articles|posts/, '/blog'], [/contact/, '/contact'], [/resume|cv/, '/resume'], [/resume/, '/resume'], [/studio/, '/studio'], [/work|case stud/, '/work'], [/about/, '/about'],
+    [/audit/, '/free-audit'], [/estimat|quote|cost calc|pricing/, '/quote-estimator'], [/start a project|project brief|brief/, '/start-a-project'], [/book|call/, '/book'], [/demo/, '/demo-builder'], [/how i work|process/, '/studio'],
     [/google ads|shopping ads/, '/landing-pages/google-ads-ecommerce'], [/meta ads|facebook ads/, '/landing-pages/meta-ads-ecommerce'], [/shopify|woocommerce/, '/landing-pages/shopify-woocommerce-seo'], [/marketplace|amazon|flipkart|meesho/, '/landing-pages/marketplace-listing-optimisation'],
-    [/speed|core web/, '/landing-pages/ecommerce-site-speed'], [/ecommerce seo|e commerce seo/, '/landing-pages/ecommerce-seo'], [/technical seo|seo/, '/landing-pages/seo'], [/automation/, '/landing-pages/automation'], [/privacy/, '/privacy'], [/skills/, '/skills'], [/experience/, '/experience'], [/3d/, '/3d-elements']
+    [/speed|core web/, '/landing-pages/ecommerce-site-speed'], [/ecommerce seo|e commerce seo/, '/landing-pages/ecommerce-seo'], [/technical seo|seo/, '/landing-pages/seo'], [/automation/, '/landing-pages/automation'], [/privacy/, '/privacy'], [/resume/, '/resume'], [/experience/, '/experience'], [/3d/, '/3d-elements']
   ];
   function resolvePage(name) {
     var qn = norm(name), i; for (i = 0; i < ALIAS.length; i++) if (ALIAS[i][0].test(qn)) return { u: ALIAS[i][1], t: name };

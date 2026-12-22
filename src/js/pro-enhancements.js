@@ -24,7 +24,7 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   else if(parts[0]==='blog')active='blog';
   else if(parts[0]==='systems')active='systems';
   if(file==='3d-elements')active='3d';
-  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Services','studio.html'],['career','Career','experience.html'],['profile','Profile','recruiter.html'],['3d','3D Elements','3d-elements.html'],['blog','Blog','blog.html'],['helix','Helix','helix.html'],['contact','Contact','contact.html']];
+  const items=[['home','Home','index.html'],['about','About','about.html'],['work','Work','work.html'],['studio','Services','studio.html'],['career','Career','experience.html'],['profile','Profile','resume.html'],['3d','3D Elements','3d-elements.html'],['blog','Blog','blog.html'],['helix','Helix','helix.html'],['contact','Contact','contact.html']];
   const GROUP=[];
   /* Career, Profile and 3D Elements now live inside the About and Work menus, so they highlight those. */
   if(active==='career'||active==='profile')active='about';
@@ -431,7 +431,7 @@ if(page==='404'){
   const main=qs('main');
   if(main&&!qs('.pro-404-panel',main)){
     const panel=document.createElement('section');panel.className='pro-404-panel';
-    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / MARKETERR.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="index.html">HOME ↗</a><a href="work.html">WORK ↗</a><a href="experience.html">CAREER ↗</a><a href="recruiter.html">PROFILE ↗</a><a href="blog.html">BLOG ↗</a></div>';
+    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / MARKETERR.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="index.html">HOME ↗</a><a href="work.html">WORK ↗</a><a href="experience.html">CAREER ↗</a><a href="resume.html">PROFILE ↗</a><a href="blog.html">BLOG ↗</a></div>';
     main.appendChild(panel);
   }
 }
@@ -451,7 +451,7 @@ function buildPalette(){
   const commands=[
     ['⌂','Home','Open the portfolio home','index.html'],['W','Work','Projects + Insights','work.html'],['S','Studio','Websites, SEO and workflow automation','studio.html'],
     ['C','Career','Experience + current direction','experience.html'],['B','Blog','Read portfolio articles','blog.html'],
-    ['P','Profile','Recruiter + Resume','recruiter.html'],['N','Nova','Open the portfolio assistant','nova.html'],
+    ['P','Profile','Recruiter + Resume','resume.html'],['N','Nova','Open the portfolio assistant','nova.html'],
     ['↗','Start a project','Share a project brief','start-a-project.html'],['✉','Contact','Reach marketerr directly','contact.html'],['R','Resume','Open the resume','resume.html']
   ];
   commands.forEach(([icon,title,desc,href])=>{const a=document.createElement('a');a.className='pro-command-item';a.href=href;a.innerHTML='<i>'+icon+'</i><span><b>'+title+'</b><small>'+desc+'</small></span><small>↗</small>';list.appendChild(a)});
@@ -472,7 +472,7 @@ document.addEventListener('keydown',e=>{
     if(!window.__princeGKey)window.__princeGKey=0;
     if(key==='g'){window.__princeGKey=Date.now();return}
     if(Date.now()-window.__princeGKey<900){
-      const map={w:'work.html',c:'experience.html',b:'blog.html',p:'recruiter.html'};
+      const map={w:'work.html',c:'experience.html',b:'blog.html',p:'resume.html'};
       if(map[key]){window.__princeGKey=0;location.href=map[key]}
     }
   }
@@ -490,10 +490,10 @@ qsa('img').forEach(img=>{
 /* ---------- 20 / connected portfolio graph ---------- */
 const relatedByPage={
   work:['studio.html','experience.html','work.html#systems','blog.html'],
-  career:['work.html','recruiter.html','work.html#systems','contact.html'],
+  career:['work.html','resume.html','work.html#systems','contact.html'],
   profile:['experience.html','work.html','resume.html','contact.html'],
   blog:['work.html','work.html#systems','nova.html'],
-  contact:['studio.html','start-a-project.html','recruiter.html','work.html'],
+  contact:['studio.html','start-a-project.html','resume.html','work.html'],
   now:['experience.html','work.html#systems','work.html','nova.html'],
   projects:['work.html','work.html#systems','experience.html','nova.html']
 };
@@ -569,7 +569,7 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
     'automation':['work.html#systems','blog.html','work.html'],'google sheets':['work.html#systems','blog.html'],
     'e-commerce':['work.html','work.html#systems'],'ecommerce':['work.html','work.html#systems'],
     'javascript':['work.html','work.html#systems'],'ai':['nova.html','work.html#systems','blog.html'],
-    'design':['work.html','skills.html'],'operations':['experience.html','work.html#systems']
+    'design':['work.html','resume.html'],'operations':['experience.html','work.html#systems']
   };
   $$('main .skill,main [data-skill],main .skill-card').forEach(el=>{
     if(el.dataset.skillLinksAdded)return;

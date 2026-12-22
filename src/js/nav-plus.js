@@ -18,40 +18,29 @@
 
   /* ---------- menu structure ---------- */
   var GROUPS = [
-    { id: 'services', label: 'Services', wide: true, items: [
+    { id: 'services', label: 'Services', items: [
       ['studio.html', 'Studio overview', 'Websites, SEO, e-commerce and automation'],
-      ['landing-pages/meta-ads-ecommerce.html', 'Meta Ads for e-commerce', 'Funnels, budgets and testing'],
-      ['landing-pages/ecommerce-seo.html', 'E-commerce SEO', 'Category and product page structure'],
-      ['landing-pages/shopify-woocommerce-seo.html', 'Shopify and WooCommerce SEO', 'Platform-level store fixes'],
-      ['landing-pages/google-ads-ecommerce.html', 'Google Ads for e-commerce', 'Search and Shopping'],
-      ['landing-pages/marketplace-listing-optimisation.html', 'Marketplace listings', 'Amazon, Flipkart, Meesho'],
-      ['landing-pages/ecommerce-site-speed.html', 'Site speed', 'Core Web Vitals for stores'],
-      ['landing-pages/product-listing-optimisation.html', 'Product listing optimisation', 'Titles, attributes, images'],
-      ['landing-pages/ecommerce-metrics-reporting.html', 'Metrics and ROAS reporting', 'The numbers that drive decisions'],
-      ['landing-pages/seo.html', 'Technical SEO', 'Structure, speed and schema'],
+      ['landing-pages/ecommerce-seo.html', 'E-commerce SEO', 'Category and product pages'],
+      ['landing-pages/meta-ads-ecommerce.html', 'Paid ads', 'Meta and Google Ads'],
       ['landing-pages/automation.html', 'Automation', 'Google Sheets and Apps Script'],
-      ['landing-pages/ecommerce-operations.html', 'E-commerce operations', 'Product data and inventory'],
       ['free-audit.html', 'Free website audit', 'A short written review'],
-      ['quote-estimator.html', 'Cost estimator', 'A rough price range in rupees'],
-      ['hire/', 'All services and roles', 'Everything in one list']
+      ['hire/', 'All services', 'Everything in one list']
     ] },
     { id: 'work', label: 'Work', items: [
       ['work.html', 'Projects and case studies', 'What has been built'],
-      ['experience/multybyte.html', 'Multybyte case study', 'E-commerce operations at scale'],
-      ['skills.html', 'Skills', 'Tools and capabilities'],
-      ['how-i-work.html', 'How I work', 'Method and process'],
-      ['3d-elements.html', '3D elements', 'Interactive CSS 3D models'],
-      ['nova.html', 'Ask Nova', 'The portfolio assistant']
+      ['experience.html', 'Career', 'Roles and timeline'],
+      ['resume.html', 'Resume and skills', 'Read or download'],
+      ['3d-elements.html', '3D lab', 'Interactive 3D models']
     ] },
     { id: 'about', label: 'About', items: [
       ['about.html', 'About', 'Who is behind marketerr'],
-      ['experience.html', 'Career', 'Roles and timeline'],
-      ['recruiter.html', 'Recruiter profile', 'One-page hiring view'],
-      ['resume.html', 'Resume', 'Read or download']
+      ['blog.html', 'Blog', 'Articles and guides'],
+      ['nova.html', 'Ask Nova', 'The portfolio assistant'],
+      ['helix.html', 'Helix', 'Interactive 3D DNA']
     ] }
   ];
   var TOP_LEFT = [['index.html', 'Home']];
-  var TOP_RIGHT = [['blog.html', 'Blog'], ['play.html', 'Games'], ['helix.html', 'Helix'], ['contact.html', 'Contact']];
+  var TOP_RIGHT = [['play.html', 'Games'], ['contact.html', 'Contact']];
 
   var header = $('body > header') || $('header.inner-top');
   var nav = header && $('nav', header);
@@ -127,6 +116,10 @@
     '.mk-plist li.on a,.mk-plist li a:hover{background:rgba(127,127,127,.14)}' +
     '.mk-pnone{padding:22px;text-align:center;color:var(--theme-muted,#6b645b)}' +
     '.mk-phint{padding:10px 16px;border-top:1px solid var(--theme-line,#e4dccf);font-size:12px;color:var(--theme-muted,#6b645b)}' +
+    /* clearer edges for the header, cards and section headings */
+    'header.inner-top{background:var(--theme-surface,#fff)!important;border-bottom:1px solid var(--theme-line,#e4dccf)!important;box-shadow:0 4px 18px rgba(20,14,8,.07)}' +
+    'main .inner-card,main .studio-card,main .tidy-card,main .pb-card{border:1px solid var(--theme-line,#ddd3c2)!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(20,14,8,.07)!important}' +
+    'main .inner-label{display:inline-block;padding:5px 12px;border:1px solid var(--theme-line,#ddd3c2);border-radius:999px;background:var(--theme-surface,#fff)}' +
     '@media(prefers-reduced-motion:reduce){.mk-top,.mk-bar{transition:none}}';
   var st = document.createElement('style'); st.id = 'mk-nav-css'; st.textContent = css; document.head.appendChild(st);
 
@@ -247,7 +240,7 @@
 
   /* ---------- Find a page (palette) ---------- */
   var pal, input, list, index = null, sel = 0, shown = [], lastFocus;
-  var QUICK = ['studio.html', 'landing-pages/meta-ads-ecommerce.html', 'landing-pages/ecommerce-seo.html', 'work.html', 'blog.html', 'recruiter.html', 'contact.html', 'free-audit.html'];
+  var QUICK = ['studio.html', 'landing-pages/meta-ads-ecommerce.html', 'landing-pages/ecommerce-seo.html', 'work.html', 'blog.html', 'resume.html', 'contact.html', 'free-audit.html'];
   function buildPal() {
     pal = document.createElement('div'); pal.className = 'mk-pal'; pal.setAttribute('role', 'dialog'); pal.setAttribute('aria-modal', 'true'); pal.setAttribute('aria-label', 'Search all pages');
     pal.innerHTML = '<div class="mk-pbox"><input type="search" placeholder="Search pages, services, articles\u2026" autocomplete="off" aria-label="Search pages"><ul class="mk-plist" role="listbox"></ul><div class="mk-phint">Arrow keys to move, Enter to open, Esc to close</div></div>';

@@ -52,7 +52,7 @@ Helix is a real-time 3D DNA double helix you can orbit, zoom, unzip and fly thro
 Sections: Helix needs WebGL
 
 ### How a project works
-URL: https://marketerr.divinegamingblogspot.workers.dev/how-i-work
+URL: https://marketerr.divinegamingblogspot.workers.dev/studio
 How a marketerr project works: understand, scope, build in stages, verify and hand over. Plain steps, a written quote and no invented results.
 Sections: Six steps from hello to handover.; Say hello; Understand; Scope and written quote; Build in stages; Verify and hand over; After launch; What I need, what you get.; About the process; Ready when you are.
 
@@ -72,7 +72,7 @@ Get an instant estimated price range in INR for a website, technical SEO, automa
 Sections: What changes the price of a website, SEO or automation project; Scope; Design and content; Features and database; SEO and upkeep; From a rough range to a written quote; Send the estimate; Share a brief; Questions first
 
 ### Recruiter Profile
-URL: https://marketerr.divinegamingblogspot.workers.dev/recruiter
+URL: https://marketerr.divinegamingblogspot.workers.dev/resume
 Hiring summary: role fit, skills stack, education and experience for e-commerce operations, automation and SEO roles in Delhi NCR. Resume available.
 Sections: 4 roles; Operations + Automation; Economics; Practical systems; Current role?; What has marketerr automated?; Core skills?; E-commerce Operations × Digital Automation; Digital + Technical; BHU Economics
 
@@ -82,7 +82,7 @@ Resume for Prince Dixit covering e-commerce operations, digital marketing, SEO, 
 Sections: PROFILE; HIGHLIGHTS; EXPERIENCE; Multybyte Marketing India — E-commerce Operations; marketerr Digital Systems — Independent Studio (Web, SEO and Automation); Crafts Banaras — E-commerce Manager; SELECTED PROJECTS; marketerr Studio Platform (this website); Multybyte Automation; AURELIA — Accessories E-commerce Storefront
 
 ### Skills | SEO, Apps Script, JavaScript, E-commerce
-URL: https://marketerr.divinegamingblogspot.workers.dev/skills
+URL: https://marketerr.divinegamingblogspot.workers.dev/resume
 Skills map: e-commerce operations, Google Sheets and Apps Script, JavaScript, HTML/CSS, SEO, digital marketing, APIs and AI workflows, linked to real work.
 Sections: E-commerce → Sheets → Apps Script; SEO → Websites → Content → Ads; Capability constellation; Explore the network
 

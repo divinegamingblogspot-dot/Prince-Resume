@@ -13,16 +13,33 @@ function load(f){return loaded[f]||(loaded[f]=new Promise(function(ok,no){var s=
 function quit(){document.body.classList.remove('g-playing')}
 function leave(){quit();run++;if(stop){stop();stop=null}current=null}
 
+var CATS=[['3d','3D worlds','Explore, fight and drive with Aiko'],['arcade','Arcade and action','Quick reflex runs'],['puzzle','Puzzle and board','Slow down and think']];
+function cat(g){return g.category||(FILES[g.slug]==='world3d'?'3d':'arcade')}
+function thumb(g,eager){var w=h('span','g-thumb',ICON[g.slug]||'🎮'),i=h('img');i.src='/images/games/'+g.slug+'.webp';i.alt='';i.width=480;i.height=300;if(!eager)i.loading='lazy';i.onerror=function(){i.remove()};w.appendChild(i);return w}
+function card(g,hero){
+  var soon=g.coming_soon||!FILES[g.slug],a=h(soon?'div':'a',(hero?'g-hero':'g-tile')+(soon?' g-soon':''));if(!soon)a.href='#'+g.slug;
+  var best=get('mk:best:'+g.slug),body=h('span','g-body'),foot=h('span','g-foot');
+  foot.append(h('span','g-badge',soon?'Coming soon':best?'Best: '+best:'Free'),h('span','g-cta',soon?'':'Play ▶'));
+  if(hero)body.append(h('span','g-kicker','Featured game'));
+  body.append(h('strong','',g.title),h('span','g-tag',g.tagline),foot);a.append(thumb(g,hero),body);return a;
+}
 function list(){
   leave();root.replaceChildren();document.title='Free Online Games | marketerr Play';
-  var search=h('input','g-type g-search');search.type='search';search.placeholder='Search games';search.setAttribute('aria-label','Search games');
-  var grid=h('div','g-cards');root.append(search,grid);
-  function draw(){var q=search.value.toLowerCase();grid.replaceChildren();
-    games.filter(function(g){return (g.title+' '+g.tagline).toLowerCase().indexOf(q)>-1}).forEach(function(g){
-      var soon=g.coming_soon||!FILES[g.slug],a=h(soon?'div':'a','g-tile'+(g.featured?' g-feat':'')+(soon?' g-soon':''));if(!soon)a.href='#'+g.slug;
-      var best=get('mk:best:'+g.slug);
-      a.append(h('span','g-ico',ICON[g.slug]||'🎮'),h('strong','',g.title),h('span','g-tag',g.tagline),h('span','g-badge',soon?'Coming soon':g.featured?'Featured · Play':best?'Your best: '+best:'Play free'));grid.appendChild(a)});
-    if(!grid.children.length)grid.appendChild(h('p','g-info','No games found.'))}
+  var bar=h('div','g-bar'),chips=h('div','g-chips'),search=h('input','g-type g-search'),out=h('div'),pick='all';
+  search.type='search';search.placeholder='Search games';search.setAttribute('aria-label','Search games');
+  [['all','All games']].concat(CATS).forEach(function(c){var n=games.filter(function(g){return c[0]==='all'||cat(g)===c[0]}).length;if(!n)return;
+    var b=h('button','g-chip'+(c[0]===pick?' on':''),c[1]+' ('+n+')');b.type='button';b.setAttribute('aria-pressed',String(c[0]===pick));
+    b.onclick=function(){pick=c[0];[].forEach.call(chips.children,function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});draw()};chips.appendChild(b)});
+  bar.append(chips,search);
+  var f=games.filter(function(g){return g.featured&&!g.coming_soon&&FILES[g.slug]})[0];
+  root.append(bar,out);
+  function draw(){var q=search.value.toLowerCase(),any=false;out.replaceChildren();
+    if(f&&pick==='all'&&!q)out.appendChild(card(f,true));
+    CATS.forEach(function(c){if(pick!=='all'&&pick!==c[0])return;
+      var set=games.filter(function(g){return cat(g)===c[0]&&(g.title+' '+g.tagline).toLowerCase().indexOf(q)>-1});if(!set.length)return;any=true;
+      var sec=h('section','g-sec'),hd=h('div','g-sechead'),grid=h('div','g-cards');hd.append(h('h2','',c[1]),h('span','',c[2]));
+      set.forEach(function(g){grid.appendChild(card(g))});sec.append(hd,grid);out.appendChild(sec)});
+    if(!any)out.appendChild(h('p','g-info','No games found.'))}
   search.oninput=draw;draw();
 }
 

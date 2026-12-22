@@ -7,9 +7,7 @@ https://marketerr.divinegamingblogspot.workers.dev/about
 https://marketerr.divinegamingblogspot.workers.dev/blog
 https://marketerr.divinegamingblogspot.workers.dev/experience
 https://marketerr.divinegamingblogspot.workers.dev/contact
-https://marketerr.divinegamingblogspot.workers.dev/recruiter
 https://marketerr.divinegamingblogspot.workers.dev/work
-https://marketerr.divinegamingblogspot.workers.dev/skills
 https://marketerr.divinegamingblogspot.workers.dev/start-a-project
 https://marketerr.divinegamingblogspot.workers.dev/studio
 

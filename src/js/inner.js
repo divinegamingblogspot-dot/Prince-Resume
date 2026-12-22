@@ -11,7 +11,7 @@ const form=document.getElementById('botForm'),input=document.getElementById('bot
 if(!form||!input||!messages)return;
 const KEY='prince_nova_session_v4';
 const pageNames={about:'About · profile',projects:'Projects · portfolio builds',insights:'Insights · practical notes',blog:'Blog · knowledge articles',experience:'Experience · career history',systems:'Systems · build work',skills:'Skills · capability network',recruiter:'Recruiter · hiring view',resume:'Resume · ATS / visual',nova:'Nova · AI intelligence',contact:'Contact · reach marketerr'};
-const source={about:'about.html',projects:'work.html',insights:'blog.html',blog:'blog.html',experience:'experience.html',systems:'work.html#systems',skills:'skills.html',recruiter:'recruiter.html',resume:'resume.html',nova:'nova.html',contact:'contact.html'};
+const source={about:'about.html',projects:'work.html',insights:'blog.html',blog:'blog.html',experience:'experience.html',systems:'work.html#systems',skills:'resume.html',recruiter:'resume.html',resume:'resume.html',nova:'nova.html',contact:'contact.html'};
 const NOVA_IDENTITY={
  name:'Nova',
  canonicalName:'Nova',
@@ -167,7 +167,7 @@ function princeAnswer(i,l){
 }
 function siteAnswer(i,l){
  const hi=l==='hi';
- if(i.howwork)return hi?'Kaam 6 steps me hota hai: Say hello, Understand, Scope and written quote, Build in stages, Verify and hand over, After launch. Poora process /how-i-work par hai. Brief /start-a-project se bhej sakte ho.':'Projects follow six steps: Say hello, Understand, Scope and written quote, Build in stages, Verify and hand over, and After launch. The full step-by-step process is at /how-i-work, and you can start with a brief at /start-a-project.';
+ if(i.howwork)return hi?'Kaam 6 steps me hota hai: Say hello, Understand, Scope and written quote, Build in stages, Verify and hand over, After launch. Poora process /studio par hai. Brief /start-a-project se bhej sakte ho.':'Projects follow six steps: Say hello, Understand, Scope and written quote, Build in stages, Verify and hand over, and After launch. The full step-by-step process is at /studio, and you can start with a brief at /start-a-project.';
  if(i.estimator)return hi?'/quote-estimator par service, size aur options choose karke ek indicative price range aur timing mil jaati hai. Aap uska PDF ya share-card image bana sakte ho (ye aapke browser me banta hai, naam/email nahi jaata). Final quote brief ke baad milta hai.':'The cost estimator at /quote-estimator gives an indicative price range and timing from the service, size and options you pick. You can save it as a PDF or a share-card image, which is built in your browser and carries no name or email. A final quote comes after a brief.';
  if(i.audit)return hi?'/free-audit par apni website ka free website aur SEO audit maang sakte ho.':'You can request a free website and SEO audit at /free-audit.';
  if(i.demo)return hi?'/demo-builder par apne brand ka free demo website dekh sakte ho.':'The free demo builder at /demo-builder lets you see a concept of your brand online before committing.';

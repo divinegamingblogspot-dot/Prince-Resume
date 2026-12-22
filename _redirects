@@ -7,8 +7,8 @@
 /now.html               /experience  301
 /insights               /blog        301
 /insights.html          /blog        301
-/profile                /recruiter   301
-/profile.html           /recruiter   301
+/profile                /resume      301
+/profile.html           /resume      301
 /projects               /work        301
 /projects.html          /work        301
 /experience/paraxion-management-consultant-pvt-ltd-       /experience/paraxion        301
@@ -47,3 +47,11 @@
 /systems/multybyte-automation.html  /work/case-multybyte  301
 /systems/ai-software  /work/case-ai-prototype  301
 /systems/ai-software.html  /work/case-ai-prototype  301
+
+# merged overlapping pages (Dec 2026)
+/recruiter  /resume  301
+/recruiter.html  /resume  301
+/skills  /resume  301
+/skills.html  /resume  301
+/how-i-work  /studio  301
+/how-i-work.html  /studio  301

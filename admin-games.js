@@ -1,7 +1,7 @@
 /* Admin > Games: switch games on or off, tune them, moderate the leaderboard, see plays. Access is enforced by RLS. */
 (function(){'use strict';
-window.MKGamesAdmin={async render({sb,el,view,header,toast}){
-  const again=()=>window.MKGamesAdmin.render({sb,el,view,header,toast});
+window.MKGamesAdmin={async render(ctx){
+  const {sb,el,view,header,toast,part='games'}=ctx,again=()=>window.MKGamesAdmin.render(ctx);
   const since=new Date(Date.now()-29*864e5).toISOString().slice(0,10),week=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
   const [g,p]=await Promise.all([sb.from('games').select('*').order('sort'),sb.from('game_plays').select('game,day,plays').gte('day',since).limit(5000)]);
   if(!view())return;
@@ -23,10 +23,17 @@ window.MKGamesAdmin={async render({sb,el,view,header,toast}){
         el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{if(!confirm('Delete this score for good?'))return;must(await sb.from('game_scores').delete().eq('id',s.id));scores()}},'Delete'))))):el('p',{class:'empty'},'No scores yet'));
   }
   const reset=el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{if(!confirm('Hide every score for this game? The leaderboard starts fresh.'))return;must(await sb.from('game_scores').update({hidden:true}).eq('game',pick.value));toast('Leaderboard reset.');scores()}},'Reset leaderboard');
-  view().replaceChildren(header('Games','Control the games on /play.',el('button',{class:'btn ghost sm',type:'button',onclick:again},'Refresh')),
-    el('p',{class:'sub'},'All games: '+sum(null,week)+' plays in 7 days, '+sum(null,since)+' in 30 days.'),
-    el('div',{class:'card'},el('h2',{},'Leaderboard'),el('div',{class:'row',style:'gap:10px'},pick,reset),box),
-    el('div',{class:'grid g2',style:'margin-top:14px'},g.data.map(card)));
-  scores();
+  const stats=el('p',{class:'sub'},'All games: '+sum(null,week)+' plays in 7 days, '+sum(null,since)+' in 30 days.');
+  const refresh=el('button',{class:'btn ghost sm',type:'button',onclick:again},'Refresh');
+  if(part==='scores'){view().replaceChildren(header('Leaderboards','Hide, delete or reset scores.',refresh),el('div',{class:'card'},el('div',{class:'row',style:'gap:10px;flex-wrap:wrap'},pick,reset),box));return scores()}
+  if(part==='settings'){
+    const FIELDS=[['difficulty','Enemy strength (0.5 to 3)',.5,3,.1,1],['quest_kills','Enemies in first quest',1,50,1,6],['boss_hp','Boss health (0.5 to 4)',.5,4,.1,1]];
+    const three=g.data.filter(r=>['aikos-quest','dungeon-raider','survival-island','city-drive','arena-battle'].includes(r.slug));
+    return view().replaceChildren(header('3D game settings','Changes apply the next time a player opens the game.',refresh),el('div',{class:'grid g2'},three.map(row=>el('div',{class:'card'},el('h2',{},row.title),
+      FIELDS.filter(f=>f[0]==='difficulty'||row.slug==='aikos-quest').map(([key,label,min,max,step,def])=>el('label',{},label,el('input',{type:'number',min,max,step,value:(row.config||{})[key]??def,onchange:(e)=>{const n=Number(e.target.value);if(e.target.value===''||n<min||n>max)return alert(label+': out of range');row.config=Object.assign({},row.config,{[key]:n});set(row.slug,{config:row.config})}}))),
+      num(row,'speed','Speed (0.5 to 2)',.5,2,.1)))));
+  }
+  const total=g.data.filter(r=>r.enabled&&!r.coming_soon).length;
+  view().replaceChildren(header('All games',total+' games live on /play.',el('span',{class:'row',style:'gap:8px'},el('a',{class:'btn sm',href:'/play',target:'_blank',rel:'noopener'},'Open games page'),refresh)),stats,el('div',{class:'grid g2'},g.data.map(card)));
 }};
 })();

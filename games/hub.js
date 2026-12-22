@@ -1,15 +1,17 @@
 /* /play: game list, player, leaderboard. Game code loads only when a game is opened. */
 (function(){"use strict";
 var cfg=window.MARKETERR_SUPABASE||{},me=document.currentScript,V=(me.src.split('?v=')[1]||'1');
-var FILES={'nova-run':'arcade','space-shooter':'arcade','neon-racer':'arcade','tower-defence':'arcade','bubble-pop':'arcade','block-stack':'arcade','typing-blaster':'arcade','reflex-tap':'classic','memory-match':'classic','code-breaker':'classic','tic-tac-toe':'classic','ludo':'classic'};
-var ICON={'nova-run':'🏃‍♀️','space-shooter':'🚀','neon-racer':'🏎️','tower-defence':'🏰','bubble-pop':'🫧','block-stack':'🧱','typing-blaster':'⌨️','reflex-tap':'🎯','memory-match':'🃏','code-breaker':'🔐','tic-tac-toe':'❌','ludo':'🎲','aikos-quest':'🗡️','arena-battle':'⚔️','marketerr-city':'🏙️'};
+var FILES={'nova-run':'arcade','space-shooter':'arcade','neon-racer':'arcade','tower-defence':'arcade','bubble-pop':'arcade','block-stack':'arcade','typing-blaster':'arcade','reflex-tap':'classic','memory-match':'classic','code-breaker':'classic','tic-tac-toe':'classic','ludo':'classic','aikos-quest':'world3d','dungeon-raider':'world3d','survival-island':'world3d','city-drive':'world3d','arena-battle':'world3d','marketerr-city':'world3d'};
+var HELP='Phone: left pad moves, drag the screen to look, buttons to act. Keyboard: WASD move, J attack, K skill, Q element, L dodge, E use, Space jump.';
+var ICON={'nova-run':'🏃‍♀️','space-shooter':'🚀','neon-racer':'🏎️','tower-defence':'🏰','bubble-pop':'🫧','block-stack':'🧱','typing-blaster':'⌨️','reflex-tap':'🎯','memory-match':'🃏','code-breaker':'🔐','tic-tac-toe':'❌','ludo':'🎲','aikos-quest':'🗡️','arena-battle':'⚔️','marketerr-city':'🏙️','dungeon-raider':'🐉','survival-island':'🏝️','city-drive':'🚗'};
 var root=document.getElementById('arcade'),games=[],stop=null,current=null,loaded={},run=0;
 function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function api(path,opt){opt=opt||{};opt.headers={apikey:cfg.anonKey,'Content-Type':'application/json'};return fetch(cfg.url+'/rest/v1/'+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()})}
 function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function load(f){return loaded[f]||(loaded[f]=new Promise(function(ok,no){var s=h('script');s.src='/games/'+f+'.js?v='+V;s.onload=ok;s.onerror=function(){delete loaded[f];no()};document.head.appendChild(s)}))}
-function leave(){run++;if(stop){stop();stop=null}current=null}
+function quit(){document.body.classList.remove('g-playing')}
+function leave(){quit();run++;if(stop){stop();stop=null}current=null}
 
 function list(){
   leave();root.replaceChildren();document.title='Free Online Games | marketerr Play';
@@ -39,18 +41,19 @@ function open(g){
   var head=h('h2','',g.title),tag=h('p','g-info',g.tagline),score=h('p','g-score','Score: 0'),stage=h('div','g-stage'),panel=h('div','g-panel'),side=h('aside','g-side'),tabs=h('div','g-row'),lb=h('div'),wrap=h('div','g-play'),main=h('div');
   var best=0,t1=h('button','g-btn g-alt','All time'),t2=h('button','g-btn g-alt','Today');t1.type=t2.type='button';
   t1.onclick=function(){board(lb,g,false)};t2.onclick=function(){board(lb,g,true)};tabs.append(t1,t2);
-  side.append(h('h3','','Leaderboard'),tabs,lb);main.append(score,stage,panel);wrap.append(main,side);root.append(back,head,tag,wrap);current=g;board(lb,g,false);
+  side.append(h('h3','','Leaderboard'),tabs,lb);main.append(score,stage,panel);wrap.append(main,side);var is3d=FILES[g.slug]==='world3d';if(is3d){wrap.classList.add('g-wide');main.appendChild(h('p','g-info',HELP))}root.append(back,head,tag,wrap);current=g;board(lb,g,false);
   function start(){
-    var mine=++run;if(stop){stop();stop=null}stage.replaceChildren();panel.replaceChildren();score.textContent='Score: 0';
+    quit();var mine=++run;if(stop){stop();stop=null}stage.replaceChildren();panel.replaceChildren();score.textContent='Score: 0';
     var p=h('button','g-btn g-start','▶ Play');p.type='button';stage.appendChild(p);
-    p.onclick=function(){
+    p.onclick=function(){if(is3d)score.scrollIntoView({block:'start'});
       p.disabled=true;p.textContent='Loading…';
       load(FILES[g.slug]).then(function(){
         if(mine!==run)return;stage.replaceChildren();api('rpc/log_play',{method:'POST',body:JSON.stringify({p_game:g.slug})}).catch(function(){});
         var ended=false,last=0;
-        stop=window.MKGames[g.slug](stage,{speed:Number(g.speed)||1,
+        stop=window.MKGames[g.slug](stage,{speed:Number(g.speed)||1,config:g.config||{},
           score:function(n){if(mine===run&&n!==last){last=n;score.textContent='Score: '+n}},
-          over:function(n){if(mine!==run||ended)return;ended=true;finish(Math.min(g.max_score,Math.max(0,Math.round(n))))}});
+          over:function(n){if(mine!==run||ended)return;ended=true;if(is3d)setTimeout(function(){if(mine===run){quit();if(document.fullscreenElement)document.exitFullscreen();panel.scrollIntoView({block:'center'})}},1800);finish(Math.min(g.max_score,Math.max(0,Math.round(n))))}});
+        var w=stage.querySelector('.w3');if(w){document.body.classList.add('g-playing');var x=h('button','w3-close','✕');x.type='button';x.setAttribute('aria-label','Exit game');x.onclick=start;w.appendChild(x)}
       }).catch(function(){p.disabled=false;p.textContent='Could not load. Try again'});
     };
   }

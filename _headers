@@ -58,3 +58,7 @@
   Cache-Control: no-cache
 /offline.html
   X-Robots-Tag: noindex
+
+/games/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=600

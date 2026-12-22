@@ -7,7 +7,7 @@
     { id: 'aiko', name: 'Aiko (3D)', options: [
       { key: 'outfit', title: 'Outfit', items: [
         ['casual', 'Casual'], ['office', 'Office wear'], ['dress', 'Red dress'], ['bikini', 'Bikini'],
-        ['party', 'Party: black mini dress'], ['gown', 'Classy: emerald gown'], ['sassy', 'Sassy: top and denim skirt'], ['biker', 'Sassy: biker jacket'],
+        ['party', 'Party: violet mini dress'], ['gown', 'Classy: emerald gown'], ['sassy', 'Sassy: top and denim skirt'], ['biker', 'Sassy: biker jacket'],
         ['boss', 'Bossy: power suit'], ['executive', 'Bossy: shirt and tie'],
         ['bathrobe', 'Cosy: bathrobe'],
         ['saree', 'Traditional: saree'], ['lehenga', 'Traditional: lehenga'], ['kurti', 'Traditional: kurti and dupatta'], ['kimono', 'Traditional: kimono']] },
@@ -15,6 +15,34 @@
       { key: 'body', title: 'Body type', items: [['curvy', 'Curvy'], ['slim', 'Slim'], ['athletic', 'Athletic']] }
     ] }
   ];
+  /* body size sliders (-100..100, 0 = normal) and the two recolourable parts of each outfit: [material, built-in colour] */
+  var SIZES = [['chest', 'Chest'], ['butt', 'Butt'], ['hips', 'Hips'], ['waist', 'Waist'], ['back', 'Back and shoulders'], ['thighs', 'Thighs'], ['height', 'Height']];
+  var PAINT = {
+    casual: [['Outfit_casual', '#fa4d80'], ['Trim_casual', '#1a47d1']], office: [['Outfit_office', '#143dbd'], ['Trim_office', '#12122e']], dress: [['Outfit_dress', '#e6082e']],
+    bikini: [['Bikini_Fabric', '#00a8b3']], party: [['party_m', '#7a12cc']], gown: [['gown_m', '#008f5c']], sassy: [['sassy_top', '#ffbd00'], ['sassy_denim', '#1461e0']],
+    biker: [['biker_j', '#b80514'], ['biker_jeans', '#1442b8']], boss: [['boss_s', '#8f033d'], ['boss_shirt', '#fff2e6']], executive: [['exec_shirt', '#9eccff'], ['exec_tr', '#0d1757']],
+    bathrobe: [['robe_w', '#ff6694'], ['robe_t', '#fff5f0']], saree: [['saree_r', '#e00024'], ['saree_blouse', '#00753d']], lehenga: [['leh_pink', '#f20075'], ['leh_choli', '#420fad']],
+    kurti: [['kur_teal', '#009ead'], ['kur_orange', '#ff6600']], kimono: [['kim_k', '#5212b8'], ['kim_obi', '#ff578c']] };
+  /* saved id: aiko:<outfit>:<hair>:<body>[:<sizes joined by dots>[:<colour 1 hex>[:<colour 2 hex>]]] */
+  function extras(id) {
+    var part = String(id).split(':'), n = String(part[4] || '').split('.'), sizes = {};
+    SIZES.forEach(function (s, i) { var v = parseInt(n[i], 10); sizes[s[0]] = v ? Math.max(-100, Math.min(100, v)) : 0; });
+    return { sizes: sizes, colours: [part[5], part[6]].map(function (c) { return /^[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : ''; }) };
+  }
+  function make(c, x) {
+    var id = ['aiko', c.outfit, c.hair, c.body], tail = [SIZES.map(function (s) { return x.sizes[s[0]] || 0; }).join('.'), x.colours[0] || '', x.colours[1] || ''];
+    if (tail[0] === '0.0.0.0.0.0.0') tail[0] = '';
+    while (tail.length && !tail[tail.length - 1]) tail.pop();
+    return id.concat(tail).join(':');
+  }
+  /* what the viewer needs for sizes and colours; can also be applied to a running character */
+  function fit(c, x) {
+    var morphs = {}, paint = {};
+    SIZES.forEach(function (s) { if (s[0] !== 'height') morphs['body_' + s[0]] = x.sizes[s[0]] / 100; });
+    morphs.body_slim = c.body === 'slim' ? 1 : 0; morphs.body_athletic = c.body === 'athletic' ? 1 : 0;
+    (PAINT[c.outfit] || []).forEach(function (p, i) { if (x.colours[i]) paint[p[0]] = '#' + x.colours[i]; });
+    return { morphs: morphs, paint: paint, scale: 1 + x.sizes.height / 100 * .06 };
+  }
   var me = document.currentScript, BASE = me ? me.src.replace(/nova-models\.js.*/, '') : '/';
   function find(id) { var base = String(id).split(':')[0]; for (var i = 0; i < LIST.length; i++) if (LIST[i].id === base) return LIST[i]; return null; }
   /* chosen options of a wardrobe character; anything missing or unknown falls back to the first item */
@@ -28,7 +56,7 @@
   function viewer() {
     if (window.MKCustom) return Promise.resolve();
     return viewP || (viewP = new Promise(function (res, rej) {
-      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=6';
+      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=7';
       s.onload = res; s.onerror = function () { viewP = null; rej(new Error('Character viewer failed to load')); }; document.head.appendChild(s);
     }));
   }
@@ -44,10 +72,9 @@
   }
   /* one file per outfit, so visitors only download the one that is worn */
   function mountWardrobe(host, m, id, opts) {
-    var c = choices(id), hide = [], morphs = {};
+    var c = choices(id), hide = [], f = fit(c, extras(id));
     m.options[1].items.forEach(function (x) { if (x[0] !== c.hair) hide.push('HAIR_' + x[0] + '__all'); });
-    if (c.body !== 'curvy') morphs['body_' + c.body] = 1;
-    return show(host, { type: '3d', main: c.outfit + '.glb', base: BASE + 'models/' + m.id + '/', rev: 3, name: 'Aiko', motion: 'file', clipFace: true, hide: hide, morphs: morphs,
+    return show(host, { type: '3d', main: c.outfit + '.glb', base: BASE + 'models/' + m.id + '/', rev: 4, name: 'Aiko', motion: 'file', clipFace: true, hide: hide, morphs: f.morphs, paint: f.paint, scale: f.scale,
       anims: { idle: 'Idle', listening: 'Idle', happy: 'Smile', excited: 'Jump', wink: 'Flirty', flirty: 'Flirty', spin: 'Spin', dance: 'Dance', laugh: 'Laugh', clap: 'Clap', namaste: 'Namaste', angry: 'Angry', sad: 'Sad', love: 'Blush', surprised: 'Wow', thinking: 'Think', confused: 'Think', concerned: 'Think', speaking: 'Talk', wave: 'Wave_Hello' } }, opts);
   }
   function mount(host, id, opts) {
@@ -56,5 +83,5 @@
     var m = find(id);
     return m ? mountWardrobe(host, m, id, opts) : Promise.reject(new Error('Unknown model'));
   }
-  window.MKModel = { list: LIST, choices: choices, has: function (id) { return CUSTOM.test(id) || !!find(id); }, mount: mount };
+  window.MKModel = { list: LIST, choices: choices, extras: extras, make: make, fit: fit, sizes: SIZES, paint: PAINT, has: function (id) { return CUSTOM.test(id) || !!find(id); }, mount: mount };
 })();

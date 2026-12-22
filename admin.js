@@ -646,7 +646,7 @@
     const NL = window.NovaLook;
     if (!NL) return view().replaceChildren(header('Nova look'), el('p', { class: 'empty' }, 'The Nova drawing library could not load. Refresh and try again.'));
     NL.injectCss();
-    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=11' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
+    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=12' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
     const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
     const AIKO = window.MKModel && window.MKModel.list.find((x) => x.id === 'aiko');
     let cfg = NL.clean(data && data.value), saving = false;
@@ -729,14 +729,44 @@
     const toggle = (key, title) => el('label', { class: 'th-b' }, el('input', { type: 'checkbox', checked: cfg[key], onchange: (e) => { cfg[key] = e.target.checked; changed(); } }), el('span', {}, el('b', {}, title)));
     const AIKO_LOOKS = [['Office day', 'aiko:office:ponytail:curvy'], ['Boss lady', 'aiko:boss:bob:curvy'], ['Party night', 'aiko:party:long:curvy'], ['Red carpet', 'aiko:gown:ponytail:curvy'], ['Festive', 'aiko:saree:long:curvy'], ['Wedding guest', 'aiko:lehenga:bob:curvy'], ['Weekend', 'aiko:sassy:twintails:curvy'], ['Cosy morning', 'aiko:bathrobe:ponytail:curvy']];
     const setAiko = (id) => { model = lastAiko = id; changed(); };
+    /* sizes and colours change on the running character, without reloading her */
+    const retune = (chosen, x) => {
+      model = lastAiko = window.MKModel.make(chosen, x); touch();
+      if (h3 && h3.tune) { shown = model; h3.tune(window.MKModel.fit(chosen, x)); paintWho(); } else preview();
+    };
+    const bodyCard = (chosen) => {
+      const x = window.MKModel.extras(model);
+      const sliders = window.MKModel.sizes.map(([k, t]) => {
+        const out = el('output', {}, String(x.sizes[k]));
+        const input = el('input', { type: 'range', min: '-100', max: '100', step: '5', value: String(x.sizes[k]), 'aria-label': t, oninput: (e) => { x.sizes[k] = +e.target.value; out.textContent = e.target.value; retune(chosen, x); } });
+        return el('label', { class: 'nl-range' }, el('span', {}, t), input, out);
+      });
+      return card('Body sizes', el('p', { class: 'sub' }, '0 is her normal shape. Drag left for smaller, right for bigger.'), ...sliders,
+        el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { window.MKModel.sizes.forEach(([k]) => { x.sizes[k] = 0; }); retune(chosen, x); paintOptions(); } }, 'Reset sizes'));
+    };
+    const colourCard = (chosen) => {
+      const x = window.MKModel.extras(model), parts = window.MKModel.paint[chosen.outfit] || [];
+      const PAL = ['#ff2d55', '#ff6b00', '#ffc400', '#21b35b', '#00a8b3', '#1565ff', '#5b2be0', '#b5179e', '#ff78a8', '#ffffff', '#15151c'];
+      return card('Outfit colours', ...parts.map(([, base], i) => {
+        const input = el('input', { type: 'color', value: x.colours[i] ? '#' + x.colours[i] : base, 'aria-label': 'Colour ' + (i + 1) + ' custom' });
+        const set = (hex) => { x.colours[i] = hex.replace('#', ''); input.value = hex || base; retune(chosen, x); };
+        input.oninput = () => set(input.value);
+        return row(i ? 'Second colour' : 'Main colour', el('div', { class: 'nl-sw' }, chip('Original', false, () => set('')),
+          PAL.map((c) => el('button', { type: 'button', class: 'nl-dot', style: 'background:' + c, 'aria-label': 'Colour ' + c, onclick: () => set(c) })), input));
+      }));
+    };
     const paintOptions = () => {
       const k = kind();
       if (k === 'custom') return options.replaceChildren(card('Your imported character', el('p', { class: 'sub' }, 'Edit its animations and colours in the character library below.')));
       if (k === 'aiko') {
         const chosen = window.MKModel.choices(model);
+        const extra = window.MKModel.extras(model);
+        /* sizes stay when the look changes; custom colours belong to one outfit */
+        const wear = (next) => setAiko(window.MKModel.make(next, { sizes: extra.sizes, colours: next.outfit === chosen.outfit ? extra.colours : [] }));
         return options.replaceChildren(
-          card('Quick looks', el('div', { class: 'chips' }, AIKO_LOOKS.map(([t, id]) => chip(t, model === id, () => setAiko(id))))),
-          ...AIKO.options.map((g) => card(g.title, el('div', { class: 'chips' }, g.items.map(([v, t]) => chip(t, chosen[g.key] === v, () => { chosen[g.key] = v; setAiko(['aiko'].concat(AIKO.options.map((o) => chosen[o.key])).join(':')); }))))));
+          card('Quick looks', el('div', { class: 'chips' }, AIKO_LOOKS.map(([t, id]) => chip(t, chosen.outfit === window.MKModel.choices(id).outfit && chosen.hair === window.MKModel.choices(id).hair, () => wear(window.MKModel.choices(id)))))),
+          ...AIKO.options.map((g) => card(g.title, el('div', { class: 'chips' }, g.items.map(([v, t]) => chip(t, chosen[g.key] === v, () => wear(Object.assign({}, chosen, { [g.key]: v }))))))),
+          colourCard(chosen), bodyCard(chosen));
       }
       options.replaceChildren(
         card('Quick looks', el('div', { class: 'chips' }, NL.presets.map(([name, p]) => chip(name, false, () => { cfg = NL.clean(p); changed(); })))),
@@ -749,7 +779,7 @@
 
     const rnd = (a) => a[Math.floor(Math.random() * a.length)];
     const shuffle = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => {
-      if (kind() === 'aiko') return setAiko(['aiko'].concat(AIKO.options.map((g) => rnd(g.items)[0])).join(':'));
+      if (kind() === 'aiko') return setAiko(window.MKModel.make(Object.fromEntries(AIKO.options.map((g) => [g.key, rnd(g.items)[0]])), { sizes: window.MKModel.extras(model).sizes, colours: [] }));
       Object.keys(NL.options).forEach((k) => { cfg[k] = rnd(NL.options[k]); }); Object.keys(SW).forEach((k) => { cfg[k] = rnd(SW[k]); }); changed();
     } }, 'Surprise me');
     const reset = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { move = 'idle'; if (kind() === 'aiko') return setAiko('aiko'); cfg = NL.clean({}); changed(); } }, 'Reset to default');

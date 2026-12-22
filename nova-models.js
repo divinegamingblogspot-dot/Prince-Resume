@@ -36,7 +36,7 @@
   function viewer() {
     if (window.MKCustom) return Promise.resolve();
     return viewP || (viewP = new Promise(function (res, rej) {
-      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=2';
+      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=3';
       s.onload = res; s.onerror = function () { viewP = null; rej(new Error('Character viewer failed to load')); }; document.head.appendChild(s);
     }));
   }

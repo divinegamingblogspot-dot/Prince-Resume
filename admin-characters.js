@@ -10,7 +10,7 @@
   const ext = (p) => (p.split('.').pop() || '').toLowerCase();
   const mb = (n) => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + ' MB';
   const clean = (p) => p.split('/').map((s) => s.replace(/[^A-Za-z0-9._ ()-]+/g, '_')).join('/');
-  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=2'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
+  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=3'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
   const json = (u8) => JSON.parse(new TextDecoder().decode(u8));
 
   /* ZIP -> { type, main, files:{path:bytes}, config, size } ; throws a readable Error */
@@ -157,8 +157,8 @@
       const anims = Object.assign({}, row.config.anims);
       const cfg = Object.assign({}, row.config, { anims, name: row.name, rev: row.rev, base: base + row.id + '/' });
       const slider = (k, label, min, max, step) => el('label', { style: 'display:block' }, el('span', {}, label), el('input', { type: 'range', min, max, step, value: cfg[k] == null ? (k === 'scale' ? 1 : 0) : cfg[k], style: 'width:100%', oninput: (e) => { cfg[k] = +e.target.value; handle && handle.tune({ [k]: cfg[k] }); } }));
-      const tests = el('div', { class: 'chips' }, ['idle', 'happy', 'wink', 'speaking', 'thinking', 'surprised', 'wave'].map((k) => el('button', { type: 'button', class: 'chip', onclick: () => { if (!handle) return; if (k === 'wave') handle.gesture('wave'); else handle.mood(k); } }, k)));
-      const maps = el('div', {});
+      const tests = el('div', { class: 'chips' }, ['idle', 'happy', 'excited', 'love', 'wink', 'speaking', 'thinking', 'surprised', 'wave'].map((k) => el('button', { type: 'button', class: 'chip', onclick: () => { if (!handle) return; if (k === 'wave') handle.gesture('wave'); else handle.mood(k); } }, k)));
+      const maps = el('div', {}), made = el('p', { class: 'sub' }, 'Generating animations…');
       const save = async () => {
         const next = Object.assign({}, row, { name: name.value.trim().slice(0, 60) || row.name, rev: row.rev + 1, config: Object.assign({}, row.config, { scale: cfg.scale, x: cfg.x, y: cfg.y, rot: cfg.rot, anims }) });
         const shot = handle && handle.snapshot();
@@ -170,7 +170,7 @@
         if (live) await setActive(key(row));
         return live;
       };
-      editor.replaceChildren(el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, 'Preview and settings'), stage, tests,
+      editor.replaceChildren(el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, 'Preview and settings'), stage, made, tests,
         el('label', { style: 'display:block' }, el('span', {}, 'Name'), name),
         slider('scale', 'Size', 0.4, 2, 0.01), slider('x', 'Left / right', -50, 50, 1), slider('y', 'Down / up', -50, 50, 1), slider('rot', 'Turn', -180, 180, 1), maps,
         el('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap' },
@@ -179,6 +179,7 @@
           el('button', { class: 'btn ghost', type: 'button', onclick: closeEditor }, 'Close'))));
       handle = await window.MKCustom.mountConfig(stage, cfg, { camera: 'full' });
       window.__nlc = handle;
+      made.textContent = 'Animations ready automatically: ' + handle.made.join(', ') + '.';
       if (handle.clips && handle.clips.length) maps.replaceChildren(el('p', { class: 'sub' }, 'Animations in this file:'), ...MOODS.map((k) => el('label', { style: 'display:block' }, el('span', {}, k + ' '), el('select', { value: anims[k] || '', onchange: (e) => { if (e.target.value) anims[k] = e.target.value; else delete anims[k]; handle.tune({ anims }); } }, el('option', { value: '' }, 'Automatic'), handle.clips.map((c) => el('option', { value: c }, c))))));
       if (fresh) { await save(); await refresh(); }
     }

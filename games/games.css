@@ -43,3 +43,5 @@ a.g-tile:hover,a.g-tile:focus-visible,a.g-hero:hover,a.g-hero:focus-visible{tran
 @media(max-width:760px),(max-height:500px){body.g-playing{overflow:hidden}body.g-playing .w3{position:fixed;inset:0;height:100dvh;min-height:0;z-index:2147483000;text-align:center}body.g-playing .w3-close{display:block}body.g-playing .w3-hud{right:92px}}
 @media(max-width:760px),(max-height:500px){body.g-playing>*:not(main){display:none!important}body.g-playing main,body.g-playing main *:has(.w3){transform:none!important;filter:none!important;animation:none!important;contain:none!important;perspective:none!important;will-change:auto!important;z-index:auto!important;opacity:1!important}}
 #arcade .w3 .w3-note{color:#fff!important;top:122px}
+
+.w3-gfx{position:absolute;right:8px;top:112px;border:0;border-radius:8px;background:#0009;color:#fff;font:600 11px system-ui,sans-serif;padding:6px 9px;cursor:pointer}

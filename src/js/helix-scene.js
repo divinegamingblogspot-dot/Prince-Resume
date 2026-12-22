@@ -38,8 +38,8 @@ function pickTier() {
   return (small || cores <= 4 || mem <= 4) ? "mid" : "high";
 }
 var TIERS = {
-  high: { pairs: 36, dpr: 2,   msaa: 4, seg: 40, tube: 36, stars: 2600, stream: 4200, mirror: 0.6 },
-  mid:  { pairs: 30, dpr: 1.5, msaa: 2, seg: 28, tube: 24, stars: 1500, stream: 2200, mirror: 0.4 },
+  high: { pairs: 36, dpr: 2,   msaa: 4, seg: 48, tube: 44, stars: 4200, stream: 7500, mirror: 0.6 },
+  mid:  { pairs: 30, dpr: 1.5, msaa: 2, seg: 30, tube: 26, stars: 2200, stream: 3600, mirror: 0.4 },
   low:  { pairs: 24, dpr: 1,   msaa: 0, seg: 18, tube: 14, stars: 700,  stream: 800,  mirror: 0 }
 };
 
@@ -247,6 +247,51 @@ export function init(root, ui) {
   }
   scene.background = bgTexture(pal.bg);
   scene.fog = new Fog(0x03050c, 18, 46);
+
+  /* ---------- cosmos: nebula clouds, energy ribbons, glowing orbs and light shafts ---------- */
+  var uniNeb = { uTime: { value: 0 }, uA: { value: colA }, uB: { value: colB } };
+  var nebula = new Mesh(new SphereGeometry(110, 48, 32), new ShaderMaterial({ uniforms: uniNeb, side: DoubleSide, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
+    vertexShader: "varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    fragmentShader: "uniform float uTime; uniform vec3 uA,uB; varying vec3 d;"
+      + "float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}"
+      + "float n(vec3 p){vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}"
+      + "float fbm(vec3 p){float v=0.,a=.5; for(int i=0;i<" + (tierName === "high" ? 5 : 3) + ";i++){v+=a*n(p); p*=2.03; a*=.5;} return v;}"
+      + "void main(){ vec3 p=d*2.6+vec3(0.,uTime*.012,uTime*.008); float a=fbm(p+fbm(p*1.7)); float b=fbm(p*1.4+7.3);"
+      + "vec3 c=uA*pow(smoothstep(.38,.85,a),2.)*.42 + uB*pow(smoothstep(.45,.9,b),2.)*.3; gl_FragColor=vec4(c,1.); }" }));
+  scene.add(nebula);
+
+  var uniRib = { uTime: { value: 0 } }, ribbons = [];
+  for (var ri = 0; ri < 4; ri++) {
+    var rpts = [];
+    for (var rs = 0; rs < 90; rs++) { var ra = rs / 90 * Math.PI * 2, rrad = 2.1 + ri * 0.45 + Math.sin(ra * 3 + ri) * 0.18; rpts.push(new Vector3(Math.cos(ra) * rrad, Math.sin(ra * 2 + ri * 1.7) * 0.5, Math.sin(ra) * rrad)); }
+    var rib = new Mesh(new TubeGeometry(new CatmullRomCurve3(rpts, true), 260, 0.012 + (ri % 2) * 0.006, 6, true), new ShaderMaterial({
+      uniforms: { uTime: uniRib.uTime, uCol: { value: ri % 2 ? colB : colA }, uOff: { value: ri * 0.31 } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+      vertexShader: "varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      fragmentShader: "uniform float uTime,uOff; uniform vec3 uCol; varying vec2 v; void main(){ float t=fract(v.x*3.-uTime*.18+uOff); float a=pow(t,5.); gl_FragColor=vec4(uCol*(.12+a*5.),.12+a); }" }));
+    rib.position.y = (ri - 1.5) * 1.55; rib.rotation.set((ri - 1.5) * 0.22, ri, (ri % 2 ? 1 : -1) * 0.18); scene.add(rib); ribbons.push(rib);
+  }
+
+  var glowTex = (function () { var c = document.createElement("canvas"); c.width = c.height = 128; var g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.18, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new CanvasTexture(c); })();
+  var orbGeo = new BufferGeometry(), ORB = tierName === "high" ? 90 : 45, op = new Float32Array(ORB * 3), os = new Float32Array(ORB * 3), orr = rng(77);
+  for (var oi = 0; oi < ORB; oi++) { os[oi * 3] = orr() * 6.283; os[oi * 3 + 1] = 2.4 + orr() * 6; os[oi * 3 + 2] = orr(); }
+  orbGeo.setAttribute("position", new BufferAttribute(op, 3)); orbGeo.setAttribute("aS", new BufferAttribute(os, 3));
+  var orbs = new Points(orbGeo, new ShaderMaterial({ uniforms: { uTime: uniRib.uTime, uScale: uniStar.uScale, uA: { value: colA }, uB: { value: colB }, uMap: { value: glowTex } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: "attribute vec3 aS; uniform float uTime,uScale; uniform vec3 uA,uB; varying vec3 vC; void main(){ float a=aS.x+uTime*(.05+aS.z*.1); vec3 p=vec3(cos(a)*aS.y, mod(aS.z*11.+uTime*(.15+aS.z*.25),11.)-5.5, sin(a)*aS.y); vC=mix(uA,uB,step(.5,fract(aS.z*7.)))*1.8; vec4 mv=modelViewMatrix*vec4(p,1.); gl_PointSize=uScale*(.12+aS.z*.2)/(-mv.z); gl_Position=projectionMatrix*mv; }",
+    fragmentShader: "uniform sampler2D uMap; varying vec3 vC; void main(){ float a=texture2D(uMap,gl_PointCoord).a*.75; gl_FragColor=vec4(vC,a); }" }));
+  orbs.frustumCulled = false; scene.add(orbs);
+
+  var shafts = [];
+  for (var si = 0; si < 5; si++) {
+    var sh = new Mesh(new CylinderGeometry(0.05, 0.9 + si * 0.12, HEIGHT * 2.2, 20, 1, true), new ShaderMaterial({ uniforms: { uCol: { value: si % 2 ? colB : colA } }, side: DoubleSide, transparent: true, depthWrite: false, blending: AdditiveBlending,
+      vertexShader: "varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      fragmentShader: "uniform vec3 uCol; varying vec2 v; void main(){ float a=pow(v.y,1.6)*(1.-v.y)*.22; gl_FragColor=vec4(uCol*a,a); }" }));
+    sh.position.set(Math.cos(si * 1.26) * 6.5, 2, Math.sin(si * 1.26) * 6.5); sh.rotation.z = (si - 2) * 0.12; scene.add(sh); shafts.push(sh);
+  }
+  function cosmos(t) {
+    uniNeb.uTime.value = uniRib.uTime.value = t; nebula.rotation.y = t * 0.006;
+    for (var i = 0; i < ribbons.length; i++) ribbons[i].rotation.y = t * (i % 2 ? -0.12 : 0.16) + i;
+    for (var j = 0; j < shafts.length; j++) shafts[j].rotation.x = Math.sin(t * 0.22 + j) * 0.14;
+  }
 
   /* ---------- post: bloom, then lens FX (chromatic aberration, vignette, grain) ---------- */
   var composer, bloom, fx, after;
@@ -542,7 +587,7 @@ export function init(root, ui) {
   /* ---------- loop ---------- */
   var raf = 0, visible = true, last = 0, clock = 0, frames = 0, acc = 0, steppedDown = 0, postT = 0;
   function draw() {
-    uniStar.uTime.value = clock * 0.001; uniStream.uTime.value = streamT * 0.001; fx.uniforms.uTime.value = clock * 0.001;
+    cosmos(clock * 0.001); uniStar.uTime.value = clock * 0.001; uniStream.uTime.value = streamT * 0.001; fx.uniforms.uTime.value = clock * 0.001;
     composer.render();
   }
   function stepDown() {

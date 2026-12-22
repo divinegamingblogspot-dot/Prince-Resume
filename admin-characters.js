@@ -106,7 +106,7 @@
     async function setArchivedBuiltin(id, on) {
       const next = on ? [...new Set([...gone, id])] : gone.filter((x) => x !== id);
       must(await sb.from('site_settings').upsert({ key: 'nova_archived', value: { ids: next } }, { onConflict: 'key' }));
-      if (on && active === id) await setActive('');
+      if (on && active.split(':')[0] === id) await setActive('');
       gone = next; onChange();
     }
     async function setArchived(row, on, live) {
@@ -139,7 +139,7 @@
       const builtin = el('div', { class: active ? 'card' : 'card live' }, el('b', {}, 'Nova (built-in)'), el('p', { class: 'sub' }, active ? 'Always available' : 'Live on the site'),
         active ? el('button', { class: 'btn sm', type: 'button', onclick: () => run(async () => { await setActive(''); onChange(); }) }, 'Use built-in') : null);
       const small = (title, ...btns) => el('div', { class: 'card' }, el('b', {}, title), el('div', { class: 'row' }, ...btns));
-      ready.replaceChildren(...builtins.filter((m) => !gone.includes(m.id)).map((m) => small(m.name + (active === m.id ? ' · LIVE' : ''),
+      ready.replaceChildren(...builtins.filter((m) => !gone.includes(m.id)).map((m) => small(m.name + (active.split(':')[0] === m.id ? ' · LIVE' : ''),
         el('button', { class: 'btn ghost sm', type: 'button', onclick: () => run(() => setArchivedBuiltin(m.id, true)) }, 'Archive'))));
       const old = builtins.filter((m) => gone.includes(m.id)).map((m) => small(m.name, el('button', { class: 'btn sm', type: 'button', onclick: () => run(() => setArchivedBuiltin(m.id, false)) }, 'Restore')))
         .concat(r.data.filter((row) => row.archived).map((row) => small(row.name,

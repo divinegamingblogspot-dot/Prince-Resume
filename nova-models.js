@@ -3,6 +3,12 @@
   'use strict';
   if (window.MKModel) return;
   var LIST = [
+    /* built-in wardrobe character; the saved id is "aiko:<outfit>:<hair>:<body>" */
+    { id: 'aiko', name: 'Aiko (anime girl)', options: [
+      { key: 'outfit', title: 'Outfit', items: [['casual', 'Casual'], ['office', 'Office wear'], ['dress', 'Red dress'], ['bikini', 'Bikini']] },
+      { key: 'hair', title: 'Hairstyle', items: [['long', 'Long layered'], ['bob', 'Bob cut'], ['ponytail', 'Ponytail'], ['twintails', 'Twin tails']] },
+      { key: 'body', title: 'Body type', items: [['curvy', 'Curvy'], ['slim', 'Slim'], ['athletic', 'Athletic']] }
+    ] },
     { id: 'denim', name: 'Denim style', theta: 0 },
     { id: 'hoodie', name: 'Crop hoodie', theta: 0 },
     { id: 'summer', name: 'Summer dress', theta: 180 },
@@ -12,7 +18,13 @@
   ];
   var me = document.currentScript, BASE = me ? me.src.replace(/nova-models\.js.*/, '') : '/';
   var libP = null;
-  function find(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return null; }
+  function find(id) { var base = String(id).split(':')[0]; for (var i = 0; i < LIST.length; i++) if (LIST[i].id === base) return LIST[i]; return null; }
+  /* chosen options of a wardrobe character; anything missing or unknown falls back to the first item */
+  function choices(id) {
+    var m = find(id), part = String(id).split(':'), out = {};
+    ((m && m.options) || []).forEach(function (g, i) { var v = part[i + 1]; out[g.key] = g.items.some(function (x) { return x[0] === v; }) ? v : g.items[0][0]; });
+    return out;
+  }
   function lib() {
     if (window.customElements && customElements.get('model-viewer')) return Promise.resolve();
     return libP || (libP = new Promise(function (res, rej) {
@@ -36,7 +48,7 @@
   function viewer() {
     if (window.MKCustom) return Promise.resolve();
     return viewP || (viewP = new Promise(function (res, rej) {
-      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=5';
+      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=6';
       s.onload = res; s.onerror = function () { viewP = null; rej(new Error('Character viewer failed to load')); }; document.head.appendChild(s);
     }));
   }
@@ -47,12 +59,28 @@
       .then(function (r) { if (!r.ok) throw new Error('Character not found'); return r.json(); });
     return Promise.all([cfgP, viewer()]).then(function (a) { return window.MKCustom.mountConfig(host, a[0], opts); });
   }
+  function mountWardrobe(host, m, id, opts) {
+    var c = choices(id), hide = [], morphs = {};
+    m.options.forEach(function (g) {
+      if (g.key === 'body') { if (c.body !== 'curvy') morphs['body_' + c.body] = 1; return; }
+      var pre = g.key === 'outfit' ? 'OUTFIT_' : 'HAIR_';
+      g.items.forEach(function (x) {
+        if (x[0] === c[g.key]) return;
+        if (g.key === 'hair') hide.push(pre + x[0] + '__all');
+        else ({ casual: ['top', 'shorts'], office: ['top', 'trousers'], dress: ['all'], bikini: ['top', 'bottom'] })[x[0]].forEach(function (p) { hide.push(pre + x[0] + '__' + p); });
+      });
+    });
+    var cfg = { type: '3d', main: m.id + '.glb', base: BASE + 'models/' + m.id + '/', rev: 1, name: 'Aiko', motion: 'file', clipFace: true, hide: hide, morphs: morphs,
+      anims: { idle: 'Idle', listening: 'Idle', happy: 'Smile', excited: 'Smile', wink: 'Smile', love: 'Blush', surprised: 'Wow', thinking: 'Think', confused: 'Think', concerned: 'Think', speaking: 'Talk', wave: 'Wave_Hello' } };
+    return viewer().then(function () { return window.MKCustom.mountConfig(host, cfg, opts); }).then(function (h) { if (!h.update) h.update = function () {}; return h; });
+  }
   /* returns the same handle shape as Nova3D.mount; rejects if the model cannot be shown */
   function mount(host, id, opts) {
     opts = opts || {};
     if (CUSTOM.test(id)) return mountCustom(host, id, opts);
     var m = find(id);
     if (!m) return Promise.reject(new Error('Unknown model'));
+    if (m.options) return mountWardrobe(host, m, id, opts);
     css();
     return lib().then(function () {
       return new Promise(function (res, rej) {
@@ -88,5 +116,5 @@
       });
     });
   }
-  window.MKModel = { list: LIST, has: function (id) { return CUSTOM.test(id) || !!find(id); }, mount: mount };
+  window.MKModel = { list: LIST, choices: choices, has: function (id) { return CUSTOM.test(id) || !!find(id); }, mount: mount };
 })();

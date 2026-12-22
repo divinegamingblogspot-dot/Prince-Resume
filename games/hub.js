@@ -1,4 +1,4 @@
-/* /play: game list, player, leaderboard. Game code loads only when a game is opened. */
+/* /play: game list, player, leaderboard. Game code loads only when a game is opened. Cards are grouped by category. */
 (function(){"use strict";
 var cfg=window.MARKETERR_SUPABASE||{},me=document.currentScript,V=(me.src.split('?v=')[1]||'1');
 var FILES={'nova-run':'arcade','space-shooter':'arcade','neon-racer':'arcade','tower-defence':'arcade','bubble-pop':'arcade','block-stack':'arcade','typing-blaster':'arcade','reflex-tap':'classic','memory-match':'classic','code-breaker':'classic','tic-tac-toe':'classic','ludo':'classic','aikos-quest':'world3d','dungeon-raider':'world3d','survival-island':'world3d','city-drive':'world3d','arena-battle':'world3d','marketerr-city':'world3d'};

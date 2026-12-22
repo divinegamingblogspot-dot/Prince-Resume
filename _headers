@@ -61,4 +61,4 @@
 
 /games/*.js
   ! Cache-Control
-  Cache-Control: public, max-age=600
+  Cache-Control: no-cache

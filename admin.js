@@ -653,7 +653,7 @@
     const paintStage = () => { stageBot.innerHTML = NL.svg(cfg, 'a'); };
     let siteView = (data && data.value && data.value.view === '2d') ? '2d' : '3d';
     let model = (data && data.value && data.value.model) || '';
-    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=4' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
+    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=5' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
     const MODELS = window.MKModel ? window.MKModel.list : [];
     let h3 = null, shown = null, mode = siteView, t3 = null, curMood = 'idle'; const stage3 = el('div', { class: 'nl-stage3' });
     const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();

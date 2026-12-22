@@ -4,13 +4,13 @@
   'use strict';
   const BUCKET = 'characters';
   const MAX_ZIP = 50 * 1048576, MAX_OUT = 120 * 1048576, MAX_FILE = 50 * 1048576, MAX_FILES = 300;
-  const MIME = { glb: 'model/gltf-binary', vrm: 'model/gltf-binary', gltf: 'model/gltf+json', bin: 'application/octet-stream', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', json: 'application/json' };
+  const MIME = { fbx: 'application/octet-stream', glb: 'model/gltf-binary', vrm: 'model/gltf-binary', gltf: 'model/gltf+json', bin: 'application/octet-stream', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', json: 'application/json' };
   const SPRITES = ['idle', 'talk', 'blink', 'wave', 'happy', 'wink', 'surprised', 'love', 'thinking', 'excited', 'sad', 'confused'];
   const MOODS = ['idle', 'wave', 'happy', 'speaking', 'thinking'];
   const ext = (p) => (p.split('.').pop() || '').toLowerCase();
   const mb = (n) => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + ' MB';
   const clean = (p) => p.split('/').map((s) => s.replace(/[^A-Za-z0-9._ ()-]+/g, '_')).join('/');
-  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
+  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=2'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
   const json = (u8) => JSON.parse(new TextDecoder().decode(u8));
 
   /* ZIP -> { type, main, files:{path:bytes}, config, size } ; throws a readable Error */
@@ -26,7 +26,6 @@
         if (bad || n.endsWith('/') || /(^|\/)(__MACOSX\/|\.DS_Store$|Thumbs\.db$)|\.(txt|md|pdf)$|(^|\/)LICEN[CS]E[^/]*$/i.test(n)) return false;
         const e = ext(n);
         if (n.startsWith('/') || /(^|\/)\.\.(\/|$)|^[A-Za-z]:/.test(n)) bad = 'Unsafe file path in the ZIP: ' + n;
-        else if (e === 'fbx') bad = 'FBX is not supported. Convert it to GLB (Blender: File > Export > glTF 2.0) or VRM, then zip it again.';
         else if (e === 'moc3' || /\.model3\.json$/i.test(n)) bad = 'Live2D is not supported yet (it needs Live2D’s separately licensed runtime). Use VRM, GLB or a sprite set.';
         else if (e === 'zip') bad = 'A ZIP inside the ZIP is not allowed: ' + n;
         else if (!MIME[e]) bad = 'File type not allowed: ' + n;
@@ -50,7 +49,7 @@
     if (files['manifest.json']) { try { manifest = json(files['manifest.json']); } catch (_) { throw new Error('manifest.json is not valid JSON.'); } delete files['manifest.json']; names = Object.keys(files); }
     delete files['nova.json']; delete files['thumb.png']; names = Object.keys(files);
 
-    const models = names.filter((n) => /\.(vrm|glb|gltf)$/i.test(n));
+    const models = names.filter((n) => /\.(vrm|glb|gltf|fbx)$/i.test(n));
     const config = { name: String(manifest.name || file.name.replace(/\.zip$/i, '')).slice(0, 60), scale: Number(manifest.scale) || 1, x: Number(manifest.x) || 0, y: Number(manifest.y) || 0, rot: Number(manifest.rotation) || 0, anims: manifest.animations && typeof manifest.animations === 'object' ? manifest.animations : {} };
 
     /* storage only accepts plain ASCII names, so rename and fix the references inside .gltf files */
@@ -60,12 +59,12 @@
 
     if (models.length) {
       const wanted = manifest.main && files[manifest.main] ? manifest.main : null;
-      const main = wanted || models.find((n) => /\.vrm$/i.test(n)) || models.find((n) => /\.glb$/i.test(n)) || models[0];
-      if (ext(main) !== 'gltf') {
+      const main = wanted || models.find((n) => /\.vrm$/i.test(n)) || models.find((n) => /\.glb$/i.test(n)) || models.find((n) => /\.gltf$/i.test(n)) || models[0];
+      if (ext(main) === 'vrm' || ext(main) === 'glb') {
         const b = files[main];
         if (b.length < 20 || new TextDecoder().decode(b.subarray(0, 4)) !== 'glTF') throw new Error(main + ' is not a valid ' + ext(main).toUpperCase() + ' file.');
       }
-      const head = ext(main) === 'gltf' ? json(files[main]) : json(files[main].subarray(20, 20 + new DataView(files[main].buffer, files[main].byteOffset).getUint32(12, true)));
+      const head = ext(main) === 'fbx' ? {} : ext(main) === 'gltf' ? json(files[main]) : json(files[main].subarray(20, 20 + new DataView(files[main].buffer, files[main].byteOffset).getUint32(12, true)));
       const need = (head.extensionsRequired || []).filter((x) => x === 'KHR_draco_mesh_compression' || x === 'KHR_texture_basisu');
       if (need.length) throw new Error('This model uses compression the site cannot read (' + need.join(', ') + '). Export it again without Draco or KTX2.');
       if (ext(main) === 'gltf') {
@@ -82,6 +81,7 @@
         files[main] = new TextEncoder().encode(JSON.stringify(head));
       }
       Object.assign(config, { type: '3d', main: newName[main] });
+      if (ext(main) === 'fbx') config.assets = names.filter((n) => /\.(png|jpe?g|webp)$/i.test(n)).map((n) => newName[n]);
     } else {
       const map = {};
       SPRITES.forEach((k) => {
@@ -89,7 +89,7 @@
         const hit = given && files[given] ? given : names.find((n) => new RegExp('(^|/)' + k + '\\.(png|webp|jpe?g)$', 'i').test(n));
         if (hit) map[k] = newName[hit];
       });
-      if (!map.idle) throw new Error('No model (.vrm, .glb, .gltf) and no idle.png / idle.webp found.');
+      if (!map.idle) throw new Error('No model (.vrm, .glb, .gltf, .fbx) and no idle.png / idle.webp found.');
       Object.assign(config, { type: 'sprite', files: map });
     }
     const out = {}; names.forEach((n) => { out[newName[n]] = files[n]; });
@@ -214,7 +214,7 @@
       ondragover: (e) => { e.preventDefault(); }, ondrop: (e) => { e.preventDefault(); pickFile(e.dataTransfer.files[0]); } }, 'Drop a character ZIP here, or click to choose');
     refresh();
     return el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Custom characters'),
-      el('p', { class: 'sub' }, 'ZIP with a .vrm, .glb or .gltf model, or 2D sprites named idle, talk, blink, wave (PNG or WebP). Up to 50 MB. Only use characters whose licence allows a business website.'),
+      el('p', { class: 'sub' }, 'ZIP with a .vrm, .glb, .gltf or .fbx model (textures as PNG, JPG or WebP), or 2D sprites named idle, talk, blink, wave (PNG or WebP). Up to 50 MB. Only use characters whose licence allows a business website.'),
       drop, input, msg, list, editor);
   }
   window.MKCharacters = { card, readZip };

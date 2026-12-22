@@ -10,7 +10,7 @@
   const ext = (p) => (p.split('.').pop() || '').toLowerCase();
   const mb = (n) => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + ' MB';
   const clean = (p) => p.split('/').map((s) => s.replace(/[^A-Za-z0-9._ ()-]+/g, '_')).join('/');
-  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=4'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
+  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=5'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
   const json = (u8) => JSON.parse(new TextDecoder().decode(u8));
 
   /* ZIP -> { type, main, files:{path:bytes}, config, size } ; throws a readable Error */
@@ -186,9 +186,9 @@
       const tests = el('div', { class: 'chips' }, ['idle', 'happy', 'excited', 'love', 'wink', 'speaking', 'thinking', 'surprised', 'wave'].map((k) => el('button', { type: 'button', class: 'chip', onclick: () => { if (!handle) return; if (k === 'wave') handle.gesture('wave'); else handle.mood(k); } }, k)));
       const tints = Object.assign({}, row.config.tints), colours = el('div', {});
       cfg.tints = tints;
-      const maps = el('div', {}), made = el('p', { class: 'sub' }, 'Generating animations…');
+      const rigBox = el('div', {}), maps = el('div', {}), made = el('p', { class: 'sub' }, 'Generating animations…');
       const save = async () => {
-        const next = Object.assign({}, row, { name: name.value.trim().slice(0, 60) || row.name, rev: row.rev + 1, config: Object.assign({}, row.config, { scale: cfg.scale, x: cfg.x, y: cfg.y, rot: cfg.rot, height: cfg.height || 'auto', tints, anims }) });
+        const next = Object.assign({}, row, { name: name.value.trim().slice(0, 60) || row.name, rev: row.rev + 1, config: Object.assign({}, row.config, { scale: cfg.scale, x: cfg.x, y: cfg.y, rot: cfg.rot, height: cfg.height || 'auto', tints, anims, motion: cfg.motion || 'auto', bones: cfg.bones || {} }) });
         const shot = handle && handle.snapshot();
         if (shot) { await put(row.id + '/thumb.png', await (await fetch(shot)).blob(), 'image/png'); next.thumb = 'thumb.png'; }
         await writeConfig(next);
@@ -202,13 +202,28 @@
         el('label', { style: 'display:block' }, el('span', {}, 'Name'), name),
         slider('scale', 'Size', 0.4, 2, 0.01), slider('x', 'Left / right', -50, 50, 1), slider('y', 'Down / up', -50, 50, 1), slider('rot', 'Turn', -180, 180, 1),
         el('label', { style: 'display:block' }, el('span', {}, 'Height '), el('select', { value: cfg.height || 'auto', onchange: (e) => { cfg.height = e.target.value; handle && handle.tune({ height: cfg.height }); } }, [['auto', 'Automatic (from the character)'], ['short', 'Short'], ['medium', 'Medium'], ['tall', 'Tall']].map(([v, t]) => el('option', { value: v }, t)))),
-        colours, maps,
+        rigBox, colours, maps,
         el('div', { class: 'row nc-actions' },
           el('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const live = await save(); closeEditor(); msg.set(live ? 'Saved. The site shows the change within about 5 minutes.' : 'Saved as draft.', 'ok'); await refresh(); }) }, fresh ? 'Save draft' : 'Save'),
           el('button', { class: 'btn', type: 'button', onclick: () => run(async () => { await save(); await activate(row); }) }, 'Save and activate'),
           el('button', { class: 'btn ghost', type: 'button', onclick: closeEditor }, 'Close')))));
+      /* which animations to use, and which bones: changing either reloads the preview */
+      const reload = () => run(async () => { if (handle) handle.dispose(); handle = null; made.textContent = 'Generating animations…'; await show(); });
+      const rigControls = () => {
+        if (row.type === 'sprite') return;
+        const pickBone = (k, label) => el('label', { style: 'display:block' }, el('span', {}, label), el('select', { value: (cfg.bones && cfg.bones[k]) || '', onchange: (e) => { cfg.bones = Object.assign({}, cfg.bones); if (e.target.value) cfg.bones[k] = e.target.value; else delete cfg.bones[k]; reload(); } },
+          el('option', { value: '' }, 'Automatic' + (handle.found && handle.found[k] ? ' (' + handle.found[k] + ')' : ' (not found)')), handle.bones.map((n) => el('option', { value: n }, n))));
+        const status = !handle.bones.length ? (handle.made.join(' ').includes('breathing, wave') ? '' : 'This file has no skeleton, so only whole-body movement is possible. It needs rigging first (Mixamo can do it for free).') : 'Skeleton found: ' + handle.bones.length + ' bones. If an arm or the head does not move, choose its bone below.';
+        rigBox.replaceChildren(
+          el('label', { style: 'display:block' }, el('span', {}, 'Animation source'), el('select', { value: cfg.motion || 'auto', onchange: (e) => { cfg.motion = e.target.value; reload(); } },
+            el('option', { value: 'auto' }, 'Automatic'), el('option', { value: 'generate' }, 'Generate from the skeleton'), handle.fileClips ? el('option', { value: 'file' }, 'Play the animations in the file') : null)),
+          status ? el('p', { class: 'sub' }, status) : null,
+          handle.bones.length ? el('details', {}, el('summary', {}, 'Bones'), pickBone('head', 'Head'), pickBone('spine', 'Spine'), pickBone('armR', 'Arm on the left of the screen'), pickBone('armL', 'Arm on the right of the screen')) : null);
+      };
+      const show = async () => {
       handle = await window.MKCustom.mountConfig(stage, cfg, { camera: 'full' });
       window.__nlc = handle;
+      rigControls();
       made.textContent = 'Animations ready automatically: ' + handle.made.join(', ') + '.';
       /* outfit and hair colours: whatever parts this character has, without skin, face and eyes */
       const wear = (handle.parts || []).filter((p) => !/(skin|face|eye|mouth|brow|lash|highlight|iris|white|teeth|tongue|body_00)/i.test(p)).slice(0, 24);
@@ -218,7 +233,10 @@
         colours.replaceChildren(el('p', { class: 'sub' }, 'Outfit and hair colours (white keeps the original):'), ...wear.map((p, i) => el('label', { style: 'display:flex;gap:8px;align-items:center' }, inputs[i], el('span', {}, label(p)))),
           el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { wear.forEach((p, i) => { delete tints[p]; inputs[i].value = '#ffffff'; }); handle.tune({ tints }); } }, 'Original colours'));
       }
+      maps.replaceChildren();
       if (handle.clips && handle.clips.length) maps.replaceChildren(el('p', { class: 'sub' }, 'Animations in this file:'), ...MOODS.map((k) => el('label', { style: 'display:block' }, el('span', {}, k + ' '), el('select', { value: anims[k] || '', onchange: (e) => { if (e.target.value) anims[k] = e.target.value; else delete anims[k]; handle.tune({ anims }); } }, el('option', { value: '' }, 'Automatic'), handle.clips.map((c) => el('option', { value: c }, c))))));
+      };
+      await show();
       if (fresh) { await save(); await refresh(); }
     }
 

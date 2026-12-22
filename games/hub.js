@@ -1,0 +1,74 @@
+/* /play: game list, player, leaderboard. Game code loads only when a game is opened. */
+(function(){"use strict";
+var cfg=window.MARKETERR_SUPABASE||{},me=document.currentScript,V=(me.src.split('?v=')[1]||'1');
+var FILES={'nova-run':'arcade','space-shooter':'arcade','neon-racer':'arcade','tower-defence':'arcade','bubble-pop':'arcade','block-stack':'arcade','typing-blaster':'arcade','reflex-tap':'classic','memory-match':'classic','code-breaker':'classic','tic-tac-toe':'classic','ludo':'classic'};
+var ICON={'nova-run':'🏃‍♀️','space-shooter':'🚀','neon-racer':'🏎️','tower-defence':'🏰','bubble-pop':'🫧','block-stack':'🧱','typing-blaster':'⌨️','reflex-tap':'🎯','memory-match':'🃏','code-breaker':'🔐','tic-tac-toe':'❌','ludo':'🎲','aikos-quest':'🗡️','arena-battle':'⚔️','marketerr-city':'🏙️'};
+var root=document.getElementById('arcade'),games=[],stop=null,current=null,loaded={},run=0;
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function api(path,opt){opt=opt||{};opt.headers={apikey:cfg.anonKey,'Content-Type':'application/json'};return fetch(cfg.url+'/rest/v1/'+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()})}
+function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(f){return loaded[f]||(loaded[f]=new Promise(function(ok,no){var s=h('script');s.src='/games/'+f+'.js?v='+V;s.onload=ok;s.onerror=function(){delete loaded[f];no()};document.head.appendChild(s)}))}
+function leave(){run++;if(stop){stop();stop=null}current=null}
+
+function list(){
+  leave();root.replaceChildren();document.title='Free Online Games | marketerr Play';
+  var search=h('input','g-type g-search');search.type='search';search.placeholder='Search games';search.setAttribute('aria-label','Search games');
+  var grid=h('div','g-cards');root.append(search,grid);
+  function draw(){var q=search.value.toLowerCase();grid.replaceChildren();
+    games.filter(function(g){return (g.title+' '+g.tagline).toLowerCase().indexOf(q)>-1}).forEach(function(g){
+      var soon=g.coming_soon||!FILES[g.slug],a=h(soon?'div':'a','g-tile'+(g.featured?' g-feat':'')+(soon?' g-soon':''));if(!soon)a.href='#'+g.slug;
+      var best=get('mk:best:'+g.slug);
+      a.append(h('span','g-ico',ICON[g.slug]||'🎮'),h('strong','',g.title),h('span','g-tag',g.tagline),h('span','g-badge',soon?'Coming soon':g.featured?'Featured · Play':best?'Your best: '+best:'Play free'));grid.appendChild(a)});
+    if(!grid.children.length)grid.appendChild(h('p','g-info','No games found.'))}
+  search.oninput=draw;draw();
+}
+
+function board(box,g,today){
+  box.replaceChildren(h('p','g-info','Loading…'));
+  var since=today?'&created_at=gte.'+new Date(new Date().setHours(0,0,0,0)).toISOString():'';
+  api('game_scores?select=name,score&game=eq.'+g.slug+since+'&order=score.desc,created_at.asc&limit=10').then(function(r){
+    if(!r.length)return box.replaceChildren(h('p','g-info','No scores yet. Be the first.'));
+    var ol=h('ol','g-log');r.forEach(function(x){var li=h('li');li.append(h('span','',x.name),h('b','',x.score));ol.appendChild(li)});box.replaceChildren(ol)
+  }).catch(function(){box.replaceChildren(h('p','g-info','Leaderboard is not reachable right now.'))});
+}
+
+function open(g){
+  leave();root.replaceChildren();document.title=g.title+' | marketerr Play';
+  var back=h('a','g-back','← All games');back.href='#';
+  var head=h('h2','',g.title),tag=h('p','g-info',g.tagline),score=h('p','g-score','Score: 0'),stage=h('div','g-stage'),panel=h('div','g-panel'),side=h('aside','g-side'),tabs=h('div','g-row'),lb=h('div'),wrap=h('div','g-play'),main=h('div');
+  var best=0,t1=h('button','g-btn g-alt','All time'),t2=h('button','g-btn g-alt','Today');t1.type=t2.type='button';
+  t1.onclick=function(){board(lb,g,false)};t2.onclick=function(){board(lb,g,true)};tabs.append(t1,t2);
+  side.append(h('h3','','Leaderboard'),tabs,lb);main.append(score,stage,panel);wrap.append(main,side);root.append(back,head,tag,wrap);current=g;board(lb,g,false);
+  function start(){
+    var mine=++run;if(stop){stop();stop=null}stage.replaceChildren();panel.replaceChildren();score.textContent='Score: 0';
+    var p=h('button','g-btn g-start','▶ Play');p.type='button';stage.appendChild(p);
+    p.onclick=function(){
+      p.disabled=true;p.textContent='Loading…';
+      load(FILES[g.slug]).then(function(){
+        if(mine!==run)return;stage.replaceChildren();api('rpc/log_play',{method:'POST',body:JSON.stringify({p_game:g.slug})}).catch(function(){});
+        var ended=false,last=0;
+        stop=window.MKGames[g.slug](stage,{speed:Number(g.speed)||1,
+          score:function(n){if(mine===run&&n!==last){last=n;score.textContent='Score: '+n}},
+          over:function(n){if(mine!==run||ended)return;ended=true;finish(Math.min(g.max_score,Math.max(0,Math.round(n))))}});
+      }).catch(function(){p.disabled=false;p.textContent='Could not load. Try again'});
+    };
+  }
+  function finish(n){
+    best=Number(get('mk:best:'+g.slug))||0;if(n>best){put('mk:best:'+g.slug,n);best=n}
+    var f=h('form','g-row'),name=h('input','g-type'),save=h('button','g-btn','Save score'),msg=h('p','g-info','Game over. Score '+n+', your best '+best+'.');msg.setAttribute('role','status');
+    name.maxLength=16;name.placeholder='Your nickname';name.value=get('mk:player');name.setAttribute('aria-label','Your nickname');
+    f.onsubmit=function(e){e.preventDefault();var v=name.value.trim();if(!/^[A-Za-z0-9 _.-]{2,16}$/.test(v)){msg.textContent='Use 2 to 16 letters or numbers.';return}
+      save.disabled=true;api('rpc/submit_score',{method:'POST',body:JSON.stringify({p_game:g.slug,p_name:v,p_score:n})}).then(function(ok){if(!ok){msg.textContent='That score could not be saved. Try another nickname.';save.disabled=false;return}put('mk:player',v);msg.textContent='Saved!';f.remove();board(lb,g,false)}).catch(function(){msg.textContent='Could not save. Check your connection.';save.disabled=false})};
+    var again=h('button','g-btn','Play again');again.type='button';again.onclick=start;
+    var share=h('a','g-btn g-alt','Share on WhatsApp');share.target='_blank';share.rel='noopener';share.href='https://wa.me/?text='+encodeURIComponent('I scored '+n+' in '+g.title+'. Can you beat me? '+location.origin+'/play#'+g.slug);
+    var cta=h('p','g-info','Like this? '),l=h('a','','I can build one for your brand.');l.href='/start-a-project';cta.appendChild(l);
+    var row=h('div','g-row');row.append(again,share);f.append(name,save);panel.replaceChildren(msg);if(n>0)panel.appendChild(f);panel.append(row,cta);
+  }
+  start();
+}
+function route(){var s=location.hash.slice(1),g=games.filter(function(x){return x.slug===s&&FILES[s]&&!x.coming_soon})[0];if(g){open(g);root.scrollIntoView()}else list()}
+function fallback(){return Object.keys(FILES).map(function(s){return {slug:s,title:s.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()}),tagline:'',speed:1,max_score:100000}})}
+addEventListener('hashchange',route);
+api('games?select=*&enabled=eq.true&order=sort.asc').then(function(r){games=r}).catch(function(){games=fallback()}).then(route);
+})();

@@ -1,0 +1,32 @@
+/* Admin > Games: switch games on or off, tune them, moderate the leaderboard, see plays. Access is enforced by RLS. */
+(function(){'use strict';
+window.MKGamesAdmin={async render({sb,el,view,header,toast}){
+  const again=()=>window.MKGamesAdmin.render({sb,el,view,header,toast});
+  const since=new Date(Date.now()-29*864e5).toISOString().slice(0,10),week=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
+  const [g,p]=await Promise.all([sb.from('games').select('*').order('sort'),sb.from('game_plays').select('game,day,plays').gte('day',since).limit(5000)]);
+  if(!view())return;
+  if(g.error)return view().replaceChildren(header('Games'),el('p',{class:'empty'},'Could not load games: '+g.error.message));
+  const sum=(slug,from)=>(p.data||[]).filter(r=>(!slug||r.game===slug)&&r.day>=from).reduce((a,r)=>a+r.plays,0);
+  const must=(r)=>{if(r.error){alert(r.error.message);throw r.error}return r};
+  const set=async(slug,patch)=>{must(await sb.from('games').update(patch).eq('slug',slug));toast('Saved.')};
+  const check=(row,key,label)=>el('label',{class:'row',style:'gap:6px'},el('input',{type:'checkbox',checked:row[key],onchange:(e)=>set(row.slug,{[key]:e.target.checked})}),label);
+  const num=(row,key,label,min,max,step)=>el('label',{},label,el('input',{type:'number',min,max,step,value:row[key],style:'width:90px',onchange:(e)=>{const n=Number(e.target.value);if(e.target.value===''||n<min||n>max)return alert(label+' must be between '+min+' and '+max);set(row.slug,{[key]:n})}}));
+  const card=(row)=>el('div',{class:'card'},el('h2',{},row.title),el('p',{class:'sub'},sum(row.slug,week)+' plays in 7 days · '+sum(row.slug,since)+' in 30 days'),
+    el('div',{class:'row',style:'flex-wrap:wrap;gap:14px'},check(row,'enabled','Show on site'),check(row,'featured','Featured'),check(row,'coming_soon','Coming soon')),
+    el('div',{class:'row',style:'flex-wrap:wrap;gap:10px;margin-top:10px'},num(row,'sort','Order',0,999,1),num(row,'speed','Speed',0.5,2,0.1),num(row,'max_score','Max score',1,1000000,1)));
+  const pick=el('select',{'aria-label':'Game',onchange:()=>scores()},g.data.filter(r=>!r.coming_soon).map(r=>el('option',{value:r.slug},r.title))),box=el('div');
+  async function scores(){
+    const r=await sb.from('game_scores').select('*').eq('game',pick.value).order('score',{ascending:false}).limit(50);
+    if(r.error)return box.replaceChildren(el('p',{class:'empty'},r.error.message));
+    box.replaceChildren(r.data.length?el('ul',{class:'list'},r.data.map(s=>el('li',{},el('span',{},s.name+' · '+s.score+(s.hidden?' · hidden':'')),
+      el('span',{class:'row'},el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{must(await sb.from('game_scores').update({hidden:!s.hidden}).eq('id',s.id));scores()}},s.hidden?'Show':'Hide'),
+        el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{if(!confirm('Delete this score for good?'))return;must(await sb.from('game_scores').delete().eq('id',s.id));scores()}},'Delete'))))):el('p',{class:'empty'},'No scores yet'));
+  }
+  const reset=el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{if(!confirm('Hide every score for this game? The leaderboard starts fresh.'))return;must(await sb.from('game_scores').update({hidden:true}).eq('game',pick.value));toast('Leaderboard reset.');scores()}},'Reset leaderboard');
+  view().replaceChildren(header('Games','Control the games on /play.',el('button',{class:'btn ghost sm',type:'button',onclick:again},'Refresh')),
+    el('p',{class:'sub'},'All games: '+sum(null,week)+' plays in 7 days, '+sum(null,since)+' in 30 days.'),
+    el('div',{class:'card'},el('h2',{},'Leaderboard'),el('div',{class:'row',style:'gap:10px'},pick,reset),box),
+    el('div',{class:'grid g2',style:'margin-top:14px'},g.data.map(card)));
+  scores();
+}};
+})();

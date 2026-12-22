@@ -115,9 +115,9 @@
   }
 
   /* ---------- shell ---------- */
-  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['weekly', 'Weekly summary'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['portals', 'Client portals'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['novalook', 'Nova look'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['members', 'Members'], ['account', 'Account']];
-  const GROUPS = [['Overview', ['dashboard', 'weekly', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients', 'portals']], ['Website', ['posts', 'cases', 'content', 'three', 'novalook', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'members', 'account']]];
-  const ICONS = { dashboard: '▦', analytics: '◔', weekly: '▤', leads: '✉', bookings: '☎', clients: '☺', portals: '⌂', posts: '✎', cases: '❖', content: '⚙', three: '◈', novalook: '✿', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', members: '☻', account: '◉' };
+  const TABS = [['dashboard', 'Dashboard'], ['analytics', 'Analytics'], ['weekly', 'Weekly summary'], ['leads', 'Leads'], ['bookings', 'Calls'], ['clients', 'Clients'], ['portals', 'Client portals'], ['posts', 'Blog'], ['cases', 'Case studies'], ['content', 'Site content'], ['three', '3D elements'], ['novalook', 'Nova look'], ['games', 'Games'], ['testimonials', 'Testimonials'], ['updates', 'Updates'], ['media', 'Media'], ['activity', 'Activity'], ['trash', 'Trash'], ['members', 'Members'], ['account', 'Account']];
+  const GROUPS = [['Overview', ['dashboard', 'weekly', 'analytics']], ['Inbox', ['leads', 'bookings', 'clients', 'portals']], ['Website', ['posts', 'cases', 'content', 'three', 'novalook', 'games', 'testimonials', 'updates', 'media']], ['System', ['activity', 'trash', 'members', 'account']]];
+  const ICONS = { dashboard: '▦', analytics: '◔', weekly: '▤', leads: '✉', bookings: '☎', clients: '☺', portals: '⌂', posts: '✎', cases: '❖', content: '⚙', three: '◈', novalook: '✿', games: '♞', testimonials: '❝', updates: '✦', media: '▣', activity: '↻', trash: '✕', members: '☻', account: '◉' };
   let badge;
   const allowed = (t) => { const a = state.access || {}; if (t === 'account') return true; if (t === 'members') return a.role === 'owner'; if (t === 'novalook') return a.role === 'owner' || (a.tabs || []).includes('content') || (a.tabs || []).includes('three'); return a.role === 'owner' || (a.tabs || []).includes(t); };
   const firstAllowed = () => (TABS.map((t) => t[0]).find((t) => allowed(t) && t !== 'account')) || 'account';
@@ -151,11 +151,11 @@
     /* revisiting a tab shows the last view at once and refreshes it in the background */
     if (hit) v.replaceChildren(...TAB_CACHE[tab].nodes); else v.replaceChildren(el('p', { class: 'empty' }, 'Loading…'));
     const done = () => { if (state.tab === tab && !NO_CACHE.has(tab) && v.firstElementChild && !v.querySelector(':scope > p.empty:only-child')) TAB_CACHE[tab] = { t: Date.now(), nodes: [...v.childNodes] }; };
-    const out = ({ dashboard, analytics: renderAnalytics, weekly: renderWeekly, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, novalook: renderNovaLook, testimonials: async () => { await crud(TESTI); view().prepend(feedbackCard()); }, updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount, members: renderMembers }[tab])();
+    const out = ({ dashboard, analytics: renderAnalytics, weekly: renderWeekly, leads: renderLeads, clients: renderClients, portals: () => crud(PORTALS), bookings: renderBookings, posts: () => crud(POSTS), cases: () => crud(CASES), content: renderContent, three: renderThree, novalook: renderNovaLook, games: () => window.MKGamesAdmin.render({ sb, el, view: () => (state.tab === 'games' ? view() : null), header, toast }), testimonials: async () => { await crud(TESTI); view().prepend(feedbackCard()); }, updates: () => crud(UPD), media: renderMedia, activity: renderActivity, trash: renderTrash, account: renderAccount, members: renderMembers }[tab])();
     Promise.resolve(out).then(done, () => {});
     return out;
   }
-  const TAB_CACHE = {}, NO_CACHE = new Set(['content', 'three', 'novalook', 'account', 'trash', 'weekly', 'members']);
+  const TAB_CACHE = {}, NO_CACHE = new Set(['games', 'content', 'three', 'novalook', 'account', 'trash', 'weekly', 'members']);
   const view = () => document.getElementById('view');
   const header = (t, p, extra) => el('div', { class: 'head' }, el('div', {}, el('h1', {}, t), p ? el('p', {}, p) : null), extra || null);
 

@@ -44,6 +44,9 @@ export function createStory(mode, box, stat, onChapter) {
   const top = el('div', 'w3-bar-a'), bot = el('div', 'w3-bar-b'), talk = el('div', 'w3-talk'), who = el('b'), line = el('p'), next = el('button', 'w3-next', 'Next ▸'), skip = el('button', 'w3-skip', 'Skip story'), track = el('div', 'w3-track'), card = el('div', 'w3-card');
   next.type = skip.type = 'button'; talk.append(who, line, next); box.append(top, bot, talk, skip, track, card);
   const picks = el('div', 'w3-picks'); talk.insertBefore(picks, next);
+  const shoutBox = el('div', 'w3-shout'); let shoutT = 0; box.append(shoutBox);
+  /* one line spoken in the middle of a fight */
+  function shout(name, text) { shoutBox.replaceChildren(el('b', '', name), el('span', '', text)); shoutBox.classList.add('on'); shoutT = 2.8; box.dispatchEvent(new CustomEvent('w3shout', { detail: [name, text] })); }
   let cine = true, queue = S.open.slice(), shown = 0, words = [], spans = [], hold = 0, cardT = 0, ch = -1, t = 0, done = false, after = null, choosing = false;
   function setCine(v) { cine = v; box.classList.toggle('w3-cine', v); }
   function show() {
@@ -71,12 +74,12 @@ export function createStory(mode, box, stat, onChapter) {
   return {
     cine: () => cine,
     time: () => t,
-    advance, play, choose, banner,
+    advance, play, choose, banner, shout,
     abort() { queue = []; after = null; choosing = false; picks.replaceChildren(); talk.style.display = 'none'; setCine(false); },
     objective: (x) => { if (track.textContent !== x) track.textContent = x; },
     busy: () => talk.style.display !== 'none',
     step(dt) {
-      t += dt;
+      t += dt; if (shoutT > 0) { shoutT -= dt; if (shoutT <= 0) shoutBox.classList.remove('on'); }
       if (talk.style.display !== 'none' && !choosing) {
         hold += dt; if (hold > (cine ? 4.5 : 3.8) + spans.length * .055) show();
       }

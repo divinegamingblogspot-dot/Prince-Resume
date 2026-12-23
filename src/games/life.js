@@ -1,6 +1,6 @@
 /* The living village: a clock with day and night, daily schedules, what companions remember,
    and friendships between them. News only spreads from someone who was close enough to see it. */
-import { ROSTER } from './party.js';
+import { ROSTER, person } from './party.js';
 
 const PLAZA = [[-3, 6], [3, 6], [-5, 2], [5, 2], [-2, 10], [2, 10], [-7, 7], [7, 7]];
 const EVENING = [[-18, -14], [-19, -23], [-27, -13], [-15, -20], [18, 14], [20, 10], [15, 19], [12, 22]];
@@ -32,7 +32,7 @@ export function createLife(x) {
   /* something visible happened: friends standing nearby notice it */
   function witnessed(id, kind, figures) {
     if (!SEEN[kind]) return; const me = figures(id); if (!me) return;
-    for (const other in ROSTER) { if (other === id) continue; const n = figures(other); if (n && n.g.position.distanceTo(me.g.position) < 12) remember(other, 'saw', 'I saw you ' + SEEN[kind] + ' ' + ROSTER[id].name + '. I am saying nothing. Loudly.'); }
+    for (const other in ROSTER) { if (other === id) continue; const n = figures(other); if (n && n.g.position.distanceTo(me.g.position) < 12) remember(other, 'saw', 'I saw you ' + SEEN[kind] + ' ' + person(id).name + '. I am saying nothing. Loudly.'); }
   }
   /* a greeting that refers to the newest thing they remember */
   function recall(id) {
@@ -46,8 +46,8 @@ export function createLife(x) {
       const a = figures(ids[i]), b = figures(ids[j]); if (!a || !b || a.g.position.distanceTo(b.g.position) > 4 || a.g.position.distanceTo(hero.position) > 10 || Math.random() < .5) continue;
       const A = ids[i], B = ids[j], k = [A, B].sort().join('|'), v = Math.min(100, bond(A, B) + 3); l.bond[k] = v;
       const gossip = (l.mem[A] || []).find((m) => m.kind === 'saw');
-      say(ROSTER[A].name + ' to ' + ROSTER[B].name + ': "' + (gossip && v > 30 ? 'You will not believe what I saw.' : pick(CHAT[v < 25 ? 'new' : v < 60 ? 'friends' : 'close'])) + '"', 3.5);
-      if (gossip && v > 30) remember(B, 'saw', 'A little bird told me about you. The bird is ' + ROSTER[A].name + '.');
+      say(person(A).name + ' to ' + person(B).name + ': "' + (gossip && v > 30 ? 'You will not believe what I saw.' : pick(CHAT[v < 25 ? 'new' : v < 60 ? 'friends' : 'close'])) + '"', 3.5);
+      if (gossip && v > 30) remember(B, 'saw', 'A little bird told me about you. The bird is ' + person(A).name + '.');
       return;
     }
   }
@@ -60,7 +60,7 @@ export function createLife(x) {
     const lines = [];
     for (const id of ids) {
       const friends = ids.filter((o) => o !== id).map((o) => [o, bond(id, o)]).sort((a, b) => b[1] - a[1]).slice(0, 2);
-      lines.push({ name: ROSTER[id].name, love: (save.lovers || {})[id] || 0, friends: friends.map(([o, v]) => ROSTER[o].name + ' ' + v).join(', '), memories: (l.mem[id] || []).slice(0, 4).map((m) => 'Day ' + m.day + ': ' + ({ talk: 'we talked', gift: 'you gave me a present', hug: 'we hugged', kiss: 'we kissed', offer: 'you took my offer', refused: 'you turned down my offer', date: 'our walk', story: 'our story', home: 'I visited your home', saw: 'I saw or heard something' }[m.kind] || m.kind)) });
+      lines.push({ name: person(id).name, love: (save.lovers || {})[id] || 0, friends: friends.map(([o, v]) => person(o).name + ' ' + v).join(', '), memories: (l.mem[id] || []).slice(0, 4).map((m) => 'Day ' + m.day + ': ' + ({ talk: 'we talked', gift: 'you gave me a present', hug: 'we hugged', kiss: 'we kissed', offer: 'you took my offer', refused: 'you turned down my offer', date: 'our walk', story: 'our story', home: 'I visited your home', saw: 'I saw or heard something' }[m.kind] || m.kind)) });
     }
     return lines;
   }

@@ -191,3 +191,19 @@ body.g-single main>h1,body.g-single main>h1+p{display:none}
 .w3-tag[hidden]{display:none}.w3-tag.near{background:#ffd166;border-color:#fff;color:#1a1230}
 .w3-map p{margin:0}.w3-map p[hidden]{display:none}.w3-go{padding:9px 14px;font-size:13px}
 :is(#w3,.w3) .w3-talk b{color:#ffd166!important}:is(#w3,.w3) .w3-talk[data-who="Kael"] b{color:#9fd0ff!important}:is(#w3,.w3) .w3-talk[data-who="Rin"] b{color:#6ef3d6!important}:is(#w3,.w3) .w3-talk:is([data-who="Vex"],[data-who="Static Queen"],[data-who="Violet Titan"]) b{color:#ff9ad0!important}:is(#w3,.w3) .w3-talk[data-who="Aiko"] b{color:#dcc2ff!important}
+/* endgame: floors, gates, boss bar and lines spoken in a fight */
+:is(#w3,.w3) .w3-floors{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:16px}
+:is(#w3,.w3) .w3-panel button.w3-floor{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:10px 12px;background:linear-gradient(160deg,#5a3fb8,#33398a)}
+:is(#w3,.w3) .w3-panel button.w3-floor.next{background:linear-gradient(160deg,#7a4bff,#1f7fb8);border-color:#8dffe6;box-shadow:0 0 14px rgba(110,243,214,.35)}
+:is(#w3,.w3) .w3-floor strong{font-size:14px}:is(#w3,.w3) .w3-floor small{color:#ffe08a!important;font-size:15px;letter-spacing:.08em}:is(#w3,.w3) .w3-floor span{font-weight:500;font-size:12px}
+:is(#w3,.w3) .w3-body h4{font-size:18px;margin:16px 0 4px}:is(#w3,.w3) .w3-body h4:first-child{margin-top:2px}
+.w3-endgame{top:178px;background:#7a1f4d}.w3 .w3-mini{top:222px}
+.w3-boss{position:absolute;z-index:5;left:50%;top:14px;transform:translateX(-50%);width:min(440px,44%);text-align:center;color:#fff;font:800 14px system-ui,sans-serif;pointer-events:none;text-shadow:0 1px 4px #000}.w3-boss[hidden]{display:none}
+:is(#w3,.w3) .w3-boss b{color:#fff!important}.w3-boss div{height:11px;margin-top:4px;border-radius:99px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.55);overflow:hidden}.w3-boss i{display:block;height:100%;width:100%;background:#ff3d4d;transition:width .15s}
+.w3-cine .w3-boss{visibility:hidden}
+.w3-shout{position:absolute;z-index:8;left:50%;bottom:190px;transform:translateX(-50%);max-width:min(520px,84%);padding:8px 16px;border-radius:12px;background:rgba(14,18,48,.86);border:1px solid rgba(255,255,255,.3);color:#fff;font:600 15px/1.35 system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}.w3-shout.on{opacity:1}
+:is(#w3,.w3) .w3-shout b{color:#ffd166!important;margin-right:8px}:is(#w3,.w3) .w3-shout span{color:#fff!important}
+.w3-gate{background:#7a1f4d}
+@media(max-width:760px){.w3-boss{left:12px;top:58px;transform:none;width:calc(100% - 160px);text-align:left;font-size:12px}.w3-bossing .w3-track,.w3-bossing .w3-guide{visibility:hidden}.w3-shout{bottom:200px;font-size:14px}}
+.w3-cine .w3-photo-open,.w3-cine .w3-sound,.w3-cine .w3-gfx,.w3-cine .w3-shout,.w3-cine .w3-tags{visibility:hidden}
+:is(#w3,.w3) .w3-panel button.w3-floor:disabled{opacity:.82}

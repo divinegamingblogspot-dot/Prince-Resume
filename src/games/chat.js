@@ -1,7 +1,7 @@
 /* Free-text talk with a companion. The model key and the character rules live on the server (npc-chat);
    if it cannot answer, the companion replies with a written line. */
 import { AGE } from './conf.js';
-import { ROSTER } from './party.js';
+import { ROSTER, person } from './party.js';
 import { CONF } from './conf.js';
 
 const FALLBACK = ['Say that again when the wind drops. I want to hear it properly.', 'I am thinking about it. Walk with me a while.', 'Hm. Ask me over tea, I answer better then.', 'I like that you asked.', 'Not sure what to say. That is new for me.'];
@@ -16,7 +16,7 @@ export function createChat(x) {
   let id = null, busy = false;
   const talks = () => save.chats || (save.chats = {});
   const line = (role, text) => { const p = el('p', 'w3-msg ' + role, text); log.appendChild(p); log.scrollTop = log.scrollHeight; return p; };
-  function open(who) { id = who; title.textContent = 'Chat with ' + ROSTER[id].name; log.replaceChildren(); for (const m of talks()[id] || []) line(m.role, m.text); panel.style.display = ''; input.focus(); }
+  function open(who) { id = who; title.textContent = 'Chat with ' + person(id).name; log.replaceChildren(); for (const m of talks()[id] || []) line(m.role, m.text); panel.style.display = ''; input.focus(); }
   const close = () => { panel.style.display = 'none'; id = null; x.keep(); if (window.speechSynthesis) speechSynthesis.cancel(); };
   async function ask(who, history) {
     const cfg = window.MARKETERR_SUPABASE; if (!cfg || !CONF.aiChat) return null;
@@ -33,7 +33,7 @@ export function createChat(x) {
     history.push({ role: 'user', text }); line('user', text); const wait = line('assistant', '…');
     const reply = (await ask(who, history)) || FALLBACK[Math.floor(Math.random() * FALLBACK.length)];
     history.push({ role: 'assistant', text: reply }); history.splice(0, Math.max(0, history.length - 12)); wait.textContent = reply; busy = false; send.disabled = false; log.scrollTop = log.scrollHeight;
-    life.remember(who, 'talk'); if (id === who) audio.say(ROSTER[who].name, reply);
+    life.remember(who, 'talk'); if (id === who) audio.say(person(who).name, reply);
   };
   shut.onclick = close;
   return { open, close, isOpen: () => id !== null };

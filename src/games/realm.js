@@ -84,11 +84,13 @@ export function createRealm(x) {
   function travel(id) {
     if (story.busy() || party.active() || !ZONES[id]) return false;
     drop(); zone = id; const z = ZONES[id];
-    if (id !== 'home') { build(id); for (const f of foes) scene.remove(f.g); foes.length = 0; if (x.reset) x.reset(); }
+    if (id !== 'home') { build(id); if (x.reset) x.reset(); for (const f of foes) scene.remove(f.g); foes.length = 0; }
     if (x.arrive) x.arrive(id); hero.position.set(z.x, 0, z.z + (id === 'home' ? 0 : z.house ? 3 : 34)); if (x.snap) x.snap(); P.zone = id === 'home' ? null : { x: z.x, z: z.z + (z.house ? 3 : 0), r: z.house ? 14 : 48 };
     scene.background.copy(id === 'home' ? sky : new THREE.Color(z.sky)); scene.fog.color.copy(id === 'home' ? haze : new THREE.Color(z.sky));
     story.banner('Waypoint', z.name); return true;
   }
+  /* straight to the boss court of a region */
+  function fight(id) { if (!travel(id)) return false; const z = ZONES[id]; hero.position.set(z.x, 0, z.z - 6); if (x.snap) x.snap(); return true; }
   const home = () => { drop(); if (x.arrive) x.arrive('home'); zone = 'home'; P.zone = null; hero.position.set(0, 0, 0); if (x.snap) x.snap(); scene.background.copy(sky); scene.fog.color.copy(haze); P.hp = P.max; };
   function drop() { if (boss) { const i = foes.indexOf(boss); if (i >= 0) foes.splice(i, 1); scene.remove(boss.g); boss = null; } for (const f of foes.slice()) if (f.zone) { scene.remove(f.g); foes.splice(foes.indexOf(f), 1); } if (warn) warn.visible = false; warnT = 0; }
 
@@ -107,7 +109,7 @@ export function createRealm(x) {
   }
   function summon() {
     const z = ZONES[zone], [name, color, hp] = z.boss;
-    boss = foe('boss', z.x, z.z - 26, hp * CONF.bossHp / 420); boss.zone = zone; boss.r = 2.6; boss.v = 1.6; shape(boss.g, zone, color); atk = 3.5;
+    boss = foe('boss', z.x, z.z - 26, hp * CONF.bossHp / 420); boss.zone = zone; boss.r = 2.6; boss.v = 1.6; shape(boss.g, zone, color); atk = 3.5; x.fights().boss(boss, zone, name);
     story.banner('World Boss', name);
   }
   function note(key, n = 1) {
@@ -126,6 +128,7 @@ export function createRealm(x) {
     if (!boss && z.boss && !d.beat[zone] && !story.busy() && hero.position.z - z.z < 2) summon();
     if (!boss) return;
     boss.g.position.y = zone === 'neon' ? Math.sin(performance.now() / 500) * .6 : boss.g.position.y;
+    if (boss.ai) return;
     atk -= dt;
     if (atk <= 0 && !warnT) {                        // a marked circle, then the blow lands
       if (!warn) { warn = new THREE.Mesh(new THREE.CircleGeometry(4.2, 48), new THREE.MeshBasicMaterial({ color: '#ff2d3d', transparent: true, opacity: .4, depthWrite: false })); warn.rotation.x = -Math.PI / 2; scene.add(warn); }
@@ -134,5 +137,5 @@ export function createRealm(x) {
     if (warnT) { warnT -= dt; warn.material.opacity = .25 + .35 * Math.abs(Math.sin(warnT * 9)); if (warnT <= 0) { warnT = 0; warn.visible = false; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; burst(warn.position.x + Math.sin(a) * 3.6, .5, warn.position.z + Math.cos(a) * 3.6, z.boss[1], 1); } if (Math.hypot(hero.position.x - warn.position.x, hero.position.z - warn.position.z) < 4.2 && hero.position.y < 1) damage(boss ? boss.dmg * 1.4 : 20); } }
   }
   const status = () => { roll(); return { tasks: d.tasks.map((id) => { const t = TASKS.find((t) => t[0] === id); return [t[1], Math.min(t[2], d.count[id] || 0), t[2], !!d.paid[id]]; }), beat: d.beat, reset: untilReset() }; };
-  return { tick, kill, note, travel, home, status, zone: () => zone, title: () => ZONES[zone].name + (boss ? ' · ' + ZONES[zone].boss[0] + ' ' + Math.max(0, Math.round(boss.hp)) : '') };
+  return { tick, kill, note, travel, fight, shape, home, status, zone: () => zone, title: () => ZONES[zone].name + (boss ? ' · ' + ZONES[zone].boss[0] + ' ' + Math.max(0, Math.round(boss.hp)) : '') };
 }

@@ -111,7 +111,7 @@ export function createQuests(x) {
     for (const [key, q, dx, dz] of [[id, QUESTS[id], -4.5, 22], [id + '+', SIDES[id], 4.5, 14]]) {
       if (!q) continue;
       const npc = makePerson(q.look || P('#d9a882', '#3a2620', '#6b5a8a', '#ffd166', '#2b2440')); npc.g.position.set(z.x + dx, 0, z.z + dz); scene.add(npc.g); if (q.body) give3D(npc, q.body, x.load3d);
-      list.push({ key, q, npc, items: [], hunted: [], begun: false });
+      npc.name = q.giver; npc.home = [z.x + dx, z.z + dz, 0]; list.push({ key, id: q.body, q, npc, items: [], hunted: [], begun: false });
     }
   }
   /* set out whatever the current step needs */
@@ -130,19 +130,18 @@ export function createQuests(x) {
     }
     const step = e.q.steps[s.step]; if (step[0] !== 'talk') { story.play(step[2]); begin(e); }
   }
-  function interact() {
-    if (!zone || story.busy()) return false;
-    const e = list.find((e) => e.npc.g.position.distanceTo(hero.position) <= TALK); if (!e) return false;
+  const by = (id) => list.find((e) => e.id === id), stepOf = (e) => e && e.q.steps[state(e.key).step];
+  function talk(id) {
+    const e = by(id); if (!e || story.busy()) return false;
     const step = e.q.steps[state(e.key).step];
     if (!step) { story.play([[e.q.giver, 'Good to see you again. The road is kinder since you came.']]); return true; }
-    if (step[0] === 'talk') { story.play(step[2], { done: () => next(e) }); return true; }
+    if (step[0] === 'talk') { story.play(step[2], { scene: true, done: () => next(e) }); return true; }
     say(step[1], 2.5); begin(e); return true;
   }
   function kill(f) { for (const e of list) { const i = e.hunted.indexOf(f); if (i < 0) continue; e.hunted.splice(i, 1); if (!e.hunted.length) next(e); return; } }
   function tick(dt, t) {
     if (!zone) return;
     for (const e of list) {
-      if (e.npc.m) e.npc.m.step(dt, 'Idle'); e.npc.g.rotation.y = Math.atan2(hero.position.x - e.npc.g.position.x, hero.position.z - e.npc.g.position.z);
       if (!e.begun && state(e.key).step > 0 && !story.busy()) begin(e);
       for (let i = e.items.length - 1; i >= 0; i--) { const m = e.items[i]; m.rotation.y = t * 2; m.position.y = 1 + Math.sin(t * 3 + i) * .15; if (Math.hypot(m.position.x - hero.position.x, m.position.z - hero.position.z) < 1.6) { burst(m.position.x, 1, m.position.z, '#ffe08a', 14); scene.remove(m); e.items.splice(i, 1); say(e.items.length ? e.items.length + ' left' : 'Got them all', 2); if (!e.items.length) next(e); } }
     }
@@ -150,6 +149,11 @@ export function createQuests(x) {
   const title = () => { if (!zone) return ''; const e = list.find((e) => e.begun && e.q.steps[state(e.key).step]) || list.find((e) => e.q.steps[state(e.key).step]); if (!e) return ''; const step = e.q.steps[state(e.key).step]; return step[1] + (e.hunted.length > 1 ? ' (' + e.hunted.length + ')' : ''); };
   const hint = () => { const e = zone && list.find((e) => e.npc.g.position.distanceTo(hero.position) <= TALK); return e ? 'Talk to ' + e.q.giver : null; };
   const mark = () => { const e = list.find((e) => e.begun && e.q.steps[state(e.key).step]) || list.find((e) => e.q.steps[state(e.key).step]); if (!e) return null; return (e.items[0] && e.items[0].position) || (e.hunted[0] && e.hunted[0].g.position) || e.npc.g.position; };
-  const givers = () => list.map((e) => ({ id: e.key, name: e.q.giver, p: e.npc.g.position }));
-  return { arrive, clear, tick, interact, kill, title, hint, mark, givers };
+  /* runs every frame, also during talks and scenes, so nobody freezes */
+  function animate(dt) {
+    for (const e of list) { const n = e.npc, near = n.g.position.distanceTo(hero.position) < 7; if (n.pose === 'idle' && near) { const a = Math.atan2(hero.position.x - n.g.position.x, hero.position.z - n.g.position.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 5); }
+      if (n.m) n.m.step(dt, n.pose === 'idle' && story.busy() && near ? 'Talk' : 'Idle'); }
+  }
+  const givers = () => list.map((e) => ({ id: e.id, name: e.q.giver, p: e.npc.g.position }));
+  return { arrive, clear, tick, animate, talk, figure: (id) => (by(id) || {}).npc || null, ready: (id) => (stepOf(by(id)) || [])[0] === 'talk', wants: (id) => (stepOf(by(id)) ? by(id).q.title : null), kill, title, hint, mark, givers };
 }

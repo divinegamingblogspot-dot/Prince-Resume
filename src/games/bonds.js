@@ -1,12 +1,13 @@
 /* Relationships: trust, familiarity and romantic interest beside affection; milestones and history;
    a wheel of interactions; and invitations companions make on their own. Every character here is an adult,
    either side may say no without penalty, either side may stop, and nothing goes further than a kiss. */
-import { ROSTER } from './party.js';
+import { ROSTER, person } from './party.js';
 import { CONF, AGE } from './conf.js';
 import { LOVERS } from './romance.js';
+import { FOLK_TEMPER } from './people.js';
 
 /* temperament decides how quickly someone is comfortable and how they speak */
-const TEMPER = { kael: 'reserved', rin: 'warm', vex: 'reserved', taro: 'warm', nila: 'playful', bram: 'shy', sora: 'reserved', ashen: 'bold', lumi: 'shy', orin: 'reserved', marisol: 'bold', kazan: 'warm', rhea: 'playful', dorian: 'bold', mei: 'warm', suri: 'shy', zia: 'playful' };
+const TEMPER = { kael: 'reserved', rin: 'warm', vex: 'reserved', taro: 'warm', nila: 'playful', bram: 'shy', sora: 'reserved', ashen: 'bold', lumi: 'shy', orin: 'reserved', marisol: 'bold', kazan: 'warm', rhea: 'playful', dorian: 'bold', mei: 'warm', suri: 'shy', zia: 'playful', ...FOLK_TEMPER };
 const EXTRA = { shy: 8, reserved: 8, warm: 0, playful: 0, bold: -5 };
 const SAY = {
   shy: { yes: ['Oh. Yes. I mean, yes please.', 'If you go slowly.'], no: ['Not yet. It is not you. I need a little longer.'], ask: 'I practised this. Would you... {what} with me?' },
@@ -47,7 +48,7 @@ export function createBonds(x) {
   }
   function milestone(id) {
     const b = of(id), now = STAGES.indexOf(stage(love()[id] || 0, b.trust));
-    if (now > b.best) { b.best = now; say('Milestone: you and ' + ROSTER[id].name + ' are now "' + STAGES[now] + '"', 4); record(id, 'milestone', STAGES[now]); }
+    if (now > b.best) { b.best = now; say('Milestone: you and ' + person(id).name + ' are now "' + STAGES[now] + '"', 4); record(id, 'milestone', STAGES[now]); }
     keep();
   }
   function gain(id, act) {
@@ -60,7 +61,7 @@ export function createBonds(x) {
 
   /* one interaction, start to finish: ask, answer, scene (which either of you can stop), then the result */
   function perform(id, act, figure, done) {
-    const a = ACTS[act], name = ROSTER[id].name, voice = SAY[TEMPER[id]];
+    const a = ACTS[act], name = person(id).name, voice = SAY[TEMPER[id]];
     if (!allowed(id) || story.busy()) return;
     if (!open(id, act)) { const [l, t] = need(id, act); return say(name + ' is not ready for that: needs affection ' + l + (t ? ' and trust ' + t : ''), 3); }
     const mine = of(id).history.filter((h) => h.act === act && h.day === ((save.life || {}).day || 1) && h.result === 'done').length;
@@ -78,9 +79,9 @@ export function createBonds(x) {
   const wheel = el('div', 'w3-wheel'); wheel.hidden = true; box.appendChild(wheel);
   const closeWheel = () => { wheel.hidden = true; };
   function showWheel(id, figure) {
-    if (!allowed(id)) return say('Romance is switched off for ' + ROSTER[id].name + '.', 2.5);
+    if (!allowed(id)) return say('Romance is switched off for ' + person(id).name + '.', 2.5);
     const keys = Object.keys(ACTS), ring = el('div', 'w3-ring'), b = of(id), mid = el('button', 'w3-hub'); mid.type = 'button'; mid.onclick = closeWheel;
-    mid.append(el('strong', '', ROSTER[id].name), el('small', '', stage(love()[id] || 0, b.trust)), el('small', '', '♥' + (love()[id] || 0) + ' · trust ' + b.trust), el('em', '', 'close'));
+    mid.append(el('strong', '', person(id).name), el('small', '', stage(love()[id] || 0, b.trust)), el('small', '', '♥' + (love()[id] || 0) + ' · trust ' + b.trust), el('em', '', 'close'));
     keys.forEach((k, i) => {
       const a = ACTS[k], can = open(id, k), s = el('button', 'w3-slice' + (can ? '' : ' locked')); s.type = 'button';
       const t = i / keys.length * Math.PI * 2 - Math.PI / 2; s.style.left = (50 + Math.cos(t) * 40) + '%'; s.style.top = (50 + Math.sin(t) * 40) + '%';
@@ -98,7 +99,7 @@ export function createBonds(x) {
     const near = ids.filter((id) => { const n = allowed(id) && figure(id); return n && n.g.position.distanceTo(hero.position) < 6; }); if (!near.length) return;
     const id = pick(near), liked = { shy: ['sit', 'whisper', 'hands'], reserved: ['sit', 'whisper', 'hands'], warm: ['hug', 'cuddle', 'sit'], playful: ['dance', 'hands', 'cheek'], bold: ['dance', 'kiss', 'cheek'] }[TEMPER[id]];
     const options = liked.filter((k) => open(id, k)); if (!options.length) return;
-    const act = night && options.includes('dance') ? 'dance' : pick(options), name = ROSTER[id].name, voice = SAY[TEMPER[id]];
+    const act = night && options.includes('dance') ? 'dance' : pick(options), name = person(id).name, voice = SAY[TEMPER[id]];
     const ask = voice.ask.replace('{what}', ACTS[act][0].toLowerCase()).replace(/([.?!] )(\w)/g, (m, p, c) => p + c.toUpperCase()).replace(/^\w/, (c) => c.toUpperCase());
     story.choose(name + ': "' + ask + '"', ['Yes', 'Not now'], (i) => {
       if (i === 0) return perform(id, act, figure);
@@ -111,7 +112,7 @@ export function createBonds(x) {
     for (const id of ids) {
       if (!allowed(id)) continue; const b = of(id), e = el('div', 'w3-unit');
       const dates = (save.hearts || {})[id] || 0;
-      e.append(el('strong', '', ROSTER[id].name + ' · ' + stage(love()[id] || 0, b.trust)), el('small', '', TEMPER[id] + ' · story ' + Math.min(3, dates) + '/3'),
+      e.append(el('strong', '', person(id).name + ' · ' + stage(love()[id] || 0, b.trust)), el('small', '', TEMPER[id] + ' · story ' + Math.min(3, dates) + '/3'),
         el('span', '', 'Affection ' + (love()[id] || 0) + ' · Trust ' + b.trust + ' · Familiarity ' + b.familiar + ' · Interest ' + b.spark),
         el('span', '', b.history.slice(0, 6).map((h) => 'Day ' + h.day + ': ' + (h.act === 'milestone' ? 'became ' + h.result : (ACTS[h.act] ? ACTS[h.act][0] : h.act) + (h.result === 'done' ? '' : ' (' + h.result + ')'))).join(' · ') || 'No history yet.'));
       body.append(e);

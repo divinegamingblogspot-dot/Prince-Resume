@@ -6,6 +6,9 @@ import { WEAPONS, weaponMesh, KINDS as ARMS } from './arms.js';
 import { CONF } from './conf.js';
 import * as G from './grow.js';
 import { embrace } from './saga.js';
+import { FOLKS } from './people.js';
+import { FLOORS, PAR, starsFor, parse } from './abyss.js';
+import { HALL } from './hall.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const btn = (c, x, fn) => { const b = el('button', c, x); b.type = 'button'; b.onclick = fn; return b; };
@@ -36,6 +39,8 @@ export const ROSTER = {
   suri: R('Suri', 4, 3, 'freeze', 13, 'Tide Snare: soaks and slows nearby enemies', P4('#c98d6b', '#2f6ad0', '#24508f', '#9fe0ff', '#182d55', { long: true })),
   zia: R('Zia', 5, 2, 'buff', 16, 'Overclock: +60% attack and resets ally skills', P4('#e8bb9a', '#ff4fa0', '#10131f', '#6ef3d6', '#1d2440', { pony: true }))
 };
+/* anyone with a name, whether they came from a wish or were met in the world */
+export const person = (id) => ROSTER[id] || FOLKS[id] || { name: id };
 const FIVE = Object.keys(ROSTER).filter((k) => ROSTER[k].rare === 5), FOUR = Object.keys(ROSTER).filter((k) => ROSTER[k].rare === 4);
 export const featured = (now = Date.now()) => (FIVE.includes(CONF.featured) ? CONF.featured : FIVE[Math.floor(now / 6048e5) % FIVE.length]);
 const AIKO = { name: 'Aiko', rare: 5, elem: 0, role: 'hit', cd: 3, skill: 'Element Wave: hits everything around you with her current element' };
@@ -87,7 +92,7 @@ export function createParty(x) {
     return out;
   }
   const sum = (k) => synergies().reduce((a, s) => a + (s[k] || 0), 0);
-  let act = 'aiko', swapCd = 0, swing = 0, castT = 0;
+  let act = 'aiko', swapCd = 0, swing = 0, castT = 0, combo = 0, arm_ = ARMS.sword;
   const who = () => (act === 'aiko' ? AIKO : ROSTER[act]);
   const weaponId = (id = act) => d.wield[id] || (id === 'aiko' ? 'starter' : WIELD[ROSTER[id].role]);
   const bonus = (id = act) => { const s = G.stats(d, id); if (id !== 'aiko') for (const k in PASSIVE[ROSTER[id].role][2]) s[k] += PASSIVE[ROSTER[id].role][2][k]; return s; };
@@ -140,7 +145,7 @@ export function createParty(x) {
     refresh();
   }
   /* the active character swings their weapon; returns how the game should treat the hit */
-  function attack() { swing = .3; const w = WEAPONS[weaponId()], arm = ARMS[w.kind]; return { kind: arm, mult: arm.mult * (1 + (G.talent(d, act, 'attack') - 1) * .09), elem: act === 'aiko' ? null : arm.elemental ? who().elem : null, weapon: weaponId() }; }
+  function attack() { swing = .42; combo++; const w = WEAPONS[weaponId()], arm = arm_ = ARMS[w.kind]; return { kind: arm, mult: arm.mult * (1 + (G.talent(d, act, 'attack') - 1) * .09), elem: act === 'aiko' ? null : arm.elemental ? who().elem : null, weapon: weaponId() }; }
 
   /* ---------- loot chests: pick one of three ---------- */
   const spot = () => { const a = Math.random() * 6.28, r = 14 + Math.random() * 40; return [Math.sin(a) * r, Math.cos(a) * r]; };
@@ -156,15 +161,18 @@ export function createParty(x) {
   function interact() { if (mode) return true; const c = loot.find((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4); if (!c || story.busy()) return false; openLoot(c); return true; }
 
   /* ---------- endgame ---------- */
-  const fence = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 1.6, 64, 1, true), new THREE.MeshBasicMaterial({ color: '#ff5dd1', transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false })); fence.visible = false; fence.position.set(0, .8, 30); scene.add(fence);
+  const F = () => x.fights();
+  const abyss = () => { const a = d.abyss || (d.abyss = { best: 0, stars: {} }), week = Math.floor(Date.now() / 6048e5); if (a.week !== week) { a.week = week; a.stars = {}; } return a; };
   const sky = scene.background.clone(), haze = scene.fog.color.clone();
   const MODES = {
-    raid: { name: 'Dungeon Raider', need: 0, color: '#1c1233', text: 'Clear floors, pick a blessing after each, boss every 5th. Stardust per floor.' },
-    arena: { name: 'Arena Battle', need: 0, color: '#3a1538', text: 'Endless waves against the clock. New best rounds pay extra.' },
-    rush: { name: 'Abyss Boss Rush', need: 8, color: '#2a0710', text: 'Endgame: Titan, Queen, then both. A big Stardust reward once a week.' },
-    ...Object.fromEntries(Object.entries(G.SETS).map(([k, s]) => ['set_' + k, { name: 'Domain: ' + s.name, need: 2, set: k, color: '#102033', text: 'Two waves, then claim artifacts with resin. 2pc ' + s.two[0] + ', 4pc ' + s.four[0] + '.' }])),
-    books: { name: 'Domain: Library of Deeds', need: 2, color: '#16261a', text: 'Claim level-up books with resin.' },
-    sigils: { name: 'Domain: Hall of Talents', need: 2, color: '#2a1f10', text: 'Claim talent sigils with resin.' }
+    abyss: { name: 'Spiral Abyss', need: 0, theme: 'abyss', text: 'Twelve floors, three chambers each. Bosses, duels and up to three stars per floor. Star rewards return every week.' },
+    raid: { name: 'Dungeon Raider', need: 0, theme: 'raid', text: 'Clear floors, pick a blessing after each, boss every 5th. Stardust per floor.' },
+    arena: { name: 'Arena Battle', need: 0, theme: 'arena', text: 'Duel one named fighter after another in front of a crowd. A boss every 5th round. New best rounds pay extra.' },
+    spar: { name: 'Friendly spar', need: 0, theme: 'spar', text: 'A practice duel with someone you know.' },
+    rush: { name: 'Boss Rush', need: 3, theme: 'rush', text: 'The Violet Titan, the Static Queen, then the Hollow King. A big Stardust reward once a week.' },
+    ...Object.fromEntries(Object.entries(G.SETS).map(([k, s]) => ['set_' + k, { name: 'Domain: ' + s.name, need: 2, set: k, theme: 'domain', text: 'Two waves, then claim artifacts with resin. 2pc ' + s.two[0] + ', 4pc ' + s.four[0] + '.' }])),
+    books: { name: 'Domain: Library of Deeds', need: 2, theme: 'domain', text: 'Claim level-up books with resin.' },
+    sigils: { name: 'Domain: Hall of Talents', need: 2, theme: 'domain', text: 'Claim talent sigils with resin.' }
   };
   const domain = (id) => MODES[id].set || id === 'books' || id === 'sigils';
   function claim(id) {
@@ -178,24 +186,42 @@ export function createParty(x) {
     });
   }
   const clear = () => { for (const f of foes) scene.remove(f.g); foes.length = 0; };
-  function enter(id) {
-    if ((save.quest || 0) < MODES[id].need || story.busy()) return;
+  function enter(id, o = {}) {
+    if ((save.quest || 0) < MODES[id].need || story.busy() || (id === 'abyss' && o.floor > abyss().best + 1)) return;
     if (x.realm && x.realm().zone() !== 'home') x.realm().home();
-    close(); clear(); if (x.reset) x.reset();
-    mode = { id, wave: 0, wait: 2, time: 0 }; bless = { atk: 0, cd: 0 }; fence.visible = true; P.hp = P.max; hero.position.set(0, 0, 36); leave.style.display = '';
-    scene.background.set(MODES[id].color); scene.fog.color.set(MODES[id].color); story.banner('Endgame', MODES[id].name);
+    close(); if (x.reset) x.reset(); clear();
+    mode = { id, wave: 0, wait: 2, time: 0, clock: 0, floor: o.floor || 1, room: 0, rival: o.rival }; bless = { atk: 0, cd: 0 }; P.hp = P.max; leave.style.display = ''; soon.style.display = 'none';
+    const top = x.hall.show(MODES[id].theme); x.skyTop(top); scene.background.set(top); scene.fog.color.set(top); hero.position.set(HALL.x, 0, HALL.z + 9); P.face = Math.PI; P.zone = { x: HALL.x, z: HALL.z, r: 16.6 }; x.snap(); F().pen({ x: HALL.x, z: HALL.z, r: 16.6 });
+    if (id !== 'spar') d.team.slice(0, 2).forEach((o, i) => { const n = x.figure(o); if (n && !n.away) F().join(o, n, [HALL.x + (i ? 2.4 : -2.4), HALL.z + 10]); });
+    story.banner(id === 'abyss' ? 'Spiral Abyss · Floor ' + mode.floor : 'Endgame', id === 'abyss' ? FLOORS[mode.floor - 1].name : id === 'spar' ? 'Spar with ' + person(o.rival).name : MODES[id].name);
   }
   function exit(message) {
-    if (!mode) return; mode = null; clear(); bless = { atk: 0, cd: 0 }; fence.visible = false; leave.style.display = 'none'; scene.background.copy(sky); scene.fog.color.copy(haze); hero.position.set(0, 0, 0); P.hp = P.max; refresh(); keep(); if (message) say(message, 4);
+    if (!mode) return; mode = null; clear(); F().clear(); F().dismiss(); F().pen(null); x.hall.hide(); x.skyTop(null); bless = { atk: 0, cd: 0 }; leave.style.display = 'none'; soon.style.display = ''; scene.background.copy(sky); scene.fog.color.copy(haze); P.zone = null; hero.position.set(0, 0, 3); P.hp = P.max; x.snap(); refresh(); keep(); if (message) say(message, 4);
   }
   const pay = (n) => { d.dust += n; say('+' + n + ' Stardust', 2); keep(); };
-  const spawn = (kind, boost) => { const a = Math.random() * 6.28; return foe(kind, Math.sin(a) * 13, 30 + Math.cos(a) * 13, boost); };
+  const spawn = (kind, boost) => { const a = Math.PI + (Math.random() - .5) * 3.4; return foe(kind, HALL.x + Math.sin(a) * 11, HALL.z + Math.cos(a) * 11, boost); };
+  const BOSS = { titan: 'The Violet Titan', queen: 'The Static Queen', king: 'The Hollow King' };
+  const big = (id, boost) => { const zone = x.zones[id], f = foe(id === 'queen' ? 'queen' : id === 'king' ? 'king' : 'boss', HALL.x, HALL.z - 10, boost); if (zone) x.realm().shape(f.g, id, zone.boss[1], f.mark); return F().boss(f, id, BOSS[id] || zone.boss[0]); };
+  const duel = (id, i, boost, o) => F().duelist(id, HALL.x + (i ? (i % 2 ? 4 : -4) : 0), HALL.z - 8, boost, o);
+  /* one chamber of the abyss */
+  function chamber(m) { const fl = FLOORS[m.floor - 1], b = .8 + m.floor * .3 + m.floor * m.floor * .05, hard = 1 + m.floor * .1; let i = 0;
+    for (const e of parse(fl.rooms[m.room])) { if (e.duel) duel(e.duel, i++, b * 3.4, { name: 'Echo of ' + person(e.duel).name }); else if (e.boss) big(e.boss, b * (e.boss === 'king' ? .5 : .6)); else for (let n = 0; n < e.n; n++) spawn(e.kind, b); }
+    for (const f of foes) { f.weak = fl.weak; f.dmg *= hard; if (f.power) f.power *= hard; } story.banner('Floor ' + m.floor + ' · Chamber ' + (m.room + 1), fl.text); m.room++; }
+  function floorDone(m) {
+    const a = abyss(), won = starsFor(m.clock), had = a.stars[m.floor] || 0, first = m.floor > a.best, dust = Math.max(0, won - had) * (50 + m.floor * 10); a.stars[m.floor] = Math.max(had, won); a.best = Math.max(a.best, m.floor); d.dust += dust; if (first) { d.books += 8 + m.floor; d.sigils += 4 + Math.floor(m.floor / 2); } P.hp = P.max; keep();
+    const next = m.floor < FLOORS.length;
+    story.choose('Floor ' + m.floor + ' cleared in ' + clockText(m.clock) + '  ' + '★'.repeat(won) + '☆'.repeat(3 - won) + (dust ? '  +' + dust + ' Stardust' : '') + (first ? '  +books and sigils' : ''), next ? ['Climb to floor ' + (m.floor + 1), 'Leave the Abyss'] : ['Leave the Abyss'], (i) => {
+      if (!next || i === 1) return exit('Abyss: floor ' + a.best + ' reached.'); Object.assign(m, { floor: m.floor + 1, room: 0, clock: 0, wait: 1.5 }); story.banner('Spiral Abyss · Floor ' + m.floor, FLOORS[m.floor - 1].name); });
+  }
+  const clockText = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const RIVALS = ['taro', 'nila', 'dorian', 'mei', 'bram', 'vex', 'suri', 'kael', 'rhea', 'zia', 'ashen', 'sora', 'kazan', 'lumi', 'orin', 'marisol'];
   function run(dt) {
-    const m = mode, dx = hero.position.x, dz = hero.position.z - 30, r = Math.hypot(dx, dz);
-    if (r > 16.5) { hero.position.x = dx * 16.5 / r; hero.position.z = 30 + dz * 16.5 / r; }
+    const m = mode; if (m.id === 'abyss' && (foes.length || m.room)) m.clock += dt;
     if (m.id === 'arena' && foes.length) { m.time -= dt; if (m.time <= 0) return exit('Time up at round ' + m.wave + '.'); }
     if (foes.length || story.busy()) return;
     m.wait -= dt; if (m.wait > 0) return; m.wait = 1.5;
+    if (m.id === 'spar') { if (m.wave) return sparDone(m); m.wave = 1; const f = duel(m.rival, 0, 5 * Math.max(1, P.atk * (P.mul || 1) / 13)); f.lines = ['Do not hold back!', 'Nice footwork!', 'Ha! Got you thinking.', 'One more round after this!']; return story.play([[person(m.rival).name, 'Friendly rules: first one to kneel buys the tea.'], ['Aiko', 'I hope you brought your purse.']]); }
+    if (m.id === 'abyss') return m.room >= 3 ? floorDone(m) : chamber(m);
     if (m.wave) {
       if (domain(m.id) && m.wave >= 2) { if (!m.claimed) claim(m.id); return; }
       if (m.id === 'raid') { pay(40 + m.wave * 10); d.floor = Math.max(d.floor || 0, m.wave); if (!m.blessed) { m.blessed = true; return story.choose('Floor ' + m.wave + ' clear. Choose a blessing.', ['+15% attack', 'Heal 50%', 'Faster skills'], (i) => { if (i === 0) bless.atk += .15; else if (i === 1) heal(.5); else bless.cd = Math.min(.4, bless.cd + .1); refresh(); }); } }
@@ -203,27 +229,29 @@ export function createParty(x) {
       if (m.id === 'rush' && m.wave >= 3) { const week = Math.floor(Date.now() / 6048e5); if (d.week !== week) { d.week = week; pay(CONF.rushReward); return exit('Abyss cleared! Weekly reward claimed.'); } return exit('Abyss cleared! Weekly reward already claimed.'); }
     }
     m.wave++; m.blessed = false; const boost = 1 + m.wave * .16;
-    if (m.id === 'rush') { if (m.wave !== 2) spawn('boss', 1.2); if (m.wave >= 2) spawn('queen', 1.1); }
-    else if (m.id === 'raid' && m.wave % 5 === 0) { spawn(m.wave % 10 === 0 ? 'queen' : 'boss', boost * .7); for (let i = 0; i < 3; i++) spawn('wisp', boost); }
-    else for (let i = 0; i < Math.min(9, 2 + m.wave); i++) spawn(['slime', 'wisp', 'brute', 'rival'][Math.floor(Math.random() * Math.min(4, 1 + m.wave / (m.id === 'arena' ? 1 : 2)))], boost);
-    m.time = 45;
+    if (m.id === 'rush') big(['titan', 'queen', 'king'][m.wave - 1], 1.1);
+    else if (m.id === 'arena') { if (m.wave % 5 === 0) big(['titan', 'queen', 'king'][(m.wave / 5 - 1) % 3], boost * .6); else { const at = (m.wave - 1 - Math.floor(m.wave / 5)) % RIVALS.length; duel(RIVALS[at], 0, 2.4 * boost); if (m.wave > 6) duel(RIVALS[(at + 5) % RIVALS.length], 1, 1.8 * boost); } }
+    else if (m.id === 'raid' && m.wave % 5 === 0) { big(m.wave % 10 === 0 ? 'queen' : 'titan', boost * .7); for (let i = 0; i < 3; i++) spawn('wisp', boost); }
+    else for (let i = 0; i < Math.min(9, 2 + m.wave); i++) spawn(['slime', 'wisp', 'brute', 'hollow'][Math.floor(Math.random() * Math.min(4, 1 + m.wave / 2))], boost);
+    m.time = 90;
     story.banner(MODES[m.id].name, (m.id === 'raid' ? 'Floor ' : 'Round ') + m.wave);
   }
+  function sparDone(m) { const id = m.rival; exit(null); const n = d.sparred || (d.sparred = {}), today = new Date().toDateString(), paid = n[id] !== today; if (paid) { n[id] = today; d.dust += 60; } if (x.fond) x.fond(id, 6); say(person(id).name + ' kneels, laughing. You win' + (paid ? ' · +60 Stardust' : '') + '.', 4); keep(); }
   function kill(f) {
     energy[act] = Math.min(100, (energy[act] || 0) + 9 * (1 + sum('charge')));
-    d.books += f.kind === 'boss' || f.kind === 'queen' ? 6 : Math.random() < .25 ? 1 : 0; d.essence += 2;
-    d.dust += f.kind === 'boss' || f.kind === 'queen' ? 120 : 3;
+    d.books += /^(boss|queen|king)$/.test(f.kind) ? 6 : Math.random() < .25 ? 1 : 0; d.essence += 2;
+    d.dust += /^(boss|queen|king)$/.test(f.kind) ? 120 : 3;
   }
 
   /* ---------- screen ---------- */
-  const bar = el('div', 'w3-team'), menu = btn('w3-menu', '☰ Party & Wishes', () => (open ? close() : show('team'))), leave = btn('w3-leave', 'Leave arena', () => exit('You left.')), panel = el('div', 'w3-panel');
+  const bar = el('div', 'w3-team'), menu = btn('w3-menu', '☰ Party & Wishes', () => (open ? close() : show('team'))), soon = btn('w3-menu w3-endgame', '⚔ Endgame', () => (open ? close() : show('end'))), leave = btn('w3-leave', 'Leave', () => exit('You left.')), panel = el('div', 'w3-panel');
   const slots = [0, 1, 2, 3].map((i) => btn('w3-ally', '', () => swap(i))), sk = btn('w3-ally w3-skill', 'Skill', () => { if (!skill()) x.press('skill'); }), ult = btn('w3-ally w3-ult', 'Burst', burstAll);
-  bar.append(...slots, sk, ult); panel.style.display = leave.style.display = 'none'; box.append(bar, menu, leave, panel);
+  bar.append(...slots, sk, ult); panel.style.display = leave.style.display = 'none'; box.append(bar, menu, soon, leave, panel);
   let tab = 'team', pickId = 'aiko';
   const close = () => { open = false; panel.style.display = 'none'; keep(); };
   const card = (id, extra) => { const c = ROSTER[id], e = el('div', 'w3-unit r' + c.rare); e.style.setProperty('--el', EL[c.elem].c); e.append(el('strong', '', EL[c.elem].i + ' ' + c.name), el('small', '', '★'.repeat(c.rare) + ' · ' + c.role + (d.roster[id] > 1 ? ' · rank ' + d.roster[id] : '')), el('span', '', c.skill)); if (extra) e.append(extra); return e; };
   function show(next, results) {
-    if (story.busy() || story.cine()) return;
+    if (story.busy() || story.cine() || (next === 'end' && mode)) return;
     tab = next; open = true; panel.style.display = '';
     const head = el('div', 'w3-tabs'); head.append(...[['team', 'Team'], ['grow', 'Characters'], ['wish', 'Wish'], ['arms', 'Weapons'], ['map', 'Map'], ['end', 'Endgame'], ['bag', 'Bag'], ...(x.extra || []).map((e) => [e.id, e.label])].map(([k, l]) => btn(k === tab ? 'on' : '', l, () => show(k))), el('b', '', '✦ ' + d.dust), btn('x', '✕', close));
     const body = el('div', 'w3-body');
@@ -274,7 +302,17 @@ export function createParty(x) {
       const grid = el('div', 'w3-roster'); for (const [id, z] of Object.entries(x.zones)) { const e = el('div', 'w3-unit'); e.append(el('strong', '', '📍 ' + z.name), el('span', '', z.text), el('small', '', z.boss ? (s.beat[id] ? 'Boss defeated today' : 'Boss is waiting') : 'Safe haven'), btn(R.zone() === id ? 'on' : '', R.zone() === id ? 'You are here' : 'Teleport', () => { if (mode) return; close(); R.travel(id); })); grid.append(e); } body.append(grid);
       body.append(el('p', '', 'Daily commissions (+100 ✦ each, +200 for all three)'), ...s.tasks.map(([t, n, of, done]) => el('p', 'fine', (done ? '✅ ' : '▫️ ') + t + ' · ' + n + '/' + of)));
     }
-    if (tab === 'end') for (const [id, m] of Object.entries(MODES)) { const ok = (save.quest || 0) >= m.need, e = el('div', 'w3-unit'); const b = btn('', ok ? 'Enter' : 'Unlocks at chapter ' + (m.need + 1), () => enter(id)); b.disabled = !ok; e.append(el('strong', '', m.name), el('span', '', m.text), el('small', '', id === 'raid' ? 'Best floor ' + (d.floor || 0) : id === 'arena' ? 'Best round ' + (d.arena || 0) : ''), b); body.append(e); }
+    if (tab === 'end') {
+      const a = abyss(), total = Object.values(a.stars).reduce((n, v) => n + v, 0), head = (t, text) => body.append(el('h4', '', t), el('p', '', text));
+      head('🌀 Spiral Abyss  ★ ' + total + '/' + FLOORS.length * 3, MODES.abyss.text);
+      const floors = el('div', 'w3-floors'); FLOORS.forEach((f, i) => { const n = i + 1, ok = n <= a.best + 1, st = a.stars[n] || 0, last = f.rooms[2], b = btn('w3-floor' + (n === a.best + 1 ? ' next' : ''), '', () => enter('abyss', { floor: n })); b.disabled = !ok; b.append(el('strong', '', (ok ? '' : '🔒 ') + n + '. ' + f.name), el('small', '', '★'.repeat(st) + '☆'.repeat(3 - st)), el('span', '', f.text + (last[0] === '!' ? ' · Boss' : last[0] === '@' ? ' · Duel' : ''))); floors.append(b); }); body.append(floors);
+      const cards = (ids) => { const grid = el('div', 'w3-roster'); for (const id of ids) { const m = MODES[id], ok = (save.quest || 0) >= m.need, e = el('div', 'w3-unit'), b = btn(ok ? 'pull' : '', ok ? 'Enter' : 'Unlocks at chapter ' + (m.need + 1), () => enter(id)); b.disabled = !ok; e.append(el('strong', '', m.name), el('span', '', m.text), el('small', '', id === 'raid' ? 'Best floor ' + (d.floor || 0) : id === 'arena' ? 'Best round ' + (d.arena || 0) : ''), b); grid.append(e); } body.append(grid); };
+      head('⚔️ Arena and challenges', 'Your first two team members fight beside you.'); cards(['arena', 'rush', 'raid']);
+      if (x.realm) { const R = x.realm(), beat = R.status().beat; head('👹 World bosses', 'Seven bosses, one in each region. They return every day.'); const grid = el('div', 'w3-roster');
+        for (const [id, z] of Object.entries(x.zones)) { if (!z.boss) continue; const e = el('div', 'w3-unit'); e.append(el('strong', '', z.boss[0]), el('span', '', z.name), el('small', '', beat[id] ? 'Defeated today' : z.boss[2] + ' HP')); const b = btn(beat[id] ? '' : 'pull', beat[id] ? 'Back tomorrow' : 'Fight', () => { close(); R.fight(id); }); b.disabled = !!beat[id]; e.append(b); grid.append(e); } body.append(grid); }
+      head('📖 Domains', 'Two waves, then claim the reward with resin (' + G.resin(d) + '/' + CONF.resinMax + ').'); cards(Object.keys(MODES).filter(domain));
+      const jump = { arena: 1, boss: 2 }[results]; if (jump) setTimeout(() => { const h = body.querySelectorAll('h4')[jump]; if (h) body.scrollTop = h.offsetTop - body.offsetTop - 6; }, 0);
+    }
     if (tab === 'bag') body.append(el('p', '', 'Stardust: ' + d.dust), el('p', '', 'Blade relics ' + d.relic.atk + '/10 · +' + d.relic.atk * 5 + '% attack'), el('p', '', 'Heart relics ' + d.relic.hp + '/10 · +' + d.relic.hp * 5 + '% max HP'), el('p', '', 'Ward relics ' + d.relic.guard + '/10 · ' + d.relic.guard * 3 + '% less damage'), el('p', 'fine', 'Earn Stardust from chapters (320), loot chests, enemies, bosses, endgame modes and a daily visit (160).'));
     const extra = (x.extra || []).find((e) => e.id === tab); if (extra) extra.render(body, el, btn, close, () => show(tab));
     panel.replaceChildren(head, body);
@@ -311,11 +349,10 @@ export function createParty(x) {
     const walking = moved > dt * .8, sw = walking ? Math.sin(t * 10) * .6 : 0, lift = castT > 0 ? Math.sin(Math.min(1, castT) * Math.PI) : 0;
     f.g.position.y += lift * .35;
     f.legs.forEach((l, j) => { l.rotation.x = j ? sw : -sw; });
-    if (f.m) { f.m.step(dt, walking ? 'Walk' : castT > 0 ? 'Wave_Hello' : 'Idle');
-      if (swing > 0) { const k = 1 - swing / .3; const u = f.g.getObjectByName('upperarm_r'); if (u) u.rotation.x -= Math.sin(k * Math.PI) * 1.5; f.g.rotation.y += Math.sin(k * Math.PI) * .5; }
-      if (castT > .6) embrace(f.g, Math.min(1, (castT - .6) * 2), false, false); }
+    if (f.m) { const cast = castT > .1, name = swing > 0 ? arm_.shot ? 'shoot' : arm_ === ARMS.spear ? 'thrust' : ['slash1', 'slash2', 'slash3'][combo % 3] : cast ? 'cast' : null;
+      f.m.step(dt, walking ? 'Walk' : 'Idle', name, swing > 0 ? 1 - swing / .42 : 1 - Math.min(1, castT / 1.1)); if (f.m.rig && held[on]) f.m.rig.hold(held[on].m); }
     else f.arms.forEach((a) => { a.sh.rotation.set(swing > 0 || castT > 0 ? -2 : a.s < 0 ? sw : -sw, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
   }
   refresh();
-  return { data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, active: () => !!mode, title: () => MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
+  return { data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, show, abyss: () => abyss().best, active: () => !!mode, title: () => mode.id === 'spar' ? 'Spar with ' + person(mode.rival).name : mode.id === 'abyss' ? 'Abyss floor ' + mode.floor + ' · Chamber ' + Math.max(1, mode.room) + '/3 · ' + clockText(mode.clock) + ' (★★★ under ' + clockText(PAR[1]) + ')' : MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
 }

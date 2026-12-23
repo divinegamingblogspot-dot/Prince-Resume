@@ -1,7 +1,7 @@
 /* Each companion's own three-part story: an invitation, a date somewhere in the world, and an evening at home.
    Choices matter; nothing goes further than a kiss. */
 import { AGE } from './conf.js';
-import { ROSTER } from './party.js';
+import { ROSTER, person } from './party.js';
 import { ZONES } from './realm.js';
 
 /* id: [place, what they ask, what they confide on the date, the answer they need, a poor answer, the evening at home] */
@@ -31,7 +31,7 @@ export function createLoveQuests(x) {
   const { save, story, say, party, life, keep, add, realm, home, saga } = x;
   const st = save.hearts || (save.hearts = {});
   const step = (id) => st[id] || 0;
-  const name = (id) => ROSTER[id].name;
+  const name = (id) => person(id).name;
   const open = (id) => !!Q[id] && step(id) < 3 && ((save.lovers || {})[id] || 0) >= NEED[step(id)];
   const label = (id) => (step(id) >= 3 ? 'Our story ★' : open(id) ? 'Our story (' + (step(id) + 1) + '/3)' : 'Our story 🔒' + NEED[step(id)]);
   function advance(id, love) { st[id] = step(id) + 1; add(id, love); life.remember(id, step(id) === 2 ? 'date' : 'story'); keep(); }
@@ -58,5 +58,5 @@ export function createLoveQuests(x) {
   }
   /* the companion travels ahead to meet you for the date */
   const waiting = (zone) => AGE.minor ? null : Object.keys(Q).find((id) => step(id) === 1 && Q[id][0] === zone && open(id)) || null;
-  return { run, label, step, waiting };
+  return { run, label, step, waiting, has: (id) => !!Q[id] };
 }

@@ -2,7 +2,8 @@
    Always optional: accept, ask for more (once), decline, or just talk. Stardust is paid only after the scene ends.
    Every companion is an adult, and scenes stop at a kiss. */
 import { CONF, AGE } from './conf.js';
-import { ROSTER } from './party.js';
+import { FOLK_OFFERS } from './people.js';
+import { ROSTER, person } from './party.js';
 
 const KINDS = { dance: { need: 10, base: 60, name: 'a slow dance', pose: 'dance' }, hug: { need: 20, base: 50, name: 'a long hug', pose: 'hug' },
   date: { need: 35, base: 120, name: 'an evening walk together', pose: 'hands' }, kiss: { need: 50, base: 90, name: 'a kiss', pose: 'kiss' }, cuddle: { need: 55, base: 110, name: 'a cuddle on the bench', pose: 'cuddle' } };
@@ -16,8 +17,11 @@ const WHO = {
   marisol: [1.8, 'A captain pays in full. My price for the evening air: {kind}.'], kazan: [1.3, 'I have more stones than uses for them. Grant me {kind}?'],
   rhea: [1.1, 'Catch! It is yours if you can spare {kind}.'], dorian: [1.7, 'Money I have. Courage, less. Would you consider {kind}?'],
   mei: [1, 'The tea house did well. Join me for {kind}, and take this.'], suri: [.9, 'I found pearls. Sold two. Could I have {kind}?'],
-  zia: [1.5, 'Invention sold! Allocating funds to: {kind}.']
+  zia: [1.5, 'Invention sold! Allocating funds to: {kind}.'],
+  ...FOLK_OFFERS
 };
+/* affection needed when you ask through the menu: a word or two is enough */
+const ASK = { dance: 0, hug: 5, date: 10, cuddle: 15, kiss: 15 }, ICON = { dance: '💃', hug: '🤗', date: '🚶', cuddle: '🫂', kiss: '💋' };
 const DANCE = [['Narrator', 'Someone starts to play. You sway together under the lanterns.'], ['Aiko', 'You are better at this than you said.']];
 const LINES = {
   dance: (n) => DANCE.concat([[n, 'Only because you are leading.']]),
@@ -32,7 +36,7 @@ export function createOffers(x) {
   const o = save.offers || (save.offers = { day: '', done: [], total: 0, log: [] });
   const today = () => { const d = new Date(Date.now() - CONF.resetHour * 36e5); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   let pending = null, wait = 6;
-  const roll = () => { if (o.day !== today()) { o.day = today(); o.done = []; } };
+  const roll = () => { if (o.day !== today()) { o.day = today(); o.done = []; o.paid = {}; } if (!o.paid) o.paid = {}; };
   const open = () => CONF.offersOn && o.done.length < CONF.offerCap;
   const base = (kind) => CONF['offer' + kind[0].toUpperCase() + kind.slice(1)];
 
@@ -48,33 +52,44 @@ export function createOffers(x) {
     roll(); if (!open() || (pending && near(pending.id))) return;
     pending = null;
     for (const id in WHO) {
-      if (AGE.minor || !ROSTER[id] || (CONF.romanceOff || []).includes(id) || o.done.includes(id) || !near(id)) continue;
+      if (AGE.minor || (CONF.romanceOff || []).includes(id) || o.done.includes(id) || !near(id)) continue;
       const offer = make(id); if (!offer) continue;
-      pending = offer; say(ROSTER[id].name + ' has something to ask you. Press E / Use beside them.', 3.5); return;
+      pending = offer; say(person(id).name + ' has something to ask you. Press E / Use beside them.', 3.5); return;
     }
   }
   function pay(offer) {
-    party.data.dust += offer.price; o.done.push(offer.id); o.total++;
+    party.data.dust += offer.price; if (offer.asked) o.paid[offer.id + ':' + offer.kind] = 1; else o.done.push(offer.id); o.total++;
     o.log.unshift({ at: Date.now(), id: offer.id, kind: offer.kind, dust: offer.price }); o.log.length = Math.min(o.log.length, 30);
     add(offer.id, 4); if (note) note(offer.id, 'offer');
     if (o.total === 3) { party.data.dust += 300; say('Special invitation complete: ✦300 bonus.', 3); } else say('+✦' + offer.price + ' Stardust', 2.5);
     keep();
   }
-  function accept(offer, n) { saga.romance(KINDS[offer.kind].pose, n, LINES[offer.kind](ROSTER[offer.id].name), () => pay(offer), () => say('Stopped. No Stardust changes hands, and no hard feelings.', 3)); }
+  function accept(offer, n) { saga.romance(KINDS[offer.kind].pose, n, LINES[offer.kind](person(offer.id).name), () => pay(offer), () => say('Stopped. No Stardust changes hands, and no hard feelings.', 3)); }
   function show(offer, n, talk, haggled) {
-    const name = ROSTER[offer.id].name, K = KINDS[offer.kind];
+    const name = person(offer.id).name, K = KINDS[offer.kind];
     const opts = [['Accept ✦' + offer.price, () => accept(offer, n)]];
     if (!haggled) opts.push(['Ask for ✦' + Math.round(offer.price * 1.3), () => {
-      const yes = (save.lovers[offer.id] || 0) >= K.need + 15 || Math.random() < .4;
+      const yes = (save.lovers[offer.id] || 0) >= (offer.asked ? ASK[offer.kind] : K.need) + 15 || Math.random() < .4;
       if (yes) offer.price = Math.round(offer.price * 1.3);
       story.play([[name, yes ? 'Deal. You are worth it.' : 'That is more than I have. The first offer stands, if you like.']], { done: () => show(offer, n, talk, true) });
     }]);
-    opts.push(['Decline', () => { o.done.push(offer.id); if (note) note(offer.id, 'refused'); keep(); story.play([[name, 'No harm in asking. Another day, maybe.']]); }], ['Just talk', talk]);
+    opts.push(['Decline', () => { if (!offer.asked) o.done.push(offer.id); if (note) note(offer.id, 'refused'); keep(); story.play([[name, 'No harm in asking. Another day, maybe.']]); }], ['Just talk', talk]);
     story.choose(name + ': "' + WHO[offer.id][1].replace('{kind}', K.name) + '"  (✦' + offer.price + ' for ' + K.name + (x.stage ? ' · you are: ' + x.stage(offer.id) : '') + ')', opts.map((p) => p[0]), (i) => opts[i][1]());
   }
   function take(id, n, talk) {
     if (!pending || pending.id !== id) return false;
     const offer = pending; pending = null; show(offer, n, talk, false); return true;
   }
-  return { tick, take };
+  /* everything this person would like to pay for today */
+  const can = (id) => CONF.offersOn && !AGE.minor && !!WHO[id] && !(CONF.romanceOff || []).includes(id);
+  function browse(id, n, talk) {
+    roll(); const v = save.lovers[id] || 0, name = person(id).name, kinds = Object.keys(KINDS).filter((k) => !o.paid[id + ':' + k]);
+    if (!kinds.length) return story.play([[name, 'You have had all my coin for today. Tomorrow, maybe?']]);
+    const price = (k) => Math.round(base(k) * WHO[id][0] * (1 + v / 200) * CONF.offerScale / 5) * 5, label = (k) => KINDS[k].name.replace(/^an? /, '').replace(/^./, (c) => c.toUpperCase()).replace(' together', '').replace(' on the bench', '');
+    story.choose(name + ' would pay you for...', [...kinds.map((k) => (v >= ASK[k] ? ICON[k] + ' ' + label(k) + ' ✦' + price(k) : '🔒 ' + label(k) + ' at ♥' + ASK[k])), 'Not now'], (i) => {
+      const k = kinds[i]; if (!k) return; if (v < ASK[k]) return say(name + ' would like to know you better first. Talk or flirt a little.', 3);
+      show({ id, kind: k, price: price(k), asked: true }, n, talk, false);
+    });
+  }
+  return { tick, take, browse, can };
 }

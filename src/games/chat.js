@@ -1,5 +1,6 @@
 /* Free-text talk with a companion. The model key and the character rules live on the server (npc-chat);
    if it cannot answer, the companion replies with a written line. */
+import { AGE } from './conf.js';
 import { ROSTER } from './party.js';
 import { CONF } from './conf.js';
 
@@ -22,7 +23,7 @@ export function createChat(x) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
     try {
       const r = await fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/npc-chat', { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey },
-        body: JSON.stringify({ who, messages: history.slice(-8), love: (save.lovers || {})[who] || 0, time: life.period(), memories: ((save.life.mem || {})[who] || []).slice(0, 4).map((m) => m.kind) }) });
+        body: JSON.stringify({ who, messages: history.slice(-8), love: AGE.minor ? Math.min(50, (save.lovers || {})[who] || 0) : (save.lovers || {})[who] || 0, time: life.period(), memories: ((save.life.mem || {})[who] || []).slice(0, 4).map((m) => m.kind) }) });
       const j = await r.json(); return j && typeof j.text === 'string' ? j.text : null;
     } catch (e) { return null; } finally { clearTimeout(timer); }
   }

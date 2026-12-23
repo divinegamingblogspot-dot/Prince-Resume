@@ -2,7 +2,8 @@
    a wheel of interactions; and invitations companions make on their own. Every character here is an adult,
    either side may say no without penalty, either side may stop, and nothing goes further than a kiss. */
 import { ROSTER } from './party.js';
-import { CONF } from './conf.js';
+import { CONF, AGE } from './conf.js';
+import { LOVERS } from './romance.js';
 
 /* temperament decides how quickly someone is comfortable and how they speak */
 const TEMPER = { kael: 'reserved', rin: 'warm', vex: 'reserved', taro: 'warm', nila: 'playful', bram: 'shy', sora: 'reserved', ashen: 'bold', lumi: 'shy', orin: 'reserved', marisol: 'bold', kazan: 'warm', rhea: 'playful', dorian: 'bold', mei: 'warm', suri: 'shy', zia: 'playful' };
@@ -36,7 +37,7 @@ export function createBonds(x) {
   const { box, save, story, say, keep, saga, party, life, audio, hero } = x;
   const all = save.bonds || (save.bonds = {});
   const love = () => save.lovers || (save.lovers = {});
-  const allowed = (id) => !!TEMPER[id] && !(CONF.romanceOff || []).includes(id);
+  const allowed = (id) => !AGE.minor && !!TEMPER[id] && !(CONF.romanceOff || []).includes(id);
   const of = (id) => all[id] || (all[id] = { trust: Math.round((love()[id] || 0) / 3), familiar: 5, spark: Math.round((love()[id] || 0) / 4), best: 0, history: [] });
   const cap = (n) => Math.max(0, Math.min(100, n));
   const need = (id, act) => { const a = ACTS[act], extra = a[2] >= 35 ? EXTRA[TEMPER[id]] : 0; return [Math.round(cap((a[2] + extra) * CONF.romanceNeed)), Math.round(cap((a[3] + extra) * CONF.romanceNeed))]; };
@@ -65,7 +66,8 @@ export function createBonds(x) {
     const mine = of(id).history.filter((h) => h.act === act && h.day === ((save.life || {}).day || 1) && h.result === 'done').length;
     if (mine >= 3) { record(id, act, 'declined'); keep(); return story.play([[name, pick(voice.no)]]); }
     const n = figure(id); if (!n) return;
-    const lines = [[name, pick(voice.yes)], ['Narrator', a[6]]];
+    const own = a[4] === 'kiss' && LOVERS[id];   // each companion's own kiss lines
+    const lines = own ? [[name, own[3]], ['Narrator', a[6]], [name, own[4]]] : [[name, pick(voice.yes)], ['Narrator', a[6]]];
     saga.romance(a[4], n, lines, () => {
       gain(id, act); record(id, act, 'done'); life.remember(id, a[4] === 'kiss' ? 'kiss' : a[4] === 'hug' ? 'hug' : 'talk'); if (a[4] === 'kiss' || a[4] === 'hug') life.witnessed(id, a[4], figure);
       milestone(id); audio.sfx('love'); if (done) done();

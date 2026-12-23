@@ -1,5 +1,6 @@
 /* Each companion's own three-part story: an invitation, a date somewhere in the world, and an evening at home.
    Choices matter; nothing goes further than a kiss. */
+import { AGE } from './conf.js';
 import { ROSTER } from './party.js';
 import { ZONES } from './realm.js';
 
@@ -26,6 +27,7 @@ const Q = {
 const NEED = [25, 40, 60];
 
 export function createLoveQuests(x) {
+  /* dates and love stories are for adult players */
   const { save, story, say, party, life, keep, add, realm, home, saga } = x;
   const st = save.hearts || (save.hearts = {});
   const step = (id) => st[id] || 0;
@@ -55,6 +57,6 @@ export function createLoveQuests(x) {
     }) });
   }
   /* the companion travels ahead to meet you for the date */
-  const waiting = (zone) => Object.keys(Q).find((id) => step(id) === 1 && Q[id][0] === zone && open(id)) || null;
+  const waiting = (zone) => AGE.minor ? null : Object.keys(Q).find((id) => step(id) === 1 && Q[id][0] === zone && open(id)) || null;
   return { run, label, step, waiting };
 }

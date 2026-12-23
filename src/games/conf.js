@@ -9,6 +9,8 @@ export const DEFAULTS = {
   bosses: {}, off: [], chars: [], romanceOff: []
 };
 export const CONF = Object.assign({}, DEFAULTS);
+/* set by the age question: romance is off for players under 18 */
+export const AGE = { minor: false };
 const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Math.min(hi, Math.max(lo, Number(v))) : d);
 const LIMITS = { pity5: [1, 200], soft: [1, 200], rate5: [0, 100], pity4: [1, 50], rate4: [0, 100], cost: [0, 100000], startDust: [0, 1e7], dailyDust: [0, 1e6], chapterDust: [0, 1e6], resinMax: [10, 2000], resinMinutes: [.1, 120], resinCost: [0, 500], dropRate5: [0, 100], resetHour: [0, 23], bossDust: [0, 1e6], bossHp: [.1, 20], enemyHp: [.1, 20], rushReward: [0, 1e7], maxLevel: [20, 90], offersOn: [0, 1], offerScale: [.1, 10], offerCap: [0, 20], aiChat: [0, 1], romanceNeed: [.2, 2], romanceInvites: [0, 1], offerDance: [0, 100000], offerHug: [0, 100000], offerDate: [0, 100000], offerKiss: [0, 100000], offerCuddle: [0, 100000] };
 export function setConfig(raw) {

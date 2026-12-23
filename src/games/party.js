@@ -159,8 +159,8 @@ export function createParty(x) {
   const fence = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 1.6, 64, 1, true), new THREE.MeshBasicMaterial({ color: '#ff5dd1', transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false })); fence.visible = false; fence.position.set(0, .8, 30); scene.add(fence);
   const sky = scene.background.clone(), haze = scene.fog.color.clone();
   const MODES = {
-    raid: { name: 'Tower Raid', need: 3, color: '#1c1233', text: 'Clear floors, pick a blessing after each, boss every 5th. Stardust per floor.' },
-    arena: { name: 'Arena Battle', need: 2, color: '#3a1538', text: 'Endless waves against the clock. New best rounds pay extra.' },
+    raid: { name: 'Dungeon Raider', need: 0, color: '#1c1233', text: 'Clear floors, pick a blessing after each, boss every 5th. Stardust per floor.' },
+    arena: { name: 'Arena Battle', need: 0, color: '#3a1538', text: 'Endless waves against the clock. New best rounds pay extra.' },
     rush: { name: 'Abyss Boss Rush', need: 8, color: '#2a0710', text: 'Endgame: Titan, Queen, then both. A big Stardust reward once a week.' },
     ...Object.fromEntries(Object.entries(G.SETS).map(([k, s]) => ['set_' + k, { name: 'Domain: ' + s.name, need: 2, set: k, color: '#102033', text: 'Two waves, then claim artifacts with resin. 2pc ' + s.two[0] + ', 4pc ' + s.four[0] + '.' }])),
     books: { name: 'Domain: Library of Deeds', need: 2, color: '#16261a', text: 'Claim level-up books with resin.' },

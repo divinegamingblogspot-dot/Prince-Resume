@@ -1,4 +1,5 @@
 /* Aiko's Quest: characters, a ten-step quest line, choices and affectionate scenes (hugs and a kiss between adults). */
+import { AGE } from './conf.js';
 import * as THREE from 'three';
 import { toon } from './gfx.js';
 
@@ -180,7 +181,7 @@ export function createSaga(x) {
   const stopBtn = document.createElement('button'); stopBtn.type = 'button'; stopBtn.className = 'w3-stop'; stopBtn.textContent = '✕ Stop'; stopBtn.hidden = true; stopBtn.onclick = () => { if (ending) ending(); };
   if (x.box) x.box.appendChild(stopBtn);
   const hug = (id, lines, done) => scenePose('hug', id, lines, done);
-  const kiss = (id, lines, done) => scenePose('kiss', id, lines, done);
+  const kiss = (id, lines, done) => AGE.minor ? story.play([['Narrator', 'The two friends watch the lanterns come on together.']], { done }) : scenePose('kiss', id, lines, done);
 
   /* ---------- the quest line ---------- */
   const goal = x.goal;
@@ -213,7 +214,7 @@ export function createSaga(x) {
         if (help <= 0) { help = 3.2; const who = save.vex && Math.random() < .5 ? 'vex' : 'kael'; over(who, who === 'vex' ? 'Take that!' : 'Covering you!', who === 'vex' ? '#ff7ac0' : '#9fd0ff'); if (foes.includes(queen)) x.hurt(queen, 14); } },
       kill: (f) => { if (f.tag !== 'queen') return; queen = null; story.play([['Static Queen', 'So many voices... it is almost beautiful.'], ['Kael', 'It is over. Meet me at the shrine gate, Aiko. There is something I want to say.']], { scene: true, done: () => advance() }); } },
     { title: 'Under the Shrine Gate', goal: () => 'Meet Kael at the shrine gate', mark: () => at('kael'),
-      use: () => { if (!near('kael')) return false; story.play([['Kael', 'I rehearsed this in the ruins. Every word left me just now.'], ['Aiko', 'Take your time. I am not going anywhere.'], ['Kael', 'Stay with me. Not for a quest. Just because.']], { scene: true, done: () => story.choose('The lanterns are lit and Kael is waiting.', ['Kiss him', 'Hold him close'], (i) => { save.love += 3;
+      use: () => { if (!near('kael')) return false; if (AGE.minor) return story.play([['Kael', 'You brought this island its voice back. I am glad I walked beside you.'], ['Aiko', 'Friends, then. For every road after this.']], { scene: true, done: () => advance(() => story.play([['Narrator', 'The Static is gone, and every message finds its way home.']])) }) || true; story.play([['Kael', 'I rehearsed this in the ruins. Every word left me just now.'], ['Aiko', 'Take your time. I am not going anywhere.'], ['Kael', 'Stay with me. Not for a quest. Just because.']], { scene: true, done: () => story.choose('The lanterns are lit and Kael is waiting.', ['Kiss him', 'Hold him close'], (i) => { save.love += 3;
         (i ? hug : kiss)('kael', i ? [['Aiko', 'Yes. Come here.'], ['Kael', 'Best answer I ever got.']] : [['Narrator', 'The island held its breath.'], ['Kael', 'I love you, Aiko.'], ['Aiko', 'I love you too.']], () => advance(() => story.play([['Narrator', 'The Static is gone, and every message finds its way home.']]))); }) }); return true; } },
     { title: 'The Island Sings', goal: () => 'Free roam. Visit Kael, Rin, Mira and Miso', mark: () => null }
   ];
@@ -249,8 +250,8 @@ export function createSaga(x) {
     if (step().use && step().use()) return;
     for (const c of chests) if (c.g.visible && dist(c) < 2.4) { c.g.visible = false; save.chests.push(c.id); x.addScore(200); x.gain(60); x.burst(c.x, 1, c.z, '#ffd166', 18); over('aiko', 'Treasure!', '#ffd166'); if (save.quest === 1 && save.chests.length >= 4) advance(() => story.play([['Elder Mira', 'All four keys! But the north is shaking. The Violet Titan has woken.']])); x.keep(); return; }
     if (near('mira', 3)) return story.play([['Elder Mira', save.quest >= 9 ? 'You gave this island its voice. Rest a little, child of the Spark.' : 'Your task: ' + step().goal() + '. Follow the golden marker.']]);
-    if (save.quest >= 8 && near('kael')) return story.choose('Kael smiles. What do you do?', ['Hug', 'Kiss', 'Talk'], (i) => { if (i === 0) hug('kael', [['Kael', 'There you are.'], ['Aiko', 'Five more minutes like this.']]); else if (i === 1) kiss('kael', [['Kael', 'I will never get used to that.'], ['Aiko', 'Good.']]); else story.play([['Kael', 'Patrol is quiet. I kept your seat by the fire.']]); });
-    if (save.quest >= 4 && near('rin')) return story.choose('Rin waves you over.', ['Hug', 'Talk'], (i) => { if (i === 0) hug('rin', [['Rin', 'Best friend hug. No escaping.'], ['Aiko', 'Wasn\'t planning to.']]); else story.play([['Rin', save.quest >= 8 ? 'So... you and Kael. Tell me everything!' : 'Keep that charm close.']]); });
+    if (save.quest >= 8 && near('kael')) return story.choose('Kael smiles. What do you do?', AGE.minor ? ['Hug', 'Talk'] : ['Hug', 'Kiss', 'Talk'], (pickAt) => { const i = AGE.minor && pickAt === 1 ? 2 : pickAt; if (i === 0) hug('kael', [['Kael', 'There you are.'], ['Aiko', 'Five more minutes like this.']]); else if (i === 1) kiss('kael', [['Kael', 'I will never get used to that.'], ['Aiko', 'Good.']]); else story.play([['Kael', 'Patrol is quiet. I kept your seat by the fire.']]); });
+    if (save.quest >= 4 && near('rin')) return story.choose('Rin waves you over.', ['Hug', 'Talk'], (i) => { if (i === 0) hug('rin', [['Rin', 'Best friend hug. No escaping.'], ['Aiko', 'Wasn\'t planning to.']]); else story.play([['Rin', save.quest >= 8 && !AGE.minor ? 'So... you and Kael. Tell me everything!' : 'Keep that charm close.']]); });
     if (at('vex') && near('vex')) return story.play([['Vex', save.quest >= 8 ? 'Do not look so pleased. ...Thank you.' : 'Well? Draw your sword.']]);
     if (near('kael')) return story.play([['Kael', 'I have your back.']]);
     if (dist(fox.position) < 2) { over('aiko', '♥ Good fox', '#ff8fa3'); x.burst(fox.position.x, .6, fox.position.z, '#ff8fa3', 10); }

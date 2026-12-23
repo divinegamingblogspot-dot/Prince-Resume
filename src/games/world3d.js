@@ -8,7 +8,8 @@ import { aikoMotion } from './aiko-fx.js';
 import { createStory } from './story.js';
 import { createSaga } from './saga.js';
 import { createParty, addCustom } from './party.js';
-import { setConfig, CONF } from './conf.js';
+import { setConfig, CONF, AGE } from './conf.js';
+import { loadAge, askAge } from './agegate.js';
 import { createRomance } from './romance.js';
 import { createRealm, ZONES } from './realm.js';
 import { createQuests } from './quests.js';
@@ -42,7 +43,7 @@ const ELEMENTS = [{ name: 'Fire', c: '#ff6b35', i: '🔥' }, { name: 'Ice', c: '
 const REACT = { 'Fire+Ice': ['Melt', 2.2], 'Fire+Lightning': ['Overload', 1.9], 'Ice+Lightning': ['Shatter', 1.7], 'Fire+Water': ['Vaporize', 2], 'Ice+Water': ['Freeze', 1.4], 'Lightning+Water': ['Electro-charge', 1.8], 'Fire+Wind': ['Swirl', 1.6], 'Ice+Wind': ['Swirl', 1.6], 'Lightning+Wind': ['Swirl', 1.6], 'Water+Wind': ['Swirl', 1.6], 'Fire+Stone': ['Crystallize', 1.3], 'Ice+Stone': ['Crystallize', 1.3], 'Lightning+Stone': ['Crystallize', 1.3], 'Water+Stone': ['Crystallize', 1.3] };
 
 function start(mode, stage, api) {
-  const cfg = api.config || {}; setConfig(cfg.quest); addCustom();
+  const cfg = api.config || {}; setConfig(cfg.quest); addCustom(); loadAge();
   const diff = clamp(Number(cfg.difficulty) || 1, .5, 3), speed = api.speed || 1;
   const box = el('div', 'w3'), hud = el('div', 'w3-hud'), bar = el('div', 'w3-hp'), fill = el('i'), note = el('div', 'w3-note', 'Loading…'), stick = el('div', 'w3-stick'), knob = el('i'), pad = el('div', 'w3-pad');
   bar.appendChild(fill); stick.appendChild(knob);
@@ -145,7 +146,7 @@ function start(mode, stage, api) {
   function anim(name) { const a = clips[name]; if (!a || a === cur) return; a.reset().fadeIn(.18).play(); if (cur) cur.fadeOut(.18); cur = a; }
   let dead = false, aikoModel = null;
   const save = store.get('mk:w3:' + mode) || {};
-  const outfits = [['casual', 1], ['biker', 2], ['office', 3], ['saree', 4], ['boss', 5], ['gown', 6], ['kimono', 7], ['lehenga', 8], ['active', 1], ['tracksuit', 2], ['surf', 3], ['jumpsuit', 4], ['succubus', 6]];
+  const outfits = [['casual', 1], ['biker', 2], ['office', 3], ['saree', 4], ['boss', 5], ['gown', 6], ['kimono', 7], ['lehenga', 8], ['active', 1], ['tracksuit', 2], ['surf', 3], ['jumpsuit', 4], ['succubus', 6]].filter((o) => !(AGE.minor && o[0] === 'succubus'));
   const level0 = (store.get('mk:w3:quest') || {}).level || 1;
   let outfit = store.get('mk:w3:outfit') || 'casual';
   if (!outfits.some((o) => o[0] === outfit && o[1] <= level0)) outfit = 'casual';
@@ -470,6 +471,7 @@ function start(mode, stage, api) {
     for (const f of foes.slice()) { const dx = f.g.position.x - hero.position.x, dz = f.g.position.z - hero.position.z, d = Math.hypot(dx, dz); if (d > range + f.r) continue; if (front && d > 1.2 && (dx * Math.sin(P.face) + dz * Math.cos(P.face)) / d < .25) continue; hurt(f, dmg, element); }
   }
   say(mode === 'drive' ? '' : 'Loading…', 30);
+  if (mode === 'quest') askAge(box);
   raf = requestAnimationFrame(frame);
   if (window.__MK_TEST) window.__mk3 = { get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
 

@@ -155,8 +155,10 @@ function open(g){
   }
   start();
 }
-function route(){var s=location.hash.slice(1),g=games.filter(function(x){return x.slug===s&&FILES[s]&&!x.coming_soon})[0];if(g){open(g);root.scrollIntoView()}else list()}
-function fallback(){return Object.keys(FILES).map(function(s){return {slug:s,title:s.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()}),tagline:'',speed:1,max_score:100000}})}
+function route(){var s=location.hash.slice(1);if(MERGED[s]&&!games.some(function(x){return x.slug===s}))s='aikos-quest';var g=games.filter(function(x){return x.slug===s&&FILES[s]&&!x.coming_soon})[0];if(g){open(g);root.scrollIntoView()}else list()}
+/* Dungeon Raider and Arena Battle now live inside Aiko's Quest (Party & Wishes, endgame). Their code and scores are kept. */
+var MERGED={'dungeon-raider':1,'arena-battle':1};
+function fallback(){return Object.keys(FILES).filter(function(s){return !MERGED[s]}).map(function(s){return {slug:s,title:s.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()}),tagline:'',speed:1,max_score:100000}})}
 addEventListener('hashchange',route);
 api('games?select=*&enabled=eq.true&order=sort.asc').then(function(r){games=r}).catch(function(){games=fallback()}).then(route);
 })();

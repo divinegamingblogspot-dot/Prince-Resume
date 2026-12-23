@@ -148,3 +148,9 @@ body.g-single main>h1,body.g-single main>h1+p{display:none}
 .w3-slice{width:19%;aspect-ratio:1;transform:translate(-50%,-50%)}.w3-slice:hover{background:#ff5d86}.w3-slice i{font-style:normal;font-size:20px}.w3-slice.locked{opacity:.5}
 .w3-hub{left:50%;top:50%;width:36%;aspect-ratio:1;transform:translate(-50%,-50%);gap:2px}.w3-hub strong{font-size:15px}.w3-hub em{font-style:normal;opacity:.6}
 .w3-stop{position:absolute;z-index:26;top:12%;left:12px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:#c2334f;color:#fff;font:700 13px system-ui,sans-serif;padding:9px 16px;cursor:pointer}.w3-stop[hidden]{display:none}
+.w3-age{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(8,10,26,.92)}
+.w3-age-card{max-width:340px;width:100%;padding:22px;border-radius:18px;background:#171a36;color:#fff;text-align:center;display:grid;gap:12px}
+.w3-age-card h3,.w3-age-card p{margin:0}.w3-age-card p{font-size:.85rem;opacity:.8}
+.w3-age-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.w3-age-card select,.w3-age-card button{padding:11px;border-radius:10px;border:0;font:inherit;color:#111;background:#fff}
+.w3-age-card button{background:#6c5ce7;color:#fff;font-weight:700;cursor:pointer}

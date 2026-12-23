@@ -1,7 +1,7 @@
 /* Companion offers: a companion asks for a dance, a walk, a hug or a kiss and offers Stardust.
    Always optional: accept, ask for more (once), decline, or just talk. Stardust is paid only after the scene ends.
    Every companion is an adult, and scenes stop at a kiss. */
-import { CONF } from './conf.js';
+import { CONF, AGE } from './conf.js';
 import { ROSTER } from './party.js';
 
 const KINDS = { dance: { need: 10, base: 60, name: 'a slow dance', pose: 'dance' }, hug: { need: 20, base: 50, name: 'a long hug', pose: 'hug' },
@@ -48,7 +48,7 @@ export function createOffers(x) {
     roll(); if (!open() || (pending && near(pending.id))) return;
     pending = null;
     for (const id in WHO) {
-      if (!ROSTER[id] || (CONF.romanceOff || []).includes(id) || o.done.includes(id) || !near(id)) continue;
+      if (AGE.minor || !ROSTER[id] || (CONF.romanceOff || []).includes(id) || o.done.includes(id) || !near(id)) continue;
       const offer = make(id); if (!offer) continue;
       pending = offer; say(ROSTER[id].name + ' has something to ask you. Press E / Use beside them.', 3.5); return;
     }

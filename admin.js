@@ -648,7 +648,7 @@
     const NL = window.NovaLook;
     if (!NL) return view().replaceChildren(header('Nova look'), el('p', { class: 'empty' }, 'The Nova drawing library could not load. Refresh and try again.'));
     NL.injectCss();
-    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=13' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
+    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=14' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
     const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
     const AIKO = window.MKModel && window.MKModel.list.find((x) => x.id === 'aiko');
     let cfg = NL.clean(data && data.value), saving = false;
@@ -729,7 +729,7 @@
       SW[key].map((c) => el('button', { type: 'button', class: 'nl-dot', style: 'background:' + c, 'aria-label': title + ' ' + c, 'aria-pressed': String(cfg[key] === c), onclick: () => { cfg[key] = c; changed(); } })),
       el('input', { type: 'color', value: cfg[key], 'aria-label': title + ' custom colour', onchange: (e) => { cfg[key] = e.target.value; changed(); } })));
     const toggle = (key, title) => el('label', { class: 'th-b' }, el('input', { type: 'checkbox', checked: cfg[key], onchange: (e) => { cfg[key] = e.target.checked; changed(); } }), el('span', {}, el('b', {}, title)));
-    const AIKO_LOOKS = [['Office day', 'aiko:office:ponytail:curvy'], ['Boss lady', 'aiko:boss:bob:curvy'], ['Party night', 'aiko:party:long:curvy'], ['Red carpet', 'aiko:gown:ponytail:curvy'], ['Festive', 'aiko:saree:long:curvy'], ['Wedding guest', 'aiko:lehenga:bob:curvy'], ['Weekend', 'aiko:sassy:twintails:curvy'], ['Cosy morning', 'aiko:bathrobe:ponytail:curvy']];
+    const AIKO_LOOKS = [['Office day', 'aiko:office:ponytail:curvy'], ['Boss lady', 'aiko:boss:bob:curvy'], ['Party night', 'aiko:party:long:curvy'], ['Red carpet', 'aiko:gown:ponytail:curvy'], ['Festive', 'aiko:saree:long:curvy'], ['Wedding guest', 'aiko:lehenga:bob:curvy'], ['Weekend', 'aiko:sassy:twintails:curvy'], ['Cosy morning', 'aiko:bathrobe:ponytail:curvy'], ['Beach day', 'aiko:swimsuit:ponytail:athletic'], ['Gym', 'aiko:active:ponytail:athletic'], ['Night out', 'aiko:jumpsuit:long:curvy']];
     const setAiko = (id) => { model = lastAiko = id; changed(); };
     /* sizes and colours change on the running character, without reloading her */
     const retune = (chosen, x) => {

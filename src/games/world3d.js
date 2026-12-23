@@ -130,7 +130,7 @@ function start(mode, stage, api) {
   function anim(name) { const a = clips[name]; if (!a || a === cur) return; a.reset().fadeIn(.18).play(); if (cur) cur.fadeOut(.18); cur = a; }
   let dead = false;
   const save = store.get('mk:w3:' + mode) || {};
-  const outfits = [['casual', 1], ['biker', 2], ['office', 3], ['saree', 4], ['boss', 5], ['gown', 6], ['kimono', 7], ['lehenga', 8]];
+  const outfits = [['casual', 1], ['biker', 2], ['office', 3], ['saree', 4], ['boss', 5], ['gown', 6], ['kimono', 7], ['lehenga', 8], ['active', 1], ['tracksuit', 2], ['surf', 3], ['jumpsuit', 4]];
   const level0 = (store.get('mk:w3:quest') || {}).level || 1;
   let outfit = store.get('mk:w3:outfit') || 'casual';
   if (!outfits.some((o) => o[0] === outfit && o[1] <= level0)) outfit = 'casual';

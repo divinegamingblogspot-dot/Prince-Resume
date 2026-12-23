@@ -1,5 +1,4 @@
--- NOT YET APPLIED. Player accounts + cloud save for Aiko's Quest, and tighter admin binding.
--- Review, then run once in Supabase > SQL Editor. Until then the account panel on /play stays hidden.
+-- APPLIED to the live project on 2026-12-23 (migration player_accounts_cloud_save_admin_binding). Reference copy.
 -- What it changes on the live database:
 --   * public.admins gets a user_id column; admin_row() (used by every admin permission check) matches on that id, not on email
 --   * anon/authenticated lose their unused write grants on public.admins and EXECUTE on rls_auto_enable()

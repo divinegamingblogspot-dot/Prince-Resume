@@ -6,7 +6,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 
 /* a small jointed character: shoulders, elbows and hips can all be posed */
-function makePerson(o) {
+export function makePerson(o) {
   const g = new THREE.Group(), mats = {};
   const mat = (c) => mats[c] || (mats[c] = toon({ color: c }));
   const add = (geo, c, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
@@ -33,7 +33,7 @@ function makePerson(o) {
   return { g, body, head, arms, legs, eyes, cheek, name: o.name, pose: 'idle' };
 }
 
-const CAST = {
+export const CAST = {
   mira: { name: 'Elder Mira', skin: '#e8bb9a', hair: '#d9d4e8', top: '#4a69bd', trim: '#ffd166', legs: '#32406e', boots: '#2b2440', skirt: true, long: true, cape: '#2f4a8c', size: .97 },
   rin: { name: 'Rin', skin: '#f1c7a5', hair: '#e2763a', top: '#2f9e8f', trim: '#ffd166', legs: '#33475b', boots: '#5b3a22', pony: true, size: .98, eye: '#1f6f5c' },
   kael: { name: 'Kael', skin: '#dca47e', hair: '#1d2338', top: '#2c3a63', trim: '#c9d4ff', legs: '#20263c', boots: '#3b2a1f', cape: '#8c2f45', wide: 1.18, size: 1.07, eye: '#27518f' },
@@ -185,6 +185,7 @@ export function createSaga(x) {
     fox.tail.rotation.z = Math.sin(t * 5) * .35;
     for (const b of blossoms) if (b.visible) { b.rotation.y += dt * 2; b.position.y = .9 + Math.sin(t * 2 + b.position.x) * .15; }
     const m = !scene_ && !story.cine() && step().mark(); marker.visible = !!m; if (m) { marker.position.set(m.x, 3.4 + Math.sin(t * 3) * .25 + (queen ? 3 : 0), m.z); marker.rotation.y += dt * 2; }
+    if (x.paused && x.paused()) { marker.visible = false; return; }
     markT -= dt; if (markT <= 0) { markT = .25; story.objective('Chapter ' + Math.min(save.quest + 1, STEPS.length) + ' · ' + step().title); }
   }
   /* close camera for hugs and the kiss */
@@ -213,5 +214,6 @@ export function createSaga(x) {
     aim('neck_01', 'head', UP.clone().addScaledVector(f, kissing ? .34 : .16).addScaledVector(right, kissing ? .12 : .3), k);
     if (scnT > .9) hero.traverse((o) => { const i = o.morphTargetDictionary && o.morphTargetDictionary.Blink; if (i != null) o.morphTargetInfluences[i] = 1; });
   }
-  return { update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
+  const reset = () => { queen = null; guards = duel = false; };
+  return { reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
 }

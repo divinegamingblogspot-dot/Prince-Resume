@@ -52,8 +52,9 @@ function card(g,hero){
   if(hero)body.append(h('span','g-kicker','Featured · '+NAME[cat(g)]));
   body.append(h('strong','',g.title),h('span','g-tag',g.tagline),foot);a.append(thumb(g,hero),body);return a;
 }
-function section(title,sub,items,cls){
+function section(title,sub,items,cls,num){
   var sec=h('section','g-sec'),hd=h('div','g-sechead'),grid=h('div','g-cards'+(cls?' '+cls:''));
+  if(num)hd.appendChild(h('b','g-num',num));
   hd.append(h('h2','',title),h('span','',sub),h('em','',items.length+(items.length===1?' game':' games')));
   items.forEach(function(g){grid.appendChild(card(g))});sec.append(hd,grid);return sec;
 }
@@ -70,10 +71,13 @@ function list(){
   function draw(){var q=search.value.toLowerCase(),any=false;out.replaceChildren();
     if(pick==='all'&&!q){if(f)out.appendChild(card(f,true))}
     out.appendChild(bar);
-    if(pick==='all'&&!q){var mine=games.filter(function(g){return playable(g)&&get('mk:best:'+g.slug)}).slice(0,4);if(mine.length)out.appendChild(section('Continue playing','Beat your own score',mine,'g-small'))}
-    CATS.forEach(function(c){if(pick!=='all'&&pick!==c[0])return;
-      var set=games.filter(function(g){return cat(g)===c[0]&&(g.title+' '+g.tagline).toLowerCase().indexOf(q)>-1});if(!set.length)return;any=true;
-      out.appendChild(section(c[1],c[2],set,c[0]==='3d'?'g-big':'g-small'))});
+    if(pick==='all'&&!q){var mine=games.filter(function(g){return playable(g)&&get('mk:best:'+g.slug)}).slice(0,4);if(mine.length)out.appendChild(section('Continue playing','Beat your own score',mine,'g-list g-recent'))}
+    var overview=pick==='all'&&!q,quick=h('div','g-duo');
+    CATS.forEach(function(c,n){if(pick!=='all'&&pick!==c[0])return;
+      var set=games.filter(function(g){return cat(g)===c[0]&&(g.title+' '+g.tagline).toLowerCase().indexOf(q)>-1&&!(overview&&g===f)});if(!set.length)return;any=true;
+      var sec=section(c[1],c[2],set,c[0]==='3d'?'g-big g-flag':'g-list',overview?'0'+(n+1):'');
+      if(overview&&c[0]!=='3d')quick.appendChild(sec);else out.appendChild(sec)});
+    if(quick.children.length)out.appendChild(quick);
     if(!any)out.appendChild(h('p','g-info','No games found.'))}
   search.oninput=function(){draw();search.focus()};draw();
 }

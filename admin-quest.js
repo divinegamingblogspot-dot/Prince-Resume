@@ -49,8 +49,16 @@ window.MKQuestAdmin={async render(ctx){
   }
   const add=el('button',{class:'btn ghost sm',type:'button',onclick:()=>{if(q.chars.length>=40)return alert('40 is the limit.');q.chars.push({id:'c-'+Date.now().toString(36),name:'New character',rare:5,elem:0,role:'hit',body:'sora',tint:'#6d3fb8',skill:'Star Cut: heavy damage around you',cd:10,power:1});chars()}},'Add character');
   chars();
-  const bar=()=>el('div',{class:'row',style:'gap:10px;align-items:center;margin:12px 0'},el('button',{class:'btn',type:'button',onclick:save},'Save changes'),
+  const actions=el('div',{class:'qa-actions'},el('button',{class:'btn',type:'button',onclick:save},'Save changes'),
     el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{if(!confirm("Reset every Aiko's Quest setting to the default, including custom characters?"))return;Object.keys(q).forEach(k=>delete q[k]);q.bosses={};q.off=[];q.chars=[];await save();window.MKQuestAdmin.render(ctx)}},'Reset to defaults'));
-  view().replaceChildren(header("Aiko's Quest",'Pity, rewards, resin, bosses and characters. Changes apply after you press Save.'),bar(),note,el('div',{class:'grid g2'},numbers,banner),bosses,card('Your own characters',el('p',{class:'sub'},'They join the wish pool with a built-in 3D body in your colour.'),list,add),players,bar());
+  const [wishes,income,resin,offers,aiChat,difficulty]=numbers;
+  const noPlayers=el('p',{class:'empty qa-none'},'Player accounts appear here for the site owner.');
+  const PAGES=[['economy','Economy','Wishes, Stardust and resin',[wishes,income,resin]],['roster','Characters','Banner, roster and your own characters',[banner,card('Your own characters',el('p',{class:'sub'},'They join the wish pool with a built-in 3D body in your colour.'),list,add)]],
+    ['world','World','Difficulty and world bosses',[difficulty,bosses]],['friends','Companions','Offers and AI chat',[offers,aiChat]],['players','Players','Accounts and cloud saves',[players,noPlayers]]];
+  const panes=PAGES.map(([id,title,sub,cards])=>el('section',{class:'qa-pane','data-pane':id},el('header',{},el('h2',{},title),el('p',{},sub)),el('div',{class:'qa-cards'},cards)));
+  const tabs=PAGES.map(([id,title])=>el('button',{type:'button',class:'gm-chip','data-pane':id,onclick:()=>show(id)},title));
+  function show(id){window.MKQuestAdmin.tab=id;panes.forEach(p=>{p.hidden=p.dataset.pane!==id});tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.pane===id)))}
+  view().replaceChildren(header("Aiko's Quest",'Choose a section, change what you need, then press Save.'),el('div',{class:'qa-bar'},el('div',{class:'gm-chips'},tabs),actions),note,...panes);
+  show(window.MKQuestAdmin.tab||'economy');
 }};
 })();

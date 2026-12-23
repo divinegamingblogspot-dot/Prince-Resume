@@ -77,3 +77,6 @@ Speed: pages with no element added download none of the 3D code. Elements use on
 - **Members tab (owner only):** Add member = name, email, optional mobile (with country code) and the sections they can open. Presets: Everything, Content editor, Sales inbox. You can change sections, block or unblock a member, or remove them at any time.
 - **Permissions are enforced in the database:** a hidden section cannot be read or changed by that member even through the API. The owner row always has full access and cannot be edited or removed from the Members tab.
 - **Technical:** edge function `admin-members` (owner only, uses the service role); SQL notes in `supabase/members.sql`.
+
+## Site design (templates, fonts, colours)
+Admin > Website > Site design. Pick one of the templates, fine-tune fonts, colours, corners, cards, buttons, header and spacing, check the live preview, then press **Publish to website**. Choose **Original** and publish to go back to the old design. Code: `site-look.js` (templates and options), `site-look.css` (styles), `admin-design.js` (admin screen).

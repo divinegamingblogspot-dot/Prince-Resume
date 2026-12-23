@@ -1,0 +1,76 @@
+/* marketerr SITE LOOK styles. Every rule needs a data-mk-* attribute, so the original design is untouched. */
+@media screen{
+/* fonts */
+html[data-mk-body] body,html[data-mk-body] body :is(p,li,a,button,input,select,textarea,label,small,td,th,dd,dt,summary,figcaption,blockquote){font-family:var(--look-body)!important}
+html[data-mk-body]{--sans:var(--look-body)}
+html[data-mk-head] body :is(h1,h2,h3,h4,.inner-logo,.sf-logo),html[data-mk-head] body :is(h1,h2,h3,h4,.inner-logo,.sf-logo) *{font-family:var(--look-head)!important}
+html[data-mk-head]{--serif:var(--look-head)}
+html[data-mk-case="upper"] body :is(h1,h2,h3){text-transform:uppercase!important}
+html[data-mk-case="normal"] body :is(h1,h2,h3){text-transform:none!important}
+/* wide display faces need tighter sizing */
+html:is([data-mk-tpl="terminal"],[data-mk-tpl="neon"],[data-mk-tpl="brutal"]) body :is(h1,h2){letter-spacing:-.02em!important;overflow-wrap:anywhere}
+html:is([data-mk-tpl="terminal"],[data-mk-tpl="neon"],[data-mk-tpl="brutal"]) body h1{font-size:clamp(30px,4.6vw,60px)!important;line-height:1.12!important}
+
+/* text size */
+html[data-mk-size="90"] body :is(main,.site-footer){zoom:.92}
+html[data-mk-size="108"] body :is(main,.site-footer){zoom:1.08}
+html[data-mk-size="116"] body :is(main,.site-footer){zoom:1.16}
+
+/* corners */
+html[data-mk-radius] body:not(#_):not(#__) :is(.card,.inner-card,.tidy-card,.pb-card,.mx-card,.blog-card,.studio-card,.hf-panel,.lib-item,.case-fact,.cta-inner,.landing-grid>*,.inner-grid>*,.home-link-grid>a,.faq-list details,input,select,textarea){border-radius:var(--look-r)!important}
+html[data-mk-radius="0"] body:not(#_):not(#__) :is(.btn,.nav-cta,.mk-rel-btn,.nav-more-btn,.chips>*,.hero-meta-link,.theme-trigger){border-radius:0!important}
+
+/* cards */
+html[data-mk-card] body:not(#_):not(#__) :is(.card,.inner-card,.tidy-card,.pb-card,.mx-card,.blog-card,.studio-card,.case-fact,.lib-item,.faq-list details){border:1px solid var(--theme-line)!important;background-image:none!important;box-shadow:none!important}
+html[data-mk-card="filled"] body:not(#_):not(#__) :is(.card,.inner-card,.tidy-card,.pb-card,.mx-card,.blog-card,.studio-card,.case-fact,.lib-item,.faq-list details){background:var(--theme-surface-2)!important;border-color:transparent!important}
+html[data-mk-card="outline"] body:not(#_):not(#__) :is(.card,.inner-card,.tidy-card,.pb-card,.mx-card,.blog-card,.studio-card,.case-fact,.lib-item,.faq-list details){background:transparent!important;border-color:color-mix(in srgb,var(--theme-accent) 45%,var(--theme-line))!important}
+html[data-mk-card="rule"] body:not(#_):not(#__) :is(.card,.inner-card,.tidy-card,.pb-card,.mx-card,.blog-card,.studio-card,.case-fact,.lib-item,.faq-list details){background:transparent!important;border-width:2px 0 0!important;border-color:var(--theme-text)!important;border-radius:0!important}
+html[data-mk-card="shadow"] body:not(#_):not(#__) :is(.card,.inner-card,.tidy-card,.pb-card,.mx-card,.blog-card,.studio-card,.case-fact,.lib-item,.faq-list details){background:var(--theme-surface)!important;border-color:transparent!important;box-shadow:0 12px 32px color-mix(in srgb,var(--theme-text) 11%,transparent)!important}
+html[data-mk-card="hard"] body:not(#_):not(#__) :is(.card,.inner-card,.tidy-card,.pb-card,.mx-card,.blog-card,.studio-card,.case-fact,.lib-item,.faq-list details){background:var(--theme-surface)!important;border:3px solid var(--theme-text)!important;box-shadow:6px 6px 0 var(--theme-text)!important}
+html[data-mk-card="glass"] body:not(#_):not(#__) :is(.card,.inner-card,.tidy-card,.pb-card,.mx-card,.blog-card,.studio-card,.case-fact,.lib-item,.faq-list details){background:color-mix(in srgb,var(--theme-surface) 55%,transparent)!important;border-color:color-mix(in srgb,var(--theme-text) 16%,transparent)!important;backdrop-filter:blur(14px)}
+
+/* buttons */
+html[data-mk-btn="pill"] body:not(#_):not(#__) :is(.btn,.nav-cta,.mk-rel-btn){border-radius:999px!important}
+html[data-mk-btn="square"] body:not(#_):not(#__) :is(.btn,.nav-cta,.mk-rel-btn){border-radius:0!important}
+html[data-mk-btn="round"] body:not(#_):not(#__) :is(.btn,.nav-cta,.mk-rel-btn){border-radius:8px!important}
+html[data-mk-btn="outline"] body:not(#_):not(#__) :is(.btn,.nav-cta,.mk-rel-btn){background:transparent!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;border-radius:0!important;box-shadow:none!important;letter-spacing:.08em;text-transform:uppercase}
+html[data-mk-btn="underline"] body:not(#_):not(#__) :is(.btn,.mk-rel-btn){background:transparent!important;border:0!important;border-bottom:2px solid var(--theme-accent)!important;border-radius:0!important;color:var(--theme-text)!important;box-shadow:none!important;padding-inline:2px!important}
+
+/* header */
+html[data-mk-nav="solid"] body .inner-top{background:var(--theme-bg)!important;border-bottom:1px solid var(--theme-line)!important}
+html[data-mk-nav="line"] body .inner-top{background:var(--theme-bg)!important;border-bottom:4px solid var(--theme-text)!important}
+@media(min-width:901px){
+html[data-mk-nav="float"] body .inner-top{top:10px!important;margin-inline:14px!important;width:auto!important;left:0;right:0;border:1px solid var(--theme-line)!important;border-radius:999px!important;background:color-mix(in srgb,var(--theme-surface) 88%,transparent)!important;backdrop-filter:blur(16px)}
+}
+
+/* hero */
+html[data-mk-hero="center"] body :is(.hero,.landing-hero,.inner-hero,.article-hero){text-align:center!important}
+html[data-mk-hero="center"] body :is(.hero,.landing-hero,.inner-hero,.article-hero) :is(h1,p){margin-inline:auto!important}
+html[data-mk-hero="center"] body :is(.hero-actions,.landing-actions,.studio-actions,.case-actions,.hero-meta){justify-content:center!important}
+html[data-mk-hero="center"] body .hero{grid-template-columns:minmax(0,1fr)!important;justify-items:center}
+html[data-mk-hero="center"] body .hero>*{max-width:900px}
+html[data-mk-hero="left"] body :is(.hero,.landing-hero,.inner-hero,.article-hero){text-align:left!important}
+
+/* page background */
+html[data-mk-bg="grid"] body{background-image:linear-gradient(color-mix(in srgb,var(--theme-text) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--theme-text) 7%,transparent) 1px,transparent 1px)!important;background-size:34px 34px!important}
+html[data-mk-bg="dots"] body{background-image:radial-gradient(color-mix(in srgb,var(--theme-text) 16%,transparent) 1px,transparent 1.5px)!important;background-size:22px 22px!important}
+html[data-mk-bg="glow"] body{background-image:radial-gradient(60% 50% at 10% 0%,color-mix(in srgb,var(--theme-accent) 30%,transparent),transparent),radial-gradient(55% 45% at 95% 25%,color-mix(in srgb,var(--theme-accent-2) 30%,transparent),transparent),radial-gradient(60% 50% at 40% 100%,color-mix(in srgb,var(--theme-accent) 18%,transparent),transparent)!important;background-attachment:fixed!important}
+html[data-mk-bg="stripes"] body{background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--theme-accent) 9%,transparent) 0 14px,transparent 14px 42px)!important}
+html[data-mk-tpl] body :is(main,main>section:not(.cta-band)){background-color:transparent}
+
+/* width and spacing */
+html[data-mk-width="narrow"] body main{max-width:1000px!important;margin-inline:auto!important}
+html[data-mk-width="wide"] body main>section{max-width:min(1480px,96vw)!important;margin-inline:auto!important}
+html[data-mk-space="tight"] body main>section:not(.hero){padding-block:28px!important}
+html[data-mk-space="airy"] body main>section:not(.hero){padding-block:104px!important}
+
+/* template touches */
+html[data-mk-tpl="terminal"] body main h2::before{content:"> ";color:var(--theme-accent)}
+html[data-mk-tpl="neon"] body :is(h1,h2){text-shadow:0 0 18px color-mix(in srgb,var(--theme-accent) 65%,transparent)}
+html[data-mk-tpl="swiss"] body main h2{border-top:6px solid var(--theme-accent);padding-top:12px;display:inline-block}
+html[data-mk-tpl="newspaper"] body main h1{border-block:3px double var(--theme-text);padding-block:14px}
+html[data-mk-tpl="luxury"] body main :is(h1,h2){letter-spacing:.06em!important;font-weight:400!important}
+
+/* owner switched off visitor colour changes */
+html[data-mk-locked] body :is(.theme-dock,.pro-theme-swatch){display:none!important}
+}

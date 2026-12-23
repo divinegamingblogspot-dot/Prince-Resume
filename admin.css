@@ -521,3 +521,20 @@ input[type=color]{width:36px;height:28px;padding:2px;border:1px solid var(--line
 .pv-box{position:relative;height:620px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#000}
 .pv-box iframe{position:absolute;top:0;border:0;transform-origin:top left;background:#fff}
 @media(max-width:1100px){.design-split{grid-template-columns:1fr}.pv{position:static}}
+
+/* hierarchy and motion */
+@keyframes adm-up{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+.tabhint{margin:0 auto 14px;padding-left:14px;border-left:4px solid var(--accent);color:var(--mute);font-size:15px;line-height:1.5;animation:adm-up .4s both}
+#view>*{animation:adm-up .45s cubic-bezier(.2,.8,.2,1) both}#view>:nth-child(2){animation-delay:.06s}#view>:nth-child(3){animation-delay:.12s}#view>:nth-child(4){animation-delay:.18s}#view>:nth-child(n+5){animation-delay:.24s}
+#view h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.015em}#view h2{font-size:21px}
+#view .card{transition:border-color .2s,box-shadow .2s}
+.navgrp h3{border-top:1px solid var(--line);padding-top:10px}
+.navgrp:first-of-type h3{border-top:0}
+.navgrp button{transition:background .2s,translate .2s}.navgrp button:hover{translate:3px 0}
+.btn{transition:translate .18s,filter .18s}.btn:hover{translate:0 -1px;filter:brightness(1.06)}
+@media(hover:hover){#view .card:hover{border-color:var(--accent);box-shadow:0 16px 36px -20px rgba(0,0,0,.4)}}
+@media(prefers-reduced-motion:reduce){#view>*,.tabhint{animation:none}}
+[data-tab=design] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%203v18a9%209%200%200%200%200-18z%22%20fill%3D%22black%22/%3E%3C/svg%3E")}
+[data-tab=games] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%227%22%20width%3D%2218%22%20height%3D%2211%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M8%2011v3M6.5%2012.5h3M16%2012h.01M18%2014h.01%22/%3E%3C/svg%3E")}
+.shellmain .wrap.tabhint{max-width:1184px;margin-left:auto;margin-right:auto;width:calc(100% - 56px);padding:0 0 0 14px}
+@media(max-width:700px){.shellmain .wrap.tabhint{width:calc(100% - 32px)}}

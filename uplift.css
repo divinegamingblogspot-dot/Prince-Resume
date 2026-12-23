@@ -1,0 +1,27 @@
+/* Shared polish: hierarchy, hover and motion on every public page. Colours follow the active theme. */
+@media screen{
+html{scroll-padding-top:100px}
+main h1{text-wrap:balance;letter-spacing:-.015em}
+main h2,main h3{text-wrap:balance}
+main p{text-wrap:pretty}
+main h2.mk-h{position:relative;padding-bottom:14px}
+main h2.mk-h::after{content:'';position:absolute;left:0;bottom:0;height:4px;width:56px;border-radius:4px;background:linear-gradient(90deg,var(--theme-accent,#9a4b24),var(--theme-accent-2,#2f5d50));transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.2,.8,.2,1) .15s}
+main h2.mk-h.mk-in::after{transform:scaleX(1)}
+.mk-lift{transition:translate .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s}
+@media(hover:hover){.mk-lift:hover{translate:0 -6px;border-color:var(--theme-accent,#9a4b24)!important;box-shadow:inset 0 3px 0 var(--theme-accent,#9a4b24),0 20px 44px -18px rgba(0,0,0,.35)!important}}
+main a[class*="btn"],main button[class*="btn"],.nav-cta{transition:translate .2s,filter .2s}
+main a[class*="btn"]:hover,main button[class*="btn"]:hover,.nav-cta:hover{translate:0 -2px;filter:brightness(1.07)}
+@media(min-width:900px){main .inner-grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.mk-start{max-width:1200px;margin:0 auto;padding:56px 24px}
+.mk-start h2{margin:0 0 8px;font-size:clamp(28px,4vw,42px)}
+.mk-start>p{margin:0 0 26px;color:var(--theme-muted,#625a4c)}
+.mk-start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mk-start-card{display:block;padding:22px;border:1px solid var(--theme-line,#e3dccd);border-radius:18px;background:var(--theme-surface,#fffefb);color:var(--theme-text,#181510)!important;text-decoration:none}
+.mk-start-card b{display:block;font-size:19px;margin:10px 0 6px}
+.mk-start-card span{display:block;font-size:14px;line-height:1.55;color:var(--theme-muted,#625a4c)}
+.mk-start-card i{font-style:normal;font-size:26px}
+.mk-start-card em{display:block;margin-top:14px;font-style:normal;font-weight:700;font-size:14px;color:var(--theme-accent,#9a4b24)}
+@media(max-width:800px){.mk-start-grid{grid-template-columns:1fr}.mk-start{padding:36px 18px}}
+}
+@media(prefers-reduced-motion:reduce){main h2.mk-h::after{transform:scaleX(1);transition:none}.mk-lift{transition:none}}
+html.mk-calm main h2.mk-h::after{transform:scaleX(1);transition:none}

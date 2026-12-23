@@ -133,7 +133,7 @@
       el('button', { class: 'btn ghost sm menu', type: 'button', 'aria-label': 'Open menu', onclick: () => document.body.classList.toggle('nav-open') }, '☰ Menu'),
       el('span', { class: 'crumb', id: 'crumb' }, ''),
       el('div', { class: 'row' }, el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Search everything (Ctrl or Cmd + K)', onclick: openSearch }, 'Search ⌘K'), el('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Toggle light or dark mode', onclick: toggleTheme }, 'Theme')));
-    app.replaceChildren(el('div', { class: 'shell' }, side, el('div', { class: 'shellmain' }, top, el('main', {}, el('div', { class: 'wrap', id: 'view' }))), el('div', { class: 'scrim', onclick: () => document.body.classList.remove('nav-open') })));
+    app.replaceChildren(el('div', { class: 'shell' }, side, el('div', { class: 'shellmain' }, top, el('main', {}, el('p', { class: 'wrap tabhint', id: 'hint' }), el('div', { class: 'wrap', id: 'view' }))), el('div', { class: 'scrim', onclick: () => document.body.classList.remove('nav-open') })));
     go(state.tab); refreshBadge();
     clearInterval(showApp.t); showApp.t = setInterval(refreshBadge, 90000);
   }
@@ -143,9 +143,10 @@
     document.title = (count ? '(' + count + ') ' : '') + 'Admin | marketerr';
     if (!badge) return; badge.textContent = count || 0; badge.hidden = !count;
   }
+  const HINTS = { dashboard: 'Today at a glance: new enquiries, calls and what needs attention.', analytics: 'Visitor numbers for the website.', weekly: 'What happened in the last seven days.', leads: 'Every enquiry from the website forms. Open one to reply or change its status.', bookings: 'Calls that visitors have booked.', clients: 'People you work with and their details.', portals: 'Private progress pages you share with a client by secret link.', posts: 'Write and publish blog articles.', cases: 'Write and publish case studies.', content: 'Edit text and settings shown on the website.', design: 'Change the template, fonts and colours of the whole website, with a live preview.', three: 'Choose the 3D elements shown on pages.', novalook: 'Choose how Nova and Aiko look.', games: 'Turn games on or off and edit their names.', gamescores: 'Check and clean up game scores.', gameset: 'Speed and settings for the 3D games.', testimonials: 'Ask clients for feedback and publish what they allow.', updates: 'Short news items shown on the site.', media: 'Images and files you have uploaded.', activity: 'A record of changes made here.', trash: 'Deleted items you can restore.', members: 'Who can sign in here and what they can do.', account: 'Your own sign-in details.' };
   function go(tab) {
     if (!allowed(tab)) tab = firstAllowed();
-    state.tab = tab; const cr = document.getElementById('crumb'); if (cr) cr.textContent = (Object.fromEntries(TABS)[tab] || '');
+    state.tab = tab; const cr = document.getElementById('crumb'); if (cr) cr.textContent = (Object.fromEntries(TABS)[tab] || ''); const ht = document.getElementById('hint'); if (ht) { ht.textContent = HINTS[tab] || ''; ht.style.animation = 'none'; void ht.offsetWidth; ht.style.animation = ''; }
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
     const v = document.getElementById('view'), hit = TAB_CACHE[tab] && Date.now() - TAB_CACHE[tab].t < 600000;
     /* revisiting a tab shows the last view at once and refreshes it in the background */

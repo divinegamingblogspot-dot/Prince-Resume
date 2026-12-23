@@ -1,0 +1,78 @@
+/* Companion offers: a companion asks for a dance, a walk, a hug or a kiss and offers Stardust.
+   Always optional: accept, ask for more (once), decline, or just talk. Stardust is paid only after the scene ends.
+   Every companion is an adult, and scenes stop at a kiss. */
+import { CONF } from './conf.js';
+import { ROSTER } from './party.js';
+
+const KINDS = { dance: { need: 10, base: 60, name: 'a slow dance', pose: 'hug' }, hug: { need: 20, base: 50, name: 'a long hug', pose: 'hug' },
+  date: { need: 35, base: 120, name: 'an evening walk together', pose: 'hug' }, kiss: { need: 50, base: 90, name: 'a kiss', pose: 'kiss' } };
+/* id: [how generous, their offer, {kind}= what they ask for] */
+const WHO = {
+  kael: [1, 'Trail pay came in. I would spend it all on {kind} with you.'], rin: [.9, 'I saved my clinic tips. Is that silly? I was hoping for {kind}.'],
+  vex: [1.3, 'This is not a request. Fine, it is. {kind}. Name nothing to anyone.'], taro: [.8, 'The lantern money was good this week. Might I ask for {kind}?'],
+  nila: [.8, 'I played three weddings! Spend the takings with me: {kind}?'], bram: [.9, 'I, uh. Built a fence. Got paid. Would you do me {kind}?'],
+  sora: [1.2, 'The frost can wait. I would trade this for {kind}.'], ashen: [1.4, 'Won a bet. Winner buys. I want {kind}.'],
+  lumi: [1.1, 'A patron paid for a poem. I would rather pay for a memory: {kind}.'], orin: [1.2, 'The harbour guard pays fairly. May I request {kind}?'],
+  marisol: [1.8, 'A captain pays in full. My price for the evening air: {kind}.'], kazan: [1.3, 'I have more stones than uses for them. Grant me {kind}?'],
+  rhea: [1.1, 'Catch! It is yours if you can spare {kind}.'], dorian: [1.7, 'Money I have. Courage, less. Would you consider {kind}?'],
+  mei: [1, 'The tea house did well. Join me for {kind}, and take this.'], suri: [.9, 'I found pearls. Sold two. Could I have {kind}?'],
+  zia: [1.5, 'Invention sold! Allocating funds to: {kind}.']
+};
+const DANCE = [['Narrator', 'Someone starts to play. You sway together under the lanterns.'], ['Aiko', 'You are better at this than you said.']];
+const LINES = {
+  dance: (n) => DANCE.concat([[n, 'Only because you are leading.']]),
+  hug: (n) => [[n, 'Just like this. A little longer.'], ['Aiko', 'Take your time.']],
+  date: (n) => [['Narrator', 'You walk the shore until the lamps come on, trading small stories.'], [n, 'I had a list of things to say. I only needed you here.'], ['Aiko', 'Then say them next time too.']],
+  kiss: (n) => [[n, 'Are you sure?'], ['Aiko', 'I am.'], ['Narrator', 'The village noise fades for a moment.'], [n, 'Worth every bit.']]
+};
+
+export function createOffers(x) {
+  const { save, story, say, saga, party, keep, add } = x;
+  const o = save.offers || (save.offers = { day: '', done: [], total: 0, log: [] });
+  const today = () => { const d = new Date(Date.now() - CONF.resetHour * 36e5); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  let pending = null, wait = 6;
+  const roll = () => { if (o.day !== today()) { o.day = today(); o.done = []; } };
+  const open = () => CONF.offersOn && o.done.length < CONF.offerCap;
+
+  function make(id) {
+    const v = save.lovers[id] || 0, fits = Object.keys(KINDS).filter((k) => v >= KINDS[k].need);
+    if (!fits.length) return null;
+    const kind = fits[(new Date().getDate() + id.length + o.total) % fits.length];
+    return { id, kind, price: Math.round(KINDS[kind].base * WHO[id][0] * (1 + v / 200) * CONF.offerScale / 5) * 5 };
+  }
+  /* now and then a companion standing nearby has something to ask */
+  function tick(dt, near) {
+    wait -= dt; if (wait > 0 || story.busy()) return; wait = 4;
+    roll(); if (!open() || (pending && near(pending.id))) return;
+    pending = null;
+    for (const id in WHO) {
+      if (!ROSTER[id] || o.done.includes(id) || !near(id)) continue;
+      const offer = make(id); if (!offer) continue;
+      pending = offer; say(ROSTER[id].name + ' has something to ask you. Press E / Use beside them.', 3.5); return;
+    }
+  }
+  function pay(offer) {
+    party.data.dust += offer.price; o.done.push(offer.id); o.total++;
+    o.log.unshift({ at: Date.now(), id: offer.id, kind: offer.kind, dust: offer.price }); o.log.length = Math.min(o.log.length, 30);
+    add(offer.id, 4);
+    if (o.total === 3) { party.data.dust += 300; say('Special invitation complete: ✦300 bonus.', 3); } else say('+✦' + offer.price + ' Stardust', 2.5);
+    keep();
+  }
+  function accept(offer, n) { saga.romance(KINDS[offer.kind].pose, n, LINES[offer.kind](ROSTER[offer.id].name), () => pay(offer)); }
+  function show(offer, n, talk, haggled) {
+    const name = ROSTER[offer.id].name, K = KINDS[offer.kind];
+    const opts = [['Accept ✦' + offer.price, () => accept(offer, n)]];
+    if (!haggled) opts.push(['Ask for ✦' + Math.round(offer.price * 1.3), () => {
+      const yes = (save.lovers[offer.id] || 0) >= K.need + 15 || Math.random() < .4;
+      if (yes) offer.price = Math.round(offer.price * 1.3);
+      story.play([[name, yes ? 'Deal. You are worth it.' : 'That is more than I have. The first offer stands, if you like.']], { done: () => show(offer, n, talk, true) });
+    }]);
+    opts.push(['Decline', () => { o.done.push(offer.id); keep(); story.play([[name, 'No harm in asking. Another day, maybe.']]); }], ['Just talk', talk]);
+    story.choose(name + ': "' + WHO[offer.id][1].replace('{kind}', K.name) + '"  (✦' + offer.price + ' for ' + K.name + ')', opts.map((p) => p[0]), (i) => opts[i][1]());
+  }
+  function take(id, n, talk) {
+    if (!pending || pending.id !== id) return false;
+    const offer = pending; pending = null; show(offer, n, talk, false); return true;
+  }
+  return { tick, take };
+}

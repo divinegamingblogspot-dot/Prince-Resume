@@ -116,3 +116,4 @@ body.g-single main>h1,body.g-single main>h1+p{display:none}
 .w3-skill{margin-top:6px}
 .w3-chips{flex-wrap:wrap}
 .w3-body h4{margin:8px 0 2px;font-size:15px}
+.g-cloud{margin-top:18px}.g-cloud[hidden]{display:none}.g-cloud-form{display:flex;flex-direction:column;gap:8px;max-width:340px;margin-bottom:8px}.g-cloud-form input[type=checkbox]{width:auto}.g-cloud-ask{border:1px solid rgba(127,127,127,.4);border-radius:12px;padding:12px;margin-top:10px}.g-cloud-ask button{margin:4px 8px 4px 0}

@@ -2,6 +2,7 @@
    Affection (0-100) is kept per character; scenes stop at a kiss. */
 import { makePerson, give3D, CAST } from './saga.js';
 import { ROSTER } from './party.js';
+import { createOffers } from './offers.js';
 
 /* id: [greetings, flirt line, their reply, kiss line, what they say after] */
 export const LOVERS = {
@@ -37,7 +38,10 @@ export function createRomance(x) {
   const figure = (id) => storyNpc(id) || (town[id] && town[id].g.visible ? town[id] : null);
 
   /* everyone you have recruited waits around the village */
+  const offers = createOffers({ save, story, say, saga, party, keep, add });
+  const near = (id) => { const n = has(id) && figure(id); return !!n && n.g.position.distanceTo(hero.position) < 6; };
   function tick(dt, t) {
+    if (!party.active()) offers.tick(dt, near);
     Object.keys(LOVERS).forEach((id, i) => {
       if (!has(id) || storyNpc(id)) { if (town[id]) town[id].g.visible = false; return; }
       let n = town[id];
@@ -66,7 +70,8 @@ export function createRomance(x) {
     for (const id in LOVERS) {
       const n = has(id) && figure(id); if (!n || n.g.position.distanceTo(hero.position) > 2.6) continue;
       if ((save.quest === 3 && id === 'rin') || (save.quest === 8 && id === 'kael') || save.quest < 3) return false;   // the story speaks first
-      menu(id, n); return true;
+      if (!offers.take(id, n, () => menu(id, n))) menu(id, n);
+      return true;
     }
     return false;
   }

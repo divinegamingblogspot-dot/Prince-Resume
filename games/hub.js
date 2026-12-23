@@ -10,7 +10,7 @@ function api(path,opt){opt=opt||{};opt.headers={apikey:cfg.anonKey,'Content-Type
 function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function load(f){return loaded[f]||(loaded[f]=new Promise(function(ok,no){var s=h('script');s.src='/games/'+f+'.js?v='+V;s.onload=ok;s.onerror=function(){delete loaded[f];no()};document.head.appendChild(s)}))}
-function quit(){document.body.classList.remove('g-playing')}
+function quit(){if(window.MKCloud)MKCloud.stop();document.body.classList.remove('g-playing')}
 function leave(){quit();run++;if(stop){stop();stop=null}current=null}
 
 var CATS=[['3d','3D worlds','Explore, fight and drive with Aiko'],['arcade','Arcade and action','Quick reflex runs'],['puzzle','Puzzle and board','Slow down and think']];
@@ -19,7 +19,7 @@ function cat(g){return g.category||(FILES[g.slug]==='world3d'?'3d':'arcade')}
 function playable(g){return !g.coming_soon&&!!FILES[g.slug]}
 function thumb(g,eager){var w=h('span','g-thumb',ICON[g.slug]||'🎮'),i=h('img');i.src='/images/games/'+g.slug+'.webp?v='+V;i.alt='';i.width=640;i.height=400;if(!eager)i.loading='lazy';i.onerror=function(){i.remove()};w.appendChild(i);return w}
 /* 3D games install like app games: download once with a progress bar, then play. Files are kept in this browser. */
-var PACK=/*PACK*/{"engine":[803434,"5de0a61b"],"models":{"active":[7767540,"e4e09a24"],"bathrobe":[6791332,"019cfe27"],"biker":[7496200,"d7ccf901"],"bikini":[7009180,"e1f69a2e"],"boss":[7409004,"236b418b"],"casual":[6818680,"0e09435d"],"dress":[6751056,"c97a3c8a"],"executive":[7321840,"cd9758dd"],"gown":[6845464,"d57c421b"],"jumpsuit":[7726032,"b5f6abf6"],"kimono":[7128940,"9aa302e2"],"kurti":[7317652,"71b5dbdd"],"lehenga":[7003572,"439272bf"],"office":[7084504,"85a0b25c"],"party":[6770768,"36843df2"],"saree":[7038336,"6d6c2e02"],"sassy":[6775028,"3bbaefaf"],"sportswim":[7430116,"75f956fb"],"succubus":[8559892,"cb1653bc"],"surf":[7681048,"7ffa4b9a"],"swimsuit":[7388660,"60056df7"],"tracksuit":[7889340,"ca4b00ef"]}}/*END*/,STORE='mk-games';
+var PACK=/*PACK*/{"engine":[807618,"56a36d48"],"models":{"active":[7767540,"e4e09a24"],"bathrobe":[6791332,"019cfe27"],"biker":[7496200,"d7ccf901"],"bikini":[7009180,"e1f69a2e"],"boss":[7409004,"236b418b"],"casual":[6818680,"0e09435d"],"dress":[6751056,"c97a3c8a"],"executive":[7321840,"cd9758dd"],"gown":[6845464,"d57c421b"],"jumpsuit":[7726032,"b5f6abf6"],"kimono":[7128940,"9aa302e2"],"kurti":[7317652,"71b5dbdd"],"lehenga":[7003572,"439272bf"],"office":[7084504,"85a0b25c"],"party":[6770768,"36843df2"],"saree":[7038336,"6d6c2e02"],"sassy":[6775028,"3bbaefaf"],"sportswim":[7430116,"75f956fb"],"succubus":[8559892,"cb1653bc"],"surf":[7681048,"7ffa4b9a"],"swimsuit":[7388660,"60056df7"],"tracksuit":[7889340,"ca4b00ef"]}}/*END*/,STORE='mk-games';
 function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}if(!(PACK.models||{})[o])o='casual';out.push(['/models/aiko/'+o+'.glb',(PACK.models||{})[o]])}return out}
 function mb(n){return (n/1048576).toFixed(1)+' MB'}
 function keyOf(f){return f[0]+'?pack='+(f[1]?f[1][1]:V)}
@@ -105,7 +105,7 @@ function open(g){
   t1.onclick=function(){tab(false)};t2.onclick=function(){tab(true)};tabs.append(t1,t2);
   var dl=h('dl','g-controls');controls(g).forEach(function(c){var row=h('div');row.append(h('dt','',c[0]),h('dd','',c[1]));dl.appendChild(row)});
   how.append(h('h3','','How to play'),dl);ranks.append(h('h3','','Leaderboard'),tabs,lb);info.append(how,ranks);
-  root.append(back,top,stage,panel,info);
+  root.append(back,top,stage,panel,info);if(g.slug==='aikos-quest'&&window.MKCloud)MKCloud.mount(root);
   var more=games.filter(function(x){return x.slug!==g.slug&&playable(x)}).sort(function(x,y){return (cat(y)===kind)-(cat(x)===kind)}).slice(0,4);
   if(more.length)root.appendChild(section('More to play','Picked for you',more,'g-small'));
   stage.className='g-stage'+(is3d?' g-stage-wide':'');current=g;board(lb,g,false);
@@ -122,9 +122,9 @@ function open(g){
       if(is3d)stage.scrollIntoView({block:'start'});
       p.disabled=true;p.textContent='Opening…';
       var go=is3d?download(g,function(){}).then(function(u){files=u;return runScript('world3d',u['/games/world3d.js'])}):load(FILES[g.slug]);
-      go.then(function(){
+      (g.slug==='aikos-quest'&&window.MKCloud?go.then(function(){return MKCloud.before()}):go).then(function(){
         if(mine!==run)return;stage.replaceChildren();api('rpc/log_play',{method:'POST',body:JSON.stringify({p_game:g.slug})}).catch(function(){});
-        var ended=false,last=0;
+        var ended=false,last=0;if(g.slug==='aikos-quest'&&window.MKCloud)MKCloud.start();
         stop=window.MKGames[g.slug](stage,{speed:Number(g.speed)||1,config:g.config||{},files:files,
           score:function(n){if(mine===run&&n!==last){last=n;score.textContent=n}},
           over:function(n){if(mine!==run||ended)return;ended=true;if(is3d)setTimeout(function(){if(mine===run){quit();if(document.fullscreenElement)document.exitFullscreen();panel.scrollIntoView({block:'center'})}},1800);finish(Math.min(g.max_score,Math.max(0,Math.round(n))))}});

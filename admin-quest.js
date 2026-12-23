@@ -5,6 +5,7 @@ const GROUPS=[
   ['Wishes and pity',[['pity5','★5 guaranteed by wish number',60,1,200],['soft','★5 odds start rising at wish',45,1,200],['rate5','★5 base chance (%)',.8,0,100],['pity4','★4 guaranteed every',10,1,50],['rate4','★4 base chance (%)',6,0,100],['cost','Stardust per wish',160,0,100000]]],
   ['Stardust income',[['startDust','New player starts with',1600,0,10000000],['dailyDust','Daily visit',160,0,1000000],['chapterDust','Per story chapter',320,0,1000000],['bossDust','World boss defeat',400,0,1000000],['rushReward','Weekly Abyss reward',1600,0,10000000]]],
   ['Resin, drops and levels',[['resinMax','Resin cap',160,10,2000],['resinMinutes','Minutes per resin',8,.1,120],['resinCost','Resin per domain claim',40,0,500],['dropRate5','★5 artifact chance (%)',25,0,100],['maxLevel','Highest character level',90,20,90],['resetHour','Daily reset hour (0 to 23, player time)',4,0,23]]],
+  ['Companion offers',[['offersOn','Offers on (1) or off (0)',1,0,1],['offerScale','Offer size (×)',1,.1,10],['offerCap','Offers per day',3,0,20]]],
   ['Difficulty',[['bossHp','World boss health (×)',1,.1,20],['enemyHp','All enemy health (×)',1,.1,20]]]
 ];
 const FIVE={sora:'Sora',ashen:'Ashen',lumi:'Lumi',orin:'Orin',zia:'Zia',marisol:'Captain Marisol',kazan:'Kazan',rhea:'Rhea'};
@@ -18,6 +19,8 @@ window.MKQuestAdmin={async render(ctx){
   if(r.error||!r.data)return view().replaceChildren(header("Aiko's Quest"),el('p',{class:'empty'},'Could not load the game: '+((r.error&&r.error.message)||'not found')));
   const config=r.data.config||{},q=JSON.parse(JSON.stringify(config.quest||{}));q.bosses=q.bosses||{};q.off=q.off||[];q.chars=q.chars||[];
   const note=el('span',{class:'sub'},'');
+  const players=el('div',{class:'card',hidden:true});
+  sb.rpc('admin_players').then((p)=>{if(p.error)return;players.hidden=false;players.append(el('h2',{},'Player accounts'),p.data.length?el('ul',{class:'list'},p.data.map((u)=>el('li',{},el('span',{},(u.name||'No name')+' · '+u.email+(u.verified?'':' (not verified)')),el('span',{},(u.level?'Level '+u.level+' · ':'')+(u.saved_at?'saved '+new Date(u.saved_at).toLocaleDateString():'no cloud save'))))):el('p',{class:'empty'},'No players yet.'))});
   async function save(){
     const next=Object.assign({},config,{quest:q});
     const s=await sb.from('games').update({config:next}).eq('slug','aikos-quest').select('slug');
@@ -47,6 +50,6 @@ window.MKQuestAdmin={async render(ctx){
   chars();
   const bar=()=>el('div',{class:'row',style:'gap:10px;align-items:center;margin:12px 0'},el('button',{class:'btn',type:'button',onclick:save},'Save changes'),
     el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{if(!confirm("Reset every Aiko's Quest setting to the default, including custom characters?"))return;Object.keys(q).forEach(k=>delete q[k]);q.bosses={};q.off=[];q.chars=[];await save();window.MKQuestAdmin.render(ctx)}},'Reset to defaults'));
-  view().replaceChildren(header("Aiko's Quest",'Pity, rewards, resin, bosses and characters. Changes apply after you press Save.'),bar(),note,el('div',{class:'grid g2'},numbers,banner),bosses,card('Your own characters',el('p',{class:'sub'},'They join the wish pool with a built-in 3D body in your colour.'),list,add),bar());
+  view().replaceChildren(header("Aiko's Quest",'Pity, rewards, resin, bosses and characters. Changes apply after you press Save.'),bar(),note,el('div',{class:'grid g2'},numbers,banner),bosses,card('Your own characters',el('p',{class:'sub'},'They join the wish pool with a built-in 3D body in your colour.'),list,add),players,bar());
 }};
 })();

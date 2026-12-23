@@ -242,14 +242,61 @@ function succubusParts(doc) {
   solid(doc, 'succ_tailtip', 'pelvis', '#c0123c', [[x, y + .08, z + .02], [x + .045, y, z], [x, y - .012, z + .005], [x - .045, y, z], [x, y + .02, z + .025], [x, y + .02, z - .025]], [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4, 1, 0, 5, 2, 1, 5, 3, 2, 5, 0, 3, 5]);
 }
 
-/* ---------- Rin and Kael: their own bodies, hair colours and clothes, built from the same rig ---------- */
-const COMMON = (boots) => ({ name: 'Npc_Boots', color: boots, rough: .5, gap: .012, f: (p) => all(.5 - p.arm, .27 - p.y) });
-G.npc_rin = [{ name: 'Rin_Top', color: '#2f9e8f', rough: .7, gap: .008, f: (p) => any(all(torso(p), p.y - .99, neck(p, 1.27, 1.3)), sleeve(p, 1.15)) },
-  { name: 'Rin_Shorts', color: '#33475b', rough: .8, gap: .008, f: (p) => legs(p, .64) },
-  { name: 'Rin_Belt', color: '#ffd166', rough: .35, metal: .7, gap: .013, f: (p) => all(torso(p), band(p.y, .915, .945)) }, COMMON('#5b3a22')];
-G.npc_kael = [{ name: 'Kael_Jacket', color: '#2c3a63', rough: .65, gap: .016, f: (p) => any(all(torso(p), p.y - .9, neck(p, 1.34, 1.36)), sleeve(p, .97)) },
-  { name: 'Kael_Trousers', color: '#20263c', rough: .8, gap: .012, f: (p) => all(torso(p), p.y - .2, .93 - p.y) },
-  { name: 'Kael_Sash', color: '#8c2f45', rough: .6, gap: .022, f: (p) => all(torso(p), band(p.y, .9, .955)) }, COMMON('#3b2a1f')];
+/* ---------- the companions: their own bodies, hair and clothes, built from the same rig ---------- */
+/* who: [man?, hair style, hair rgb, skin tint, top, legs, trim, boots, cut] */
+const CASTS = {
+  rin: [0, 'bob', [232, 122, 52], [1, 1, 1], '#2f9e8f', '#33475b', '#ffd166', '#5b3a22', 'shorts'],
+  kael: [1, 'short', [58, 62, 88], [.8, .66, .56], '#2c3a63', '#20263c', '#8c2f45', '#3b2a1f', 'coat'],
+  vex: [0, 'long', [236, 232, 255], [1, .93, .93], '#2a1638', '#160d22', '#ff3d9a', '#0d0814', 'coat'],
+  taro: [1, 'short', [52, 32, 20], [.86, .72, .6], '#b5451f', '#3d2b1f', '#ffd166', '#2b1d12', 'coat'],
+  nila: [0, 'ponytail', [44, 34, 70], [.78, .62, .52], '#6d3fb8', '#2a1d4a', '#ffd166', '#1c1230', 'shorts'],
+  bram: [1, 'short', [150, 70, 28], [.9, .76, .66], '#5a4632', '#33281c', '#ff9a4d', '#241a10', 'coat'],
+  sora: [0, 'long', [170, 224, 255], [1, .97, .95], '#1f4f99', '#16284d', '#e8f6ff', '#0f1c38', 'coat'],
+  ashen: [1, 'short', [235, 84, 40], [.84, .68, .56], '#2b1a1a', '#1c1212', '#ff5a2e', '#120a0a', 'coat'],
+  lumi: [0, 'twintails', [246, 236, 255], [1, .96, .94], '#e9dcff', '#8a6fd6', '#ffd166', '#6a54b0', 'shorts'],
+  orin: [1, 'short', [222, 232, 240], [.68, .53, .45], '#274b5e', '#172e3a', '#9fe0ff', '#0e1d26', 'coat'],
+  zia: [0, 'ponytail', [255, 82, 162], [.98, .9, .86], '#10131f', '#1d2440', '#6ef3d6', '#0a0c16', 'coat']
+};
+for (const [id, [man, , , , top, low, trim, boot, cut]] of Object.entries(CASTS)) {
+  const coat = cut === 'coat';
+  G['npc_' + id] = [
+    { name: id + '_Top', color: top, rough: .65, gap: man ? .016 : .009, f: (p) => any(all(torso(p), p.y - (coat ? .9 : .99), neck(p, man ? 1.34 : 1.27, man ? 1.36 : 1.3)), sleeve(p, coat ? .97 : 1.15)) },
+    { name: id + '_Legs', color: low, rough: .8, gap: man ? .012 : .008, f: coat ? (p) => all(torso(p), p.y - .2, .93 - p.y) : (p) => legs(p, .64) },
+    { name: id + '_Belt', color: trim, rough: .35, metal: .6, gap: man ? .022 : .014, f: (p) => all(torso(p), band(p.y, .912, .95)) },
+    { name: id + '_Boots', color: boot, rough: .5, gap: .012, f: (p) => all(.5 - p.arm, (coat ? .42 : .27) - p.y) }];
+}
+
+/* a man's face: straight heavier brows without long lashes, natural lips and a shadow of stubble */
+async function manFace(doc) {
+  const root = doc.getRoot();
+  const placed = (name) => { const n = root.listNodes().find((n) => n.getName() === name), prim = n.getMesh().listPrimitives()[0], sk = n.getSkin(), ib = sk.getInverseBindMatrices(), mats = sk.listJoints().map((j, i) => mul(j.getWorldMatrix(), ib.getElement(i, [])));
+    const P = prim.getAttribute('POSITION'), J = prim.getAttribute('JOINTS_0'), W = prim.getAttribute('WEIGHTS_0');
+    const world = Array.from({ length: P.getCount() }, (_, i) => { const j = J.getElement(i, []), w = W.getElement(i, []), m = new Array(16).fill(0); j.forEach((b, k) => { if (w[k]) for (let e = 0; e < 16; e++) m[e] += w[k] * mats[b][e]; }); return xf(m, P.getElement(i, [])); });
+    return { prim, P, world, idx: prim.getIndices().getArray() }; };
+  const hb = placed('Lashes_Brows'), keep = [];
+  for (let i = 0; i < hb.idx.length; i += 3) { const t = [hb.idx[i], hb.idx[i + 1], hb.idx[i + 2]]; if (t.reduce((a, v) => a + hb.world[v][1], 0) / 3 > 1.513) keep.push(...t); }
+  if (keep.length) {
+    const used = [...new Set(keep)], mid = used.reduce((a, v) => a + hb.P.getElement(v, [])[1], 0) / used.length;
+    for (const v of used) { const p = hb.P.getElement(v, []); p[1] = mid + (p[1] - mid) * 1.5; hb.P.setElement(v, p); }
+    hb.prim.getIndices().setArray(new Uint32Array(keep));
+  }
+  const body = placed('Body'), uv = body.prim.getAttribute('TEXCOORD_0'), tex = body.prim.getMaterial().getBaseColorTexture();
+  const { data, info } = await sharp(Buffer.from(tex.getImage())).raw().toBuffer({ resolveWithObject: true }), { width: w, height: h, channels: c } = info;
+  const raster = (t, paint) => { const q = t.map((v) => { const u = uv.getElement(v, []); return [u[0] * w, u[1] * h]; }), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
+    const e = (a, b, x, y) => (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]), area = e(q[0], q[1], q[2][0], q[2][1]); if (!area || Math.max(...xs) - Math.min(...xs) > w / 4) return;
+    for (let y = Math.max(0, Math.floor(Math.min(...ys))); y <= Math.min(h - 1, Math.max(...ys)); y++) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x <= Math.min(w - 1, Math.max(...xs)); x++)
+      if ([0, 1, 2].every((k) => e(q[k], q[(k + 1) % 3], x + .5, y + .5) / area >= -.01)) paint((y * w + x) * c); };
+  const stubble = new Set(), lips = new Set();
+  for (let i = 0; i < body.idx.length; i += 3) {
+    const t = [body.idx[i], body.idx[i + 1], body.idx[i + 2]], p = [0, 1, 2].map((k) => t.reduce((a, v) => a + body.world[v][k], 0) / 3);
+    if (p[2] < .06 || p[1] < 1.405 || p[1] > 1.475) continue;
+    const mouth = p[1] > 1.425 && p[1] < 1.468 && Math.abs(p[0]) < .036 && p[2] > .11;
+    raster(t, (o) => (mouth ? lips : stubble).add(o));
+  }
+  for (const o of lips) { const r = data[o], g = data[o + 1], b = data[o + 2], red = Math.max(0, r - (g + b) / 2 - 38); data[o] = r - red * .7; data[o + 1] = g - red * .05; }
+  for (const o of stubble) if (!lips.has(o)) { const k = rand() < .34 ? .72 : .92; data[o] *= k * .98; data[o + 1] *= k; data[o + 2] *= k * 1.03; }
+  tex.setImage(await webp(data, w, h, c)).setMimeType('image/webp');
+}
 
 /* bake a set of body-size shapes into the mesh, then reshape the chest and jaw for Kael */
 function bake(doc, weights) {
@@ -274,7 +321,7 @@ function bake(doc, weights) {
     }
     const wide = lerp(w[1], [[.2, 1], [.55, .95], [.86, .86], [1.04, 1.14], [1.22, 1.14], [1.36, 1]]);
     d[0] = (w[0] * (wide - 1)) * (1 - arm) + Math.sign(w[0]) * .022 * arm;
-    if (w[1] > 1.39 && w[1] < 1.5 && w[2] > 0) d[0] += w[0] * .16 * Math.sin((w[1] - 1.39) / .11 * Math.PI);
+    if (w[1] > 1.39 && w[1] < 1.5 && w[2] > 0) d[0] += w[0] * .24 * Math.sin((w[1] - 1.39) / .11 * Math.PI);
     P.setElement(i, p.map((x, c) => x + (m[c * 4] * d[0] + m[c * 4 + 1] * d[1] + m[c * 4 + 2] * d[2]) / s2));
   });
   /* the surface moved, so work out which way it now faces */
@@ -291,24 +338,32 @@ async function recolourHair(doc, rgb) {
   t.setImage(await webp(data, info.width, info.height, info.channels)).setMimeType('image/webp');
 }
 async function character(who) {
-  const d = await io.read(SRC + 'bikini.glb'), kael = who === 'npc_kael';
-  if (kael) bake(d, { body_athletic: 1, body_back: .9, body_chest: -1, body_hips: -.9, body_butt: -.7, body_thighs: -.4, body_waist: .7 }); else smoothBody(d);
+  const id = who.slice(4), [man, hairStyle, hairRgb, tint, , , trim, , cut] = CASTS[id];
+  const d = await io.read(SRC + 'bikini.glb');
+  if (man) bake(d, { body_athletic: 1, body_back: .9, body_chest: -1, body_hips: -.9, body_butt: -.7, body_thighs: -.4, body_waist: .7 }); else smoothBody(d);
   liven(d); garments(d, who);
-  const drop = kael ? /^HAIR_|Hair_Flower|Blush/ : /^HAIR_(long|ponytail|twintails)|Hair_Flower/;
+  if (man) await manFace(d);
+  const drop = man ? /^HAIR_|Hair_Flower|Blush/ : new RegExp('^HAIR_(?!' + hairStyle + ')|Hair_Flower');
   for (const n of d.getRoot().listNodes()) if (drop.test(n.getName())) n.dispose();
-  await recolourHair(d, kael ? [58, 62, 88] : [232, 122, 52]);
-  if (kael) {   // short, swept tufts over the hair cap
-    const hair = '#161a2c';
+  await recolourHair(d, hairRgb);
+  if (man) {   // short, swept tufts over the hair cap, a little different for each
+    const hair = '#' + hairRgb.map((c) => Math.round(c * .5).toString(16).padStart(2, '0')).join(''), k = Object.keys(CASTS).indexOf(id);
     const C = [0, 1.535, .012], R = [.088, .098, .098], on = (v, lift) => { const u = unit(v); return u.map((x, k) => C[k] + x * R[k] * lift); };
     for (let i = 0; i < 90; i++) {
       const y = 1 - (i + .5) / 90 * 1.25, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, v = [Math.sin(a) * r, y, Math.cos(a) * r];
       if (v[2] > .5 && y < .55) continue;                       // keep the face clear
-      const flow = [v[0] * 1.15 + .12, y - (v[2] > .3 ? .2 : .55), v[2] + (v[2] > 0 ? .3 : .05)];
+      const flow = [v[0] * 1.15 + (k % 2 ? .12 : -.12), y - (v[2] > .3 ? .2 : .55) + (k % 3) * .14, v[2] + (v[2] > 0 ? .3 : .05)];
       const mid = v.map((x, k) => (unit(v)[k] + unit(flow)[k]) / 2);
-      solid(d, 'kael_tuft' + i, 'head', hair, ...tube(curve(on(v, 1.02), on(mid, 1.2), on(flow, 1.09), 6), .019, .001, 6), .55);
+      solid(d, id + '_tuft' + i, 'head', hair, ...tube(curve(on(v, 1.02), on(mid, 1.2 + (k % 3) * .04), on(flow, 1.09), 6), .019, .001, 6), .55);
     }
-    const tone = d.getRoot().listMaterials().find((m) => m.getName() === 'Skin'); tone.setBaseColorFactor([.82, .7, .62, 1]);
   }
+  if (cut === 'coat') {   // a short cape from the shoulders
+    const pts = [], tri = [], cols = 8, rows = 8;
+    for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) { const u = c / cols - .5, v = r / rows; pts.push([u * (.3 + v * .2), 1.3 - v * .62, -.13 - v * .1 - Math.cos(u * 9) * .012 * v - (1 - 4 * u * u) * .03 * (1 - v)]); }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const a = r * (cols + 1) + c, b = a + cols + 1; tri.push(a, b, a + 1, a + 1, b, b + 1); }
+    solid(d, id + '_cape', 'spine_03', trim, pts, tri, .7);
+  }
+  if (tint.some((t) => t !== 1)) d.getRoot().listMaterials().find((m) => m.getName() === 'Skin').setBaseColorFactor([...tint, 1]);
   await detail(d);
   /* keep the download small: only the shapes and clips a companion uses */
   for (const mesh of d.getRoot().listMeshes()) { const names = mesh.getExtras().targetNames; if (!names) continue; const kept = [];
@@ -373,4 +428,4 @@ const save = async (doc, file) => {
 const { mkdirSync } = await import('fs'); mkdirSync(CAST_DIR, { recursive: true });
 for (const f of readdirSync(SRC).filter((f) => f.endsWith('.glb'))) { const d = await io.read(SRC + f); smoothBody(d); liven(d); await detail(d); await save(d, f); }
 for (const name of Object.keys(G).filter((n) => !/^npc_/.test(n))) { const d = await io.read(SRC + 'bikini.glb'); smoothBody(d); liven(d); garments(d, name); if (name === 'succubus') succubusParts(d); await detail(d); await save(d, name + '.glb'); console.log('built', name); }
-for (const who of ['npc_rin', 'npc_kael']) { const d = await character(who), { prune, dedup } = req('@gltf-transform/functions'); await d.transform(prune({ keepExtras: true, keepLeaves: true }), dedup()); await io.write(CAST_DIR + who.slice(4) + '.glb', d); console.log('built', who); }
+for (const who of Object.keys(CASTS).map((id) => 'npc_' + id)) { const d = await character(who), { prune, dedup } = req('@gltf-transform/functions'); await d.transform(prune({ keepExtras: true, keepLeaves: true }), dedup()); await io.write(CAST_DIR + who.slice(4) + '.glb', d); console.log('built', who); }

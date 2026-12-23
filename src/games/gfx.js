@@ -1,5 +1,6 @@
 /* Look and lighting for the 3D games: toon shading, outlines, sky, water, particles, bloom and grading, quality levels. */
 import * as THREE from 'three';
+import { aikoShade } from './aiko-fx.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -63,7 +64,7 @@ export function styleAiko(model) {
         /* a little of the texture as its own light keeps colours clean in shade */
         const lift = /Eyes/.test(name) ? .5 : face ? .16 : /Hair/.test(name) ? .12 : .1;
         m.emissive = new THREE.Color(m.map ? '#ffffff' : old.color); m.emissiveMap = m.map; m.emissiveIntensity = lift;
-        if (!/Blush|Eyes|Lashes|Teeth|Tongue/.test(name)) rim(m, /Hair/.test(name) ? '#ff9ad5' : '#bfe6ff', /Hair/.test(name) ? .55 : .4, 2.6);
+        if (!/Blush|Eyes|Lashes|Teeth|Tongue/.test(name)) aikoShade(m, /Hair/.test(name), /Skin/.test(name));
       }
       made.set(old, m);
     }
@@ -84,6 +85,9 @@ export function makeSky(low, high, sunColor, night) {
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `uniform vec3 low, high, sunColor, sunDir; uniform float night, time; varying vec3 d;
     float hash(vec3 p){ return fract(sin(dot(p, vec3(12.99,78.23,37.71))) * 43758.55); }
+    float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+1.), f.x), f.y); }
+    float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 6; i++) { s += a * n2(p); p = p * 2.02 + 11.7; a *= .5; } return s; }
     void main(){
       vec3 n = normalize(d);
       vec3 c = mix(low, high, smoothstep(0., .55, n.y));
@@ -92,6 +96,14 @@ export function makeSky(low, high, sunColor, night) {
       vec3 cell = floor(n * 190.);
       float star = step(.9965, hash(cell)) * smoothstep(.02, .3, n.y);
       c += vec3(star * night * (1.2 + sin(time * 2. + hash(cell.zyx) * 30.)));
+      if (n.y > 0.) {
+        vec2 uv = n.xz / (n.y + .16) * 1.35 + vec2(time * .008, time * .003);
+        float d = fbm(uv + fbm(uv * 1.7) * .7), cover = smoothstep(.5, .78, d) * smoothstep(.015, .16, n.y);
+        float lit = clamp((d - fbm(uv + sunDir.xz * .12 + fbm(uv * 1.7) * .7)) * 3. + .6, 0., 1.);
+        vec3 cloud = mix(mix(high, low, .55) * .85, vec3(1.08, 1.04, 1.) + sunColor * pow(s, 8.) * .8, lit);
+        cloud = mix(cloud, high * 1.9 + .02, night);
+        c = mix(c, cloud, cover * (.92 - night * .45));
+      }
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -99,25 +111,30 @@ export function makeSky(low, high, sunColor, night) {
   return new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), material);
 }
 
-/* moving water with glints */
+/* rippled water: sky reflection at a low angle, sun path and foam at the shore */
 export function makeWater(radius, deep, shallow) {
   const material = new THREE.ShaderMaterial({ fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { deep: { value: new THREE.Color(deep) }, shallow: { value: new THREE.Color(shallow) }, glint: { value: 1 } }]),
-    vertexShader: 'varying vec2 w; uniform float time;\n#include <fog_pars_vertex>\nvoid main(){ vec4 wp = modelMatrix * vec4(position,1.); w = wp.xz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n }',
-    fragmentShader: `uniform vec3 deep, shallow; uniform float time, glint; varying vec2 w;
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { deep: { value: new THREE.Color(deep) }, shallow: { value: new THREE.Color(shallow) }, glint: { value: 1 }, shore: { value: 78 } }]),
+    vertexShader: 'varying vec3 w; uniform float time;\n#include <fog_pars_vertex>\nvoid main(){ vec4 wp = modelMatrix * vec4(position,1.); w = wp.xyz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n }',
+    fragmentShader: `uniform vec3 deep, shallow; uniform float time, glint, shore; varying vec3 w;
     #include <fog_pars_fragment>
+    vec2 slope(vec2 p, vec2 d, float f, float sp){ return d * cos(dot(p, d) * f + time * sp) * f; }
     void main(){
-      float a = sin(w.x*.21 + time*1.3) + sin(w.y*.27 - time*1.1) + sin((w.x+w.y)*.13 + time*.7);
-      float b = sin(w.x*.9 - time*2.1 + a) * sin(w.y*.8 + time*1.7 + a);
-      vec3 c = mix(deep, shallow, smoothstep(-2.5, 2.5, a));
-      c += vec3(1.6, 1.7, 1.8) * pow(max(b, 0.), 14.) * glint;
+      vec2 p = w.xz; vec2 g = slope(p, vec2(1.,.3), .35, 1.2) * .25 + slope(p, vec2(-.4,1.), .6, 1.7) * .16 + slope(p, vec2(.7,-.8), 1.5, 2.6) * .07 + slope(p, vec2(-.9,-.5), 2.9, 3.4) * .035;
+      vec3 n = normalize(vec3(-g.x, 1., -g.y)), v = normalize(cameraPosition - w), sunD = normalize(vec3(-.35, .28, .9));
+      float fres = pow(1. - max(dot(n, v), 0.), 4.), dist = length(p);
+      vec3 c = mix(shallow, deep, smoothstep(shore, shore + 45., dist));
+      c = mix(c, vec3(.55, .75, 1.) * (.25 + .75 * glint), fres * .75);
+      c += vec3(3.2, 2.7, 2.) * pow(max(dot(reflect(-v, n), sunD), 0.), 140.) * glint;
+      float foam = smoothstep(2.6, 0., dist - shore + sin(atan(p.y, p.x) * 60. + time * 2.) * .5 + sin(time * 1.3) * .6);
+      c = mix(c, vec3(1.), foam * .8);
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       #include <fog_fragment>
     }` });
   material.uniforms.time = time;
-  const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 64), material); m.rotation.x = -Math.PI / 2; return m;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 96), material); m.rotation.x = -Math.PI / 2; return m;
 }
 
 /* bend grass in the wind (instanced cones) */
@@ -162,25 +179,37 @@ export function makeDrift({ color, n, size, fall, sway, additive = true, spread 
 }
 
 /* final colour pass: richer colour, gentle contrast, vignette */
-const Grade = { uniforms: { tDiffuse: { value: null }, sat: { value: 1.2 }, contrast: { value: 1.06 }, tint: { value: new THREE.Color('#ffffff') } },
+const Grade = { uniforms: { tDiffuse: { value: null }, sat: { value: 1.2 }, contrast: { value: 1.06 }, tint: { value: new THREE.Color('#ffffff') }, px: { value: new THREE.Vector2(1, 1) }, sharp: { value: .22 } },
   vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, contrast; uniform vec3 tint; varying vec2 v;
+  uniform vec2 px; uniform float sharp;
   void main(){ vec3 c = texture2D(tDiffuse, v).rgb;
+    vec3 nb = texture2D(tDiffuse, v + vec2(px.x, 0.)).rgb + texture2D(tDiffuse, v - vec2(px.x, 0.)).rgb + texture2D(tDiffuse, v + vec2(0., px.y)).rgb + texture2D(tDiffuse, v - vec2(0., px.y)).rgb;
+    c = clamp(c + clamp(c * 4. - nb, -.25, .25) * sharp, 0., 1.);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat); c = (c - .5) * contrast + .5;
     c *= mix(vec3(1.), tint, smoothstep(.3, 1., l));
     vec2 q = v - .5; c *= 1. - dot(q, q) * .42;
     gl_FragColor = vec4(c, 1.); }` };
 
+/* light shafts: bright sky smeared away from the sun's place on screen */
+const Shafts = { uniforms: { tDiffuse: { value: null }, sun: { value: new THREE.Vector2(.5, 1.2) }, power: { value: 0 } },
+  vertexShader: Grade.vertexShader,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 sun; uniform float power; varying vec2 v;
+  void main(){ vec3 c = texture2D(tDiffuse, v).rgb; vec2 p = v, step_ = (sun - v) / 36.; float w = 1.; vec3 acc = vec3(0.);
+    for (int i = 0; i < 36; i++) { p += step_; vec3 s = texture2D(tDiffuse, p).rgb; acc += max(s - 1.05, 0.) * w; w *= .94; }
+    gl_FragColor = vec4(c + min(acc / 12., vec3(.6)) * power, 1.); }` };
+
 export const LEVELS = ['ultra', 'high', 'lite'];
 /* renders the scene at one of three quality levels and can switch between them */
 export function makePipeline(renderer, scene, camera, sun, look) {
-  let composer = null, level = 'lite', w = 360, h = 480;
+  let composer = null, shafts = null, gradePass = null, level = 'lite', w = 360, h = 480;
+  const sunAt = new THREE.Vector3(), ahead = new THREE.Vector3();
   const drop = () => { if (!composer) return; composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose(); composer = null; };
   function set(next) {
     level = next; drop();
-    const ratio = Math.min(window.devicePixelRatio || 1, { ultra: 2, high: 1.35, lite: 1 }[level]);
+    const ratio = level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? 1.5 : 1);
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
-    const shadows = level !== 'lite', res = level === 'ultra' ? 2048 : 1024;
+    const shadows = level !== 'lite', res = level === 'ultra' ? 4096 : 2048;
     sun.castShadow = shadows;
     if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     scene.traverse((o) => { if (o.userData.outline) o.visible = shadows; });
@@ -189,14 +218,17 @@ export function makePipeline(renderer, scene, camera, sun, look) {
     composer = new EffectComposer(renderer, target); composer.setPixelRatio(ratio); composer.setSize(w, h);
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), look.bloom, .55, look.threshold));
+    shafts = null; if (look.shafts) { shafts = new ShaderPass(Shafts); composer.addPass(shafts); }
     composer.addPass(new OutputPass());
-    const grade = new ShaderPass(Grade); grade.uniforms.sat.value = look.sat; grade.uniforms.tint.value.set(look.tint); composer.addPass(grade);
+    const grade = new ShaderPass(Grade); grade.uniforms.sat.value = look.sat; grade.uniforms.tint.value.set(look.tint); composer.addPass(grade); gradePass = grade; gradePass.uniforms.px.value.set(1 / (w * ratio), 1 / (h * ratio));
   }
   return {
     set,
     get level() { return level; },
-    size(nw, nh) { w = nw; h = nh; renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); },
-    render() { if (composer) composer.render(); else renderer.render(scene, camera); },
+    size(nw, nh) { w = nw; h = nh; renderer.setSize(w, h, false); if (composer) { composer.setSize(w, h); const r = renderer.getPixelRatio(); gradePass.uniforms.px.value.set(1 / (w * r), 1 / (h * r)); } },
+    render() {
+      if (shafts) { camera.getWorldDirection(ahead); sunAt.set(-.35, .28, .9).normalize(); const facing = Math.max(0, ahead.dot(sunAt)); sunAt.multiplyScalar(200).add(camera.position).project(camera); shafts.uniforms.sun.value.set(sunAt.x * .5 + .5, sunAt.y * .5 + .5); shafts.uniforms.power.value = look.shafts * facing; shafts.enabled = facing > .05; }
+      if (composer) composer.render(); else renderer.render(scene, camera); },
     dispose: drop,
   };
 }

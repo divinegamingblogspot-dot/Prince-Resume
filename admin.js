@@ -647,7 +647,7 @@
     const NL = window.NovaLook;
     if (!NL) return view().replaceChildren(header('Nova look'), el('p', { class: 'empty' }, 'The Nova drawing library could not load. Refresh and try again.'));
     NL.injectCss();
-    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=12' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
+    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=13' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
     const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
     const AIKO = window.MKModel && window.MKModel.list.find((x) => x.id === 'aiko');
     let cfg = NL.clean(data && data.value), saving = false;

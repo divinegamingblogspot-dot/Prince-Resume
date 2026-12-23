@@ -10,7 +10,7 @@
   const ext = (p) => (p.split('.').pop() || '').toLowerCase();
   const mb = (n) => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + ' MB';
   const clean = (p) => p.split('/').map((s) => s.replace(/[^A-Za-z0-9._ ()-]+/g, '_')).join('/');
-  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=5'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
+  const load = () => (window.MKCustom ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/nova-custom.js?v=8'; s.onload = res; s.onerror = () => rej(new Error('The character viewer failed to load')); document.head.append(s); }));
   const json = (u8) => JSON.parse(new TextDecoder().decode(u8));
 
   /* ZIP -> { type, main, files:{path:bytes}, config, size } ; throws a readable Error */

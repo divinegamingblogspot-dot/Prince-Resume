@@ -7,7 +7,7 @@ function webglOK(){if(gl===null){try{var cv=document.createElement("canvas");gl=
 function want3(v){var n=navigator.connection;return v==="3d"&&webglOK()&&!(n&&n.saveData)}
 function ready(){y.classList.add("nova-on")}
 function N3(c){try{g3&&g3.update(window.NovaLook.clean(c||{}))}catch(e){}}
-function loadM(){if(window.MKModel)return Promise.resolve();return new Promise(function(res,rej){var me=document.querySelector('script[src*="nova-girl.js"]'),sc=document.createElement("script");sc.src=(me?me.src.replace(/nova-girl\.js.*/,""):"")+"nova-models.js?v=12";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function loadM(){if(window.MKModel)return Promise.resolve();return new Promise(function(res,rej){var me=document.querySelector('script[src*="nova-girl.js"]'),sc=document.createElement("script");sc.src=(me?me.src.replace(/nova-girl\.js.*/,""):"")+"nova-models.js?v=13";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function unmount3(){gen++;try{g3&&g3.dispose()}catch(e){}g3=null;box3&&box3.remove();box3=null;y.classList.remove("ng3-on")}
 function show2d(){busy3=false;unmount3();R(S);ready()}
 function show3d(){

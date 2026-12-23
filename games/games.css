@@ -45,3 +45,26 @@ a.g-tile:hover,a.g-tile:focus-visible,a.g-hero:hover,a.g-hero:focus-visible{tran
 #arcade .w3 .w3-note{color:#fff!important;top:122px}
 
 .w3-gfx{position:absolute;right:8px;top:112px;border:0;border-radius:8px;background:#0009;color:#fff;font:600 11px system-ui,sans-serif;padding:6px 9px;cursor:pointer}
+
+/* page hierarchy: featured, filters, big 3D cards, compact cards; single game: title, stage, details, more */
+body[data-page="play"] #arcade{max-width:1160px}
+body.g-single main>h1,body.g-single main>h1+p{display:none}
+.g-hero{margin-bottom:26px;border:1px solid var(--gl);grid-template-columns:1.7fr 1fr;border-radius:22px}.g-hero .g-thumb{aspect-ratio:16/9;height:100%}.g-hero .g-foot{flex-direction:column;align-items:flex-start;gap:12px;margin-top:16px}.g-hero .g-cta{font-size:16px;padding:12px 24px}
+.g-bar{padding:10px 0;background:var(--theme-bg,#f7f4ee);border-bottom:1px solid var(--gl);margin-bottom:0}
+.g-chip i{font-style:normal;opacity:.6;margin-left:8px;font-size:12px}
+.g-sechead em{margin-left:auto;font-style:normal;font-size:13px;opacity:.6}
+.g-cards.g-big{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}.g-big .g-body strong{font-size:21px}
+.g-cards.g-small{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.g-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:6px 0 16px}
+#arcade .g-title{margin:4px 0;font-size:clamp(30px,4.5vw,46px);line-height:1.1}.g-lead{margin:0;font-size:16px;opacity:.78}
+.g-stats{display:flex;gap:10px}.g-stat{min-width:104px;padding:10px 16px;border:1px solid var(--gl);border-radius:14px;background:var(--gs)}.g-stat span{display:block;font:700 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.65}.g-stat b{font-size:24px}
+.g-stage.g-stage-wide{max-width:none;padding:0;overflow:hidden;scroll-margin-top:80px}
+.g-stage-wide .w3{height:min(82vh,760px)}
+.g-cover{position:relative;display:grid;place-items:center;min-height:320px;border-radius:12px;overflow:hidden}.g-cover .g-thumb{position:absolute;inset:0;aspect-ratio:auto}.g-cover .g-thumb img{filter:brightness(.62)}.g-stage-wide .g-cover{min-height:min(62vh,560px)}
+.g-cover .g-start{position:relative;margin:0;font-size:20px;padding:16px 44px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.g-info2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px;align-items:start}
+.g-box{border:1px solid var(--gl);border-radius:18px;background:var(--gs);padding:18px 20px}#arcade .g-box h3{margin:0 0 12px;font-size:19px}
+.g-controls{margin:0}.g-controls div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--gl);font-size:14px}.g-controls dt{font-weight:700}.g-controls dd{margin:0;text-align:right;opacity:.8}
+.g-tabs{display:flex;gap:4px;margin-bottom:8px}.g-tab{border:0;border-bottom:2px solid transparent;background:none;color:var(--gt);padding:6px 10px;font:600 13px system-ui,sans-serif;cursor:pointer;opacity:.6}.g-tab.on{opacity:1;border-color:#5b4be0}
+.g-box .g-log li{display:flex;justify-content:space-between}
+@media(max-width:700px){.g-hero{grid-template-columns:1fr}.g-hero .g-thumb{height:auto}.g-info2{grid-template-columns:1fr}.g-cards.g-big{grid-template-columns:1fr}.g-cards.g-small{grid-template-columns:repeat(2,minmax(0,1fr))}.g-stats{width:100%}.g-stat{flex:1}}

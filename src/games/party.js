@@ -268,7 +268,8 @@ export function createParty(x) {
       body.append(grid);
     }
     if (tab === 'map' && x.realm) {
-      const R = x.realm(), s = R.status();
+      const R = x.realm(), s = R.status(), folk = x.folk && x.folk();
+      const here = folk && !mode ? folk.list() : []; if (here.length) { const row = el('div', 'w3-row w3-chips'); row.append(...here.map((f) => btn('', '💬 ' + f.name, () => { close(); folk.go(f.id); }))); body.append(el('h4', '', 'People here'), el('p', '', 'Tap a name to go straight to them.'), row, el('h4', '', 'Places')); }
       body.append(el('p', '', 'Daily reset in ' + s.reset + '. World bosses and commissions return then; the Abyss reward returns weekly.'));
       const grid = el('div', 'w3-roster'); for (const [id, z] of Object.entries(x.zones)) { const e = el('div', 'w3-unit'); e.append(el('strong', '', '📍 ' + z.name), el('span', '', z.text), el('small', '', z.boss ? (s.beat[id] ? 'Boss defeated today' : 'Boss is waiting') : 'Safe haven'), btn(R.zone() === id ? 'on' : '', R.zone() === id ? 'You are here' : 'Teleport', () => { if (mode) return; close(); R.travel(id); })); grid.append(e); } body.append(grid);
       body.append(el('p', '', 'Daily commissions (+100 ✦ each, +200 for all three)'), ...s.tasks.map(([t, n, of, done]) => el('p', 'fine', (done ? '✅ ' : '▫️ ') + t + ' · ' + n + '/' + of)));

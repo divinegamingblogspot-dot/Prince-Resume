@@ -7,7 +7,7 @@ import { time as clock, toon, outlineMaterial, styleAiko, makeSky, makeWater, wi
 import { groundMaterial, makeGrass, makeTree, makeRock, makeRidges, contactShadow, makeTrail, makeNumbers, heroPos } from './realism.js';
 import { aikoMotion } from './aiko-fx.js';
 import { createStory } from './story.js';
-import { createSaga } from './saga.js';
+import { createSaga, CAST } from './saga.js';
 import { createParty, addCustom } from './party.js';
 import { setConfig, CONF, AGE } from './conf.js';
 import { loadAge, askAge } from './agegate.js';
@@ -342,14 +342,14 @@ function start(mode, stage, api) {
 
   const audio = createAudio(box), PLACE = { quest: 'home', survival: 'home', dungeon: 'ember', drive: 'neon', arena: 'fight', city: 'home' };
   box.addEventListener('w3line', (e) => audio.say(e.detail[0], e.detail[1]));
-  let tips = null, bonds = null, life = null, home = null, loves = null, chat = null, photo = null, soundT = 0;
+  let visitFolk = null, tips = null, bonds = null, life = null, home = null, loves = null, chat = null, photo = null, soundT = 0;
   const world = buildWorld(mode, scene, solids, pipe.level === 'lite');
   const story = createStory(mode, box, P.stat, () => { score += 250; });
   if (questStart) {
     questStart();
     const keep = () => store.set('mk:w3:quest', save);
     const pose = (name) => { anim(name); P.posing = 4; };
-    party = createParty({ extra: [
+    party = createParty({ folk: () => visitFolk, extra: [
       { id: 'home', label: 'Home', render: (body, el, btn, close, refresh) => home.panel(body, el, btn, close, refresh) },
       { id: 'love', label: 'Romance', render: (body, el, btn) => { body.append(el('p', '', 'Talk to a companion and choose Interact ♥ to open the wheel. Either of you can say no or stop at any time.')); bonds.panel(body, romance.friends(), btn); } },
       { id: 'life', label: 'Journal', render: (body, el, btn, close) => { body.append(el('p', '', life.clock() + '. Friends move between the village, the plaza and the evening spots.'));
@@ -361,13 +361,19 @@ function start(mode, stage, api) {
     home = createHome({ scene, hero, save, story, say, keep, party, solids, life, audio, pose, photo: () => photo.enter(), heal: () => { P.hp = P.max; }, travel: () => realm.travel('house'), friends: () => romance.friends() });
     loves = createLoveQuests({ save, story, say, party, life, keep, saga, home, add: (id, n) => romance.add(id, n), realm: { zone: () => realm.zone() } });
     bonds = createBonds({ box, save, story, say, keep, saga, party, life, audio, hero, add: (id, n) => romance.add(id, n) });
-    romance = createRomance({ bonds, load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm });
+    romance = createRomance({ solids, bonds, load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm });
     realm = createRealm({ scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, arrive: (id) => { if (quests) quests.arrive(id); if (id === 'house') home.enter(); else home.leave(); audio.place(id); }, snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
     quests = createQuests({ load3d, scene, hero, foes, foe, save, story, say, party, realm, burst, keep: () => store.set('mk:w3:quest', save) });
     const inVillage = () => realm.zone() === 'home';
+    /* everyone you can talk to where you are now */
+    const folk = () => { if (party.active()) return []; const friends = romance.folk(), known = new Set(friends.map((f) => f.id)); return friends.concat(inVillage() ? Object.entries(saga.npc).filter(([id, n]) => n.g.visible && !known.has(id)).map(([id, n]) => ({ id, name: CAST[id].name, p: n.g.position })) : quests.givers()); };
+    /* walk straight up to someone from the map: stand in front of them, facing them */
+    const visit = (id) => { const f = folk().find((o) => o.id === id); if (!f || story.busy()) return false; const c = P.zone || { x: 0, z: 0 }; let dx = c.x - f.p.x, dz = c.z - f.p.z; const d = Math.hypot(dx, dz); if (d < .5) { dx = 0; dz = 1; } else { dx /= d; dz /= d; }
+      hero.position.set(f.p.x + dx * 1.9, 0, f.p.z + dz * 1.9); collide(hero.position, .45); P.vx = P.vz = 0; yaw = camYaw = P.face = hero.rotation.y = Math.atan2(f.p.x - hero.position.x, f.p.z - hero.position.z); aim.set(hero.position.x, 1.3, hero.position.z); hudT = 0; return true; };
+    visitFolk = { list: folk, go: visit };
     tips = createGuide({ box, hero, foes, story, ZONES, store, press, zone: () => realm.zone(), travel: (id) => (id === 'home' ? (inVillage() ? false : (realm.home(), true)) : realm.travel(id)),
       chests: () => (inVillage() ? saga.chests.filter((c) => c.g.visible).map((c) => c.g.position) : []),
-      people: () => (inVillage() ? Object.values(saga.npc).filter((n) => n.g.visible).map((n) => n.g.position) : quests.givers()),
+      people: folk, go: visit, cam, quiet: () => story.cine() || party.open() || party.active() || !!(photo && photo.on()) || !!(chat && chat.isOpen()) || over,
       data: () => { const hint = party.hint() || romance.hint() || (inVillage() ? saga.hint() : quests.hint());
         if (party.active()) return { text: '', mark: null, hint: null };
         if (inVillage()) return { ...saga.guide(), hint };
@@ -440,6 +446,7 @@ function start(mode, stage, api) {
     for (const k in acts) delete acts[k];
     if (life && !realm.zone().match(/^(neon|ember)$/)) daynight(life.hour());
     if (photo && photo.on()) photo.camera();
+    if (tips) tips.tags();
     pipe.render();
   }
   /* the village and most places darken after sunset */

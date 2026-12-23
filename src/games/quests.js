@@ -1,6 +1,6 @@
 /* World quests: someone in each region has a short story of their own. Steps are talk, find, hunt and duel. */
 import * as THREE from 'three';
-import { makePerson, give3D } from './saga.js';
+import { makePerson, give3D, TALK } from './saga.js';
 import { ZONES } from './realm.js';
 
 const P = (skin, hair, top, trim, legs, more) => Object.assign({ skin, hair, top, trim, legs, boots: '#2b2440' }, more);
@@ -132,7 +132,7 @@ export function createQuests(x) {
   }
   function interact() {
     if (!zone || story.busy()) return false;
-    const e = list.find((e) => e.npc.g.position.distanceTo(hero.position) <= 3); if (!e) return false;
+    const e = list.find((e) => e.npc.g.position.distanceTo(hero.position) <= TALK); if (!e) return false;
     const step = e.q.steps[state(e.key).step];
     if (!step) { story.play([[e.q.giver, 'Good to see you again. The road is kinder since you came.']]); return true; }
     if (step[0] === 'talk') { story.play(step[2], { done: () => next(e) }); return true; }
@@ -148,8 +148,8 @@ export function createQuests(x) {
     }
   }
   const title = () => { if (!zone) return ''; const e = list.find((e) => e.begun && e.q.steps[state(e.key).step]) || list.find((e) => e.q.steps[state(e.key).step]); if (!e) return ''; const step = e.q.steps[state(e.key).step]; return step[1] + (e.hunted.length > 1 ? ' (' + e.hunted.length + ')' : ''); };
-  const hint = () => { const e = zone && list.find((e) => e.npc.g.position.distanceTo(hero.position) <= 3); return e ? 'Talk to ' + e.q.giver : null; };
+  const hint = () => { const e = zone && list.find((e) => e.npc.g.position.distanceTo(hero.position) <= TALK); return e ? 'Talk to ' + e.q.giver : null; };
   const mark = () => { const e = list.find((e) => e.begun && e.q.steps[state(e.key).step]) || list.find((e) => e.q.steps[state(e.key).step]); if (!e) return null; return (e.items[0] && e.items[0].position) || (e.hunted[0] && e.hunted[0].g.position) || e.npc.g.position; };
-  const givers = () => list.map((e) => e.npc.g.position);
+  const givers = () => list.map((e) => ({ id: e.key, name: e.q.giver, p: e.npc.g.position }));
   return { arrive, clear, tick, interact, kill, title, hint, mark, givers };
 }

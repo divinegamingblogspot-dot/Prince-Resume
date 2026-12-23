@@ -1,6 +1,6 @@
 /* Companions you can talk to, flirt with, hug and kiss. Every character here is an adult.
    Affection (0-100) is kept per character; scenes stop at a kiss. */
-import { makePerson, give3D, CAST } from './saga.js';
+import { makePerson, give3D, CAST, TALK, clearSpot } from './saga.js';
 import { ROSTER } from './party.js';
 import { createOffers } from './offers.js';
 import { ZONES } from './realm.js';
@@ -50,7 +50,7 @@ export function createRomance(x) {
       const there = has(id) ? away(id) : null;
       if (!has(id) || (!there && storyNpc(id))) { if (town[id]) town[id].g.visible = false; if (has(id)) here.push(id); return; }
       let n = town[id];
-      if (!n) { n = town[id] = makePerson(ROSTER[id].look || CAST[id]); n.g.position.set(SPOTS[i][0], 0, SPOTS[i][1]); scene.add(n.g); give3D(n, id, x.load3d); }
+      if (!n) { n = town[id] = makePerson(ROSTER[id].look || CAST[id]); n.g.position.set(SPOTS[i][0], 0, SPOTS[i][1]); clearSpot(x.solids, ...SPOTS[i]); scene.add(n.g); give3D(n, id, x.load3d); }
       n.g.visible = !party.active() && (zone === 'home' || !!there); here.push(id);
       if (!n.g.visible) return;
       if (n.pose !== 'idle') { if (n.m) n.m.step(dt, 'Idle'); return; }
@@ -79,15 +79,16 @@ export function createRomance(x) {
   }
   function interact() {
     if (story.busy() || party.active()) return false;
-    for (const id in LOVERS) {
-      const n = has(id) && figure(id); if (!n || n.g.position.distanceTo(hero.position) > 2.6) continue;
-      if (!away(id) && ((save.quest === 3 && id === 'rin') || (save.quest === 8 && id === 'kael') || save.quest < 3)) return false;   // the story speaks first
-      if (away(id) || !offers.take(id, n, () => menu(id, n))) menu(id, n);
-      return true;
-    }
-    return false;
+    const id = closest(); if (!id) return false; const n = figure(id);
+    if (!away(id) && ((save.quest === 3 && id === 'rin') || (save.quest === 8 && id === 'kael'))) return false;   // the story speaks first
+    if (away(id) || !offers.take(id, n, () => menu(id, n))) menu(id, n);
+    return true;
   }
-  const hint = () => { if (party.active()) return null; for (const id in LOVERS) { const n = has(id) && figure(id); if (n && n.g.position.distanceTo(hero.position) <= 2.6) return 'Spend time with ' + ROSTER[id].name; } return null; };
+  /* whoever you are standing nearest to */
+  const closest = () => { let best = null, d = TALK; for (const id in LOVERS) { const n = has(id) && figure(id), r = n ? n.g.position.distanceTo(hero.position) : 99; if (r <= d) { d = r; best = id; } } return best; };
+  /* everyone here right now, for the name tags and the map */
+  const folk = () => Object.keys(LOVERS).filter((id) => has(id) && figure(id) && figure(id).g.visible).map((id) => ({ id, name: ROSTER[id].name, p: figure(id).g.position }));
+  const hint = () => { const id = !party.active() && closest(); return id ? 'Talk to ' + ROSTER[id].name : null; };
   const open = (id) => { const n = has(id) && figure(id); if (n) menu(id, n); };
-  return { hint, tick, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(has) };
+  return { hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(has) };
 }

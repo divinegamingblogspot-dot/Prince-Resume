@@ -8,7 +8,7 @@ def h(path):
     except OSError: return None
 n = 0
 for f in glob.glob(root + '/**/*.html', recursive=True):
-    if '/vendor/' in f or os.path.basename(f).startswith('google'): continue
+    if '/vendor/' in f or re.match(r'google[0-9a-f]{8,}\.html$', os.path.basename(f)): continue
     base = os.path.dirname(f)
     s = open(f, encoding='utf-8').read()
     def fix(m):

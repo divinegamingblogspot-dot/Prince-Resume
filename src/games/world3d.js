@@ -1,4 +1,5 @@
 /* marketerr 3D games. One engine, six modes. Build: see scripts/build_world3d.sh */
+import { createGuide } from './map.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -91,7 +92,7 @@ function start(mode, stage, api) {
   const keys = {}, move = { x: 0, y: 0 }, acts = {}; let yaw = 0, pitch = .38, stickId = null, lookId = null, lx = 0, ly = 0, jumpHeld = false;
   const press = (a) => { acts[a] = true; };
   const kmap = { KeyJ: 'attack', KeyK: 'skill', KeyL: 'dodge', KeyE: 'use', KeyQ: 'swap', Space: 'jump' };
-  const kd = (e) => { if (e.target.tagName === 'INPUT') return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); keys[e.code] = true; if (!e.repeat && party) party.onKey(e.code); if (!e.repeat && kmap[e.code]) press(kmap[e.code]); };
+  const kd = (e) => { if (e.target.tagName === 'INPUT') return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); keys[e.code] = true; if (!e.repeat && party) party.onKey(e.code); if (!e.repeat && kmap[e.code]) press(kmap[e.code]); if (!e.repeat && tips) tips.key(e.code); };
   const ku = (e) => { keys[e.code] = false; };
   addEventListener('keydown', kd); addEventListener('keyup', ku);
   const cv = renderer.domElement;
@@ -192,7 +193,7 @@ function start(mode, stage, api) {
       if (element === 1) f.slow = 2.5;
     }
     numbers.add(f.g.position.x, f.kind === 'boss' ? 5 : 2.1, f.g.position.z, dmg, element != null ? ELEMENTS[element].c : '#ffffff'); hitStop = .045; shake = Math.max(shake, .12);
-    f.hp -= dmg; f.hit = .15; burst(f.g.position.x, 1, f.g.position.z, KINDS[f.kind].c, 4);
+    f.hp -= dmg; f.hit = .15; f.angry = true; burst(f.g.position.x, 1, f.g.position.z, KINDS[f.kind].c, 4);
     if (f.hp <= 0) { fx.push({ m: f.g, v: V(0, 1.5, 0), t: .32, die: .32, s: f.g.scale.x }); burst(f.g.position.x, 1.2, f.g.position.z, '#ffffff', 10); foes.splice(foes.indexOf(f), 1); kills++; score += f.kind === 'queen' ? 2500 : f.kind === 'boss' ? 1000 : f.kind === 'brute' ? 60 : f.kind === 'rival' ? 150 : 25; onKill(f); }
   }
   function damage(d) { if (P.inv > 0 || over) return; d *= 1 - (P.guard || 0); if (P.shield > 0) { const a = Math.min(P.shield, d); P.shield -= a; d -= a; } P.hp -= d; P.inv = .7; shake = .35; burst(hero.position.x, 1.2, hero.position.z, '#ff3355'); if (P.hp <= 0) { if (party && party.active()) return party.exit('You fell. Rest up and try again.'); if (realm && realm.zone() !== 'home') { realm.home(); return say('You fell. A waypoint brought you home.', 4); } P.hp = 0; end('You fell.'); } }
@@ -217,7 +218,7 @@ function start(mode, stage, api) {
     const goal = Math.max(1, Number(cfg.quest_kills) || 6), bossHp = clamp(Number(cfg.boss_hp) || 1, .5, 4);
     questStart = () => {
       saga = createSaga({ box, solids, load3d, scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
-        paused: () => !!(party && party.active()) || !!(realm && realm.zone() !== 'home'), framed: (on) => box.classList.toggle('w3-kiss', on), keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
+        paused: () => !!(party && party.active()) || !!(realm && realm.zone() !== 'home'), framed: (on) => box.classList.toggle('w3-kiss', on), hd: (on) => pipe.cine(on), keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
       update = saga.update; onKill = saga.kill; onUse = saga.use; info = () => 'Lv ' + save.level + ' · ' + saga.title() + ' · Score ' + Math.round(score);
     };
   }
@@ -341,7 +342,7 @@ function start(mode, stage, api) {
 
   const audio = createAudio(box), PLACE = { quest: 'home', survival: 'home', dungeon: 'ember', drive: 'neon', arena: 'fight', city: 'home' };
   box.addEventListener('w3line', (e) => audio.say(e.detail[0], e.detail[1]));
-  let bonds = null, life = null, home = null, loves = null, chat = null, photo = null, soundT = 0;
+  let tips = null, bonds = null, life = null, home = null, loves = null, chat = null, photo = null, soundT = 0;
   const world = buildWorld(mode, scene, solids, pipe.level === 'lite');
   const story = createStory(mode, box, P.stat, () => { score += 250; });
   if (questStart) {
@@ -363,6 +364,14 @@ function start(mode, stage, api) {
     romance = createRomance({ bonds, load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm });
     realm = createRealm({ scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, arrive: (id) => { if (quests) quests.arrive(id); if (id === 'house') home.enter(); else home.leave(); audio.place(id); }, snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
     quests = createQuests({ load3d, scene, hero, foes, foe, save, story, say, party, realm, burst, keep: () => store.set('mk:w3:quest', save) });
+    const inVillage = () => realm.zone() === 'home';
+    tips = createGuide({ box, hero, foes, story, ZONES, store, press, zone: () => realm.zone(), travel: (id) => (id === 'home' ? (inVillage() ? false : (realm.home(), true)) : realm.travel(id)),
+      chests: () => (inVillage() ? saga.chests.filter((c) => c.g.visible).map((c) => c.g.position) : []),
+      people: () => (inVillage() ? Object.values(saga.npc).filter((n) => n.g.visible).map((n) => n.g.position) : quests.givers()),
+      data: () => { const hint = party.hint() || romance.hint() || (inVillage() ? saga.hint() : quests.hint());
+        if (party.active()) return { text: '', mark: null, hint: null };
+        if (inVillage()) return { ...saga.guide(), hint };
+        return { text: quests.title() || (realm.zone() === 'house' ? 'Your home. Use the map to go back.' : 'Explore, or use the map to travel.'), mark: quests.mark(), hint }; } });
     const [u, k, o, inf] = [update, onKill, onUse, info];
     update = (dt) => { if (realm.zone() !== 'home') { realm.tick(dt); quests.tick(dt, clock.value); } else if (!party.active()) u(dt); };
     onKill = (f) => { party.kill(f); realm.kill(f); quests.kill(f); if (!party.active() && realm.zone() === 'home') k(f); else gain(f.kind === 'boss' ? 400 : 18); };
@@ -380,15 +389,21 @@ function start(mode, stage, api) {
     soundT -= dt; if (soundT <= 0) { soundT = .6; const near = foes.some((f) => f.g.position.distanceTo(hero.position) < 14); audio.place(near ? 'fight' : realm && realm.zone() !== 'home' ? realm.zone() : PLACE[mode]); }
     const still = (chat && chat.isOpen()) || (photo && photo.on());
     if (noteT > 0) { noteT -= dt; if (noteT <= 0 && !over) note.style.display = 'none'; }
-    if (cine) anim('Idle');
+    if (cine) { anim('Idle'); hero.rotation.x = hero.rotation.z = 0; }
     if (!over && !cine && !still && !(party && party.open())) {
-      P.inv -= dt; P.cd -= dt; P.skillCd -= dt; P.dodge -= dt; P.swing -= dt;
+      P.comboT -= dt; P.inv -= dt; P.cd -= dt; P.skillCd -= dt; P.dodge -= dt; P.swing -= dt;
       if (mode === 'drive') P.drive(dt); else walk(dt);
       update(dt);
       for (const f of foes.slice()) {
         const dx = hero.position.x - f.g.position.x, dz = hero.position.z - f.g.position.z, d = Math.hypot(dx, dz) || 1; f.hit -= dt; f.slow -= dt;
-        f.g.rotation.y = Math.atan2(dx, dz);
-        if (d > f.r + .6) { const v = f.v * (f.slow > 0 ? .5 : 1) * dt; f.g.position.x += dx / d * v; f.g.position.z += dz / d * v; if (f.kind !== 'wisp') collide(f.g.position, f.r * .7); }
+        const calm = mode === 'quest' && !(party && party.active());
+        if (calm && story.busy()) continue;
+        const hunter = !calm || f.tag || f.zone || f.angry || f.kind === 'boss' || f.kind === 'queen' || f.kind === 'rival';
+        const safe = calm && !f.tag && !f.zone && f.kind !== 'boss' && f.kind !== 'queen' && realm && realm.zone() === 'home' && Math.hypot(hero.position.x, hero.position.z) < 16;
+        if (safe) f.angry = false;
+        if (safe || (!hunter && d > 8)) { const h = f.home || (f.home = { x: f.g.position.x, z: f.g.position.z }), t = now / 1600 + f.g.id, wx = h.x + Math.sin(t) * 2 - f.g.position.x, wz = h.z + Math.cos(t) * 2 - f.g.position.z, wd = Math.hypot(wx, wz) || 1;
+          f.g.position.x += wx / wd * Math.min(wd, f.v * .4 * dt); f.g.position.z += wz / wd * Math.min(wd, f.v * .4 * dt); f.g.rotation.y = Math.atan2(wx, wz); }
+        else if ((f.g.rotation.y = Math.atan2(dx, dz), d > f.r + .6)) { const v = f.v * (f.slow > 0 ? .5 : 1) * dt; f.g.position.x += dx / d * v; f.g.position.z += dz / d * v; if (f.kind !== 'wisp') collide(f.g.position, f.r * .7); }
         else if (hero.position.y < 1.5) damage(f.dmg);
         const hop = Math.sin(now / 220 + f.g.id), pop = f.hit > 0 ? 1 + f.hit : 1;
         f.g.position.y = f.kind === 'slime' ? Math.abs(hop) * .4 : f.kind === 'wisp' ? Math.sin(now / 300 + f.g.id) * .18 : Math.abs(Math.sin(now / 140 + f.g.id)) * .07;
@@ -420,8 +435,8 @@ function start(mode, stage, api) {
       if (ultT <= 0) box.classList.remove('w3-ulting'); }
     for (let i = ultRings.length - 1; i >= 0; i--) { const u = ultRings[i]; u.t += dt; const k3 = Math.max(0, u.t); u.m.scale.set(1 + k3 * 9, .25 + 1.5 * Math.max(0, 1 - k3), 1 + k3 * 9); u.m.material.opacity = u.t < 0 ? 0 : Math.max(0, .3 - k3 * .2); if (k3 > 1.5) { scene.remove(u.m); u.m.geometry.dispose(); u.m.material.dispose(); ultRings.splice(i, 1); } }
     if (shake > 0) { shake = Math.max(0, shake - dt * 1.4); cam.position.x += rnd(-shake, shake) * .5; cam.position.y += rnd(-shake, shake) * .5; }
-    const fov = 58 + (mode === 'drive' ? (P.speed || 0) * .5 : P.dodge > .5 ? 10 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix(); }
-    hudT -= dt; if (hudT <= 0) { hudT = .15; hud.textContent = info(); fill.style.width = (P.hp / P.max * 100) + '%'; bar.style.display = noFight ? 'none' : ''; if (mode !== 'city') api.score(Math.round(score)); }
+    const fov = 58 + (mode === 'drive' ? (P.speed || 0) * .5 : P.dodge > .5 ? 10 : Math.min(1, Math.hypot(P.vx || 0, P.vz || 0)) * 3); if (!(cine && box.classList.contains('w3-kiss')) && Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix(); }
+    hudT -= dt; if (hudT <= 0) { hudT = .15; hud.textContent = info(); fill.style.width = (P.hp / P.max * 100) + '%'; bar.style.display = noFight ? 'none' : ''; if (mode !== 'city') api.score(Math.round(score)); if (tips) tips.step(yaw); }
     for (const k in acts) delete acts[k];
     if (life && !realm.zone().match(/^(neon|ember)$/)) daynight(life.hour());
     if (photo && photo.on()) photo.camera();
@@ -453,15 +468,17 @@ function start(mode, stage, api) {
     P.vy -= 18 * dt; const gliding = canGlide && P.vy < 0 && hero.position.y > .3 && (jumpHeld || keys.Space); if (gliding) P.vy = Math.max(P.vy, -1.6);
     hero.position.y = Math.max(0, hero.position.y + P.vy * dt); if (hero.position.y === 0) P.vy = 0;
     hero.rotation.y += Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)) * (1 - Math.exp(-dt * 16));
+    hero.rotation.order = 'YXZ'; const turnBy = Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)), pace = Math.min(1, Math.hypot(P.vx || 0, P.vz || 0)), ease = 1 - Math.exp(-dt * 9);
+    hero.rotation.x += ((P.dodge > .55 ? .32 : pace * .09) - hero.rotation.x) * ease; hero.rotation.z += (Math.max(-.14, Math.min(.14, -turnBy * .35)) * pace - hero.rotation.z) * ease;
     P.posing = moving ? 0 : (P.posing || 0) - dt; if (P.posing <= 0) anim(hero.position.y > .1 ? 'Jump' : moving ? 'Walk' : 'Idle');
     if (acts.swap) { P.el = (P.el + 1) % ELEMENTS.length; aura.material.color.set(ELEMENTS[P.el].c).multiplyScalar(2); if (buttons.swap) { buttons.swap.textContent = ELEMENTS[P.el].name; buttons.skill.textContent = ELEMENTS[P.el].i; } }
-    if (acts.attack && P.cd <= 0 && !noFight) { const hit = party ? party.attack() : { kind: ARMS.sword, mult: 1, elem: null }, arm = hit.kind; P.cd = arm.cd; P.swing = .2; audio.sfx('attack'); if (canChop) P.chop();
+    if (acts.attack && P.cd <= 0 && !noFight) { const hit = party ? party.attack() : { kind: ARMS.sword, mult: 1, elem: null }, arm = hit.kind; P.cd = arm.cd; P.swing = .2; audio.sfx('attack'); P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.comboT = arm.cd + .55; if (!arm.shot) { hero.position.x += Math.sin(P.face) * (.12 + P.combo * .08); hero.position.z += Math.cos(P.face) * (.12 + P.combo * .08); collide(hero.position, .45); if (P.combo === 2) { shake = Math.max(shake, .18); waveT = .45; wave.position.set(hero.position.x, .2, hero.position.z); wave.material.color.set(ELEMENTS[P.el].c).multiplyScalar(2); } } if (canChop) P.chop();
       if (!arm.shot) strike(arm.range, P.atk * hit.mult, hit.elem, true);
       else { const f = foes.map((f) => [f, Math.hypot(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z)]).filter((a) => a[1] < arm.range).sort((a, b) => a[1] - b[1])[0]; if (f) { const t = f[0].g.position; P.face = Math.atan2(t.x - hero.position.x, t.z - hero.position.z); for (let i = 1; i < 9; i++) burst(hero.position.x + (t.x - hero.position.x) * i / 9, 1.1, hero.position.z + (t.z - hero.position.z) * i / 9, arm.elemental ? ELEMENTS[hit.elem == null ? P.el : hit.elem].c : '#ffe9a8', 1); hurt(f[0], P.atk * hit.mult, arm.elemental ? (hit.elem == null ? P.el : hit.elem) : null); } } }
     if (acts.skill && P.skillCd <= 0 && !noFight && !(party && party.field() !== 'aiko' && party.skill())) { P.skillCd = 3; audio.sfx('skill'); const c = ELEMENTS[P.el].c; waveT = 0; wave.position.set(hero.position.x, .2, hero.position.z); wave.material.color.set(c).multiplyScalar(2.4); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; burst(hero.position.x + Math.sin(a) * 3.5, .6, hero.position.z + Math.cos(a) * 3.5, c, 1); } strike(5, P.atk * 1.6, P.el, false); }
     if (buttons.skill) buttons.skill.style.opacity = P.skillCd > 0 ? .4 : 1;
     if (party && sword.userData.id !== party.weapon()) { sword.userData.id = party.weapon(); sword.clear(); sword.add(...weaponMesh(sword.userData.id).children); }
-    sword.visible = P.swing > 0 && !(party && party.field() !== 'aiko'); if (sword.visible) sword.rotation.y = (P.swing / .2) * 2.4 - 1.2;
+    sword.visible = P.swing > 0 && !(party && party.field() !== 'aiko'); if (sword.visible) { const s = P.swing / .2; sword.rotation.set(P.combo === 2 ? s * 1.6 - .8 : 0, (P.combo === 1 ? 1 - s : s) * 2.4 - 1.2, 0); }
     if (acts.use) onUse();
     if (P.builds) for (const k in P.builds) if (acts[k]) P.builds[k]();
   }
@@ -473,7 +490,7 @@ function start(mode, stage, api) {
   say(mode === 'drive' ? '' : 'Loading…', 30);
   if (mode === 'quest') askAge(box);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { foes, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
+  if (window.__MK_TEST) window.__mk3 = { get tips() { return tips; }, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
 
   return () => {
     dead = true; audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);

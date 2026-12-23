@@ -1128,7 +1128,7 @@ footer{color:#747d89;border-top-color:#2b323d}
   12%{opacity:.9}
   50%{opacity:.35}
   88%{opacity:.9}
-  100%{transform:translateY:62vh);opacity:0}
+  100%{transform:translateY(62vh);opacity:0}
 }
 @keyframes load{to{width:100%;background-position:100% 0}}
 @media(max-width:700px){

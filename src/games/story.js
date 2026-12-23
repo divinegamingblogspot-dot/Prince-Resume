@@ -55,7 +55,7 @@ export function createStory(mode, box, stat, onChapter) {
       if (fn) fn(); return;
     }
     who.textContent = q[0]; talk.dataset.who = q[0]; box.dispatchEvent(new CustomEvent('w3line', { detail: q })); words = q[1].split(' '); shown = 0; hold = 0; next.style.display = ''; talk.style.display = '';
-    spans = words.map((w) => el('span', '', w + ' ')); line.replaceChildren(...spans);
+    spans = words.map((w, i) => { const s = el('span', 'on', w + ' '); s.style.animationDelay = i * 55 + 'ms'; return s; }); shown = spans.length; line.replaceChildren(...spans);
   }
   /* lines: [[speaker, text]]; scene pauses the world with the cinematic bars */
   function play(lines, o = {}) { queue = lines.slice(); after = o.done || null; if (o.scene) setCine(true); show(); }
@@ -64,8 +64,7 @@ export function createStory(mode, box, stat, onChapter) {
     picks.replaceChildren(...options.map((label, i) => { const b = el('button', 'w3-pick', label); b.type = 'button'; b.onclick = () => { choosing = false; picks.replaceChildren(); talk.style.display = 'none'; setCine(false); cb(i); }; return b; }));
   }
   function banner(small, big) { card.replaceChildren(el('small', '', small), el('strong', '', big)); card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); cardT = 3.2; }
-  function reveal(n) { for (let i = 0; i < spans.length; i++) if (i < n) spans[i].classList.add('on'); }
-  function advance() { if (choosing) return; if (shown < spans.length) { shown = spans.length; reveal(shown); } else show(); }
+  function advance() { if (!choosing) show(); }
   next.onclick = advance;
   skip.onclick = () => { if (choosing) return; queue = []; show(); };
   box.classList.add('w3-cine'); show();
@@ -79,8 +78,7 @@ export function createStory(mode, box, stat, onChapter) {
     step(dt) {
       t += dt;
       if (talk.style.display !== 'none' && !choosing) {
-        if (shown < spans.length) { shown = Math.min(spans.length, shown + dt * 10); reveal(shown); }
-        else { hold += dt; if (hold > (cine ? 4.5 : 3.8)) show(); }
+        hold += dt; if (hold > (cine ? 4.5 : 3.8) + spans.length * .055) show();
       }
       if (cardT > 0) { cardT -= dt; if (cardT <= 0) card.classList.remove('on'); }
       if (cine || done || !stat) return;

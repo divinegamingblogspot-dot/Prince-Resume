@@ -1,0 +1,54 @@
+/* Guidance for Aiko's Quest: the objective arrow, the "what can I do here" button, the minimap, the world map and the how-to card. */
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const ARROWS = ['↑', '↖', '←', '↙', '↓', '↘', '→', '↗'];
+const PLACES = [[0, 0, 'Village', 16], [-24, -20, 'Old tower'], [0, -48, 'Titan field'], [-34, 22, 'Ruins'], [2, -24, 'Shrine gate'], [28, -20, 'Blossom grove']];
+
+export function createGuide(x) {
+  const { box, hero, foes, story, ZONES, store, press } = x;
+  const guide = el('div', 'w3-guide'), prompt = el('button', 'w3-prompt'), mini = el('canvas', 'w3-mini'), big = el('div', 'w3-map'), help = el('div', 'w3-help'), ask = el('button', 'w3-ask', '?');
+  prompt.type = ask.type = 'button'; mini.width = mini.height = 200; prompt.hidden = big.hidden = help.hidden = true;
+  mini.title = 'Open the map (M)'; mini.setAttribute('role', 'button'); mini.setAttribute('aria-label', 'Open the map'); ask.setAttribute('aria-label', 'How to play');
+  box.append(guide, prompt, mini, big, help, ask);
+  prompt.onpointerdown = (e) => { e.preventDefault(); press('use'); };
+
+  const rows = [['Move', 'Drag the round stick, or W A S D'], ['Look around', 'Drag on the screen'], ['Talk, open, start', 'When a yellow button appears, tap it (or press E)'], ['Fight', '⚔️ attack (J) · 🔥 skill (K) · Dodge (L)'], ['Story', 'Follow the arrow and the golden marker'], ['Map', 'Tap the small map (or press M) to travel'], ['Safety', 'Enemies cannot follow you into the village']];
+  const ok = el('button', 'w3-next', 'Start exploring'); ok.type = 'button'; ok.onclick = () => { help.hidden = true; store.set('mk:w3:help', 1); };
+  help.append(el('b', '', 'How to play'), ...rows.map(([a, b]) => { const p = el('p'); p.append(el('strong', '', a + ': '), document.createTextNode(b)); return p; }), ok);
+  ask.onclick = () => { help.hidden = !help.hidden; };
+
+  const canvas = el('canvas', 'w3-map-view'), list = el('div', 'w3-map-list'), shut = el('button', 'w3-next', 'Close map'); canvas.width = canvas.height = 600; shut.type = 'button';
+  big.append(el('b', '', 'World map'), canvas, list, shut);
+  const open = (on) => { big.hidden = !on; if (!on) return; draw(canvas, true); list.replaceChildren(...Object.entries(ZONES).map(([id, z]) => { const b = el('button', 'w3-pick', z.name); b.type = 'button'; b.disabled = id === x.zone(); b.onclick = () => { if (x.travel(id)) open(false); }; return b; })); };
+  shut.onclick = () => open(false); mini.onclick = () => open(true);
+
+  let data = { mark: null };
+  function draw(cv, labels) {
+    const g = cv.getContext('2d'), W = cv.width, id = x.zone(), z = ZONES[id], range = labels ? 76 : 42, cx = labels ? z.x : hero.position.x, cz = labels ? z.z : hero.position.z, k = W / 2 / range;
+    const at = (p) => [W / 2 + (p.x - cx) * k, W / 2 + (p.z - cz) * k], u = W / 200;
+    const dot = (p, color, r) => { const [a, b] = at(p); g.fillStyle = color; g.beginPath(); g.arc(a, b, r * u, 0, 6.29); g.fill(); };
+    g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(W / 2, W / 2, W / 2 - 2, 0, 6.29); g.clip(); g.fillStyle = '#0d1430'; g.fillRect(0, 0, W, W);
+    const c = at(z); g.fillStyle = id === 'home' ? '#3f7a45' : z.ground || '#5a4a3a'; g.beginPath(); g.arc(c[0], c[1], (id === 'home' ? 74 : 50) * k, 0, 6.29); g.fill();
+    if (id === 'home') { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = u * 1.5; g.setLineDash([4 * u, 4 * u]); g.beginPath(); g.arc(c[0], c[1], 16 * k, 0, 6.29); g.stroke(); g.setLineDash([]);
+      for (const [px, pz, name] of PLACES) { dot({ x: px, z: pz }, '#e8e0c8', 2); if (labels) { const [a, b] = at({ x: px, z: pz }); g.fillStyle = '#fff'; g.font = 'bold ' + 7 * u + 'px system-ui'; g.textAlign = 'center'; g.fillText(name, a, b - 5 * u); } } }
+    for (const p of x.chests()) dot(p, '#ffb22e', 3);
+    for (const p of x.people()) dot(p, '#6ee7ff', 3);
+    for (const f of foes) dot(f.g.position, '#ff4d5e', f.kind === 'boss' || f.kind === 'queen' ? 6 : 2.6);
+    g.restore();
+    if (data.mark) { let [a, b] = at(data.mark); const dx = a - W / 2, dy = b - W / 2, d = Math.hypot(dx, dy), max = W / 2 - 8 * u; if (d > max) { a = W / 2 + dx / d * max; b = W / 2 + dy / d * max; } g.fillStyle = '#ffd166'; g.strokeStyle = '#000'; g.lineWidth = u; g.beginPath(); g.moveTo(a, b - 7 * u); g.lineTo(a + 5 * u, b); g.lineTo(a, b + 7 * u); g.lineTo(a - 5 * u, b); g.closePath(); g.fill(); g.stroke(); }
+    const [a, b] = at(hero.position); g.save(); g.translate(a, b); g.rotate(Math.PI - hero.rotation.y); g.fillStyle = '#fff'; g.strokeStyle = '#ff4fa0'; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(0, -7 * u); g.lineTo(5 * u, 6 * u); g.lineTo(-5 * u, 6 * u); g.closePath(); g.fill(); g.stroke(); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2 * u; g.beginPath(); g.arc(W / 2, W / 2, W / 2 - 2, 0, 6.29); g.stroke();
+  }
+
+  return {
+    key(code) { if (code === 'KeyM') open(big.hidden); if (code === 'Escape') { open(false); help.hidden = true; } },
+    step(yaw) {
+      data = x.data();
+      let line = data.text ? '➤ ' + data.text : '';
+      if (line && data.mark) { const dx = data.mark.x - hero.position.x, dz = data.mark.z - hero.position.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz) - yaw, i = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8; line += d < 3 ? '  · here' : '  ' + ARROWS[i] + ' ' + Math.round(d) + ' m'; }
+      if (guide.textContent !== line) guide.textContent = line;
+      const hint = story.busy() ? null : data.hint; prompt.hidden = !hint; if (hint) { const text = hint + (matchMedia('(pointer:fine)').matches ? '  (E)' : ''); if (prompt.textContent !== text) prompt.textContent = text; }
+      if (!story.cine() && !store.get('mk:w3:help') && !box.querySelector('.w3-age')) help.hidden = false;
+      draw(mini, false);
+    }
+  };
+}

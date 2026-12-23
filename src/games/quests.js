@@ -148,5 +148,8 @@ export function createQuests(x) {
     }
   }
   const title = () => { if (!zone) return ''; const e = list.find((e) => e.begun && e.q.steps[state(e.key).step]) || list.find((e) => e.q.steps[state(e.key).step]); if (!e) return ''; const step = e.q.steps[state(e.key).step]; return step[1] + (e.hunted.length > 1 ? ' (' + e.hunted.length + ')' : ''); };
-  return { arrive, clear, tick, interact, kill, title };
+  const hint = () => { const e = zone && list.find((e) => e.npc.g.position.distanceTo(hero.position) <= 3); return e ? 'Talk to ' + e.q.giver : null; };
+  const mark = () => { const e = list.find((e) => e.begun && e.q.steps[state(e.key).step]) || list.find((e) => e.q.steps[state(e.key).step]); if (!e) return null; return (e.items[0] && e.items[0].position) || (e.hunted[0] && e.hunted[0].g.position) || e.npc.g.position; };
+  const givers = () => list.map((e) => e.npc.g.position);
+  return { arrive, clear, tick, interact, kill, title, hint, mark, givers };
 }

@@ -1,0 +1,22 @@
+/* Cinematic motion: transform and opacity only, no script, off for people who ask for reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:mk-cut-out .28s ease both}
+::view-transition-new(root){animation:mk-cut-in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mk-cut-out{to{opacity:0;scale:.985}}
+@keyframes mk-cut-in{from{opacity:0;scale:1.015}}
+@supports (animation-timeline:view()){
+main section:not(:first-of-type) h2,main section:not(:first-of-type) h3{animation:mk-rise linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+main img:not([loading=eager]){animation:mk-focus linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+}
+@keyframes mk-rise{from{opacity:.15;translate:0 26px}}
+@keyframes mk-focus{from{opacity:.4;scale:1.06}}
+/* a slow drifting light over the page and a progress line, like a title sequence */
+html::before{content:"";position:fixed;inset:-25%;z-index:1;pointer-events:none;background:radial-gradient(38% 30% at 28% 32%,rgba(106,166,255,.09),transparent 70%),radial-gradient(34% 28% at 74% 64%,rgba(190,110,255,.08),transparent 70%);animation:mk-aurora 24s ease-in-out infinite alternate}
+@keyframes mk-aurora{from{transform:translate3d(-5%,-3%,0) scale(1)}to{transform:translate3d(6%,4%,0) scale(1.14)}}
+@supports (animation-timeline:scroll()){html::after{content:"";position:fixed;left:0;top:0;height:3px;width:100%;z-index:100000;pointer-events:none;transform-origin:0 50%;background:linear-gradient(90deg,#6aa6ff,#c58bff,#ff5d86);animation:mk-read linear both;animation-timeline:scroll()}}
+@keyframes mk-read{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.g-playing:before,html:has(body.g-playing):before{display:none}
+main h1{animation:mk-title .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mk-title{from{translate:0 18px;clip-path:inset(0 0 100% 0)}to{clip-path:inset(-20% -5% -20% -5%)}}
+}

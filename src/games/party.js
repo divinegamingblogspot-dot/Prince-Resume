@@ -316,5 +316,5 @@ export function createParty(x) {
     else f.arms.forEach((a) => { a.sh.rotation.set(swing > 0 || castT > 0 ? -2 : a.s < 0 ? sw : -sw, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
   }
   refresh();
-  return { data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, onKey, exit, refresh, enter, open: () => open, active: () => !!mode, title: () => MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
+  return { data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, active: () => !!mode, title: () => MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
 }

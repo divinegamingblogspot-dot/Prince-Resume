@@ -87,6 +87,7 @@ export function createRomance(x) {
     }
     return false;
   }
+  const hint = () => { if (party.active()) return null; for (const id in LOVERS) { const n = has(id) && figure(id); if (n && n.g.position.distanceTo(hero.position) <= 2.6) return 'Spend time with ' + ROSTER[id].name; } return null; };
   const open = (id) => { const n = has(id) && figure(id); if (n) menu(id, n); };
-  return { tick, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(has) };
+  return { hint, tick, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(has) };
 }

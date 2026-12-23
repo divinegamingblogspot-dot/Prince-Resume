@@ -181,10 +181,10 @@ export function createSaga(x) {
     snapshot(hero, n.g);
     n.pose = kind; n.cheek.forEach((c) => { c.visible = true; }); scnT = 0;
     scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z * best.k, 0, dir.x * best.k), k: best.k, along: V(dir.x, 0, dir.z) };
-    x.aura.visible = false; fox.visible = false; if (x.framed) x.framed(true);
+    x.aura.visible = false; fox.visible = false; if (x.framed) x.framed(true); if (kind === 'kiss' && x.hd) x.hd(true);
     /* warm key light, and soft motes floating around the two of them */
     glowLight.position.set(scene_.mid.x + scene_.side.x * 1.1, 2.1, scene_.mid.z + scene_.side.z * 1.1); glowLight.intensity = kind === 'kiss' ? 1.1 : .7; motes.position.set(scene_.mid.x, 0, scene_.mid.z); motes.visible = true;
-    const tidy = () => { const s = scene_; if (!s) return; restore(); scene_ = null; ending = null; stopBtn.hidden = true; bench.visible = false; glowLight.intensity = 0; motes.visible = false; if (x.framed) x.framed(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
+    const tidy = () => { const s = scene_; if (!s) return; restore(); scene_ = null; ending = null; stopBtn.hidden = true; bench.visible = false; glowLight.intensity = 0; motes.visible = false; if (x.framed) x.framed(false); if (x.hd) x.hd(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
       hero.position.y = 0; s.n.g.position.y = 0; hero.position.x += s.along.x * .6; hero.position.z += s.along.z * .6; };
     ending = () => { story.abort(); tidy(); if (stopped) stopped(); }; stopBtn.hidden = false;
     story.play(lines, { scene: true, done: () => { tidy(); if (done) done(); } });
@@ -203,7 +203,7 @@ export function createSaga(x) {
     if (extra) extra();
   }
   const STEPS = [
-    { title: 'First Spark', goal: () => 'Defeat Static slimes ' + save.n + '/' + goal, mark: () => null },
+    { title: 'First Spark', goal: () => 'Defeat Static slimes ' + save.n + '/' + goal, mark: () => { const f = foes.filter((f) => !f.tag && !f.zone).sort((a, b) => dist(a.g.position) - dist(b.g.position))[0]; return f ? f.g.position : null; } },
     { title: 'The Four Keys', goal: () => 'Open lost chests ' + save.chests.length + '/4', mark: () => { const c = chests.filter((q) => q.g.visible).sort((a, b) => dist(a) - dist(b))[0]; return c; } },
     { title: 'Titanfall', goal: () => 'Defeat the Violet Titan in the north', mark: () => ({ x: 0, z: -48 }) },
     { title: 'A Missing Friend', goal: () => 'Meet Rin at the village', mark: () => at('rin'),
@@ -246,7 +246,9 @@ export function createSaga(x) {
 
   /* ---------- hooks for the engine ---------- */
   function update(dt) {
-    spawn -= dt; if (spawn <= 0 && foes.length < (save.quest < 8 ? 6 : 4) && save.quest !== 6 && save.quest !== 7) { const a = Math.random() * 7, d = 14 + Math.random() * 12; const px = Math.max(-60, Math.min(60, hero.position.x + Math.cos(a) * d)), pz = Math.max(-60, Math.min(60, hero.position.z + Math.sin(a) * d)); if (Math.hypot(px, pz) > 14) x.foe(save.level < 2 ? 'slime' : ['slime', 'slime', 'wisp', 'brute'][Math.floor(Math.random() * 4)], px, pz, 1 + save.level * .08); spawn = 2.4; }
+    /* a few groups stand out in the wilds; the ones left far behind are cleared away */
+    for (const f of foes.slice()) if (!f.tag && !f.zone && (f.kind === 'slime' || f.kind === 'wisp' || f.kind === 'brute') && dist(f.g.position) > 50) { foes.splice(foes.indexOf(f), 1); scene.remove(f.g); }
+    spawn -= dt; if (!story.busy() && spawn <= 0 && foes.length < 3 && save.quest !== 6 && save.quest !== 7) { const a = Math.random() * 7, d = 18 + Math.random() * 10; const px = Math.max(-60, Math.min(60, hero.position.x + Math.cos(a) * d)), pz = Math.max(-60, Math.min(60, hero.position.z + Math.sin(a) * d)); if (Math.hypot(px, pz) > 22 && dist({ x: px, z: pz }) > 12) x.foe(save.level < 2 ? 'slime' : ['slime', 'slime', 'wisp', 'brute'][Math.floor(Math.random() * 4)], px, pz, 1 + save.level * .08); spawn = save.quest === 0 ? 2.5 : 10; }
     if (!queen && save.quest === 2 && hero.position.z < -26) { queen = x.foe('boss', 0, -50, x.bossHp); queen.tag = 'titan'; story.play([['Violet Titan', 'NO... MORE... VOICES.'], ['Aiko', 'Too bad. I talk a lot.']]); }
     if (step().update) step().update(dt);
   }
@@ -312,7 +314,16 @@ export function createSaga(x) {
       const head = scene_.n.g.getObjectByName('head'), face = head ? (1.52 + head.getWorldPosition(faceAt).y + .07) / 2 : 1.55;
       r = 2.3 - 1.45 * e; y = 1.62 + (face + .02 - 1.62) * e; look = 1.42 + (face - .07 - 1.42) * e; sw = .6 * scene_.k * e + Math.sin(scnT * .18) * .12;
     }
-    r *= close ? Math.min(1.12, narrow) : narrow; faceLight.position.set(m.x + s.x * .85, y + .18, m.z + s.z * .85); faceLight.intensity = .3;
+    let lens = 58;
+    if (scene_.kind === 'kiss') {
+      const head = scene_.n.g.getObjectByName('head'), face = head ? (1.52 + head.getWorldPosition(faceAt).y + .07) / 2 : 1.55, t = scnT;
+      const shot = t < 2.2 ? 0 : t < 4.4 ? 1 : 2, u = Math.min(1, (t - [0, 2.2, 4.4][shot]) / [2.2, 2.2, 3.5][shot]), v = u * u * (3 - 2 * u);
+      const tall = [2.3, 1.2, .72 - .12 * v][shot], wide = [1.5, .95, .66][shot]; lens = [40, 34, 30 - 2 * v][shot];
+      r = Math.max(tall, wide / cam.aspect) / (2 * Math.tan(lens * Math.PI / 360));
+      y = [1.95 - .25 * v, face + .05, face + .03 - .03 * v][shot]; look = [1.15, face - .1, face - .03][shot];
+      sw = scene_.k * [-.35 + .25 * v, .95 - .12 * v, .5 + .22 * v][shot];
+    } else r *= close ? Math.min(1.12, narrow) : narrow;
+    if (Math.abs(cam.fov - lens) > .05) { cam.fov = lens; cam.updateProjectionMatrix(); } faceLight.position.set(m.x + s.x * .85, y + .18, m.z + s.z * .85); faceLight.intensity = .3;
     cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, y, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, look, m.z); return true;
   }
   /* Aiko's (and a 3D partner's) arms, head and eyes during a scene, applied after the animation clips */
@@ -327,7 +338,16 @@ export function createSaga(x) {
     const swap = kind === 'forehead' || kind === 'hand';
     pose2(hero, k, kind, swap ? 'partner' : 'hero', n.g.position, scnT > .9); if (n.m) pose2(n.g, k, kind, swap ? 'hero' : 'partner', hero.position, scnT > .9);
   }
+  /* what pressing Use would do from where Aiko stands */
+  function hint() {
+    const m = step().use && step().mark(); if (m && dist(m) < 2.6) return 'Talk';
+    if (chests.some((c) => c.g.visible && dist(c) < 2.4)) return 'Open the chest';
+    if (near('mira', 3)) return 'Talk to Elder Mira';
+    for (const [id, name] of [['kael', 'Kael'], ['rin', 'Rin'], ['vex', 'Vex']]) if (near(id)) return 'Talk to ' + name;
+    return dist(fox.position) < 2 ? 'Pet Miso' : null;
+  }
+  const guide = () => ({ text: step().goal(), mark: step().mark() });
   const reset = () => { queen = null; guards = duel = false; };
   const romance = (kind, n, lines, done, stopped) => scenePose(kind, n, lines, done, stopped);
-  return { romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
+  return { hint, guide, chests, romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
 }

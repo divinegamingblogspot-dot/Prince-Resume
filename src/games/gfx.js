@@ -202,12 +202,12 @@ const Shafts = { uniforms: { tDiffuse: { value: null }, sun: { value: new THREE.
 export const LEVELS = ['ultra', 'high', 'lite'];
 /* renders the scene at one of three quality levels and can switch between them */
 export function makePipeline(renderer, scene, camera, sun, look) {
-  let composer = null, shafts = null, gradePass = null, level = 'lite', w = 360, h = 480;
+  let composer = null, shafts = null, gradePass = null, level = 'lite', w = 360, h = 480, hd = false;
   const sunAt = new THREE.Vector3(), ahead = new THREE.Vector3();
   const drop = () => { if (!composer) return; composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose(); composer = null; };
   function set(next) {
     level = next; drop();
-    const ratio = level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? 1.5 : 1);
+    const ratio = hd ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? 1.5 : 1);
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
     const shadows = level !== 'lite', res = level === 'ultra' ? 4096 : 2048;
     sun.castShadow = shadows;
@@ -224,6 +224,7 @@ export function makePipeline(renderer, scene, camera, sun, look) {
   }
   return {
     set,
+    cine(on) { if (hd !== !!on) { hd = !!on; set(level); } },
     get level() { return level; },
     size(nw, nh) { w = nw; h = nh; renderer.setSize(w, h, false); if (composer) { composer.setSize(w, h); const r = renderer.getPixelRatio(); gradePass.uniforms.px.value.set(1 / (w * r), 1 / (h * r)); } },
     render() {

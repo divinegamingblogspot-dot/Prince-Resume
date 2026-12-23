@@ -112,3 +112,7 @@ body.g-single main>h1,body.g-single main>h1+p{display:none}
 .w3-kiss .w3-canvas{filter:saturate(1.08) contrast(1.04)}
 .w3-picks .w3-pick{padding:9px 15px}
 @keyframes w3fade{from{opacity:0}}
+.w3-ally.on{background:#5b46e0;border-color:#cfc4ff}
+.w3-skill{margin-top:6px}
+.w3-chips{flex-wrap:wrap}
+.w3-body h4{margin:8px 0 2px;font-size:15px}

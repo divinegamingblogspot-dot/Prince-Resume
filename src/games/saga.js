@@ -7,10 +7,11 @@ const UP = V(0, 1, 0);
 
 /* a proper 3D body for some characters: loads over the simple figure, which stays until it arrives */
 const BODY3D = { rin: 1.72, kael: 1.86, vex: 1.76, taro: 1.84, nila: 1.7, bram: 1.95, sora: 1.75, ashen: 1.73, lumi: 1.71, orin: 1.9, zia: 1.68 };
-export function give3D(person, id, load) {
+export function give3D(person, id, load, tint) {
   if (!BODY3D[id] || !load || person.asked) return; person.asked = true;
   load('/models/cast/' + id + '.glb', (m, clips) => {
     const bb = new THREE.Box3().setFromObject(m), h = bb.max.y - bb.min.y; if (h > .01) { m.scale.multiplyScalar(BODY3D[id] / h); m.position.y = -bb.min.y * BODY3D[id] / h; }
+    if (tint) m.traverse((o) => { if (o.isMesh && o.material && /npc|top|coat|trim|cloth|fabric/i.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set(tint); } });
     person.body.visible = false; person.g.scale.setScalar(1); person.g.add(m); const mixer = new THREE.AnimationMixer(m), act = {};
     for (const c of clips) act[c.name] = mixer.clipAction(c);
     let cur = act.Idle; if (cur) cur.play();

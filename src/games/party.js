@@ -2,12 +2,16 @@
    Stardust earned by playing, loot chests with a choice of reward, and three endgame modes. */
 import * as THREE from 'three';
 import { makePerson, give3D, CAST } from './saga.js';
-import { WEAPONS, weaponMesh } from './arms.js';
+import { WEAPONS, weaponMesh, KINDS as ARMS } from './arms.js';
+import { CONF } from './conf.js';
+import * as G from './grow.js';
+import { embrace } from './saga.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const btn = (c, x, fn) => { const b = el('button', c, x); b.type = 'button'; b.onclick = fn; return b; };
 const EL = [{ n: 'Fire', i: '🔥', c: '#ff6b35' }, { n: 'Ice', i: '❄️', c: '#6ecbff' }, { n: 'Volt', i: '⚡', c: '#c58bff' }, { n: 'Water', i: '💧', c: '#3f8cff' }, { n: 'Wind', i: '🌪️', c: '#5ff0c0' }, { n: 'Stone', i: '🪨', c: '#e0b04a' }];
-const COST = 160;
+
+const BURSTS = ['Sunfall Requiem', 'Winter Cathedral', 'Heaven Splitter', 'Tidal Sovereign', 'Tempest Waltz', 'Mountain Verdict'];
 
 /* role: hit (area damage), heal, shield, buff, freeze, turret */
 const R = (name, rare, elem, role, cd, skill, look) => ({ name, rare, elem, role, cd, skill, look });
@@ -27,30 +31,44 @@ export const ROSTER = {
   zia: R('Zia', 5, 2, 'buff', 16, 'Overclock: +60% attack and resets ally skills', P4('#e8bb9a', '#ff4fa0', '#10131f', '#6ef3d6', '#1d2440', { pony: true }))
 };
 const FIVE = Object.keys(ROSTER).filter((k) => ROSTER[k].rare === 5), FOUR = Object.keys(ROSTER).filter((k) => ROSTER[k].rare === 4);
-export const featured = (now = Date.now()) => FIVE[Math.floor(now / 6048e5) % FIVE.length];
+export const featured = (now = Date.now()) => (FIVE.includes(CONF.featured) ? CONF.featured : FIVE[Math.floor(now / 6048e5) % FIVE.length]);
+const AIKO = { name: 'Aiko', rare: 5, elem: 0, role: 'hit', cd: 3, skill: 'Element Wave: hits everything around you with her current element' };
+const PASSIVE = { hit: ['Sharp Edge', '+8% crit chance', { crit: .08 }], heal: ['Kind Heart', '+10% max HP', { hp: .1 }], shield: ['Bulwark', '8% less damage taken', { guard: .08 }], buff: ['Rally', '+10% attack', { atk: .1 }], freeze: ['Deep Calm', '+15% skill damage', { skill: .15 }], turret: ['Tinkerer', '+15% skill damage', { skill: .15 }] };
+const WIELD = { hit: 'starter', heal: 'codex', shield: 'cleaver', buff: 'pike', freeze: 'codex', turret: 'oakbow' };
+
+/* characters added in admin borrow a built-in body */
+export function addCustom() {
+  for (const c of CONF.chars) {
+    if (!c || !/^[a-z0-9-]{2,24}$/.test(c.id || '') || ROSTER[c.id]) continue;
+    const base = ROSTER[c.body] ? c.body : 'sora', rare = Number(c.rare) === 5 ? 5 : 4;
+    ROSTER[c.id] = { name: String(c.name || c.id).slice(0, 24), rare, elem: Math.max(0, Math.min(5, Number(c.elem) || 0)), role: PASSIVE[c.role] ? c.role : 'hit', cd: Math.max(3, Math.min(60, Number(c.cd) || 12)), skill: String(c.skill || 'A special technique').slice(0, 90), power: Math.max(.2, Math.min(5, Number(c.power) || 1)), look: ROSTER[base].look, body: base, tint: /^#[0-9a-f]{6}$/i.test(c.tint || '') ? c.tint : null };
+    (rare === 5 ? FIVE : FOUR).push(c.id);
+  }
+}
 
 /* one wish. pity5/pity4 count the pulls since the last one; losing the featured 50/50 guarantees the next */
 export function wish(s, rng = Math.random) {
   s.pity5 = (s.pity5 || 0) + 1; s.pity4 = (s.pity4 || 0) + 1;
-  const five = s.pity5 >= 60 || rng() < .008 + Math.max(0, s.pity5 - 44) * .07;
-  if (five) { s.pity5 = 0; const f = featured(); let id = f; if (!s.guar && rng() < .5) { const rest = FIVE.filter((k) => k !== f); id = rest[Math.floor(rng() * rest.length)]; s.guar = true; } else s.guar = false; return { id, rare: 5 }; }
-  if (s.pity4 >= 10 || rng() < .06) { s.pity4 = 0; return { id: FOUR[Math.floor(rng() * FOUR.length)], rare: 4 }; }
+  const five = s.pity5 >= CONF.pity5 || rng() < CONF.rate5 / 100 + Math.max(0, s.pity5 - CONF.soft + 1) * .07, open = (a) => { const b = a.filter((k) => !CONF.off.includes(k)); return b.length ? b : a; };
+  if (five) { s.pity5 = 0; const f = featured(); let id = f; if (!s.guar && rng() < .5) { const rest = open(FIVE.filter((k) => k !== f)); id = rest[Math.floor(rng() * rest.length)]; s.guar = true; } else s.guar = false; return { id, rare: 5 }; }
+  if (s.pity4 >= CONF.pity4 || rng() < CONF.rate4 / 100) { s.pity4 = 0; const pool = open(FOUR); return { id: pool[Math.floor(rng() * pool.length)], rare: 4 }; }
   return { id: null, rare: 3 };
 }
 
 export function createParty(x) {
   const { scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep, pause } = x;
   const d = save.gacha || (save.gacha = {});
-  d.roster = d.roster || {}; d.weapons = d.weapons || { starter: 1, oakbow: 1 }; d.wield = d.wield || { aiko: 'starter' }; d.team = d.team || []; d.relic = d.relic || { atk: 0, hp: 0, guard: 0 };
-  if (d.dust == null) { d.dust = 1600 + (save.quest || 0) * 320; d.quest = save.quest || 0; }
-  const today = new Date().toDateString(); if (d.day !== today) { if (d.day) d.dust += 160; d.day = today; }
+  d.roster = d.roster || {}; d.weapons = d.weapons || { starter: 1, oakbow: 1 }; d.wield = d.wield || { aiko: 'starter' }; d.team = d.team || []; G.ensure(d); d.team = d.team.filter((id) => ROSTER[id]); d.relic = d.relic || { atk: 0, hp: 0, guard: 0 };
+  if (d.dust == null) { d.dust = CONF.startDust + (save.quest || 0) * CONF.chapterDust; d.quest = save.quest || 0; }
+  const today = new Date().toDateString(); if (d.day !== today) { if (d.day) d.dust += CONF.dailyDust; d.day = today; }
   const gift = (id) => { if (d.roster[id]) return; d.roster[id] = 1; if (d.team.length < 3) d.team.push(id); say(ROSTER[id].name + ' joined your team!', 3); };
   const storyFriends = () => { if (save.quest >= 4) gift('rin'); if (save.quest >= 5) gift('kael'); if (save.quest >= 7 && save.vex) gift('vex'); };
   gift('mira'); storyFriends();
 
   /* ---------- stats and synergies ---------- */
   const baseMax = () => 100 + ((save.level || 1) - 1) * 12;
-  let mode = null, bless = { atk: 0, cd: 0 }, buffT = 0, buff = 0, energy = 0, turret = null, open = false;
+  let mode = null, bless = { atk: 0, cd: 0 }, buffT = 0, buff = 0, turret = null, open = false;
+  const energy = {};
   function synergies() {
     const t = d.team.map((id) => ROSTER[id]), n = (e) => t.filter((c) => c.elem === e).length, out = [];
     if (n(0) >= 2) out.push({ name: 'Blaze Pact', text: '+20% attack', atk: .2 });
@@ -63,36 +81,60 @@ export function createParty(x) {
     return out;
   }
   const sum = (k) => synergies().reduce((a, s) => a + (s[k] || 0), 0);
+  let act = 'aiko', swapCd = 0, swing = 0, castT = 0;
+  const who = () => (act === 'aiko' ? AIKO : ROSTER[act]);
+  const weaponId = (id = act) => d.wield[id] || (id === 'aiko' ? 'starter' : WIELD[ROSTER[id].role]);
+  const bonus = (id = act) => { const s = G.stats(d, id); if (id !== 'aiko') for (const k in PASSIVE[ROSTER[id].role][2]) s[k] += PASSIVE[ROSTER[id].role][2][k]; return s; };
+  let cur = bonus();
   function refresh() {
-    const max = Math.round(baseMax() * (1 + sum('hp') + d.relic.hp * .05)), full = P.hp >= P.max; P.max = max; P.hp = full ? max : Math.min(P.hp, max);
-    P.mul = 1 + sum('atk') + d.relic.atk * .05 + bless.atk + buff + WEAPONS[d.wield.aiko].atk + (d.weapons[d.wield.aiko] - 1) * .03; P.guard = Math.min(.6, sum('guard') + d.relic.guard * .03);
+    cur = bonus(); const w = weaponId(), rank = d.weapons[w] || 1;
+    const max = Math.round(baseMax() * (1 + sum('hp') + d.relic.hp * .05 + cur.hp)), full = P.hp >= P.max, frac = P.hp / P.max; P.max = max; P.hp = full ? max : Math.min(max, max * frac);
+    P.mul = (1 + sum('atk') + d.relic.atk * .05 + bless.atk + buff + cur.atk) * (1 + WEAPONS[w].atk + (rank - 1) * .03);
+    P.guard = Math.min(.7, sum('guard') + d.relic.guard * .03 + cur.guard); P.crit = Math.min(1, cur.crit); P.critd = cur.critd;
   }
 
   /* ---------- allies in the world ---------- */
   const figs = {}, cool = {}, dash = {}, held = {};
-  const hold = (id, f) => { const w = d.wield[id]; if (held[id] && held[id].w === w) return; if (held[id]) f.g.remove(held[id].m); held[id] = { w }; if (w) { const m = weaponMesh(w); m.position.set(.42, .95, .05); m.rotation.x = -.5; f.g.add(m); held[id].m = m; } else held[id].m = new THREE.Group(); };
-  const fig = (id) => figs[id] || (figs[id] = (() => { const f = makePerson(ROSTER[id].look); f.g.position.copy(hero.position); scene.add(f.g); give3D(f, id, x.load3d); return f; })());
+  const hold = (id, f) => { const w = weaponId(id); if (held[id] && held[id].w === w) return; if (held[id]) f.g.remove(held[id].m); const m = weaponMesh(w); m.position.set(.42, .95, .05); m.rotation.x = -.5; f.g.add(m); held[id] = { w, m }; };
+  const fig = (id) => figs[id] || (figs[id] = (() => { const c = ROSTER[id], f = makePerson(c.look); f.g.position.copy(hero.position); scene.add(f.g); give3D(f, c.body || id, x.load3d, c.tint); return f; })());
   const near = (r) => foes.filter((f) => Math.hypot(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z) < r);
   const ring = (color, r) => { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28; burst(hero.position.x + Math.sin(a) * r, .5, hero.position.z + Math.cos(a) * r, color, 1); } };
   const heal = (k) => { P.hp = Math.min(P.max, P.hp + P.max * k); ring('#7dffa8', 1.4); };
-  function use(i) {
-    const id = d.team[i]; if (!id || cool[id] > 0 || pause() || open) return;
-    const c = ROSTER[id], stars = d.roster[id] || 1, k = 1 + (stars - 1) * .12, dmg = P.atk * k * (1 + (WEAPONS[d.wield[id]] ? WEAPONS[d.wield[id]].atk * 1.5 : 0)), col = EL[c.elem].c;
-    cool[id] = c.cd * (1 - sum('cd') - bless.cd); dash[id] = .7; energy = Math.min(100, energy + 12 * (1 + sum('charge')));
+
+  /* ---------- switching ---------- */
+  const lineup = () => ['aiko', ...d.team];
+  function swap(i) {
+    const id = lineup()[i]; if (!id || id === act || swapCd > 0 || pause() || open) return;
+    const c = id === 'aiko' ? AIKO : ROSTER[id]; act = id; swapCd = 1; castT = .35; refresh();
+    ring(EL[c.elem].c, 1.2); burst(hero.position.x, 1, hero.position.z, EL[c.elem].c, 16); say(c.name, 1.2);
+  }
+
+  /* ---------- the active character's own skill and burst ---------- */
+  const power = (id) => { const c = id === 'aiko' ? AIKO : ROSTER[id]; return P.atk * (1 + ((d.roster[id] || 1) - 1) * .12) * (c.power || 1); };
+  function skill() {
+    if (act === 'aiko') return false;                 // Aiko's wave is handled by the game itself
+    if ((cool[act] || 0) > 0 || pause() || open) return true;
+    const c = ROSTER[act], k = 1 + (G.talent(d, act, 'skill') - 1) * .09, dmg = power(act) * k * (1 + cur.skill), col = EL[c.elem].c;
+    cool[act] = c.cd * (1 - Math.min(.6, sum('cd') + bless.cd + cur.cdr)); castT = .9; energy[act] = Math.min(100, (energy[act] || 0) + 25 * (1 + sum('charge')));
     say(c.name + ' · ' + c.skill.split(':')[0], 1.4);
-    if (c.role === 'hit') { const r = c.rare === 5 ? 8 : 6; ring(col, r * .8); for (const f of near(r)) hurt(f, dmg * (c.rare === 5 ? 5 : 2.8), c.elem); }
+    if (c.role === 'hit') { const r = c.rare === 5 ? 8 : 6; ring(col, r * .8); ring(col, r * .4); for (const f of near(r)) hurt(f, dmg * (c.rare === 5 ? 4 : 2.6), c.elem); }
     if (c.role === 'heal') { heal(Math.min(.8, (c.rare === 5 ? .45 : .28) * k)); if (c.rare === 5) { buff = .2; buffT = 8; } }
-    if (c.role === 'shield') { P.shield = P.max * Math.min(.9, ({ orin: .6, kael: .35 }[id] || .3) * k); ring(col, 1.6); }
-    if (c.role === 'buff') { buff = (c.rare === 5 ? .6 : .4) * k; buffT = 8; ring(col, 2); if (id === 'zia') d.team.forEach((o) => { if (o !== id) cool[o] = 0; }); }
+    if (c.role === 'shield') { P.shield = P.max * Math.min(.9, ({ orin: .6, kael: .35 }[act] || .3) * k); ring(col, 1.6); for (const f of near(4)) hurt(f, dmg * 1.4, c.elem); }
+    if (c.role === 'buff') { buff = (c.rare === 5 ? .6 : .4) * k; buffT = 8; ring(col, 2); if (act === 'zia') d.team.forEach((o) => { if (o !== act) cool[o] = 0; }); }
     if (c.role === 'freeze') { ring(col, 6); for (const f of near(10)) { hurt(f, dmg * 1.5, c.elem); f.slow = 6 * k; } }
     if (c.role === 'turret') { if (!turret) { turret = { m: new THREE.Mesh(new THREE.OctahedronGeometry(.45), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.6 })) }; scene.add(turret.m); } turret.m.visible = true; turret.m.position.set(hero.position.x, 1.6, hero.position.z); turret.t = 8; turret.cd = 0; turret.dmg = dmg * .9; }
-    refresh();
+    refresh(); return true;
   }
   function burstAll() {
-    if (energy < 100 || !d.team.length || pause() || open) return; energy = 0; say('Team Burst!', 2); if (x.cinema) x.cinema(d.team.map((id) => EL[ROSTER[id].elem].c)); if (x.note) x.note('burst');
-    d.team.forEach((id, i) => { dash[id] = 1.2; const c = ROSTER[id]; ring(EL[c.elem].c, 3 + i * 2.5); for (const f of near(14)) hurt(f, P.atk * (c.rare === 5 ? 3 : 2), c.elem); });
-    heal(.25);
+    if ((energy[act] || 0) < 100 || pause() || open) return; energy[act] = 0; castT = 1.6;
+    const c = who(), elem = act === 'aiko' ? P.el : c.elem, k = 1 + (G.talent(d, act, 'burst') - 1) * .09, dmg = power(act) * k * (1 + cur.burst) * (c.rare === 5 ? 6 : 4.2);
+    say(c.name + ' · ' + BURSTS[elem], 2.2); if (x.cinema) x.cinema([EL[elem].c, '#ffffff', EL[elem].c], elem, c.name, BURSTS[elem]); if (x.note) x.note('burst');
+    for (const f of near(14)) hurt(f, dmg, elem);
+    if (c.role === 'heal') heal(.5); if (c.role === 'shield') P.shield = P.max * .5; if (c.role === 'buff') { buff = .5; buffT = 10; } if (c.role === 'freeze') for (const f of near(14)) f.slow = 8;
+    refresh();
   }
+  /* the active character swings their weapon; returns how the game should treat the hit */
+  function attack() { swing = .3; const w = WEAPONS[weaponId()], arm = ARMS[w.kind]; return { kind: arm, mult: arm.mult * (1 + (G.talent(d, act, 'attack') - 1) * .09), elem: act === 'aiko' ? null : arm.elemental ? who().elem : null, weapon: weaponId() }; }
 
   /* ---------- loot chests: pick one of three ---------- */
   const spot = () => { const a = Math.random() * 6.28, r = 14 + Math.random() * 40; return [Math.sin(a) * r, Math.cos(a) * r]; };
@@ -113,8 +155,22 @@ export function createParty(x) {
   const MODES = {
     raid: { name: 'Tower Raid', need: 3, color: '#1c1233', text: 'Clear floors, pick a blessing after each, boss every 5th. Stardust per floor.' },
     arena: { name: 'Arena Battle', need: 2, color: '#3a1538', text: 'Endless waves against the clock. New best rounds pay extra.' },
-    rush: { name: 'Abyss Boss Rush', need: 8, color: '#2a0710', text: 'Endgame: Titan, Queen, then both. 1,600 Stardust once a week.' }
+    rush: { name: 'Abyss Boss Rush', need: 8, color: '#2a0710', text: 'Endgame: Titan, Queen, then both. A big Stardust reward once a week.' },
+    ...Object.fromEntries(Object.entries(G.SETS).map(([k, s]) => ['set_' + k, { name: 'Domain: ' + s.name, need: 2, set: k, color: '#102033', text: 'Two waves, then claim artifacts with resin. 2pc ' + s.two[0] + ', 4pc ' + s.four[0] + '.' }])),
+    books: { name: 'Domain: Library of Deeds', need: 2, color: '#16261a', text: 'Claim level-up books with resin.' },
+    sigils: { name: 'Domain: Hall of Talents', need: 2, color: '#2a1f10', text: 'Claim talent sigils with resin.' }
   };
+  const domain = (id) => MODES[id].set || id === 'books' || id === 'sigils';
+  function claim(id) {
+    mode.claimed = true;
+    story.choose('Domain clear! Spend ' + CONF.resinCost + ' resin to claim? (You have ' + G.resin(d) + ')', ['Claim reward', 'Leave'], (i) => {
+      if (i !== 0 || !G.spendResin(d, CONF.resinCost)) return exit(i === 0 ? 'Not enough resin yet.' : 'You left the domain.');
+      let got;
+      if (MODES[id].set) { const n = 1 + (Math.random() < .5 ? 1 : 0), arts = Array.from({ length: n }, () => G.rollArtifact(MODES[id].set)); d.arts.push(...arts); while (d.arts.length > 80) { const worn = new Set(Object.values(d.equip).flatMap(Object.values)), at = d.arts.findIndex((a) => !worn.has(a.id)); d.arts.splice(at, 1); d.essence += 20; } d.essence += 60; got = arts.map((a) => '★' + a.rare + ' ' + G.SLOTS[a.slot]).join(', ') + ' · +60 essence'; }
+      else if (id === 'books') { d.books += 24; got = '+24 books'; } else { d.sigils += 12; got = '+12 sigils'; }
+      exit(got);
+    });
+  }
   const clear = () => { for (const f of foes) scene.remove(f.g); foes.length = 0; };
   function enter(id) {
     if ((save.quest || 0) < MODES[id].need || story.busy()) return;
@@ -135,9 +191,10 @@ export function createParty(x) {
     if (foes.length || story.busy()) return;
     m.wait -= dt; if (m.wait > 0) return; m.wait = 1.5;
     if (m.wave) {
+      if (domain(m.id) && m.wave >= 2) { if (!m.claimed) claim(m.id); return; }
       if (m.id === 'raid') { pay(40 + m.wave * 10); d.floor = Math.max(d.floor || 0, m.wave); if (!m.blessed) { m.blessed = true; return story.choose('Floor ' + m.wave + ' clear. Choose a blessing.', ['+15% attack', 'Heal 50%', 'Faster skills'], (i) => { if (i === 0) bless.atk += .15; else if (i === 1) heal(.5); else bless.cd = Math.min(.4, bless.cd + .1); refresh(); }); } }
       if (m.id === 'arena') { if (m.wave > (d.arena || 0)) { d.arena = m.wave; pay(80); } else pay(20); }
-      if (m.id === 'rush' && m.wave >= 3) { const week = Math.floor(Date.now() / 6048e5); if (d.week !== week) { d.week = week; pay(1600); return exit('Abyss cleared! Weekly reward claimed.'); } return exit('Abyss cleared! Weekly reward already claimed.'); }
+      if (m.id === 'rush' && m.wave >= 3) { const week = Math.floor(Date.now() / 6048e5); if (d.week !== week) { d.week = week; pay(CONF.rushReward); return exit('Abyss cleared! Weekly reward claimed.'); } return exit('Abyss cleared! Weekly reward already claimed.'); }
     }
     m.wave++; m.blessed = false; const boost = 1 + m.wave * .16;
     if (m.id === 'rush') { if (m.wave !== 2) spawn('boss', 1.2); if (m.wave >= 2) spawn('queen', 1.1); }
@@ -147,36 +204,55 @@ export function createParty(x) {
     story.banner(MODES[m.id].name, (m.id === 'raid' ? 'Floor ' : 'Round ') + m.wave);
   }
   function kill(f) {
-    energy = Math.min(100, energy + 7 * (1 + sum('charge')));
+    energy[act] = Math.min(100, (energy[act] || 0) + 9 * (1 + sum('charge')));
+    d.books += f.kind === 'boss' || f.kind === 'queen' ? 6 : Math.random() < .25 ? 1 : 0; d.essence += 2;
     d.dust += f.kind === 'boss' || f.kind === 'queen' ? 120 : 3;
   }
 
   /* ---------- screen ---------- */
   const bar = el('div', 'w3-team'), menu = btn('w3-menu', '☰ Party & Wishes', () => (open ? close() : show('team'))), leave = btn('w3-leave', 'Leave arena', () => exit('You left.')), panel = el('div', 'w3-panel');
-  const skills = [0, 1, 2].map((i) => btn('w3-ally', '', () => use(i))), ult = btn('w3-ally w3-ult', 'Burst', burstAll);
-  bar.append(...skills, ult); panel.style.display = leave.style.display = 'none'; box.append(bar, menu, leave, panel);
-  let tab = 'team';
+  const slots = [0, 1, 2, 3].map((i) => btn('w3-ally', '', () => swap(i))), sk = btn('w3-ally w3-skill', 'Skill', () => { if (!skill()) x.press('skill'); }), ult = btn('w3-ally w3-ult', 'Burst', burstAll);
+  bar.append(...slots, sk, ult); panel.style.display = leave.style.display = 'none'; box.append(bar, menu, leave, panel);
+  let tab = 'team', pickId = 'aiko';
   const close = () => { open = false; panel.style.display = 'none'; keep(); };
   const card = (id, extra) => { const c = ROSTER[id], e = el('div', 'w3-unit r' + c.rare); e.style.setProperty('--el', EL[c.elem].c); e.append(el('strong', '', EL[c.elem].i + ' ' + c.name), el('small', '', '★'.repeat(c.rare) + ' · ' + c.role + (d.roster[id] > 1 ? ' · rank ' + d.roster[id] : '')), el('span', '', c.skill)); if (extra) e.append(extra); return e; };
   function show(next, results) {
     if (story.busy() || story.cine()) return;
     tab = next; open = true; panel.style.display = '';
-    const head = el('div', 'w3-tabs'); head.append(...[['team', 'Team'], ['wish', 'Wish'], ['arms', 'Weapons'], ['map', 'Map'], ['end', 'Endgame'], ['bag', 'Bag']].map(([k, l]) => btn(k === tab ? 'on' : '', l, () => show(k))), el('b', '', '✦ ' + d.dust), btn('x', '✕', close));
+    const head = el('div', 'w3-tabs'); head.append(...[['team', 'Team'], ['grow', 'Characters'], ['wish', 'Wish'], ['arms', 'Weapons'], ['map', 'Map'], ['end', 'Endgame'], ['bag', 'Bag']].map(([k, l]) => btn(k === tab ? 'on' : '', l, () => show(k))), el('b', '', '✦ ' + d.dust), btn('x', '✕', close));
     const body = el('div', 'w3-body');
     if (tab === 'team') {
-      const s = synergies(); body.append(el('p', '', 'Pick up to 3 allies. ' + (s.length ? 'Active: ' + s.map((k) => k.name + ' (' + k.text + ')').join(', ') : 'Match elements or pair a healer with a shield for bonuses.')));
+      const s = synergies(); body.append(el('p', '', 'Pick up to 3 allies, then switch with keys 1 to 4. ' + (s.length ? 'Active: ' + s.map((k) => k.name + ' (' + k.text + ')').join(', ') : 'Match elements or pair a healer with a shield for bonuses.')));
       const grid = el('div', 'w3-roster'); for (const id of Object.keys(d.roster)) { const on = d.team.includes(id); grid.append(card(id, btn(on ? 'on' : '', on ? 'In team' : 'Add', () => { if (on) d.team = d.team.filter((o) => o !== id); else { if (d.team.length >= 3) d.team.shift(); d.team.push(id); } refresh(); show('team'); }))); } body.append(grid);
     }
+    if (tab === 'grow') {
+      const ids = ['aiko', ...Object.keys(d.roster).filter((i) => ROSTER[i])]; if (!ids.includes(pickId)) pickId = 'aiko';
+      const c = pickId === 'aiko' ? AIKO : ROSTER[pickId], s = bonus(pickId), pct = (v) => '+' + Math.round(v * 100) + '%', again = () => { refresh(); keep(); show('grow'); };
+      const chips = el('div', 'w3-row w3-chips'); chips.append(...ids.map((i) => btn(i === pickId ? 'on' : '', i === 'aiko' ? 'Aiko' : ROSTER[i].name, () => { pickId = i; show('grow'); })));
+      body.append(chips, el('h4', '', c.name + ' ' + '★'.repeat(c.rare) + ' · Level ' + G.level(d, pickId) + ' / ' + CONF.maxLevel),
+        el('p', 'fine', 'Books ' + d.books + ' · Sigils ' + d.sigils + ' · Essence ' + d.essence + ' · Resin ' + G.resin(d) + '/' + CONF.resinMax));
+      const up = el('div', 'w3-row'); const b1 = btn('pull', 'Level up · ' + G.levelCost(d, pickId) + ' books', () => { G.levelUp(d, pickId); again(); }); b1.disabled = d.books < G.levelCost(d, pickId);
+      up.append(b1, btn('', 'Level ×10', () => { for (let i = 0; i < 10 && G.levelUp(d, pickId); i++); again(); })); body.append(up);
+      const tal = el('div', 'w3-roster'); for (const [k, n] of [['attack', 'Normal attack'], ['skill', c.skill.split(':')[0]], ['burst', pickId === 'aiko' ? 'Burst' : BURSTS[c.elem]]]) { const e = el('div', 'w3-unit'), b = btn('', G.talent(d, pickId, k) >= 10 ? 'Max' : 'Train · ' + G.talentCost(d, pickId, k) + ' sigils', () => { G.talentUp(d, pickId, k); again(); }); b.disabled = G.talent(d, pickId, k) >= 10 || d.sigils < G.talentCost(d, pickId, k); e.append(el('strong', '', n), el('small', '', 'Talent ' + G.talent(d, pickId, k) + '/10'), el('span', '', '+9% per level'), b); tal.append(e); } body.append(tal);
+      if (pickId !== 'aiko') body.append(el('p', '', 'Passive · ' + PASSIVE[c.role][0] + ': ' + PASSIVE[c.role][1]));
+      body.append(el('p', '', 'Attack ' + pct(s.atk) + ' · HP ' + pct(s.hp) + ' · Crit ' + Math.round(s.crit * 100) + '% / ' + pct(s.critd) + ' · Skill ' + pct(s.skill) + ' · Burst ' + pct(s.burst) + (s.sets.length ? ' · ' + s.sets.join(', ') : '')));
+      const eq = d.equip[pickId] || {}; body.append(btn('', 'Equip best artifacts', () => { G.autoEquip(d, pickId); again(); }));
+      const grid = el('div', 'w3-roster'); G.SLOTS.forEach((n, slot) => { const a = d.arts.find((v) => v.id === eq[slot]), e = el('div', 'w3-unit' + (a ? ' r' + a.rare : ''));
+        if (!a) e.append(el('strong', '', n), el('span', '', 'Empty. Domains drop artifacts.'));
+        else { const b = btn('', 'Upgrade · ' + G.upgradeCost(a) + ' essence', () => { G.upgradeArtifact(d, a); again(); }); b.disabled = d.essence < G.upgradeCost(a) || a.lv >= (a.rare === 5 ? 20 : 16);
+          e.append(el('strong', '', G.SETS[a.set].name + ' ' + n), el('small', '', '★'.repeat(a.rare) + ' +' + a.lv), el('span', '', G.STATS[a.main][0] + ' ' + pct(G.mainValue(a))), el('span', 'fine', Object.entries(a.subs).map(([k, v]) => G.STATS[k][0] + ' ' + pct(v)).join(', ')), b, btn('', 'Change ▸', () => { const all = d.arts.filter((v) => v.slot === slot), next = all[(all.indexOf(a) + 1) % all.length]; for (const o in d.equip) if (d.equip[o][slot] === next.id) delete d.equip[o][slot]; (d.equip[pickId] = d.equip[pickId] || {})[slot] = next.id; again(); })); }
+        grid.append(e); }); body.append(grid);
+    }
     if (tab === 'wish') {
-      const f = featured(); body.append(el('p', '', 'Featured this week: ' + ROSTER[f].name + ' ★5. Guaranteed ★5 within ' + (60 - (d.pity5 || 0)) + ' wishes, ★4 or better within ' + (10 - (d.pity4 || 0)) + '. ' + (d.guar ? 'Your next ★5 is the featured one.' : 'A ★5 has a 50% chance to be featured.')), el('p', 'fine', 'Stardust comes only from playing. Nothing here costs real money. Base odds: ★5 0.8%, rising after 44; ★4 6%.'));
-      const roll = (n) => btn('pull', 'Wish ×' + n + ' · ✦' + n * COST, () => { if (d.dust < n * COST) return; d.dust -= n * COST; const got = []; for (let i = 0; i < n; i++) { const w = wish(d); if (w.id) { if (!d.roster[w.id]) { d.roster[w.id] = 1; if (d.team.length < 3) d.team.push(w.id); w.fresh = true; } else if (d.roster[w.id] < 6) d.roster[w.id]++; else d.dust += w.rare === 5 ? 320 : 80; } else d.dust += 20; got.push(w); } refresh(); keep(); show('wish', got); });
-      const row = el('div', 'w3-row'), one = roll(1), ten = roll(10); one.disabled = d.dust < COST; ten.disabled = d.dust < COST * 10; row.append(one, ten); body.append(row);
+      const f = featured(); body.append(el('p', '', 'Featured this week: ' + ROSTER[f].name + ' ★5. Guaranteed ★5 within ' + Math.max(1, CONF.pity5 - (d.pity5 || 0)) + ' wishes, ★4 or better within ' + Math.max(1, CONF.pity4 - (d.pity4 || 0)) + '. ' + (d.guar ? 'Your next ★5 is the featured one.' : 'A ★5 has a 50% chance to be featured.')), el('p', 'fine', 'Stardust comes only from playing. Nothing here costs real money. Base odds: ★5 ' + CONF.rate5 + '%, rising from wish ' + CONF.soft + '; ★4 ' + CONF.rate4 + '%.'));
+      const roll = (n) => btn('pull', 'Wish ×' + n + ' · ✦' + n * CONF.cost, () => { if (d.dust < n * CONF.cost) return; d.dust -= n * CONF.cost; const got = []; for (let i = 0; i < n; i++) { const w = wish(d); if (w.id) { if (!d.roster[w.id]) { d.roster[w.id] = 1; if (d.team.length < 3) d.team.push(w.id); w.fresh = true; } else if (d.roster[w.id] < 6) d.roster[w.id]++; else d.dust += w.rare === 5 ? 320 : 80; } else d.dust += 20; got.push(w); } refresh(); keep(); show('wish', got); });
+      const row = el('div', 'w3-row'), one = roll(1), ten = roll(10); one.disabled = d.dust < CONF.cost; ten.disabled = d.dust < CONF.cost * 10; row.append(one, ten); body.append(row);
       if (results) { const grid = el('div', 'w3-roster w3-got'); results.forEach((w, i) => { const e = w.id ? card(w.id, w.fresh ? el('em', '', 'NEW') : null) : el('div', 'w3-unit r3'); if (!w.id) e.append(el('strong', '', 'Shard'), el('small', '', '★★★'), el('span', '', '+20 Stardust')); e.style.animationDelay = i * .09 + 's'; grid.append(e); }); body.append(grid); }
     }
     if (tab === 'arms') {
-      body.append(el('p', '', 'Weapon wish ✦' + COST + '. A ★5 weapon is guaranteed within 50 (' + (50 - (d.wpity || 0)) + ' left). Base odds: ★5 1%, ★4 10%.'));
-      const pull = btn('pull', 'Weapon wish · ✦' + COST, () => { if (d.dust < COST) return; d.dust -= COST; d.wpity = (d.wpity || 0) + 1; const roll = Math.random(), rare = d.wpity >= 50 || roll < .01 ? 5 : roll < .11 ? 4 : 3; if (rare === 5) d.wpity = 0; const pool = Object.keys(WEAPONS).filter((k) => WEAPONS[k].rare === rare && k !== 'starter'), id = pool[Math.floor(Math.random() * pool.length)]; d.weapons[id] = Math.min(5, (d.weapons[id] || 0) + 1); say(WEAPONS[id].name + ' ' + '★'.repeat(rare), 2); keep(); show('arms'); });
-      pull.disabled = d.dust < COST; body.append(pull);
+      body.append(el('p', '', 'Weapon wish ✦' + CONF.cost + '. A ★5 weapon is guaranteed within 50 (' + (50 - (d.wpity || 0)) + ' left). Base odds: ★5 1%, ★4 10%.'));
+      const pull = btn('pull', 'Weapon wish · ✦' + CONF.cost, () => { if (d.dust < CONF.cost) return; d.dust -= CONF.cost; d.wpity = (d.wpity || 0) + 1; const roll = Math.random(), rare = d.wpity >= 50 || roll < .01 ? 5 : roll < .11 ? 4 : 3; if (rare === 5) d.wpity = 0; const pool = Object.keys(WEAPONS).filter((k) => WEAPONS[k].rare === rare && k !== 'starter'), id = pool[Math.floor(Math.random() * pool.length)]; d.weapons[id] = Math.min(5, (d.weapons[id] || 0) + 1); say(WEAPONS[id].name + ' ' + '★'.repeat(rare), 2); keep(); show('arms'); });
+      pull.disabled = d.dust < CONF.cost; body.append(pull);
       const grid = el('div', 'w3-roster'), owners = ['aiko', ...Object.keys(d.roster)];
       for (const id of Object.keys(d.weapons)) { const w = WEAPONS[id], e = el('div', 'w3-unit r' + w.rare), who = owners.find((o) => d.wield[o] === id);
         e.append(el('strong', '', w.name), el('small', '', '★'.repeat(w.rare) + ' · ' + w.kind + ' · rank ' + d.weapons[id]), el('span', '', w.text + ' +' + Math.round(w.atk * 100) + '% attack'),
@@ -195,15 +271,17 @@ export function createParty(x) {
     if (tab === 'bag') body.append(el('p', '', 'Stardust: ' + d.dust), el('p', '', 'Blade relics ' + d.relic.atk + '/10 · +' + d.relic.atk * 5 + '% attack'), el('p', '', 'Heart relics ' + d.relic.hp + '/10 · +' + d.relic.hp * 5 + '% max HP'), el('p', '', 'Ward relics ' + d.relic.guard + '/10 · ' + d.relic.guard * 3 + '% less damage'), el('p', 'fine', 'Earn Stardust from chapters (320), loot chests, enemies, bosses, endgame modes and a daily visit (160).'));
     panel.replaceChildren(head, body);
   }
-  const onKey = (code) => { if (code === 'Digit1') use(0); else if (code === 'Digit2') use(1); else if (code === 'Digit3') use(2); else if (code === 'KeyR') burstAll(); else if (code === 'KeyP') menu.click(); else if (code === 'Escape' && open) close(); };
+  const onKey = (code) => { if (/^Digit[1-4]$/.test(code)) swap(Number(code[5]) - 1); else if (code === 'KeyK') skill(); else if (code === 'KeyR') burstAll(); else if (code === 'KeyP') menu.click(); else if (code === 'Escape' && open) close(); };
 
-  let saveT = 5, hudT = 0;
+  let saveT = 5, hudT = 0, lastX = hero.position.x, lastZ = hero.position.z;
   function tick(dt, t, frozen) {
-    if ((save.quest || 0) > (d.quest || 0)) { pay(320 * (save.quest - d.quest)); d.quest = save.quest; storyFriends(); }
+    if ((save.quest || 0) > (d.quest || 0)) { pay(CONF.chapterDust * (save.quest - d.quest)); d.quest = save.quest; storyFriends(); }
     hudT -= dt; if (hudT <= 0) { hudT = .2; storyFriends(); refresh();
-      skills.forEach((b, i) => { const id = d.team[i]; b.style.display = id ? '' : 'none'; if (!id) return; const c = ROSTER[id], w = Math.ceil(cool[id] || 0); b.textContent = (i + 1) + ' ' + EL[c.elem].i + ' ' + c.name + (w > 0 ? ' ' + w + 's' : ''); b.disabled = w > 0; });
-      ult.textContent = 'R Burst ' + Math.floor(energy) + '%'; ult.disabled = energy < 100; }
+      slots.forEach((b, i) => { const id = lineup()[i]; b.style.display = id ? '' : 'none'; if (!id) return; const c = id === 'aiko' ? AIKO : ROSTER[id]; b.textContent = (i + 1) + ' ' + (id === 'aiko' ? '🌸' : EL[c.elem].i) + ' ' + c.name + ((energy[id] || 0) >= 100 ? ' ✦' : ''); b.classList.toggle('on', id === act); });
+      const w = Math.ceil(cool[act] || 0); sk.textContent = 'K Skill' + (act !== 'aiko' && w > 0 ? ' ' + w + 's' : ''); sk.disabled = act !== 'aiko' && w > 0;
+      ult.textContent = 'R Burst ' + Math.floor(energy[act] || 0) + '%'; ult.disabled = (energy[act] || 0) < 100; }
     if (!frozen && !open) {
+      swapCd -= dt; swing -= dt; castT -= dt;
       for (const id in cool) if (cool[id] > 0) cool[id] -= dt;
       if (buffT > 0) { buffT -= dt; if (buffT <= 0) { buff = 0; refresh(); } }
       if (turret && turret.t > 0) { turret.t -= dt; turret.cd -= dt; turret.m.rotation.y += dt * 3; if (turret.cd <= 0) { turret.cd = .9; const f = foes.find((f) => f.g.position.distanceTo(turret.m.position) < 11); if (f) hurt(f, turret.dmg, 0); } if (turret.t <= 0) turret.m.visible = false; }
@@ -212,21 +290,24 @@ export function createParty(x) {
       saveT -= dt; if (saveT <= 0) { saveT = 5; keep(); }
     }
     for (const c of loot) { c.gem.rotation.y = t * 2; c.gem.position.y = 1.5 + Math.sin(t * 3 + c.x) * .15; }
-    /* allies walk beside Aiko and step forward when they use a skill */
-    const fx = Math.sin(hero.rotation.y), fz = Math.cos(hero.rotation.y);
-    for (const id in figs) if (!d.team.includes(id)) figs[id].g.visible = false;
-    d.team.forEach((id, i) => {
-      const f = fig(id); hold(id, f); const twin = x.npc && x.npc()[id]; f.g.visible = !story.cine() && !(twin && twin.g.visible && twin.g.position.distanceTo(hero.position) < 25);
-      dash[id] = Math.max(0, (dash[id] || 0) - dt);
-      const side = [-1.7, 1.7, -.4][i], back = dash[id] > 0 ? -1.4 : [1.3, 1.3, 2.4][i], tx = hero.position.x - fx * back + fz * side, tz = hero.position.z - fz * back - fx * side, mx = tx - f.g.position.x, mz = tz - f.g.position.z, dist = Math.hypot(mx, mz);
-      if (dist > 14) f.g.position.set(tx, 0, tz); else if (dist > .25) { const v = Math.min(dist, dt * Math.min(12, dist * 4)); f.g.position.x += mx / dist * v; f.g.position.z += mz / dist * v; }
-      const walking = dist > .35, swing = walking ? Math.sin(t * 10 + i) * .6 : 0;
-      f.g.rotation.y = dash[id] > 0 || !walking ? hero.rotation.y : Math.atan2(mx, mz);
-      f.legs.forEach((l, j) => { l.rotation.x = j ? swing : -swing; });
-      if (f.m) f.m.step(dt, walking ? 'Walk' : 'Idle');
-      f.arms.forEach((a) => { a.sh.rotation.set(dash[id] > 0 ? -2 : a.s < 0 ? swing : -swing, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
-    });
+    if (act !== 'aiko' && !d.team.includes(act)) { act = 'aiko'; refresh(); }
+  }
+  /* runs after the game has moved the player: draw whoever is on the field in Aiko's place */
+  function pose(dt, t) {
+    const moved = Math.hypot(hero.position.x - lastX, hero.position.z - lastZ); lastX = hero.position.x; lastZ = hero.position.z;
+    const scene_ = story.cine(), on = scene_ ? 'aiko' : act;
+    if (x.showAiko) x.showAiko(on === 'aiko');
+    for (const id in figs) figs[id].g.visible = id === on;
+    if (on === 'aiko') return;
+    const f = fig(on); hold(on, f); f.g.visible = true; f.g.position.copy(hero.position); f.g.rotation.y = hero.rotation.y;
+    const walking = moved > dt * .8, sw = walking ? Math.sin(t * 10) * .6 : 0, lift = castT > 0 ? Math.sin(Math.min(1, castT) * Math.PI) : 0;
+    f.g.position.y += lift * .35;
+    f.legs.forEach((l, j) => { l.rotation.x = j ? sw : -sw; });
+    if (f.m) { f.m.step(dt, walking ? 'Walk' : castT > 0 ? 'Wave_Hello' : 'Idle');
+      if (swing > 0) { const k = 1 - swing / .3; const u = f.g.getObjectByName('upperarm_r'); if (u) u.rotation.x -= Math.sin(k * Math.PI) * 1.5; f.g.rotation.y += Math.sin(k * Math.PI) * .5; }
+      if (castT > .6) embrace(f.g, Math.min(1, (castT - .6) * 2), false, false); }
+    else f.arms.forEach((a) => { a.sh.rotation.set(swing > 0 || castT > 0 ? -2 : a.s < 0 ? sw : -sw, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
   }
   refresh();
-  return { data: d, tick, kill, interact, onKey, exit, refresh, enter, open: () => open, active: () => !!mode, title: () => MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
+  return { data: d, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, onKey, exit, refresh, enter, open: () => open, active: () => !!mode, title: () => MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
 }

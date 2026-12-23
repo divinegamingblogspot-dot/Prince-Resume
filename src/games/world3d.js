@@ -7,7 +7,8 @@ import { groundMaterial, makeGrass, makeTree, makeRock, makeRidges, contactShado
 import { aikoMotion } from './aiko-fx.js';
 import { createStory } from './story.js';
 import { createSaga } from './saga.js';
-import { createParty } from './party.js';
+import { createParty, addCustom } from './party.js';
+import { setConfig, CONF } from './conf.js';
 import { createRomance } from './romance.js';
 import { createRealm, ZONES } from './realm.js';
 import { KINDS as ARMS, WEAPONS, weaponMesh } from './arms.js';
@@ -32,7 +33,8 @@ const ELEMENTS = [{ name: 'Fire', c: '#ff6b35', i: '🔥' }, { name: 'Ice', c: '
 const REACT = { 'Fire+Ice': ['Melt', 2.2], 'Fire+Lightning': ['Overload', 1.9], 'Ice+Lightning': ['Shatter', 1.7], 'Fire+Water': ['Vaporize', 2], 'Ice+Water': ['Freeze', 1.4], 'Lightning+Water': ['Electro-charge', 1.8], 'Fire+Wind': ['Swirl', 1.6], 'Ice+Wind': ['Swirl', 1.6], 'Lightning+Wind': ['Swirl', 1.6], 'Water+Wind': ['Swirl', 1.6], 'Fire+Stone': ['Crystallize', 1.3], 'Ice+Stone': ['Crystallize', 1.3], 'Lightning+Stone': ['Crystallize', 1.3], 'Water+Stone': ['Crystallize', 1.3] };
 
 function start(mode, stage, api) {
-  const cfg = api.config || {}, diff = clamp(Number(cfg.difficulty) || 1, .5, 3), speed = api.speed || 1;
+  const cfg = api.config || {}; setConfig(cfg.quest); addCustom();
+  const diff = clamp(Number(cfg.difficulty) || 1, .5, 3), speed = api.speed || 1;
   const box = el('div', 'w3'), hud = el('div', 'w3-hud'), bar = el('div', 'w3-hp'), fill = el('i'), note = el('div', 'w3-note', 'Loading…'), stick = el('div', 'w3-stick'), knob = el('i'), pad = el('div', 'w3-pad');
   bar.appendChild(fill); stick.appendChild(knob);
   let renderer;
@@ -132,7 +134,7 @@ function start(mode, stage, api) {
   const fallbackBody = new THREE.Group(); mesh('cyl', '#7c6cff', .6, .9, .6, 0, .75, 0, fallbackBody); mesh('ball', '#ffd9c4', .55, .55, .55, 0, 1.45, 0, fallbackBody); mesh('ball', '#3b2a66', .6, .4, .6, 0, 1.65, -.04, fallbackBody); hero.add(fallbackBody);
   const sword = new THREE.Group(); mesh('box', '#e9f1ff', .08, .06, 1.1, 0, 0, .65, sword).material = glow('#bfe4ff', 1.6); mesh('box', '#ffd166', .3, .08, .08, 0, 0, .08, sword); sword.position.set(.45, 1, .1); hero.add(sword); sword.visible = false;
   function anim(name) { const a = clips[name]; if (!a || a === cur) return; a.reset().fadeIn(.18).play(); if (cur) cur.fadeOut(.18); cur = a; }
-  let dead = false;
+  let dead = false, aikoModel = null;
   const save = store.get('mk:w3:' + mode) || {};
   const outfits = [['casual', 1], ['biker', 2], ['office', 3], ['saree', 4], ['boss', 5], ['gown', 6], ['kimono', 7], ['lehenga', 8], ['active', 1], ['tracksuit', 2], ['surf', 3], ['jumpsuit', 4], ['succubus', 6]];
   const level0 = (store.get('mk:w3:quest') || {}).level || 1;
@@ -146,7 +148,7 @@ function start(mode, stage, api) {
     styleAiko(m); if (pipe.level === 'lite') m.traverse((o) => { if (o.userData.outline) o.visible = false; });
     m.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(m), h = bb.max.y - bb.min.y; if (h > .01) { m.scale.multiplyScalar(1.75 / h); m.position.y = -bb.min.y * 1.75 / h; }
-    hero.remove(fallbackBody); hero.add(m); mixer = new THREE.AnimationMixer(m); for (const c of g.animations) clips[c.name] = mixer.clipAction(c); anim('Idle'); motion = aikoMotion(m);
+    hero.remove(fallbackBody); hero.add(m); aikoModel = m; mixer = new THREE.AnimationMixer(m); for (const c of g.animations) clips[c.name] = mixer.clipAction(c); anim('Idle'); motion = aikoMotion(m);
     say(intro, 6);
   }, (e) => { if (e.total) say('Loading Aiko… ' + Math.round(e.loaded / e.total * 100) + '%', 9); }, () => say(intro, 6));
 
@@ -158,7 +160,7 @@ function start(mode, stage, api) {
   const foes = [], fx = []; let kills = 0, score = 0;
   const KINDS = { slime: { hp: 22, v: 2.2, dmg: 6, c: '#58d68d' }, wisp: { hp: 16, v: 3.6, dmg: 5, c: '#ffb347' }, brute: { hp: 60, v: 1.7, dmg: 14, c: '#e5626f' }, boss: { hp: 420, v: 2, dmg: 22, c: '#8e44ec' }, queen: { hp: 650, v: 2.3, dmg: 20, c: '#ff3d9a' }, rival: { hp: 70, v: 3.4, dmg: 9, c: '#ff5dd1' } };
   function foe(kind, x, z, boost = 1) {
-    const k = KINDS[kind], g = new THREE.Group();
+    const k = KINDS[kind], g = new THREE.Group(); if (mode === 'quest') boost *= CONF.enemyHp;
     if (kind === 'slime') mesh('ball', k.c, 1.2, .9, 1.2, 0, .45, 0, g);
     else if (kind === 'wisp') { mesh('ball', k.c, .7, .7, .7, 0, 1.3, 0, g); mesh('cone', '#ffd166', .5, .8, .5, 0, 1.9, 0, g); }
     else if (kind === 'rival') { mesh('cyl', k.c, .6, .9, .6, 0, .75, 0, g); mesh('ball', '#ffd9c4', .55, .55, .55, 0, 1.45, 0, g); mesh('box', '#e9f1ff', .08, .08, 1, .45, 1, .4, g); }
@@ -173,7 +175,7 @@ function start(mode, stage, api) {
   }
   function burst(x, y, z, color, n = 8) { for (let i = 0; i < n; i++) { const m = mesh('ball', color, .2, .2, .2, x, y, z); m.material = glow(color, 1.8); m.castShadow = false; scene.add(m); fx.push({ m, v: V(rnd(-4, 4), rnd(1, 5), rnd(-4, 4)), t: .45 }); } }
   function hurt(f, dmg, element) {
-    dmg *= P.mul || 1;
+    dmg *= P.mul || 1; if (Math.random() < (P.crit || 0)) dmg *= 1 + (P.critd || .5);
     if (element != null) {
       if (f.el != null && f.el !== element) { const r = REACT[[f.el, element].sort().map((i) => ELEMENTS[i].name).join('+')]; if (r) { dmg *= r[1]; if (r[0] === 'Freeze') f.slow = 5; if (r[0] === 'Crystallize') P.shield = Math.max(P.shield || 0, P.max * .12); if (r[0] === 'Swirl') for (const o of foes) if (o !== f && o.g.position.distanceTo(f.g.position) < 5) { o.hp = Math.max(1, o.hp - dmg * .5); o.hit = .15; } say(r[0] + '!', 1); burst(f.g.position.x, 1.5, f.g.position.z, '#ffffff', 14); } f.el = null; f.mark.visible = false; }
       else { f.el = element; f.mark.material = mat(ELEMENTS[element].c); f.mark.visible = true; }
@@ -332,7 +334,7 @@ function start(mode, stage, api) {
   if (questStart) {
     questStart();
     party = createParty({ load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
-      cinema: (colors) => { ultT = 2.4; box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
+      press, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move) => { ultT = 2.4; story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
     romance = createRomance({ load3d, scene, hero, save, story, say, saga, party, keep: () => store.set('mk:w3:quest', save) });
     realm = createRealm({ scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
     const [u, k, o, inf] = [update, onKill, onUse, info];
@@ -367,7 +369,7 @@ function start(mode, stage, api) {
       }
     }
     for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.t -= dt; p.v.y -= 12 * dt; p.m.position.addScaledVector(p.v, dt); if (p.die) p.m.scale.setScalar(Math.max(.01, p.s * p.t / p.die)); if (p.t <= 0) { scene.remove(p.m); fx.splice(i, 1); } }
-    if (motion) motion.restore(); if (mixer) mixer.update(dt); if (motion) motion.apply(dt, hero); if (saga) saga.pose();
+    if (motion) motion.restore(); if (mixer) mixer.update(dt); if (motion) motion.apply(dt, hero); if (saga) saga.pose(); if (party) party.pose(dt, clock.value);
     heroPos.value.copy(hero.position); numbers.step(raw > 0 ? Math.min(raw, .05) : 0); shadowBlob.position.y = .04 - hero.position.y;
     if (mode !== 'drive') trail.step(dt, sword, P.swing > 0, ELEMENTS[P.el].c);
     sun.position.set(hero.position.x + 18, 30, hero.position.z + 12); sun.target.position.copy(hero.position); dome.position.copy(hero.position);
@@ -413,13 +415,13 @@ function start(mode, stage, api) {
     hero.rotation.y += Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)) * (1 - Math.exp(-dt * 16));
     anim(hero.position.y > .1 ? 'Jump' : moving ? 'Walk' : 'Idle');
     if (acts.swap) { P.el = (P.el + 1) % ELEMENTS.length; aura.material.color.set(ELEMENTS[P.el].c).multiplyScalar(2); if (buttons.swap) { buttons.swap.textContent = ELEMENTS[P.el].name; buttons.skill.textContent = ELEMENTS[P.el].i; } }
-    if (acts.attack && P.cd <= 0 && !noFight) { const arm = party ? ARMS[WEAPONS[party.data.wield.aiko].kind] : ARMS.sword; P.cd = arm.cd; P.swing = .2; if (canChop) P.chop();
-      if (!arm.shot) strike(arm.range, P.atk * arm.mult, null, true);
-      else { const f = foes.map((f) => [f, Math.hypot(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z)]).filter((a) => a[1] < arm.range).sort((a, b) => a[1] - b[1])[0]; if (f) { const t = f[0].g.position; P.face = Math.atan2(t.x - hero.position.x, t.z - hero.position.z); for (let i = 1; i < 9; i++) burst(hero.position.x + (t.x - hero.position.x) * i / 9, 1.1, hero.position.z + (t.z - hero.position.z) * i / 9, arm.elemental ? ELEMENTS[P.el].c : '#ffe9a8', 1); hurt(f[0], P.atk * arm.mult, arm.elemental ? P.el : null); } } }
-    if (acts.skill && P.skillCd <= 0 && !noFight) { P.skillCd = 3; const c = ELEMENTS[P.el].c; waveT = 0; wave.position.set(hero.position.x, .2, hero.position.z); wave.material.color.set(c).multiplyScalar(2.4); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; burst(hero.position.x + Math.sin(a) * 3.5, .6, hero.position.z + Math.cos(a) * 3.5, c, 1); } strike(5, P.atk * 1.6, P.el, false); }
+    if (acts.attack && P.cd <= 0 && !noFight) { const hit = party ? party.attack() : { kind: ARMS.sword, mult: 1, elem: null }, arm = hit.kind; P.cd = arm.cd; P.swing = .2; if (canChop) P.chop();
+      if (!arm.shot) strike(arm.range, P.atk * hit.mult, hit.elem, true);
+      else { const f = foes.map((f) => [f, Math.hypot(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z)]).filter((a) => a[1] < arm.range).sort((a, b) => a[1] - b[1])[0]; if (f) { const t = f[0].g.position; P.face = Math.atan2(t.x - hero.position.x, t.z - hero.position.z); for (let i = 1; i < 9; i++) burst(hero.position.x + (t.x - hero.position.x) * i / 9, 1.1, hero.position.z + (t.z - hero.position.z) * i / 9, arm.elemental ? ELEMENTS[hit.elem == null ? P.el : hit.elem].c : '#ffe9a8', 1); hurt(f[0], P.atk * hit.mult, arm.elemental ? (hit.elem == null ? P.el : hit.elem) : null); } } }
+    if (acts.skill && P.skillCd <= 0 && !noFight && !(party && party.field() !== 'aiko' && party.skill())) { P.skillCd = 3; const c = ELEMENTS[P.el].c; waveT = 0; wave.position.set(hero.position.x, .2, hero.position.z); wave.material.color.set(c).multiplyScalar(2.4); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; burst(hero.position.x + Math.sin(a) * 3.5, .6, hero.position.z + Math.cos(a) * 3.5, c, 1); } strike(5, P.atk * 1.6, P.el, false); }
     if (buttons.skill) buttons.skill.style.opacity = P.skillCd > 0 ? .4 : 1;
-    if (party && sword.userData.id !== party.data.wield.aiko) { sword.userData.id = party.data.wield.aiko; sword.clear(); sword.add(...weaponMesh(sword.userData.id).children); }
-    sword.visible = P.swing > 0; if (sword.visible) sword.rotation.y = (P.swing / .2) * 2.4 - 1.2;
+    if (party && sword.userData.id !== party.weapon()) { sword.userData.id = party.weapon(); sword.clear(); sword.add(...weaponMesh(sword.userData.id).children); }
+    sword.visible = P.swing > 0 && !(party && party.field() !== 'aiko'); if (sword.visible) sword.rotation.y = (P.swing / .2) * 2.4 - 1.2;
     if (acts.use) onUse();
     if (P.builds) for (const k in P.builds) if (acts[k]) P.builds[k]();
   }

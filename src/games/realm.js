@@ -2,10 +2,11 @@
    daily commissions and the reset clock. */
 import * as THREE from 'three';
 import { toon } from './gfx.js';
+import { CONF } from './conf.js';
 
 /* the game day turns over at 4 in the morning, the week on Monday */
-export const dayKey = (now = new Date()) => new Date(now - 4 * 36e5).toDateString();
-export function untilReset(now = new Date()) { const t = new Date(now); t.setHours(4, 0, 0, 0); if (t <= now) t.setDate(t.getDate() + 1); const m = Math.ceil((t - now) / 6e4); return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }
+export const dayKey = (now = new Date()) => new Date(now - CONF.resetHour * 36e5).toDateString();
+export function untilReset(now = new Date()) { const t = new Date(now); t.setHours(CONF.resetHour, 0, 0, 0); if (t <= now) t.setDate(t.getDate() + 1); const m = Math.ceil((t - now) / 6e4); return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }
 
 export const ZONES = {
   home: { name: 'Marketerr Village', x: 0, z: 0, text: 'Friends, quests and the lighthouse.' },
@@ -14,12 +15,14 @@ export const ZONES = {
   neon: { name: 'Neon Harbor', x: 0, z: 600, ground: '#2a2f4a', sky: '#171033', boss: ['Signal Eater', '#ff3d9a', 2200], text: 'A night city of glowing towers. World boss: Signal Eater.' },
   ember: { name: 'Ember Caldera', x: 0, z: -600, ground: '#3a2320', sky: '#57170f', boss: ['Cinder Tyrant', '#ff5a1f', 2800], text: 'Lava fields. The hardest world boss: Cinder Tyrant.' }
 };
-const TASKS = [['kills', 'Defeat 12 enemies', 12], ['chests', 'Open 2 loot chests', 2], ['boss', 'Beat a world boss', 1], ['burst', 'Use Team Burst 2 times', 2], ['love', 'Spend time with a companion', 1]];
+const TASKS = [['kills', 'Defeat 12 enemies', 12], ['chests', 'Open 2 loot chests', 2], ['boss', 'Beat a world boss', 1], ['burst', 'Use a burst 2 times', 2], ['love', 'Spend time with a companion', 1]];
 
 export function createRealm(x) {
   const { scene, hero, foes, foe, P, save, story, say, keep, party, damage, burst, solids } = x;
   const d = save.realm || (save.realm = {});
-  const roll = () => { const key = dayKey(); if (d.day !== key) { const n = new Date(Date.now() - 4 * 36e5).getDate(); d.day = key; d.tasks = [0, 1, 2].map((i) => TASKS[(n + i) % TASKS.length][0]); d.count = {}; d.paid = {}; d.beat = {}; keep(); } };
+  /* bosses renamed or re-tuned in admin */
+  for (const [id, b] of Object.entries(CONF.bosses)) { const z = ZONES[id]; if (!z || !z.boss || !b) continue; const [n, c, h] = z.base || (z.base = z.boss.slice()); z.boss = [String(b.name || n).slice(0, 30), /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : c, Math.max(100, Math.min(1e6, Number(b.hp) || h))]; z.text = z.text.replace(n, z.boss[0]); }
+  const roll = () => { const key = dayKey(); if (d.day !== key) { const n = new Date(Date.now() - CONF.resetHour * 36e5).getDate(); d.day = key; d.tasks = [0, 1, 2].map((i) => TASKS[(n + i) % TASKS.length][0]); d.count = {}; d.paid = {}; d.beat = {}; keep(); } };
   roll();
   let zone = 'home', boss = null, atk = 0, warn = null, warnT = 0;
   const built = {}, sky = scene.background.clone(), haze = scene.fog.color.clone();
@@ -78,7 +81,7 @@ export function createRealm(x) {
   }
   function summon() {
     const z = ZONES[zone], [name, color, hp] = z.boss;
-    boss = foe('boss', z.x, z.z - 26, hp / 420); boss.zone = zone; boss.r = 2.6; boss.v = 1.6; shape(boss.g, zone, color); atk = 3.5;
+    boss = foe('boss', z.x, z.z - 26, hp * CONF.bossHp / 420); boss.zone = zone; boss.r = 2.6; boss.v = 1.6; shape(boss.g, zone, color); atk = 3.5;
     story.banner('World Boss', name);
   }
   function note(key, n = 1) {
@@ -87,7 +90,7 @@ export function createRealm(x) {
   }
   function kill(f) {
     note('kills');
-    if (f === boss) { boss = null; d.beat[f.zone] = 1; party.data.dust += 400; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+400 Stardust'); keep(); }
+    if (f === boss) { boss = null; d.beat[f.zone] = 1; party.data.dust += CONF.bossDust; party.data.books += 12; party.data.sigils += 6; party.data.essence += 80; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+' + CONF.bossDust + ' Stardust and materials'); keep(); }
   }
   function tick(dt) {
     roll();

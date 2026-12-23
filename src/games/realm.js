@@ -1,0 +1,108 @@
+/* Far-off regions reached by waypoint: cities and wilds with their own world bosses, which return every day;
+   daily commissions and the reset clock. */
+import * as THREE from 'three';
+import { toon } from './gfx.js';
+
+/* the game day turns over at 4 in the morning, the week on Monday */
+export const dayKey = (now = new Date()) => new Date(now - 4 * 36e5).toDateString();
+export function untilReset(now = new Date()) { const t = new Date(now); t.setHours(4, 0, 0, 0); if (t <= now) t.setDate(t.getDate() + 1); const m = Math.ceil((t - now) / 6e4); return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }
+
+export const ZONES = {
+  home: { name: 'Marketerr Village', x: 0, z: 0, text: 'Friends, quests and the lighthouse.' },
+  sand: { name: 'Sandhaven City', x: 600, z: 0, ground: '#e2bc74', sky: '#f3b46a', boss: ['Dune Colossus', '#b9772f', 1400], text: 'A walled desert city. World boss: Dune Colossus.' },
+  frost: { name: 'Frostpeak Town', x: -600, z: 0, ground: '#dfeaf4', sky: '#9fc4e8', boss: ['Rime Wyrm', '#59a9e0', 1800], text: 'Snow roofs and ice spires. World boss: Rime Wyrm.' },
+  neon: { name: 'Neon Harbor', x: 0, z: 600, ground: '#2a2f4a', sky: '#171033', boss: ['Signal Eater', '#ff3d9a', 2200], text: 'A night city of glowing towers. World boss: Signal Eater.' },
+  ember: { name: 'Ember Caldera', x: 0, z: -600, ground: '#3a2320', sky: '#57170f', boss: ['Cinder Tyrant', '#ff5a1f', 2800], text: 'Lava fields. The hardest world boss: Cinder Tyrant.' }
+};
+const TASKS = [['kills', 'Defeat 12 enemies', 12], ['chests', 'Open 2 loot chests', 2], ['boss', 'Beat a world boss', 1], ['burst', 'Use Team Burst 2 times', 2], ['love', 'Spend time with a companion', 1]];
+
+export function createRealm(x) {
+  const { scene, hero, foes, foe, P, save, story, say, keep, party, damage, burst, solids } = x;
+  const d = save.realm || (save.realm = {});
+  const roll = () => { const key = dayKey(); if (d.day !== key) { const n = new Date(Date.now() - 4 * 36e5).getDate(); d.day = key; d.tasks = [0, 1, 2].map((i) => TASKS[(n + i) % TASKS.length][0]); d.count = {}; d.paid = {}; d.beat = {}; keep(); } };
+  roll();
+  let zone = 'home', boss = null, atk = 0, warn = null, warnT = 0;
+  const built = {}, sky = scene.background.clone(), haze = scene.fog.color.clone();
+  const mat = (c, glow) => (glow ? new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: glow }) : toon({ color: c }));
+  const box = new THREE.BoxGeometry(1, 1, 1), cone = new THREE.ConeGeometry(.5, 1, 6), ball = new THREE.SphereGeometry(.5, 20, 14), rock = new THREE.DodecahedronGeometry(.5);
+  const put = (parent, geo, material, sx, sy, sz, px, py, pz, ry = 0) => { const m = new THREE.Mesh(geo, material); m.scale.set(sx, sy, sz); m.position.set(px, py, pz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+
+  function build(id) {
+    if (built[id]) return; const z = ZONES[id], g = built[id] = new THREE.Group(); g.position.set(z.x, 0, z.z); scene.add(g);
+    let seed = id.length * 977; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(52, 64), mat(z.ground)); floor.rotation.x = -Math.PI / 2; floor.position.y = .01; floor.receiveShadow = true; g.add(floor);
+    const wall = (px, pz, rad) => solids.push({ x: z.x + px, z: z.z + pz, r: rad, h: 8 });
+    /* two streets of buildings, leaving the boss court to the north clear */
+    for (let i = 0; i < 26; i++) {
+      const side = i % 2 ? 1 : -1, px = side * (9 + (i % 4 > 1 ? 9 : 0) + r() * 2), pz = 30 - Math.floor(i / 4) * 8 + r() * 2, w = 4 + r() * 2, h = 3 + r() * (id === 'neon' ? 12 : 4);
+      const body = { sand: ['#d9a15b', '#c98b4a', '#eccb8e'], frost: ['#7a5a44', '#8d6a4f', '#5f7894'], neon: ['#1b2140', '#232a52', '#151a33'], ember: ['#2a1a18', '#40231d', '#1d1210'] }[id][i % 3];
+      put(g, box, mat(body), w, h, w, px, h / 2, pz);
+      if (id === 'sand') put(g, ball, mat(i % 3 ? '#2f9e8f' : '#ffd166'), w * .7, w * .6, w * .7, px, h, pz);
+      if (id === 'frost') put(g, cone, mat('#f4faff'), w * 1.7, 2.4, w * 1.7, px, h + 1.2, pz, Math.PI / 6);
+      if (id === 'neon') for (let k = 1; k < h; k += 1.6) put(g, box, mat(['#ff3d9a', '#4ff0ff', '#ffd166'][(i + (k | 0)) % 3], 1.8), w + .08, .18, w + .08, px, k, pz);
+      if (id === 'ember') put(g, cone, mat('#ff5a1f', 1.4), 1, 2 + r() * 2, 1, px, h + 1, pz);
+      wall(px, pz, w * .62);
+    }
+    for (let i = 0; i < 40; i++) {
+      const a = r() * 6.28, rad = 40 + r() * 10, px = Math.sin(a) * rad, pz = Math.cos(a) * rad, s = 1 + r() * 2.5;
+      if (id === 'frost' || id === 'ember') put(g, cone, mat(id === 'frost' ? '#bfe6ff' : '#1c1010'), s, s * 3, s, px, s * 1.5, pz);
+      else if (id === 'sand') put(g, rock, mat('#b98a4c'), s * 1.6, s, s * 1.6, px, s * .3, pz);
+      else put(g, box, mat('#4ff0ff', 1.2), .25, s * 2.5, .25, px, s * 1.25, pz);
+    }
+    if (id === 'ember') for (let i = 0; i < 12; i++) { const m = put(g, ball, mat('#ff6a1f', 2), 3 + r() * 4, .1, 2 + r() * 3, (r() - .5) * 60, .03, -34 + r() * 14); m.castShadow = false; }
+    for (const s of [-1, 1]) put(g, box, mat('#ffd166', .7), .5, 5, .5, s * 4, 2.5, -14);
+    put(g, box, mat('#ffd166', .7), 9, .5, .6, 0, 5, -14);
+    put(g, rock, mat('#6ef3d6', 2), 1.2, 2, 1.2, 7, 2.2, 33);
+  }
+
+  function travel(id) {
+    if (story.busy() || party.active() || !ZONES[id]) return false;
+    drop(); zone = id; const z = ZONES[id];
+    if (id !== 'home') { build(id); for (const f of foes) scene.remove(f.g); foes.length = 0; if (x.reset) x.reset(); }
+    hero.position.set(z.x, 0, z.z + (id === 'home' ? 0 : 34)); if (x.snap) x.snap(); P.zone = id === 'home' ? null : { x: z.x, z: z.z, r: 48 };
+    scene.background.copy(id === 'home' ? sky : new THREE.Color(z.sky)); scene.fog.color.copy(id === 'home' ? haze : new THREE.Color(z.sky));
+    story.banner('Waypoint', z.name); return true;
+  }
+  const home = () => { drop(); zone = 'home'; P.zone = null; hero.position.set(0, 0, 0); if (x.snap) x.snap(); scene.background.copy(sky); scene.fog.color.copy(haze); P.hp = P.max; };
+  function drop() { if (boss) { const i = foes.indexOf(boss); if (i >= 0) foes.splice(i, 1); scene.remove(boss.g); boss = null; } for (const f of foes.slice()) if (f.zone) { scene.remove(f.g); foes.splice(foes.indexOf(f), 1); } if (warn) warn.visible = false; warnT = 0; }
+
+  /* each world boss has its own shape */
+  function shape(g, id, color) {
+    g.clear(); const skin = mat(color), eye = mat('#fff6a8', 2), horn = mat('#2a2030');
+    const add = (geo, m, sx, sy, sz, px, py, pz) => put(g, geo, m, sx, sy, sz, px, py, pz);
+    if (id === 'sand') { add(rock, skin, 3.6, 4, 2.8, 0, 3, 0); add(rock, skin, 1.8, 1.8, 1.8, 0, 5.6, .2); for (const s of [-1, 1]) { add(rock, skin, 1.7, 3, 1.7, s * 2.6, 2.4, .3); add(rock, horn, 1.3, 1.4, 1.8, s * .9, .7, 0); } }
+    else if (id === 'frost') { for (let i = 0; i < 7; i++) { const k = 2.6 - i * .28; add(ball, skin, k, k, k, Math.sin(i * .8) * 1.4, 3.6 - i * .42, -i * 1.1); add(cone, mat('#dff6ff', .5), k * .25, k * .8, k * .25, Math.sin(i * .8) * 1.4, 3.6 - i * .42 + k * .6, -i * 1.1); } for (const s of [-1, 1]) add(cone, skin, 3.4, .2, 1.8, s * 2.6, 3.6, -.8); }
+    else if (id === 'neon') { add(rock, mat('#1b1030'), 3, 3, 3, 0, 3.6, 0); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; add(box, mat(i % 2 ? '#ff3d9a' : '#4ff0ff', 2), .35, 1.6, .35, Math.sin(a) * 2.6, 3.6 + Math.cos(a) * 2.6, 0); } }
+    else { add(box, skin, 2.6, 3, 1.8, 0, 3, 0); add(ball, skin, 1.8, 1.7, 1.7, 0, 5.3, .2); for (const s of [-1, 1]) { add(cone, horn, .6, 2, .6, s * .9, 6.4, 0); add(box, skin, .9, 3, .9, s * 2, 2.8, 0); add(box, horn, 1, 1.6, 1.1, s * .8, .8, 0); add(cone, mat('#ff8a1f', 1.6), 1.2, 2.6, 1.2, s * 1.6, 4.9, -.6); } }
+    for (const s of [-1, 1]) add(ball, eye, .34, .34, .2, s * .42, id === 'sand' ? 5.8 : id === 'neon' ? 3.8 : id === 'frost' ? 3.9 : 5.5, id === 'neon' ? 1.45 : id === 'frost' ? 1.2 : 1.1);
+  }
+  function summon() {
+    const z = ZONES[zone], [name, color, hp] = z.boss;
+    boss = foe('boss', z.x, z.z - 26, hp / 420); boss.zone = zone; boss.r = 2.6; boss.v = 1.6; shape(boss.g, zone, color); atk = 3.5;
+    story.banner('World Boss', name);
+  }
+  function note(key, n = 1) {
+    roll(); d.count[key] = (d.count[key] || 0) + n;
+    for (const id of d.tasks) { const t = TASKS.find((t) => t[0] === id); if (!d.paid[id] && (d.count[id] || 0) >= t[2]) { d.paid[id] = 1; party.data.dust += 100; say('Commission done: ' + t[1] + ' · +100 Stardust', 3); if (d.tasks.every((k) => d.paid[k])) { party.data.dust += 200; say('All commissions done! +200 Stardust', 3); } keep(); } }
+  }
+  function kill(f) {
+    note('kills');
+    if (f === boss) { boss = null; d.beat[f.zone] = 1; party.data.dust += 400; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+400 Stardust'); keep(); }
+  }
+  function tick(dt) {
+    roll();
+    if (zone === 'home') return;
+    const z = ZONES[zone];
+    if (!boss && !d.beat[zone] && !story.busy() && hero.position.z - z.z < 2) summon();
+    if (!boss) return;
+    boss.g.position.y = zone === 'neon' ? Math.sin(performance.now() / 500) * .6 : boss.g.position.y;
+    atk -= dt;
+    if (atk <= 0 && !warnT) {                        // a marked circle, then the blow lands
+      if (!warn) { warn = new THREE.Mesh(new THREE.CircleGeometry(4.2, 48), new THREE.MeshBasicMaterial({ color: '#ff2d3d', transparent: true, opacity: .4, depthWrite: false })); warn.rotation.x = -Math.PI / 2; scene.add(warn); }
+      warn.position.set(hero.position.x, .08, hero.position.z); warn.visible = true; warnT = 1.3; atk = boss.hp < 400 ? 2.6 : 4.2;
+    }
+    if (warnT) { warnT -= dt; warn.material.opacity = .25 + .35 * Math.abs(Math.sin(warnT * 9)); if (warnT <= 0) { warnT = 0; warn.visible = false; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; burst(warn.position.x + Math.sin(a) * 3.6, .5, warn.position.z + Math.cos(a) * 3.6, z.boss[1], 1); } if (Math.hypot(hero.position.x - warn.position.x, hero.position.z - warn.position.z) < 4.2 && hero.position.y < 1) damage(boss ? boss.dmg * 1.4 : 20); } }
+  }
+  const status = () => { roll(); return { tasks: d.tasks.map((id) => { const t = TASKS.find((t) => t[0] === id); return [t[1], Math.min(t[2], d.count[id] || 0), t[2], !!d.paid[id]]; }), beat: d.beat, reset: untilReset() }; };
+  return { tick, kill, note, travel, home, status, zone: () => zone, title: () => ZONES[zone].name + (boss ? ' · ' + ZONES[zone].boss[0] + ' ' + Math.max(0, Math.round(boss.hp)) : '') };
+}

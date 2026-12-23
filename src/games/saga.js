@@ -6,7 +6,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 
 /* a proper 3D body for some characters: loads over the simple figure, which stays until it arrives */
-const BODY3D = { rin: 1.72, kael: 1.86 };
+const BODY3D = { rin: 1.72, kael: 1.86, vex: 1.76, taro: 1.84, nila: 1.7, bram: 1.95, sora: 1.75, ashen: 1.73, lumi: 1.71, orin: 1.9, zia: 1.68 };
 export function give3D(person, id, load) {
   if (!BODY3D[id] || !load || person.asked) return; person.asked = true;
   load('/models/cast/' + id + '.glb', (m, clips) => {
@@ -103,14 +103,20 @@ export function createSaga(x) {
 
   /* ---------- affectionate scenes ---------- */
   function scenePose(kind, id, lines, done) {
-    const n = npc[id], p = n.g.position, dir = V(hero.position.x - p.x, 0, hero.position.z - p.z); if (dir.lengthSq() < .01) dir.set(0, 0, 1); dir.normalize();
+    const n = typeof id === 'string' ? npc[id] : id, p = n.g.position, dir = V(hero.position.x - p.x, 0, hero.position.z - p.z); if (dir.lengthSq() < .01) dir.set(0, 0, 1); dir.normalize();
     const gap = kind === 'kiss' ? .36 : .46;
+    /* find a way to stand so that no tree, rock or wall sits between the pair and the camera */
+    const clear = (mx, mz, sx, sz) => Math.min(9, ...(x.solids || []).map((o) => { const t = Math.max(0, Math.min(2.8, (o.x - mx) * sx + (o.z - mz) * sz)); return Math.hypot(o.x - mx - sx * t, o.z - mz - sz * t) - o.r - .9; }));
+    const a0 = Math.atan2(dir.x, dir.z); let best = null;
+    for (let i = 0; i < 8 && (!best || best.open < .2); i++) { const a = a0 + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * Math.PI / 4, dx = Math.sin(a), dz = Math.cos(a), mx = p.x + dx * gap / 2, mz = p.z + dz * gap / 2;
+      for (const k of [1, -1]) { const open = clear(mx, mz, -dz * k, dx * k); if (!best || open > best.open) best = { open, dx, dz, k }; } }
+    dir.set(best.dx, 0, best.dz);
     hero.position.set(p.x + dir.x * gap, 0, p.z + dir.z * gap); P.vx = P.vz = 0; P.vy = 0;
     hero.rotation.y = P.face = Math.atan2(-dir.x, -dir.z); n.g.rotation.y = Math.atan2(dir.x, dir.z);
     n.pose = kind; n.cheek.forEach((c) => { c.visible = true; }); scnT = 0;
-    scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z, 0, dir.x) };
-    x.aura.visible = false; fox.visible = false;
-    story.play(lines, { scene: true, done: () => { const s = scene_; scene_ = null; s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
+    scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z * best.k, 0, dir.x * best.k) };
+    x.aura.visible = false; fox.visible = false; if (x.framed) x.framed(true);
+    story.play(lines, { scene: true, done: () => { const s = scene_; scene_ = null; if (x.framed) x.framed(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
       hero.position.x += dir.x * .6; hero.position.z += dir.z * .6; if (done) done(); } });
   }
   const hug = (id, lines, done) => scenePose('hug', id, lines, done);
@@ -214,7 +220,7 @@ export function createSaga(x) {
     for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; const k = f.t / f.life, pop = Math.min(1, f.t * 7); f.s.position.y += dt * .45; f.s.position.x += Math.sin(t * 3 + f.sway) * dt * .15; const sc = f.size * pop * (1 + (1 - pop) * .4); f.s.scale.set(sc * 2.2, sc * .55, 1); f.s.material.opacity = Math.min(1, (1 - k) * 3); if (k >= 1) { scene.remove(f.s); f.s.material.map.dispose(); f.s.material.dispose(); floats.splice(i, 1); } }
     /* Miso follows */
     const tx = hero.position.x - Math.sin(hero.rotation.y) * 1.2 + Math.cos(hero.rotation.y) * .9, tz = hero.position.z - Math.cos(hero.rotation.y) * 1.2 - Math.sin(hero.rotation.y) * .9, dx = tx - fox.position.x, dz = tz - fox.position.z, d = Math.hypot(dx, dz);
-    if (d > .4) { const v = Math.min(d, dt * Math.min(9, d * 3)); fox.position.x += dx / d * v; fox.position.z += dz / d * v; fox.rotation.y = Math.atan2(dx, dz); fox.position.y = Math.abs(Math.sin(t * 12)) * .16; } else fox.position.y = 0;
+    if (d > 25) fox.position.set(tx, 0, tz); else if (d > .4) { const v = Math.min(d, dt * Math.min(9, d * 3)); fox.position.x += dx / d * v; fox.position.z += dz / d * v; fox.rotation.y = Math.atan2(dx, dz); fox.position.y = Math.abs(Math.sin(t * 12)) * .16; } else fox.position.y = 0;
     fox.tail.rotation.z = Math.sin(t * 5) * .35;
     for (const b of blossoms) if (b.visible) { b.rotation.y += dt * 2; b.position.y = .9 + Math.sin(t * 2 + b.position.x) * .15; }
     const m = !scene_ && !story.cine() && step().mark(); marker.visible = !!m; if (m) { marker.position.set(m.x, 3.4 + Math.sin(t * 3) * .25 + (queen ? 3 : 0), m.z); marker.rotation.y += dt * 2; }
@@ -224,9 +230,9 @@ export function createSaga(x) {
   /* close camera for hugs and the kiss */
   function camera(cam) {
     if (!scene_) return false;
-    const r = (scene_.kind === 'kiss' ? 2.3 : 2.8) - Math.min(.6, scnT * .12), sw = Math.sin(scnT * .25) * .5, s = scene_.side, m = scene_.mid;
+    const close = scene_.kind === 'kiss', ease = Math.min(1, scnT / 3), r = close ? 2.3 - 1.55 * ease * ease * (3 - 2 * ease) : 2.8 - Math.min(.6, scnT * .12), sw = Math.sin(scnT * (close ? .18 : .25)) * (close ? .35 : .5), s = scene_.side, m = scene_.mid;
     const fx = -s.z, fz = s.x;
-    cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, 1.62, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, 1.42, m.z); return true;
+    cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, close ? 1.6 : 1.62, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, close ? 1.42 - .02 * ease : 1.42, m.z); return true;
   }
   /* Aiko's (and a 3D partner's) arms, head and eyes during a scene, applied after the animation clips */
   function pose() {
@@ -236,5 +242,6 @@ export function createSaga(x) {
     if (scene_.n.m) embrace(scene_.n.g, k, kissing, scnT > .9);
   }
   const reset = () => { queen = null; guards = duel = false; };
-  return { reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
+  const romance = (kind, n, lines, done) => scenePose(kind, n, lines, done);
+  return { romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
 }

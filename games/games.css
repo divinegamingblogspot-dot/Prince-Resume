@@ -107,3 +107,8 @@ body.g-single main>h1,body.g-single main>h1+p{display:none}
 .w3-unit{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:10px;border-radius:12px;background:#171b38;border:1px solid var(--el,#444a7a);color:#fff;margin-bottom:2px}.w3-unit small{color:#ffd166}.w3-unit em{color:#6ef3d6;font-weight:800;font-style:normal}
 .w3-unit.r5{background:linear-gradient(160deg,#5a4312,#171b38 70%);box-shadow:0 0 14px rgba(255,200,80,.35)}.w3-unit.r4{background:linear-gradient(160deg,#3b2168,#171b38 70%)}
 .w3-got .w3-unit{animation:w3word .4s both}
+.w3-kiss::after,.w3-ulting::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 42%,rgba(30,4,22,.62) 100%);animation:w3fade 1.2s both}
+.w3-ulting::after{background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(8,4,30,.7) 100%)}
+.w3-kiss .w3-canvas{filter:saturate(1.08) contrast(1.04)}
+.w3-picks .w3-pick{padding:9px 15px}
+@keyframes w3fade{from{opacity:0}}

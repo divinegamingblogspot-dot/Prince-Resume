@@ -1,0 +1,68 @@
+/* Companions you can talk to, flirt with, hug and kiss. Every character here is an adult.
+   Affection (0-100) is kept per character; scenes stop at a kiss. */
+import { makePerson, give3D, CAST } from './saga.js';
+import { ROSTER } from './party.js';
+
+/* id: [greetings, flirt line, their reply, kiss line, what they say after] */
+export const LOVERS = {
+  kael: [['I mapped a new trail this morning. Come see it sometime.', 'You look like you have been fighting. Sit, rest.'], 'So, ranger, do you track everyone this closely?', 'Only the ones I would hate to lose.', 'Come here. I have been patient all day.', 'That was worth every ruin I slept in.'],
+  rin: [['I patched three scouts before breakfast. Your turn?', 'The bakery saved you a bun. I saved it from me.'], 'You always patch me up so gently.', 'Keep getting hurt and I will run out of excuses to hold your hand.', 'Stop talking, hero.', 'Right. I have forgotten what I was doing.'],
+  vex: [['Do not stare. I am guarding, not sulking.', 'Your left side was open yesterday. Fix it.'], 'Admit it. You like having me around.', 'Tolerate. ...Fine. Very much tolerate.', 'If you tell anyone about this, we duel.', '...You may tell one person.'],
+  taro: [['I lit every lantern on the east road.', 'Long day. The tea is still warm.'], 'Do you keep a lantern lit just for me?', 'Two, actually. In case one goes out.', 'May I?', 'I will be smiling at lanterns all night.'],
+  nila: [['New rhythm! Clap on three.', 'My drum says you need a break.'], 'Play me something slow.', 'Careful. Slow songs make me honest.', 'This one has no drum in it.', 'My heart is keeping terrible time.'],
+  bram: [['Fixed your gate. It was not yours. It is now.', 'Eat something. You are all elbows.'], 'Those arms could hold up a whole wall.', 'They would rather hold something that laughs back.', 'Gently, then.', 'Huh. I forgot to be tough.'],
+  sora: [['The sea froze for a moment when you walked by.', 'I sharpen the blade so I do not have to use it.'], 'Is it cold up there on your comet?', 'Not lately.', 'Hold still. Some things should not be rushed.', 'Even the frost is blushing.'],
+  ashen: [['I burned dinner. Gloriously.', 'Spar with me. Loser cooks.'], 'You run hot, do you know that?', 'Come closer and check.', 'No more teasing.', 'Now that is a fire I will not put out.'],
+  lumi: [['I wrote four lines about the dawn. Three are good.', 'The lights in the sky asked about you.'], 'Sing something about me.', 'I already have. I was too shy to perform it.', 'This is the last verse.', 'I shall need a longer song.'],
+  orin: [['The harbour is calm. So am I, mostly.', 'Stand behind me if the wind picks up.'], 'Do you ever let your guard down?', 'I am doing it right now.', 'Only if you are certain.', 'I have kept many oaths. This one is new.'],
+  zia: [['I overclocked the kettle. Do not ask.', 'Beep. That means hello.'], 'What would you do if I short-circuited your heart?', 'Already happened. Running on backup.', 'Running a very important test.', 'Test passed. Repeat for accuracy?']
+};
+const SPOTS = [[-7, 3], [-11, -2], [13, 1], [15, -12], [-6, -13], [6, 13], [-14, 9], [16, 9], [-3, 16], [10, -17], [-17, -8]];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+export function createRomance(x) {
+  const { scene, hero, save, story, say, keep, saga, party } = x;
+  const love = save.lovers || (save.lovers = {});
+  if (love.kael == null && save.quest >= 9) love.kael = 60;
+  const town = {}, last = {};
+  const has = (id) => !!party.data.roster[id];
+  const add = (id, n) => { love[id] = Math.max(0, Math.min(100, (love[id] || 0) + n)); keep(); say('♥ ' + ROSTER[id].name + ' ' + love[id] + '/100' + (n > 0 ? ' (+' + n + ')' : ''), 2.2); };
+  const storyNpc = (id) => { const n = saga.npc[id]; return n && n.g.visible ? n : null; };
+  const figure = (id) => storyNpc(id) || (town[id] && town[id].g.visible ? town[id] : null);
+
+  /* everyone you have recruited waits around the village */
+  function tick(dt, t) {
+    Object.keys(LOVERS).forEach((id, i) => {
+      if (!has(id) || storyNpc(id)) { if (town[id]) town[id].g.visible = false; return; }
+      let n = town[id];
+      if (!n) { n = town[id] = makePerson(ROSTER[id].look || CAST[id]); n.g.position.set(SPOTS[i][0], 0, SPOTS[i][1]); scene.add(n.g); give3D(n, id, x.load3d); }
+      n.g.visible = !party.active();
+      if (!n.g.visible || n.pose !== 'idle') { if (n.m) n.m.step(dt, 'Idle'); return; }
+      const d = n.g.position.distanceTo(hero.position);
+      if (d < 7) { const a = Math.atan2(hero.position.x - n.g.position.x, hero.position.z - n.g.position.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 4); }
+      if (n.m) n.m.step(dt, d < 3.5 && Math.sin(t * .7 + i) > .6 ? 'Wave_Hello' : 'Idle');
+    });
+  }
+
+  function scenes(id, n, kind, lines) { saga.romance(kind, n, lines, () => { add(id, kind === 'kiss' ? 6 : 4); }); }
+  function menu(id, n) {
+    const [hello, flirt, reply, kiss, after] = LOVERS[id], name = ROSTER[id].name, v = love[id] || 0, hearts = '♥'.repeat(Math.round(v / 20)) + '♡'.repeat(5 - Math.round(v / 20));
+    const opts = [['Talk', () => { story.play([[name, pick(hello)], ['Aiko', pick(['I like hearing that.', 'Tell me more later.', 'You always make me smile.'])]]); if (!last[id] || Date.now() - last[id] > 20000) { last[id] = Date.now(); add(id, 4); } }],
+      ['Flirt', () => story.choose('How do you flirt with ' + name + '?', ['Bold', 'Sweet', 'Playful'], (i) => { const line = [flirt, 'I was hoping I would find you here.', 'Bet you cannot go a whole minute without smiling at me.'][i]; story.play([['Aiko', line], [name, i === 0 ? reply : i === 1 ? 'Then I am glad I stayed.' : 'Unfair. You know I will lose.']]); if (!last['f' + id] || Date.now() - last['f' + id] > 20000) { last['f' + id] = Date.now(); add(id, 8); } })],
+      ['Gift ✦50', () => { if (party.data.dust < 50) return say('You need 50 Stardust for a gift.', 2); party.data.dust -= 50; add(id, 12); story.play([[name, 'For me? I will keep it close.']]); }],
+      [v >= 20 ? 'Hug' : 'Hug 🔒20', () => { if (v < 20) return say('Grow closer first. Hugs open at 20 affection.', 2.5); scenes(id, n, 'hug', [[name, 'There you are. Stay a moment.'], ['Aiko', 'As long as you like.']]); }],
+      [v >= 50 ? 'Kiss' : 'Kiss 🔒50', () => { if (v < 50) return say('Not yet. A kiss opens at 50 affection.', 2.5); scenes(id, n, 'kiss', [[name, kiss], ['Narrator', 'For a moment the whole island stood still.'], [name, after]]); }]];
+    if (v >= 90) opts.push(['Forehead kiss', () => scenes(id, n, 'kiss', [['Aiko', 'Close your eyes.'], [name, 'Now I am never opening them.']])]);
+    story.choose(name + '  ' + hearts + '  ' + v + '/100', opts.map((o) => o[0]), (i) => opts[i][1]());
+  }
+  function interact() {
+    if (story.busy() || party.active()) return false;
+    for (const id in LOVERS) {
+      const n = has(id) && figure(id); if (!n || n.g.position.distanceTo(hero.position) > 2.6) continue;
+      if ((save.quest === 3 && id === 'rin') || (save.quest === 8 && id === 'kael') || save.quest < 3) return false;   // the story speaks first
+      menu(id, n); return true;
+    }
+    return false;
+  }
+  return { tick, interact, love };
+}

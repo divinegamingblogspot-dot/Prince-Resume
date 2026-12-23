@@ -131,7 +131,7 @@ function start(mode, stage, api) {
   function anim(name) { const a = clips[name]; if (!a || a === cur) return; a.reset().fadeIn(.18).play(); if (cur) cur.fadeOut(.18); cur = a; }
   let dead = false;
   const save = store.get('mk:w3:' + mode) || {};
-  const outfits = [['casual', 1], ['biker', 2], ['office', 3], ['saree', 4], ['boss', 5], ['gown', 6], ['kimono', 7], ['lehenga', 8], ['active', 1], ['tracksuit', 2], ['surf', 3], ['jumpsuit', 4]];
+  const outfits = [['casual', 1], ['biker', 2], ['office', 3], ['saree', 4], ['boss', 5], ['gown', 6], ['kimono', 7], ['lehenga', 8], ['active', 1], ['tracksuit', 2], ['surf', 3], ['jumpsuit', 4], ['succubus', 6]];
   const level0 = (store.get('mk:w3:quest') || {}).level || 1;
   let outfit = store.get('mk:w3:outfit') || 'casual';
   if (!outfits.some((o) => o[0] === outfit && o[1] <= level0)) outfit = 'casual';
@@ -146,6 +146,9 @@ function start(mode, stage, api) {
     hero.remove(fallbackBody); hero.add(m); mixer = new THREE.AnimationMixer(m); for (const c of g.animations) clips[c.name] = mixer.clipAction(c); anim('Idle'); motion = aikoMotion(m);
     say(intro, 6);
   }, (e) => { if (e.total) say('Loading Aiko… ' + Math.round(e.loaded / e.total * 100) + '%', 9); }, () => say(intro, 6));
+
+  /* companions' own 3D bodies, styled like Aiko */
+  const load3d = (url, done) => loader.load(url + '?v=1', (g) => { if (dead) return; const m = g.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); styleAiko(m); if (pipe.level === 'lite') m.traverse((o) => { if (o.userData.outline) o.visible = false; }); m.updateMatrixWorld(true); done(m, g.animations); }, undefined, () => {});
 
   /* ---------- enemies, effects ---------- */
   const inkLine = outlineMaterial(.003);
@@ -198,7 +201,7 @@ function start(mode, stage, api) {
     P.max = 100 + (save.level - 1) * 12; P.hp = P.max; P.atk = 10 + (save.level - 1) * 2;
     const goal = Math.max(1, Number(cfg.quest_kills) || 6), bossHp = clamp(Number(cfg.boss_hp) || 1, .5, 4);
     questStart = () => {
-      saga = createSaga({ scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
+      saga = createSaga({ load3d, scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
         paused: () => !!(party && party.active()), keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
       update = saga.update; onKill = saga.kill; onUse = saga.use; info = () => 'Lv ' + save.level + ' · ' + saga.title() + ' · Score ' + Math.round(score);
     };
@@ -325,7 +328,7 @@ function start(mode, stage, api) {
   const story = createStory(mode, box, P.stat, () => { score += 250; });
   if (questStart) {
     questStart();
-    party = createParty({ scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc });
+    party = createParty({ load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc });
     const [u, k, o, inf] = [update, onKill, onUse, info];
     update = (dt) => { if (!party.active()) u(dt); };
     onKill = (f) => { party.kill(f); if (!party.active()) k(f); };

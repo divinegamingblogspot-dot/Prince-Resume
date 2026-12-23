@@ -1,7 +1,7 @@
 /* Aiko's Quest: pullable allies with skills and team synergies, a pity-protected wish system that only spends
    Stardust earned by playing, loot chests with a choice of reward, and three endgame modes. */
 import * as THREE from 'three';
-import { makePerson, CAST } from './saga.js';
+import { makePerson, give3D, CAST } from './saga.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const btn = (c, x, fn) => { const b = el('button', c, x); b.type = 'button'; b.onclick = fn; return b; };
@@ -67,7 +67,7 @@ export function createParty(x) {
 
   /* ---------- allies in the world ---------- */
   const figs = {}, cool = {}, dash = {};
-  const fig = (id) => figs[id] || (figs[id] = (() => { const f = makePerson(ROSTER[id].look); f.g.position.copy(hero.position); scene.add(f.g); return f; })());
+  const fig = (id) => figs[id] || (figs[id] = (() => { const f = makePerson(ROSTER[id].look); f.g.position.copy(hero.position); scene.add(f.g); give3D(f, id, x.load3d); return f; })());
   const near = (r) => foes.filter((f) => Math.hypot(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z) < r);
   const ring = (color, r) => { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28; burst(hero.position.x + Math.sin(a) * r, .5, hero.position.z + Math.cos(a) * r, color, 1); } };
   const heal = (k) => { P.hp = Math.min(P.max, P.hp + P.max * k); ring('#7dffa8', 1.4); };
@@ -200,6 +200,7 @@ export function createParty(x) {
       const walking = dist > .35, swing = walking ? Math.sin(t * 10 + i) * .6 : 0;
       f.g.rotation.y = dash[id] > 0 || !walking ? hero.rotation.y : Math.atan2(mx, mz);
       f.legs.forEach((l, j) => { l.rotation.x = j ? swing : -swing; });
+      if (f.m) f.m.step(dt, walking ? 'Walk' : 'Idle');
       f.arms.forEach((a) => { a.sh.rotation.set(dash[id] > 0 ? -2 : a.s < 0 ? swing : -swing, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
     });
   }

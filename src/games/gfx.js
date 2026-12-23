@@ -59,7 +59,7 @@ export function styleAiko(model) {
       if (/^Gold/.test(name)) { m = old; m.emissive = new THREE.Color('#ffb338'); m.emissiveIntensity = .25; }
       else {
         const face = /Skin|Blush|Teeth|Tongue/.test(name);
-        m = new THREE.MeshToonMaterial({ name, color: old.color.clone(), map: old.map, gradientMap: face ? SKIN_RAMP : WORLD_RAMP, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest, vertexColors: old.vertexColors });
+        m = new THREE.MeshToonMaterial({ name, color: old.color.clone(), map: old.map, normalMap: old.normalMap, normalScale: old.normalScale, gradientMap: face ? SKIN_RAMP : WORLD_RAMP, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest, vertexColors: old.vertexColors });
         if (m.map) m.map.anisotropy = 8;
         /* a little of the texture as its own light keeps colours clean in shade */
         const lift = /Eyes/.test(name) ? .5 : face ? .16 : /Hair/.test(name) ? .12 : .1;

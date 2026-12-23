@@ -5,6 +5,38 @@ import { toon } from './gfx.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 
+/* a proper 3D body for some characters: loads over the simple figure, which stays until it arrives */
+const BODY3D = { rin: 1.72, kael: 1.86 };
+export function give3D(person, id, load) {
+  if (!BODY3D[id] || !load || person.asked) return; person.asked = true;
+  load('/models/cast/' + id + '.glb', (m, clips) => {
+    const bb = new THREE.Box3().setFromObject(m), h = bb.max.y - bb.min.y; if (h > .01) { m.scale.multiplyScalar(BODY3D[id] / h); m.position.y = -bb.min.y * BODY3D[id] / h; }
+    person.body.visible = false; person.g.scale.setScalar(1); person.g.add(m); const mixer = new THREE.AnimationMixer(m), act = {};
+    for (const c of clips) act[c.name] = mixer.clipAction(c);
+    let cur = act.Idle; if (cur) cur.play();
+    person.m = { model: m, step(dt, name) { const a = act[name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } mixer.update(dt); } };
+  });
+}
+
+/* turn the arms and head of a rigged figure towards a partner for a hug or a kiss */
+export function embrace(root, k, kissing, closed) {
+  const a = V(0, 0, 0), b = V(0, 0, 0), q = new THREE.Quaternion(), pq = new THREE.Quaternion(), bq = new THREE.Quaternion(), at = V(0, 0, 0);
+  root.updateWorldMatrix(true, true); root.getWorldPosition(at);
+  const turn = new THREE.Quaternion(); root.getWorldQuaternion(turn);
+  const f = V(0, 0, 1).applyQuaternion(turn).setY(0).normalize(), right = V(f.z, 0, -f.x);
+  const aim = (name, child, dir) => { const bone = root.getObjectByName(name), c = root.getObjectByName(child); if (!bone || !c) return;
+    bone.updateWorldMatrix(true, true); bone.getWorldPosition(a); c.getWorldPosition(b); b.sub(a).normalize(); q.setFromUnitVectors(b, dir.clone().normalize());
+    bone.parent.getWorldQuaternion(pq); bone.getWorldQuaternion(bq); bq.premultiply(q); bq.premultiply(pq.invert()); bone.quaternion.slerp(bq, k); };
+  for (const side of ['l', 'r']) {
+    const u = root.getObjectByName('upperarm_' + side); if (!u) return;
+    u.getWorldPosition(a); const s = Math.sign(a.sub(at).dot(right)) || 1;
+    aim('upperarm_' + side, 'lowerarm_' + side, f.clone().multiplyScalar(kissing ? .55 : .9).addScaledVector(right, s * .45).addScaledVector(UP, kissing ? -.7 : -.12));
+    aim('lowerarm_' + side, 'hand_' + side, f.clone().multiplyScalar(.6).addScaledVector(right, -s * .85).addScaledVector(UP, kissing ? -.1 : .05));
+  }
+  aim('neck_01', 'head', UP.clone().addScaledVector(f, kissing ? .34 : .16).addScaledVector(right, kissing ? .12 : .3));
+  if (closed) root.traverse((o) => { const i = o.morphTargetDictionary && o.morphTargetDictionary.Blink; if (i != null) o.morphTargetInfluences[i] = 1; });
+}
+
 /* a small jointed character: shoulders, elbows and hips can all be posed */
 export function makePerson(o) {
   const g = new THREE.Group(), mats = {};
@@ -46,7 +78,7 @@ export function createSaga(x) {
   const npc = {}, floats = [];
   let spawn = 0, scnT = 0, scene_ = null, markT = 0, guards = false, duel = false, queen = null, help = 0, called = false, barkT = 0;
 
-  function place(id, px, pz, ry = 0) { if (!npc[id]) { npc[id] = makePerson(CAST[id]); scene.add(npc[id].g); } npc[id].g.position.set(px, 0, pz); npc[id].g.rotation.y = ry; npc[id].home = [px, pz, ry]; npc[id].g.visible = true; return npc[id]; }
+  function place(id, px, pz, ry = 0) { if (!npc[id]) { npc[id] = makePerson(CAST[id]); scene.add(npc[id].g); give3D(npc[id], id, x.load3d); } npc[id].g.position.set(px, 0, pz); npc[id].g.rotation.y = ry; npc[id].home = [px, pz, ry]; npc[id].g.visible = true; return npc[id]; }
   const hide = (id) => { if (npc[id]) npc[id].g.visible = false; };
   const at = (id) => npc[id] && npc[id].g.visible ? npc[id].g.position : null;
   const dist = (p) => Math.hypot(hero.position.x - p.x, hero.position.z - p.z);
@@ -176,6 +208,7 @@ export function createSaga(x) {
         n.eyes.forEach((e) => { e.scale.y = scnT > .9 ? ez : 1.45; });
       }
       n.head.rotation.set(hx, 0, hz);
+      if (n.m) n.m.step(dt, talking && n.pose === 'idle' ? 'Talk' : 'Idle');
     }
     if (scene_ && Math.floor(scnT * 2.4) !== Math.floor((scnT - dt) * 2.4) && scnT > 1) emote('♥', V(scene_.mid.x + (Math.random() - .5), 1.9 + Math.random() * .4, scene_.mid.z + (Math.random() - .5)), scene_.kind === 'kiss' ? '#ff5d86' : '#ffb3c6', .45, 2);
     for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; const k = f.t / f.life, pop = Math.min(1, f.t * 7); f.s.position.y += dt * .45; f.s.position.x += Math.sin(t * 3 + f.sway) * dt * .15; const sc = f.size * pop * (1 + (1 - pop) * .4); f.s.scale.set(sc * 2.2, sc * .55, 1); f.s.material.opacity = Math.min(1, (1 - k) * 3); if (k >= 1) { scene.remove(f.s); f.s.material.map.dispose(); f.s.material.dispose(); floats.splice(i, 1); } }
@@ -195,24 +228,12 @@ export function createSaga(x) {
     const fx = -s.z, fz = s.x;
     cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, 1.62, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, 1.42, m.z); return true;
   }
-  /* Aiko's own arms, head and eyes during a scene (applied after her animation clip) */
-  const bones = {}, a = V(0, 0, 0), b = V(0, 0, 0), q = new THREE.Quaternion(), pq = new THREE.Quaternion(), bq = new THREE.Quaternion();
-  function aim(name, child, dir, k) {
-    const bone = bones[name] || (bones[name] = hero.getObjectByName(name)), c = bones[child] || (bones[child] = hero.getObjectByName(child)); if (!bone || !c) return;
-    bone.updateWorldMatrix(true, true); bone.getWorldPosition(a); c.getWorldPosition(b); b.sub(a).normalize(); q.setFromUnitVectors(b, dir.clone().normalize());
-    bone.parent.getWorldQuaternion(pq); bone.getWorldQuaternion(bq); bq.premultiply(q); bq.premultiply(pq.invert()); bone.quaternion.slerp(bq, k);
-  }
+  /* Aiko's (and a 3D partner's) arms, head and eyes during a scene, applied after the animation clips */
   function pose() {
     if (!scene_) return;
-    const k = Math.min(1, scnT * 1.6), f = V(Math.sin(hero.rotation.y), 0, Math.cos(hero.rotation.y)), right = V(f.z, 0, -f.x), kissing = scene_.kind === 'kiss';
-    for (const side of ['l', 'r']) {
-      const u = hero.getObjectByName('upperarm_' + side); if (!u) return;
-      u.getWorldPosition(a); const s = Math.sign(a.sub(hero.position).dot(right)) || 1;
-      aim('upperarm_' + side, 'lowerarm_' + side, f.clone().multiplyScalar(kissing ? .55 : .9).addScaledVector(right, s * .45).addScaledVector(UP, kissing ? -.7 : -.12), k);
-      aim('lowerarm_' + side, 'hand_' + side, f.clone().multiplyScalar(.6).addScaledVector(right, -s * .85).addScaledVector(UP, kissing ? -.1 : .05), k);
-    }
-    aim('neck_01', 'head', UP.clone().addScaledVector(f, kissing ? .34 : .16).addScaledVector(right, kissing ? .12 : .3), k);
-    if (scnT > .9) hero.traverse((o) => { const i = o.morphTargetDictionary && o.morphTargetDictionary.Blink; if (i != null) o.morphTargetInfluences[i] = 1; });
+    const k = Math.min(1, scnT * 1.6), kissing = scene_.kind === 'kiss';
+    embrace(hero, k, kissing, scnT > .9);
+    if (scene_.n.m) embrace(scene_.n.g, k, kissing, scnT > .9);
   }
   const reset = () => { queen = null; guards = duel = false; };
   return { reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };

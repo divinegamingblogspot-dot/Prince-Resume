@@ -1,0 +1,217 @@
+/* Aiko's Quest: characters, a ten-step quest line, choices and affectionate scenes (hugs and a kiss between adults). */
+import * as THREE from 'three';
+import { toon } from './gfx.js';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const UP = V(0, 1, 0);
+
+/* a small jointed character: shoulders, elbows and hips can all be posed */
+function makePerson(o) {
+  const g = new THREE.Group(), mats = {};
+  const mat = (c) => mats[c] || (mats[c] = toon({ color: c }));
+  const add = (geo, c, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 12), ball = (r) => new THREE.SphereGeometry(r, 28, 20);
+  const body = new THREE.Group(); g.add(body);
+  const legs = [-1, 1].map((s) => { const hip = new THREE.Group(); hip.position.set(s * .11, .9, 0); body.add(hip); add(cap(.085, .62), o.legs, 0, -.4, 0, hip); add(cap(.09, .1), o.boots, 0, -.83, .04, hip).rotation.x = Math.PI / 2; return hip; });
+  const torso = add(cap(.19, .36), o.top, 0, 1.2, 0, body); torso.scale.set(o.wide || 1, 1, .72);
+  add(new THREE.TorusGeometry(.17, .035, 8, 24), o.trim, 0, .98, 0, body).rotation.x = Math.PI / 2;
+  if (o.skirt) add(new THREE.ConeGeometry(.33, .5, 24, 1, true), o.top, 0, .86, 0, body).material.side = THREE.DoubleSide;
+  if (o.cape) add(new THREE.BoxGeometry(.42, .85, .04), o.cape, 0, 1.0, -.19, body).rotation.x = .14;
+  add(cap(.06, .06), o.skin, 0, 1.51, 0, body);
+  const head = new THREE.Group(); head.position.set(0, 1.68, 0); body.add(head);
+  add(ball(.165), o.skin, 0, 0, 0, head).scale.set(.94, 1.04, .94);
+  const eyes = [-1, 1].map((s) => { const e = add(ball(.025), o.eye || '#2a2440', s * .058, .005, .15, head); e.scale.set(1, 1.45, .6); add(ball(.008), '#ffffff', .008, .012, .022, e); return e; });
+  add(new THREE.TorusGeometry(.028, .006, 6, 12, Math.PI), '#a94f5c', 0, -.058, .152, head).rotation.z = Math.PI;
+  const cheek = [-1, 1].map((s) => { const c = add(ball(.022), '#ff8fa3', s * .095, -.035, .13, head); c.scale.set(1.3, .7, .4); c.visible = false; return c; });
+  add(new THREE.SphereGeometry(.182, 28, 20, 0, Math.PI * 2, 0, Math.PI * .46), o.hair, 0, .012, -.008, head).rotation.x = -.34;
+  for (let i = -2; i <= 2; i++) add(new THREE.ConeGeometry(.045, .12, 8), o.hair, i * .055, .105, .135 - Math.abs(i) * .014, head).rotation.z = Math.PI + i * .2;
+  if (o.long) add(cap(.12, .42), o.hair, 0, -.22, -.11, head).scale.set(1.25, 1, .55);
+  else add(ball(.15), o.hair, 0, -.04, -.07, head).scale.set(1.08, .9, .8);
+  if (o.pony) add(cap(.055, .3), o.hair, 0, -.12, -.22, head).rotation.x = .5;
+  const arms = [-1, 1].map((s) => { const sh = new THREE.Group(); sh.position.set(s * .245 * (o.wide || 1), 1.4, 0); body.add(sh); add(cap(.058, .22), o.top, 0, -.15, 0, sh); const el = new THREE.Group(); el.position.y = -.3; sh.add(el); add(cap(.048, .22), o.skin, 0, -.14, 0, el); add(ball(.055), o.skin, 0, -.31, 0, el); return { sh, el, s }; });
+  g.scale.setScalar(o.size || 1);
+  return { g, body, head, arms, legs, eyes, cheek, name: o.name, pose: 'idle' };
+}
+
+const CAST = {
+  mira: { name: 'Elder Mira', skin: '#e8bb9a', hair: '#d9d4e8', top: '#4a69bd', trim: '#ffd166', legs: '#32406e', boots: '#2b2440', skirt: true, long: true, cape: '#2f4a8c', size: .97 },
+  rin: { name: 'Rin', skin: '#f1c7a5', hair: '#e2763a', top: '#2f9e8f', trim: '#ffd166', legs: '#33475b', boots: '#5b3a22', pony: true, size: .98, eye: '#1f6f5c' },
+  kael: { name: 'Kael', skin: '#dca47e', hair: '#1d2338', top: '#2c3a63', trim: '#c9d4ff', legs: '#20263c', boots: '#3b2a1f', cape: '#8c2f45', wide: 1.18, size: 1.07, eye: '#27518f' },
+  vex: { name: 'Vex', skin: '#e9c1b0', hair: '#f4f0ff', top: '#2a1638', trim: '#ff3d9a', legs: '#160d22', boots: '#0d0814', cape: '#4b1d63', long: true, size: 1.02, eye: '#c0105f' }
+};
+
+export function createSaga(x) {
+  const { scene, hero, foes, save, P, story } = x;
+  save.love = save.love || 0;
+  const npc = {}, floats = [];
+  let spawn = 0, scnT = 0, scene_ = null, markT = 0, guards = false, duel = false, queen = null, help = 0, called = false, barkT = 0;
+
+  function place(id, px, pz, ry = 0) { if (!npc[id]) { npc[id] = makePerson(CAST[id]); scene.add(npc[id].g); } npc[id].g.position.set(px, 0, pz); npc[id].g.rotation.y = ry; npc[id].home = [px, pz, ry]; npc[id].g.visible = true; return npc[id]; }
+  const hide = (id) => { if (npc[id]) npc[id].g.visible = false; };
+  const at = (id) => npc[id] && npc[id].g.visible ? npc[id].g.position : null;
+  const dist = (p) => Math.hypot(hero.position.x - p.x, hero.position.z - p.z);
+  const near = (id, d = 2.6) => { const p = at(id); return p && dist(p) < d; };
+
+  /* floating words and hearts */
+  function emote(text, pos, color = '#ffffff', size = 1, life = 1.6) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.font = '800 72px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 12; g.strokeStyle = 'rgba(20,10,30,.75)'; g.strokeText(text, 256, 68, 500); g.fillStyle = color; g.fillText(text, 256, 68, 500);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+    s.position.copy(pos); scene.add(s); floats.push({ s, t: 0, life, size, sway: Math.random() * 6 });
+  }
+  const over = (id, text, color) => { const p = id === 'aiko' ? hero.position : at(id); if (p) emote(text, V(p.x, p.y + 2.25, p.z), color, .9); };
+
+  /* quest pickups and the guide marker */
+  const spots = [[30, 24], [-42, 8], [12, -52], [48, -14], [-18, 40]];
+  const chests = spots.map(([cx, cz], i) => { const c = x.chest(cx, cz); c.id = i; if (save.chests.includes(i)) c.g.visible = false; return c; });
+  const blossoms = [[28, -22], [41, -19], [25, -35]].map(([bx, bz]) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.4, 0), new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: '#7fc8ff', emissiveIntensity: 2 })); m.position.set(bx, .9, bz); m.visible = false; scene.add(m); return m; });
+  const marker = new THREE.Mesh(new THREE.OctahedronGeometry(.42, 0), new THREE.MeshBasicMaterial({ color: '#ffd166', depthTest: false, transparent: true, opacity: .92 })); marker.renderOrder = 9; marker.scale.y = 1.5; scene.add(marker);
+  const fox = new THREE.Group(); { const m = (geo, c, px, py, pz) => { const o = new THREE.Mesh(geo, toon({ color: c })); o.position.set(px, py, pz); o.castShadow = true; fox.add(o); return o; };
+    m(new THREE.CapsuleGeometry(.16, .3, 6, 12), '#ff9a4d', 0, .32, 0).rotation.x = Math.PI / 2; m(new THREE.SphereGeometry(.17, 20, 14), '#ff9a4d', 0, .5, .3); m(new THREE.ConeGeometry(.06, .16, 8), '#ff9a4d', -.09, .7, .28); m(new THREE.ConeGeometry(.06, .16, 8), '#ff9a4d', .09, .7, .28); m(new THREE.SphereGeometry(.02, 8, 8), '#231a18', -.06, .53, .45); m(new THREE.SphereGeometry(.02, 8, 8), '#231a18', .06, .53, .45);
+    fox.tail = m(new THREE.CapsuleGeometry(.09, .32, 6, 10), '#fff3e2', 0, .46, -.42); fox.tail.rotation.x = -.9; } fox.position.set(1, 0, 2); scene.add(fox);
+
+  /* ---------- affectionate scenes ---------- */
+  function scenePose(kind, id, lines, done) {
+    const n = npc[id], p = n.g.position, dir = V(hero.position.x - p.x, 0, hero.position.z - p.z); if (dir.lengthSq() < .01) dir.set(0, 0, 1); dir.normalize();
+    const gap = kind === 'kiss' ? .36 : .46;
+    hero.position.set(p.x + dir.x * gap, 0, p.z + dir.z * gap); P.vx = P.vz = 0; P.vy = 0;
+    hero.rotation.y = P.face = Math.atan2(-dir.x, -dir.z); n.g.rotation.y = Math.atan2(dir.x, dir.z);
+    n.pose = kind; n.cheek.forEach((c) => { c.visible = true; }); scnT = 0;
+    scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z, 0, dir.x) };
+    x.aura.visible = false; fox.visible = false;
+    story.play(lines, { scene: true, done: () => { const s = scene_; scene_ = null; s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
+      hero.position.x += dir.x * .6; hero.position.z += dir.z * .6; if (done) done(); } });
+  }
+  const hug = (id, lines, done) => scenePose('hug', id, lines, done);
+  const kiss = (id, lines, done) => scenePose('kiss', id, lines, done);
+
+  /* ---------- the quest line ---------- */
+  const goal = x.goal;
+  function advance(extra) {
+    save.quest++; save.n = 0; x.gain(150); x.addScore(500); guards = duel = false; x.keep();
+    const s = STEPS[Math.min(STEPS.length - 1, save.quest)]; story.banner(save.quest >= STEPS.length - 1 ? 'Free roam' : 'Chapter ' + (save.quest + 1), s.title);
+    if (extra) extra();
+  }
+  const STEPS = [
+    { title: 'First Spark', goal: () => 'Defeat Static slimes ' + save.n + '/' + goal, mark: () => null },
+    { title: 'The Four Keys', goal: () => 'Open lost chests ' + save.chests.length + '/4', mark: () => { const c = chests.filter((q) => q.g.visible).sort((a, b) => dist(a) - dist(b))[0]; return c; } },
+    { title: 'Titanfall', goal: () => 'Defeat the Violet Titan in the north', mark: () => ({ x: 0, z: -48 }) },
+    { title: 'A Missing Friend', goal: () => 'Meet Rin at the village', mark: () => at('rin'),
+      use: () => { if (!near('rin')) return false; hug('rin', [['Rin', 'Aiko! You are alive! Come here, you reckless hero.'], ['Aiko', 'Missed you too. Why the worried face?'], ['Rin', 'Kael went to the old ruins two nights ago. He never came back.'], ['Aiko', 'Then I am going to get him.']], () => advance()); return true; } },
+    { title: 'The Ranger in the Ruins', goal: () => 'Free Kael at the western ruins ' + (save.n ? '(' + save.n + '/5)' : ''), mark: () => ({ x: -34, z: 22 }),
+      update: () => { if (guards || dist({ x: -34, z: 22 }) > 15) return; guards = true; over('kael', 'Behind you!', '#9fd0ff'); story.play([['Kael', 'Aiko? Careful, the Static set a trap!'], ['Aiko', 'Stay down. I have got this.']]); for (let i = save.n; i < 5; i++) { const a = i / 5 * 6.28; x.foe(i % 2 ? 'wisp' : 'slime', -34 + Math.cos(a) * 7, 22 + Math.sin(a) * 7, 1.2).tag = 'guard'; } },
+      kill: (f) => { if (f.tag !== 'guard') return; save.n++; x.keep(); if (save.n < 5) return; story.play([['Kael', 'You came for me.'], ['Aiko', 'Of course I did.']], { scene: true, done: () => story.choose('Kael is hurt and smiling at you.', ['Hug him tight', 'Tease him first'], (i) => { save.love += i ? 1 : 2;
+        hug('kael', i ? [['Aiko', 'So the great ranger needed rescuing?'], ['Kael', 'Laugh all you like. Just stay a moment.']] : [['Aiko', 'I thought I had lost you.'], ['Kael', 'Not while you are still out there looking.']], () => advance()); }) }); } },
+    { title: 'Moon Blossoms', goal: () => 'Gather blossoms for Rin\'s charm ' + save.n + '/3', mark: () => blossoms.filter((b) => b.visible).map((b) => b.position)[0],
+      update: () => { if (!guards) { guards = true; blossoms.forEach((b, i) => { b.visible = i >= save.n; }); } for (const b of blossoms) if (b.visible && dist(b.position) < 1.5) { b.visible = false; save.n++; x.burst(b.position.x, 1, b.position.z, '#bfe8ff', 18); over('aiko', 'Blossom ' + save.n + '!', '#bfe8ff'); x.keep(); if (save.n >= 3) advance(() => story.play([['Rin', 'The charm is ready. It will shield you from the Static.'], ['Rin', 'But someone at the tower has been asking for you. Vex.']])); } } },
+    { title: 'The Rival', goal: () => 'Face Vex beside the old tower', mark: () => ({ x: -18, z: -15 }),
+      update: () => { if (duel) return; place('vex', -18, -15, .8); if (dist({ x: -18, z: -15 }) > 8) return; duel = true; story.play([['Vex', 'So this is the famous Aiko. The Queen promised me your Spark.'], ['Aiko', 'She promised you a leash. Come and see the difference.'], ['Vex', 'Show me, then!']], { scene: true, done: () => { hide('vex'); x.foe('rival', -18, -15, 4).tag = 'vex'; } }); },
+      kill: (f) => { if (f.tag !== 'vex') return; place('vex', -18, -15, .8); story.play([['Vex', '...Enough. You win.']], { scene: true, done: () => story.choose('Vex is on her knees.', ['Offer your hand', 'Tell her to leave'], (i) => { save.vex = i === 0; x.keep(); story.play(i ? [['Vex', 'You will regret sending me away.'], ['Aiko', 'Prove me wrong some day.']] : [['Vex', 'Why would you help me?'], ['Aiko', 'Because nobody should fight alone.'], ['Vex', '...Fine. I know the way to the Queen.']], { done: () => advance() }); }) }); } },
+    { title: 'The Static Queen', goal: () => 'Defeat the Static Queen at the north edge', mark: () => queen ? queen.g.position : { x: 0, z: -48 },
+      update: (dt) => {
+        if (!queen && dist({ x: 0, z: -48 }) < 22) { queen = x.foe('queen', 0, -50, x.bossHp); queen.tag = 'queen'; called = false; place('kael', -5, -40, Math.PI); if (save.vex) place('vex', 5, -40, Math.PI);
+          story.play([['Static Queen', 'Little Spark. All those messages nobody answers. Why keep sending them?'], ['Aiko', 'Because somebody is waiting for every one.'], ['Kael', 'We are with you!']], { scene: true }); }
+        if (!queen) return; help -= dt;
+        if (!called && queen.hp < x.queenHp * .5) { called = true; story.play([['Static Queen', 'Enough! Drown in noise!']]); for (let i = 0; i < 4; i++) { const a = i * 1.57; x.foe('wisp', queen.g.position.x + Math.cos(a) * 5, queen.g.position.z + Math.sin(a) * 5, 1.3); } }
+        if (help <= 0) { help = 3.2; const who = save.vex && Math.random() < .5 ? 'vex' : 'kael'; over(who, who === 'vex' ? 'Take that!' : 'Covering you!', who === 'vex' ? '#ff7ac0' : '#9fd0ff'); if (foes.includes(queen)) x.hurt(queen, 14); } },
+      kill: (f) => { if (f.tag !== 'queen') return; queen = null; story.play([['Static Queen', 'So many voices... it is almost beautiful.'], ['Kael', 'It is over. Meet me at the shrine gate, Aiko. There is something I want to say.']], { scene: true, done: () => advance() }); } },
+    { title: 'Under the Shrine Gate', goal: () => 'Meet Kael at the shrine gate', mark: () => at('kael'),
+      use: () => { if (!near('kael')) return false; story.play([['Kael', 'I rehearsed this in the ruins. Every word left me just now.'], ['Aiko', 'Take your time. I am not going anywhere.'], ['Kael', 'Stay with me. Not for a quest. Just because.']], { scene: true, done: () => story.choose('The lanterns are lit and Kael is waiting.', ['Kiss him', 'Hold him close'], (i) => { save.love += 3;
+        (i ? hug : kiss)('kael', i ? [['Aiko', 'Yes. Come here.'], ['Kael', 'Best answer I ever got.']] : [['Narrator', 'The island held its breath.'], ['Kael', 'I love you, Aiko.'], ['Aiko', 'I love you too.']], () => advance(() => story.play([['Narrator', 'The Static is gone, and every message finds its way home.']]))); }) }); return true; } },
+    { title: 'The Island Sings', goal: () => 'Free roam. Visit Kael, Rin, Mira and Miso', mark: () => null }
+  ];
+
+  /* who stands where at each point of the story */
+  function cast() {
+    const q = save.quest; if (!npc.mira) { place('mira', 3, -5, -.4); x.solid(3, -5); }
+    if (!npc.rin) place('rin', 10.5, -8.5, -.8);
+    if (q === 4) { if (!npc.kael) place('kael', -34, 22, 1.9); } else if (q >= 8) { const k = npc.kael; if (!k || !k.atGate) place('kael', 2.2, -23.6, .1).atGate = true; } else if (q === 7 && queen) {} else if (q >= 5) { if (!npc.kael || npc.kael.atGate !== false) place('kael', 11, -3.5, -.9).atGate = false; } else hide('kael');
+    if (q >= 8 && save.vex) { if (!npc.vex || npc.vex.home[0] !== -6) place('vex', -6, -8, .9); } else if (q >= 8) hide('vex');
+  }
+  cast();
+  story.objective('Chapter ' + Math.min(save.quest + 1, STEPS.length) + ' · ' + STEPS[Math.min(save.quest, STEPS.length - 1)].title);
+
+  const step = () => STEPS[Math.min(save.quest, STEPS.length - 1)];
+  const BARKS = ['Got one!', 'Too easy!', 'Spark!', 'Next!', 'Hah!'];
+
+  /* ---------- hooks for the engine ---------- */
+  function update(dt) {
+    spawn -= dt; if (spawn <= 0 && foes.length < (save.quest < 8 ? 6 : 4) && save.quest !== 6 && save.quest !== 7) { const a = Math.random() * 7, d = 14 + Math.random() * 12; const px = Math.max(-60, Math.min(60, hero.position.x + Math.cos(a) * d)), pz = Math.max(-60, Math.min(60, hero.position.z + Math.sin(a) * d)); if (Math.hypot(px, pz) > 14) x.foe(save.level < 2 ? 'slime' : ['slime', 'slime', 'wisp', 'brute'][Math.floor(Math.random() * 4)], px, pz, 1 + save.level * .08); spawn = 2.4; }
+    if (!queen && save.quest === 2 && hero.position.z < -26) { queen = x.foe('boss', 0, -50, x.bossHp); queen.tag = 'titan'; story.play([['Violet Titan', 'NO... MORE... VOICES.'], ['Aiko', 'Too bad. I talk a lot.']]); }
+    if (step().update) step().update(dt);
+  }
+  function kill(f) {
+    x.gain(f.kind === 'boss' || f.kind === 'queen' ? 400 : 18); barkT -= 1; if (barkT <= 0) { barkT = 4; over('aiko', BARKS[Math.floor(Math.random() * BARKS.length)], '#ffd166'); }
+    if (f.tag === 'titan') { queen = null; if (save.quest === 2) advance(() => story.play([['Elder Mira', 'The Titan was only her herald. Something colder rules it: the Static Queen.'], ['Elder Mira', 'First find Rin at the village. She has news.']])); }
+    else if (save.quest === 0 && ++save.n >= goal) advance(() => story.play([['Elder Mira', 'The air is humming again. The old chests hold the lighthouse keys.']]));
+    if (step().kill) step().kill(f);
+    x.keep();
+  }
+  function use() {
+    if (story.busy()) return story.advance();
+    if (step().use && step().use()) return;
+    for (const c of chests) if (c.g.visible && dist(c) < 2.4) { c.g.visible = false; save.chests.push(c.id); x.addScore(200); x.gain(60); x.burst(c.x, 1, c.z, '#ffd166', 18); over('aiko', 'Treasure!', '#ffd166'); if (save.quest === 1 && save.chests.length >= 4) advance(() => story.play([['Elder Mira', 'All four keys! But the north is shaking. The Violet Titan has woken.']])); x.keep(); return; }
+    if (near('mira', 3)) return story.play([['Elder Mira', save.quest >= 9 ? 'You gave this island its voice. Rest a little, child of the Spark.' : 'Your task: ' + step().goal() + '. Follow the golden marker.']]);
+    if (save.quest >= 8 && near('kael')) return story.choose('Kael smiles. What do you do?', ['Hug', 'Kiss', 'Talk'], (i) => { if (i === 0) hug('kael', [['Kael', 'There you are.'], ['Aiko', 'Five more minutes like this.']]); else if (i === 1) kiss('kael', [['Kael', 'I will never get used to that.'], ['Aiko', 'Good.']]); else story.play([['Kael', 'Patrol is quiet. I kept your seat by the fire.']]); });
+    if (save.quest >= 4 && near('rin')) return story.choose('Rin waves you over.', ['Hug', 'Talk'], (i) => { if (i === 0) hug('rin', [['Rin', 'Best friend hug. No escaping.'], ['Aiko', 'Wasn\'t planning to.']]); else story.play([['Rin', save.quest >= 8 ? 'So... you and Kael. Tell me everything!' : 'Keep that charm close.']]); });
+    if (at('vex') && near('vex')) return story.play([['Vex', save.quest >= 8 ? 'Do not look so pleased. ...Thank you.' : 'Well? Draw your sword.']]);
+    if (near('kael')) return story.play([['Kael', 'I have your back.']]);
+    if (dist(fox.position) < 2) { over('aiko', '♥ Good fox', '#ff8fa3'); x.burst(fox.position.x, .6, fox.position.z, '#ff8fa3', 10); }
+  }
+  function tick(dt, t) {
+    cast(); scnT += dt;
+    for (const id in npc) {
+      const n = npc[id]; if (!n.g.visible) continue;
+      const [l, r] = n.arms, breathe = Math.sin(t * 2 + n.g.id) * .012; n.body.position.y = breathe;
+      let lx = 0, rx = 0, ez = 0, hx = 0, hz = Math.sin(t * .9 + n.g.id) * .04, fore = -.15;
+      const close = dist(n.g.position) < 6, talking = story.busy() && close;
+      if (n.pose === 'idle') {
+        if (close && !scene_) { const a = Math.atan2(hero.position.x - n.g.position.x, hero.position.z - n.g.position.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 4); }
+        lx = Math.sin(t * 1.6 + n.g.id) * .06; rx = -lx; if (talking) { rx = -.7 - Math.sin(t * 6) * .25; fore = -1.1; hx = Math.sin(t * 7) * .04; }
+        n.arms.forEach((a) => { a.sh.rotation.set(a.s < 0 ? lx : rx, 0, a.s * .1); a.el.rotation.set(a.s > 0 ? fore : -.15, 0, 0); });
+        n.eyes.forEach((e) => { e.scale.y = (t * 1.3 + n.g.id) % 4 < .12 ? .15 : 1.45; });
+      } else {
+        const k = Math.min(1, scnT * 1.6), reach = n.pose === 'kiss' ? -.75 : -1.35;
+        n.arms.forEach((a) => { a.sh.rotation.set(reach * k, 0, a.s * (.28 - .12 * k)); a.el.rotation.set(-.3 * k, 0, -a.s * 1.15 * k); });
+        hx = n.pose === 'kiss' ? .24 * k : .1; hz = n.pose === 'kiss' ? .16 * k : .22 * k; ez = .18;
+        n.eyes.forEach((e) => { e.scale.y = scnT > .9 ? ez : 1.45; });
+      }
+      n.head.rotation.set(hx, 0, hz);
+    }
+    if (scene_ && Math.floor(scnT * 2.4) !== Math.floor((scnT - dt) * 2.4) && scnT > 1) emote('♥', V(scene_.mid.x + (Math.random() - .5), 1.9 + Math.random() * .4, scene_.mid.z + (Math.random() - .5)), scene_.kind === 'kiss' ? '#ff5d86' : '#ffb3c6', .45, 2);
+    for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; const k = f.t / f.life, pop = Math.min(1, f.t * 7); f.s.position.y += dt * .45; f.s.position.x += Math.sin(t * 3 + f.sway) * dt * .15; const sc = f.size * pop * (1 + (1 - pop) * .4); f.s.scale.set(sc * 2.2, sc * .55, 1); f.s.material.opacity = Math.min(1, (1 - k) * 3); if (k >= 1) { scene.remove(f.s); f.s.material.map.dispose(); f.s.material.dispose(); floats.splice(i, 1); } }
+    /* Miso follows */
+    const tx = hero.position.x - Math.sin(hero.rotation.y) * 1.2 + Math.cos(hero.rotation.y) * .9, tz = hero.position.z - Math.cos(hero.rotation.y) * 1.2 - Math.sin(hero.rotation.y) * .9, dx = tx - fox.position.x, dz = tz - fox.position.z, d = Math.hypot(dx, dz);
+    if (d > .4) { const v = Math.min(d, dt * Math.min(9, d * 3)); fox.position.x += dx / d * v; fox.position.z += dz / d * v; fox.rotation.y = Math.atan2(dx, dz); fox.position.y = Math.abs(Math.sin(t * 12)) * .16; } else fox.position.y = 0;
+    fox.tail.rotation.z = Math.sin(t * 5) * .35;
+    for (const b of blossoms) if (b.visible) { b.rotation.y += dt * 2; b.position.y = .9 + Math.sin(t * 2 + b.position.x) * .15; }
+    const m = !scene_ && !story.cine() && step().mark(); marker.visible = !!m; if (m) { marker.position.set(m.x, 3.4 + Math.sin(t * 3) * .25 + (queen ? 3 : 0), m.z); marker.rotation.y += dt * 2; }
+    markT -= dt; if (markT <= 0) { markT = .25; story.objective('Chapter ' + Math.min(save.quest + 1, STEPS.length) + ' · ' + step().title); }
+  }
+  /* close camera for hugs and the kiss */
+  function camera(cam) {
+    if (!scene_) return false;
+    const r = (scene_.kind === 'kiss' ? 2.3 : 2.8) - Math.min(.6, scnT * .12), sw = Math.sin(scnT * .25) * .5, s = scene_.side, m = scene_.mid;
+    const fx = -s.z, fz = s.x;
+    cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, 1.62, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, 1.42, m.z); return true;
+  }
+  /* Aiko's own arms, head and eyes during a scene (applied after her animation clip) */
+  const bones = {}, a = V(0, 0, 0), b = V(0, 0, 0), q = new THREE.Quaternion(), pq = new THREE.Quaternion(), bq = new THREE.Quaternion();
+  function aim(name, child, dir, k) {
+    const bone = bones[name] || (bones[name] = hero.getObjectByName(name)), c = bones[child] || (bones[child] = hero.getObjectByName(child)); if (!bone || !c) return;
+    bone.updateWorldMatrix(true, true); bone.getWorldPosition(a); c.getWorldPosition(b); b.sub(a).normalize(); q.setFromUnitVectors(b, dir.clone().normalize());
+    bone.parent.getWorldQuaternion(pq); bone.getWorldQuaternion(bq); bq.premultiply(q); bq.premultiply(pq.invert()); bone.quaternion.slerp(bq, k);
+  }
+  function pose() {
+    if (!scene_) return;
+    const k = Math.min(1, scnT * 1.6), f = V(Math.sin(hero.rotation.y), 0, Math.cos(hero.rotation.y)), right = V(f.z, 0, -f.x), kissing = scene_.kind === 'kiss';
+    for (const side of ['l', 'r']) {
+      const u = hero.getObjectByName('upperarm_' + side); if (!u) return;
+      u.getWorldPosition(a); const s = Math.sign(a.sub(hero.position).dot(right)) || 1;
+      aim('upperarm_' + side, 'lowerarm_' + side, f.clone().multiplyScalar(kissing ? .55 : .9).addScaledVector(right, s * .45).addScaledVector(UP, kissing ? -.7 : -.12), k);
+      aim('lowerarm_' + side, 'hand_' + side, f.clone().multiplyScalar(.6).addScaledVector(right, -s * .85).addScaledVector(UP, kissing ? -.1 : .05), k);
+    }
+    aim('neck_01', 'head', UP.clone().addScaledVector(f, kissing ? .34 : .16).addScaledVector(right, kissing ? .12 : .3), k);
+    if (scnT > .9) hero.traverse((o) => { const i = o.morphTargetDictionary && o.morphTargetDictionary.Blink; if (i != null) o.morphTargetInfluences[i] = 1; });
+  }
+  return { update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
+}

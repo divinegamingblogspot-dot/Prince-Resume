@@ -6,6 +6,7 @@ import { time as clock, toon, outlineMaterial, styleAiko, makeSky, makeWater, wi
 import { groundMaterial, makeGrass, makeTree, makeRock, makeRidges, contactShadow, makeTrail, makeNumbers, heroPos } from './realism.js';
 import { aikoMotion } from './aiko-fx.js';
 import { createStory } from './story.js';
+import { createSaga } from './saga.js';
 import { buildWorld } from './worlds.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -148,14 +149,14 @@ function start(mode, stage, api) {
   /* ---------- enemies, effects ---------- */
   const inkLine = outlineMaterial(.003);
   const foes = [], fx = []; let kills = 0, score = 0;
-  const KINDS = { slime: { hp: 22, v: 2.2, dmg: 6, c: '#58d68d' }, wisp: { hp: 16, v: 3.6, dmg: 5, c: '#ffb347' }, brute: { hp: 60, v: 1.7, dmg: 14, c: '#e5626f' }, boss: { hp: 420, v: 2, dmg: 22, c: '#8e44ec' }, rival: { hp: 70, v: 3.4, dmg: 9, c: '#ff5dd1' } };
+  const KINDS = { slime: { hp: 22, v: 2.2, dmg: 6, c: '#58d68d' }, wisp: { hp: 16, v: 3.6, dmg: 5, c: '#ffb347' }, brute: { hp: 60, v: 1.7, dmg: 14, c: '#e5626f' }, boss: { hp: 420, v: 2, dmg: 22, c: '#8e44ec' }, queen: { hp: 650, v: 2.3, dmg: 20, c: '#ff3d9a' }, rival: { hp: 70, v: 3.4, dmg: 9, c: '#ff5dd1' } };
   function foe(kind, x, z, boost = 1) {
     const k = KINDS[kind], g = new THREE.Group();
     if (kind === 'slime') mesh('ball', k.c, 1.2, .9, 1.2, 0, .45, 0, g);
     else if (kind === 'wisp') { mesh('ball', k.c, .7, .7, .7, 0, 1.3, 0, g); mesh('cone', '#ffd166', .5, .8, .5, 0, 1.9, 0, g); }
     else if (kind === 'rival') { mesh('cyl', k.c, .6, .9, .6, 0, .75, 0, g); mesh('ball', '#ffd9c4', .55, .55, .55, 0, 1.45, 0, g); mesh('box', '#e9f1ff', .08, .08, 1, .45, 1, .4, g); }
-    else { const s = kind === 'boss' ? 2.4 : 1.3; mesh('box', k.c, s, s * 1.1, s * .8, 0, s * .65, 0, g); mesh('ball', k.c, s * .7, s * .7, s * .7, 0, s * 1.45, 0, g); mesh('cone', '#ffd166', s * .2, s * .5, s * .2, -s * .25, s * 1.95, 0, g); mesh('cone', '#ffd166', s * .2, s * .5, s * .2, s * .25, s * 1.95, 0, g); }
-    const face = kind === 'boss' ? 2.4 : kind === 'brute' ? 1.3 : 1; mesh('ball', '#111111', .17, .17, .1, -.18 * face, kind === 'slime' ? .6 : kind === 'wisp' ? 1.35 : 1.45 * face, .5 * face * (kind === 'rival' || kind === 'wisp' ? .55 : .75), g); mesh('ball', '#111111', .17, .17, .1, .18 * face, kind === 'slime' ? .6 : kind === 'wisp' ? 1.35 : 1.45 * face, .5 * face * (kind === 'rival' || kind === 'wisp' ? .55 : .75), g);
+    else { const s = kind === 'boss' || kind === 'queen' ? 2.4 : 1.3; mesh('box', k.c, s, s * 1.1, s * .8, 0, s * .65, 0, g); mesh('ball', k.c, s * .7, s * .7, s * .7, 0, s * 1.45, 0, g); mesh('cone', '#ffd166', s * .2, s * .5, s * .2, -s * .25, s * 1.95, 0, g); mesh('cone', '#ffd166', s * .2, s * .5, s * .2, s * .25, s * 1.95, 0, g); }
+    const face = kind === 'boss' || kind === 'queen' ? 2.4 : kind === 'brute' ? 1.3 : 1; mesh('ball', '#111111', .17, .17, .1, -.18 * face, kind === 'slime' ? .6 : kind === 'wisp' ? 1.35 : 1.45 * face, .5 * face * (kind === 'rival' || kind === 'wisp' ? .55 : .75), g); mesh('ball', '#111111', .17, .17, .1, .18 * face, kind === 'slime' ? .6 : kind === 'wisp' ? 1.35 : 1.45 * face, .5 * face * (kind === 'rival' || kind === 'wisp' ? .55 : .75), g);
     for (const part of g.children.slice()) { if (part.geometry && part.geometry.type === 'PlaneGeometry') continue; if (part.material === mat('#111111')) { const spark = new THREE.Mesh(G.ball, glow('#ffffff', 1.3)); spark.scale.set(.3, .3, .3); spark.position.set(.22, .22, .5); part.add(spark); continue; }
       const line = new THREE.Mesh(part.geometry, inkLine); line.userData.outline = true; line.visible = pipe.level !== 'lite'; part.add(line); }
     g.position.set(x, 0, z); scene.add(g); g.add(contactShadow(kind === 'boss' ? 4.4 : kind === 'brute' ? 2.4 : 1.6));
@@ -172,7 +173,7 @@ function start(mode, stage, api) {
     }
     numbers.add(f.g.position.x, f.kind === 'boss' ? 5 : 2.1, f.g.position.z, dmg, element != null ? ELEMENTS[element].c : '#ffffff'); hitStop = .045; shake = Math.max(shake, .12);
     f.hp -= dmg; f.hit = .15; burst(f.g.position.x, 1, f.g.position.z, KINDS[f.kind].c, 4);
-    if (f.hp <= 0) { fx.push({ m: f.g, v: V(0, 1.5, 0), t: .32, die: .32, s: f.g.scale.x }); burst(f.g.position.x, 1.2, f.g.position.z, '#ffffff', 10); foes.splice(foes.indexOf(f), 1); kills++; score += f.kind === 'boss' ? 1000 : f.kind === 'brute' ? 60 : f.kind === 'rival' ? 150 : 25; onKill(f); }
+    if (f.hp <= 0) { fx.push({ m: f.g, v: V(0, 1.5, 0), t: .32, die: .32, s: f.g.scale.x }); burst(f.g.position.x, 1.2, f.g.position.z, '#ffffff', 10); foes.splice(foes.indexOf(f), 1); kills++; score += f.kind === 'queen' ? 2500 : f.kind === 'boss' ? 1000 : f.kind === 'brute' ? 60 : f.kind === 'rival' ? 150 : 25; onKill(f); }
   }
   function damage(d) { if (P.inv > 0 || over) return; P.hp -= d; P.inv = .7; shake = .35; burst(hero.position.x, 1.2, hero.position.z, '#ff3355'); if (P.hp <= 0) { P.hp = 0; end('You fell.'); } }
   let over = false; function end(msg) { if (over) return; over = true; say(msg, 99); api.over(Math.round(score)); }
@@ -184,6 +185,7 @@ function start(mode, stage, api) {
   const near = (o, d = 2.4) => Math.hypot(hero.position.x - o.x, hero.position.z - o.z) < d;
   const gain = (xp) => { save.xp = (save.xp || 0) + xp; save.level = save.level || 1; while (save.xp >= save.level * 100) { save.xp -= save.level * 100; save.level++; P.max += 12; P.hp = P.max; P.atk += 2; say('Level ' + save.level + '! New power.', 2.5); } };
 
+  let saga = null, questStart = null;
   if (mode === 'quest') {
     limit = 70; canGlide = true; ground('#86d86a', 74); const sea = makeWater(240, '#1666c4', '#43d6d0'); sea.position.y = -.4; scene.add(sea); meadow(70);
     const beach = new THREE.Mesh(new THREE.RingGeometry(72, 78, 64), mat('#ffe3a3')); beach.rotation.x = -Math.PI / 2; beach.position.y = -.15; scene.add(beach);
@@ -192,20 +194,12 @@ function start(mode, stage, api) {
     const tower = mesh('cyl', '#c9b8a0', 5, 9, 5, -24, 4.5, -20); scene.add(tower); solids.push({ x: -24, z: -20, r: 2.6, h: 9 }); mesh('cyl', '#b39c7d', 6, .6, 6, -24, 9.2, -20, scene);
     save.level = save.level || 1; save.quest = save.quest || 0; save.n = save.n || 0; save.chests = save.chests || [];
     P.max = 100 + (save.level - 1) * 12; P.hp = P.max; P.atk = 10 + (save.level - 1) * 2;
-    const elder = person(3, -5, '#4a69bd');
     const goal = Math.max(1, Number(cfg.quest_kills) || 6), bossHp = clamp(Number(cfg.boss_hp) || 1, .5, 4);
-    const QUESTS = [['Elder Mira: "Slimes are everywhere. Clear ' + goal + ' of them."', () => 'Defeat enemies ' + save.n + '/' + goal], ['Elder Mira: "Find 4 lost chests. Climb or glide if you must."', () => 'Open chests ' + save.chests.length + '/4'], ['Elder Mira: "The Violet Titan has woken in the north. Stop it."', () => 'Defeat the Violet Titan'], ['Elder Mira: "The island is safe. Keep training, hero."', () => 'Free roam']];
-    const spots = [[30, 24], [-42, 8], [12, -52], [48, -14], [-18, 40]];
-    const chests = spots.map(([x, z], i) => { const c = chest(x, z); c.id = i; if (save.chests.includes(i)) c.g.visible = false; return c; });
-    let boss = null, spawn = 0; const keep = () => { store.set('mk:w3:quest', save); };
-    const advance = () => { save.quest++; save.n = 0; gain(150); score += 500; say(QUESTS[Math.min(3, save.quest)][0], 6); keep(); };
-    onKill = (f) => { gain(f.kind === 'boss' ? 400 : 18); if (f.kind === 'boss') { boss = null; if (save.quest === 2) advance(); else say('Titan defeated!', 4); } else if (save.quest === 0 && ++save.n >= goal) advance(); keep(); };
-    onUse = () => { if (near(elder, 3)) return say(QUESTS[Math.min(3, save.quest)][0], 6); for (const c of chests) if (c.g.visible && near(c)) { c.g.visible = false; save.chests.push(c.id); score += 200; gain(60); burst(c.x, 1, c.z, '#ffd166', 18); say('Chest opened', 2); if (save.quest === 1 && save.chests.length >= 4) advance(); keep(); } };
-    update = (dt) => { spawn -= dt; if (spawn <= 0 && foes.length < 7) { const a = rnd(0, 7), d = rnd(14, 26); const x = clamp(hero.position.x + Math.cos(a) * d, -60, 60), z = clamp(hero.position.z + Math.sin(a) * d, -60, 60); if (Math.hypot(x, z) > 9) foe(save.level < 2 ? 'slime' : ['slime', 'slime', 'wisp', 'brute'][Math.floor(rnd(0, 4))], x, z, 1 + save.level * .08); spawn = 2.2; }
-      if (!boss && save.quest === 2 && hero.position.z < -26) { boss = foe('boss', 0, -50, bossHp); say('The Violet Titan!', 3); } };
-    info = () => 'Lv ' + save.level + ' · ' + QUESTS[Math.min(3, save.quest)][1]() + ' · Score ' + Math.round(score);
-    intro = QUESTS[Math.min(3, save.quest)][0] + (save.quest ? '' : ' Talk to her with Use.');
-    P.stat = () => ({ quest: save.quest });
+    questStart = () => {
+      saga = createSaga({ scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
+        keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
+      update = saga.update; onKill = saga.kill; onUse = saga.use; info = () => 'Lv ' + save.level + ' · ' + saga.title() + ' · Score ' + Math.round(score);
+    };
   }
 
   if (mode === 'dungeon') {
@@ -327,6 +321,7 @@ function start(mode, stage, api) {
 
   const world = buildWorld(mode, scene, solids, pipe.level === 'lite');
   const story = createStory(mode, box, P.stat, () => { score += 250; });
+  if (questStart) questStart();
 
   /* ---------- loop ---------- */
   let raf = 0, last = performance.now(), hudT = 0, camYaw = yaw, camPitch = pitch; const aim = V(0, 1.3, 0);
@@ -334,7 +329,7 @@ function start(mode, stage, api) {
     if (dead) return; raf = requestAnimationFrame(frame);
     const raw = (now - last) / 1000; let dt = clamp(raw, 0, .05); last = now; if (hitStop > 0) { hitStop -= dt; dt *= .15; } if (mixer || mode === 'drive') tune(raw); clock.value += dt;
     story.step(dt); world.step(dt, clock.value);
-    const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance();
+    const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance(); if (saga) saga.tick(dt, clock.value);
     if (noteT > 0) { noteT -= dt; if (noteT <= 0 && !over) note.style.display = 'none'; }
     if (cine) anim('Idle');
     if (!over && !cine) {
@@ -353,7 +348,7 @@ function start(mode, stage, api) {
       }
     }
     for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.t -= dt; p.v.y -= 12 * dt; p.m.position.addScaledVector(p.v, dt); if (p.die) p.m.scale.setScalar(Math.max(.01, p.s * p.t / p.die)); if (p.t <= 0) { scene.remove(p.m); fx.splice(i, 1); } }
-    if (motion) motion.restore(); if (mixer) mixer.update(dt); if (motion) motion.apply(dt, hero);
+    if (motion) motion.restore(); if (mixer) mixer.update(dt); if (motion) motion.apply(dt, hero); if (saga) saga.pose();
     heroPos.value.copy(hero.position); numbers.step(raw > 0 ? Math.min(raw, .05) : 0); shadowBlob.position.y = .04 - hero.position.y;
     if (mode !== 'drive') trail.step(dt, sword, P.swing > 0, ELEMENTS[P.el].c);
     sun.position.set(hero.position.x + 18, 30, hero.position.z + 12); sun.target.position.copy(hero.position); dome.position.copy(hero.position);
@@ -369,7 +364,7 @@ function start(mode, stage, api) {
     const far = mode === 'drive' ? 10 : 6.2;
     cam.position.set(aim.x - Math.sin(camYaw) * Math.cos(camPitch) * far, aim.y + Math.sin(camPitch) * far, aim.z - Math.cos(camYaw) * Math.cos(camPitch) * far); cam.lookAt(aim);
     /* opening scene: a slow crane shot that settles behind the player */
-    if (cine) { const t = story.time(), a = yaw + 2.6 - t * .16, r = far + 13 - Math.min(9, t * .8); cam.position.set(aim.x - Math.sin(a) * r, aim.y + 7 - Math.min(5, t * .45), aim.z - Math.cos(a) * r); cam.lookAt(aim.x, aim.y + .6, aim.z); }
+    if (cine && !(saga && saga.camera(cam))) { const t = story.time(), a = yaw + 2.6 - t * .16, r = far + 13 - Math.min(9, t * .8); cam.position.set(aim.x - Math.sin(a) * r, aim.y + 7 - Math.min(5, t * .45), aim.z - Math.cos(a) * r); cam.lookAt(aim.x, aim.y + .6, aim.z); }
     if (shake > 0) { shake = Math.max(0, shake - dt * 1.4); cam.position.x += rnd(-shake, shake) * .5; cam.position.y += rnd(-shake, shake) * .5; }
     const fov = 58 + (mode === 'drive' ? (P.speed || 0) * .5 : P.dodge > .5 ? 10 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix(); }
     hudT -= dt; if (hudT <= 0) { hudT = .15; hud.textContent = info(); fill.style.width = (P.hp / P.max * 100) + '%'; bar.style.display = noFight ? 'none' : ''; if (mode !== 'city') api.score(Math.round(score)); }
@@ -408,7 +403,7 @@ function start(mode, stage, api) {
   }
   say(mode === 'drive' ? '' : 'Loading…', 30);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { story, hero, foes, P, press, cam, scene, pipe };
+  if (window.__MK_TEST) window.__mk3 = { get saga() { return saga; }, save, story, hero, foes, P, press, cam, scene, pipe };
 
   return () => {
     dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);

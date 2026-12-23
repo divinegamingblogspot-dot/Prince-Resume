@@ -4,11 +4,7 @@ const M = 'Elder Mira', A = 'Aiko', R = 'Radio', N = 'Narrator';
 
 export const STORIES = {
   quest: { title: 'The Silent Island', open: [[N, 'One night every signal on Marketerr Island went quiet.'], [M, 'The Static did this. It feeds on anything that tries to be heard.'], [A, 'Then we make some noise. Where do I start?'], [M, 'The slimes are what it leaves behind. Come and talk to me.']],
-    chapters: [
-      ['First Spark', 'Defeat 6 Static slimes', (s) => s.quest >= 1, [[M, 'Good. The air is humming again. But the old chests hold the lighthouse keys.'], [A, 'Four chests. On it.']]],
-      ['The Four Keys', 'Open 4 lost chests', (s) => s.quest >= 2, [[A, 'These keys are warm. Something in the north is shaking.'], [M, 'The Violet Titan. It is the voice of the Static here.']]],
-      ['Titanfall', 'Defeat the Violet Titan in the north', (s) => s.quest >= 3, [[N, 'The Titan broke apart into a thousand lost messages, all flying home.'], [M, 'The island can speak again. But the Static ran underground.']]]],
-    end: 'The island speaks again.' },
+    chapters: []  },
   dungeon: { title: 'Beneath the Tower', open: [[N, 'Under the old tower, the Static is rebuilding itself floor by floor.'], [A, 'It hid down here? Cosy. Let us ruin it.'], [R, 'Aiko, every fifth floor holds a Heart. Break them.']],
     chapters: [
       ['The Upper Halls', 'Reach floor 3', (s) => s.floor >= 3, [[R, 'Signal is fading. You are deeper than any of us have been.']]],
@@ -47,25 +43,42 @@ export function createStory(mode, box, stat, onChapter) {
   const S = STORIES[mode];
   const top = el('div', 'w3-bar-a'), bot = el('div', 'w3-bar-b'), talk = el('div', 'w3-talk'), who = el('b'), line = el('p'), next = el('button', 'w3-next', 'Next ▸'), skip = el('button', 'w3-skip', 'Skip story'), track = el('div', 'w3-track'), card = el('div', 'w3-card');
   next.type = skip.type = 'button'; talk.append(who, line, next); box.append(top, bot, talk, skip, track, card);
-  let cine = true, queue = S.open.slice(), shown = 0, full = '', hold = 0, cardT = 0, ch = -1, t = 0, done = false;
+  const picks = el('div', 'w3-picks'); talk.insertBefore(picks, next);
+  let cine = true, queue = S.open.slice(), shown = 0, words = [], spans = [], hold = 0, cardT = 0, ch = -1, t = 0, done = false, after = null, choosing = false;
+  function setCine(v) { cine = v; box.classList.toggle('w3-cine', v); }
   function show() {
+    picks.replaceChildren(); choosing = false;
     const q = queue.shift();
-    if (!q) { talk.style.display = 'none'; if (cine) { cine = false; box.classList.remove('w3-cine'); banner('Story', S.title); } return; }
-    who.textContent = q[0]; full = q[1]; shown = 0; hold = 0; line.textContent = ''; talk.style.display = '';
+    if (!q) {
+      talk.style.display = 'none'; const fn = after; after = null;
+      if (cine) { setCine(false); if (!fn) banner('Story', S.title); }
+      if (fn) fn(); return;
+    }
+    who.textContent = q[0]; talk.dataset.who = q[0]; words = q[1].split(' '); shown = 0; hold = 0; next.style.display = ''; talk.style.display = '';
+    spans = words.map((w) => el('span', '', w + ' ')); line.replaceChildren(...spans);
+  }
+  /* lines: [[speaker, text]]; scene pauses the world with the cinematic bars */
+  function play(lines, o = {}) { queue = lines.slice(); after = o.done || null; if (o.scene) setCine(true); show(); }
+  function choose(question, options, cb) {
+    queue = []; after = null; setCine(true); choosing = true; who.textContent = 'Your choice'; talk.dataset.who = 'choice'; line.textContent = question; spans = []; next.style.display = 'none'; talk.style.display = '';
+    picks.replaceChildren(...options.map((label, i) => { const b = el('button', 'w3-pick', label); b.type = 'button'; b.onclick = () => { choosing = false; picks.replaceChildren(); talk.style.display = 'none'; setCine(false); cb(i); }; return b; }));
   }
   function banner(small, big) { card.replaceChildren(el('small', '', small), el('strong', '', big)); card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); cardT = 3.2; }
-  function advance() { if (shown < full.length) { shown = full.length; line.textContent = full; } else show(); }
+  function reveal(n) { for (let i = 0; i < spans.length; i++) if (i < n) spans[i].classList.add('on'); }
+  function advance() { if (choosing) return; if (shown < spans.length) { shown = spans.length; reveal(shown); } else show(); }
   next.onclick = advance;
-  skip.onclick = () => { queue = []; show(); };
+  skip.onclick = () => { if (choosing) return; queue = []; show(); };
   box.classList.add('w3-cine'); show();
   return {
     cine: () => cine,
     time: () => t,
-    advance,
+    advance, play, choose, banner,
+    objective: (x) => { if (track.textContent !== x) track.textContent = x; },
+    busy: () => talk.style.display !== 'none',
     step(dt) {
       t += dt;
-      if (talk.style.display !== 'none') {
-        if (shown < full.length) { shown = Math.min(full.length, shown + dt * 45); line.textContent = full.slice(0, Math.floor(shown)); }
+      if (talk.style.display !== 'none' && !choosing) {
+        if (shown < spans.length) { shown = Math.min(spans.length, shown + dt * 10); reveal(shown); }
         else { hold += dt; if (hold > (cine ? 4.5 : 3.8)) show(); }
       }
       if (cardT > 0) { cardT -= dt; if (cardT <= 0) card.classList.remove('on'); }

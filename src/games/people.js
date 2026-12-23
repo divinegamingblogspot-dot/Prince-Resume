@@ -36,6 +36,8 @@ export const FOLKS = {
     lines: [['I wrote you a letter. Then I thought I would just say it. Hello.', 'My sister sends her love. She has opinions about you.'], 'Would you write me a love letter?', 'I have written eleven. They are in the drawer.', 'I would only ruin it with words.', 'That is going in letter number twelve.'] },
   finch: { name: 'Finch', age: 30, temper: 'playful', offer: [1, 'Sold my best kite. Do not be sad, help me spend it: {kind}?'],
     lines: [['Wind is good. Company is better.', 'I named a kite after you. It keeps getting away.'], 'You always have your head in the clouds.', 'You should see the view. It has you in it.', 'Hold on to me, not the string.', 'My feet have left the ground. Is that normal?'] },
+  neve: { name: 'Neve', age: 28, temper: 'reserved', offer: [1.4, 'I was paid to dance once and never spent it. Would you give me {kind}?'],
+    lines: [['It snowed on my window. I did not do it this time.', 'I counted the lamps. There is one more than yesterday.'], 'Is your heart really made of ice?', 'It was. You keep standing too close to it.', 'Hold still. Snowflakes land better on people who do.', 'Oh. So that is what warm means.'] },
   pia: { name: 'Pia', friend: true, lines: [['Master let me hold the big hammer today!', 'I have burned nothing since breakfast. A record.']] }
 };
 /* only people with a romance entry; friends are left out on purpose */

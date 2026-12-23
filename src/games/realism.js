@@ -11,6 +11,8 @@ float mkF(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * 
 `;
 
 /* adds world position to a material and lets `code` change diffuseColor (and roughness on PBR) */
+/* 0 to 1: how much snow lies on the meadow. Paths and hollows stay thinner. */
+export const snowfall = { value: 0 };
 function worldShade(m, key, code, rough) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = 'varying vec3 mkW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 mkP = vec4(transformed, 1.);\n #ifdef USE_INSTANCING\n mkP = instanceMatrix * mkP;\n #endif\n mkW = (modelMatrix * mkP).xyz;');
@@ -27,7 +29,9 @@ const GROUND = {
     diffuseColor.rgb *= mix(vec3(.72,.92,.72), vec3(1.16,1.08,.82), smoothstep(.3,.7,big));
     float path = smoothstep(.075, .0, abs(mkF(p * .035 + 3.) - .5));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42,.3,.16) * (.85 + fine * .35), path * .8);
-    diffuseColor.rgb *= .86 + mid * .2 + (fine - .5) * .22;`,
+    diffuseColor.rgb *= .86 + mid * .2 + (fine - .5) * .22;
+    float lie = mkSnow * smoothstep(0., .34, mkSnow * 1.15 - (1. - mid) * .55 - path * .3);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5,.67,1.04) * (.8 + fine * .14 + mid * .26), clamp(lie, 0., .95));`,
   stone: `vec2 p = mkW.xz * .55; p.x += step(1., mod(p.y, 2.)) * .5;
     vec2 c = floor(p), f = fract(p); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)) + (mkN(p * 7.) - .5) * .06;
     diffuseColor.rgb *= (.75 + mkH(c) * .45) * (.8 + mkF(p * 4.) * .42);
@@ -45,6 +49,7 @@ export function groundMaterial(color, kind) {
   const pbr = kind === 'arena' || kind === 'night';
   const m = pbr ? new THREE.MeshStandardMaterial({ color, roughness: kind === 'arena' ? .32 : .55, metalness: kind === 'arena' ? .55 : .2 }) : toon({ color }, false, .03);
   worldShade(m, kind, GROUND[kind], kind === 'night' ? 'roughnessFactor = mix(.16, .85, smoothstep(.34, .58, mkF(mkW.xz * .11)));' : null);
+  if (kind === 'meadow') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkSnow = snowfall; s.fragmentShader = 'uniform float mkSnow;\n' + s.fragmentShader; }; }
   if (kind === 'arena') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.fragmentShader = 'uniform float mkT;\n' + s.fragmentShader; }; }
   return m;
 }
@@ -115,9 +120,11 @@ function kit() {
         transformed.x += sin(time * 1.4 + ph + position.y * 1.7) * .07 * position.y * .4 + sin(time * 4.1 + position.z * 5.) * .025;
         transformed.y += sin(time * 3.2 + position.x * 4.) * .02;`);
       /* keep the sphere-like normals on back faces so canopies shade softly */
-      s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);');
+      s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);')
+        /* leaves right in front of the camera thin out, so a tree never hides the fight */
+        .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n float mkNear = length(vViewPosition); if (mkNear < 5.5 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) > smoothstep(2.2, 5.5, mkNear)) discard;');
     };
-    m.customProgramCacheKey = () => 'mkleaf';
+    m.customProgramCacheKey = () => 'mkleaf2';
     return m;
   };
   const canopy = () => {
@@ -205,7 +212,7 @@ export function makeNumbers(scene) {
   const live = [], cache = new Map();
   const tex = (text, color) => { const key = text + color; if (cache.has(key)) return cache.get(key); const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.font = '900 64px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.strokeStyle = 'rgba(20,8,24,.85)'; g.strokeText(text, 128, 48); g.fillStyle = color; g.fillText(text, 128, 48); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (cache.size > 80) { for (const v of cache.values()) v.dispose(); cache.clear(); } cache.set(key, t); return t; };
   return {
-    add(x, y, z, value, color) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(String(Math.round(value)), color), transparent: true, depthTest: false })); s.position.set(x + rnd(-.4, .4), y, z + rnd(-.4, .4)); scene.add(s); live.push({ s, t: 0 }); },
-    step(dt) { for (let i = live.length - 1; i >= 0; i--) { const n = live[i]; n.t += dt; const pop = 1 + Math.max(0, .2 - n.t) * 3; n.s.scale.set(2 * pop, .75 * pop, 1); n.s.position.y += dt * 1.5; n.s.material.opacity = Math.min(1, (.85 - n.t) * 4); if (n.t > .85) { scene.remove(n.s); n.s.material.dispose(); live.splice(i, 1); } } },
+    add(x, y, z, value, color, big = 1) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(String(Math.round(value)), color), transparent: true, depthTest: false })); s.position.set(x + rnd(-.4, .4), y, z + rnd(-.4, .4)); scene.add(s); live.push({ s, t: 0, big }); },
+    step(dt) { for (let i = live.length - 1; i >= 0; i--) { const n = live[i]; n.t += dt; const pop = (1 + Math.max(0, .2 - n.t) * 3) * n.big; n.s.scale.set(2 * pop, .75 * pop, 1); n.s.position.y += dt * 1.5; n.s.material.opacity = Math.min(1, (.85 - n.t) * 4); if (n.t > .85) { scene.remove(n.s); n.s.material.dispose(); live.splice(i, 1); } } },
   };
 }

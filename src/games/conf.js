@@ -7,13 +7,14 @@ export const DEFAULTS = {
   resetHour: 4, bossDust: 400, bossHp: 1, enemyHp: 1, rushReward: 1600, maxLevel: 90,
   offersOn: 1, offerScale: 1, offerCap: 3, aiChat: 1, romanceNeed: 1, romanceInvites: 1, offerDance: 60, offerHug: 50, offerDate: 120, offerKiss: 90, offerCuddle: 110,
   abyssName: '', abyssStar: 50, abyssPar2: 200, abyssPar3: 120, abyssHp: 1, arenaTime: 90, arenaBoss: 5, sparDust: 60, rushNeed: 3, menuShade: 42,
+  gfx: 0, weather: 0, winter: 1, kissFx: 100, cutin: 1, comboOn: 1, perfectOn: 1, worldScale: 1, trophyDrop: 1, tier2: 1.6, tier3: 2.4, tier4: 3.5, featScale: 1, tripSlots: 3, tripSpeed: 1,
   bosses: {}, off: [], chars: [], romanceOff: [], menu: {}, art: {}, banner: {}
 };
 export const CONF = Object.assign({}, DEFAULTS);
 /* set by the age question: romance is off for players under 18 */
 export const AGE = { minor: false };
 const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Math.min(hi, Math.max(lo, Number(v))) : d);
-const LIMITS = { pity5: [1, 200], soft: [1, 200], rate5: [0, 100], pity4: [1, 50], rate4: [0, 100], cost: [0, 100000], startDust: [0, 1e7], dailyDust: [0, 1e6], chapterDust: [0, 1e6], resinMax: [10, 2000], resinMinutes: [.1, 120], resinCost: [0, 500], dropRate5: [0, 100], resetHour: [0, 23], bossDust: [0, 1e6], bossHp: [.1, 20], enemyHp: [.1, 20], rushReward: [0, 1e7], maxLevel: [20, 90], offersOn: [0, 1], offerScale: [.1, 10], offerCap: [0, 20], aiChat: [0, 1], romanceNeed: [.2, 2], romanceInvites: [0, 1], offerDance: [0, 100000], offerHug: [0, 100000], offerDate: [0, 100000], offerKiss: [0, 100000], offerCuddle: [0, 100000], abyssStar: [0, 100000], abyssPar2: [20, 3600], abyssPar3: [10, 3600], abyssHp: [.1, 20], arenaTime: [20, 600], arenaBoss: [2, 20], sparDust: [0, 100000], rushNeed: [0, 19], menuShade: [0, 90] };
+const LIMITS = { pity5: [1, 200], soft: [1, 200], rate5: [0, 100], pity4: [1, 50], rate4: [0, 100], cost: [0, 100000], startDust: [0, 1e7], dailyDust: [0, 1e6], chapterDust: [0, 1e6], resinMax: [10, 2000], resinMinutes: [.1, 120], resinCost: [0, 500], dropRate5: [0, 100], resetHour: [0, 23], bossDust: [0, 1e6], bossHp: [.1, 20], enemyHp: [.1, 20], rushReward: [0, 1e7], maxLevel: [20, 90], offersOn: [0, 1], offerScale: [.1, 10], offerCap: [0, 20], aiChat: [0, 1], romanceNeed: [.2, 2], romanceInvites: [0, 1], offerDance: [0, 100000], offerHug: [0, 100000], offerDate: [0, 100000], offerKiss: [0, 100000], offerCuddle: [0, 100000], abyssStar: [0, 100000], abyssPar2: [20, 3600], abyssPar3: [10, 3600], abyssHp: [.1, 20], arenaTime: [20, 600], arenaBoss: [2, 20], sparDust: [0, 100000], rushNeed: [0, 19], menuShade: [0, 90], gfx: [0, 4], weather: [0, 5], winter: [0, 1], kissFx: [0, 150], cutin: [0, 1], comboOn: [0, 1], perfectOn: [0, 1], worldScale: [0, 5], trophyDrop: [0, 50], tier2: [1, 20], tier3: [1, 20], tier4: [1, 20], featScale: [0, 20], tripSlots: [1, 4], tripSpeed: [.02, 4] };
 const plain = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), words = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 export function setConfig(raw) {
   const c = raw && typeof raw === 'object' ? raw : {};

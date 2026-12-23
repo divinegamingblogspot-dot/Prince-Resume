@@ -3,14 +3,15 @@
 import * as THREE from 'three';
 import { makePerson, give3D, CAST } from './saga.js';
 import { WEAPONS, weaponMesh, KINDS as ARMS } from './arms.js';
-import { CONF } from './conf.js';
+import { CONF, AGE } from './conf.js';
 import * as G from './grow.js';
 import { embrace } from './saga.js';
 import { FOLKS } from './people.js';
 import { FLOORS, starsFor, parse } from './abyss.js';
 import { HALL } from './hall.js';
 import { createTabs } from './tabs.js';
-import { setBody, tabLook, tabOrder, icon } from './art.js';
+import { createExtras } from './extras.js';
+import { art, setBody, tabLook, tabOrder, icon } from './art.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const btn = (c, x, fn) => { const b = el('button', c, x); b.type = 'button'; b.onclick = fn; return b; };
@@ -97,7 +98,9 @@ export function createParty(x) {
   let act = 'aiko', swapCd = 0, swing = 0, castT = 0, combo = 0, arm_ = ARMS.sword;
   const who = () => (act === 'aiko' ? AIKO : ROSTER[act]);
   const weaponId = (id = act) => d.wield[id] || (id === 'aiko' ? 'starter' : WIELD[ROSTER[id].role]);
-  const bonus = (id = act) => { const s = G.stats(d, id); if (id !== 'aiko') for (const k in PASSIVE[ROSTER[id].role][2]) s[k] += PASSIVE[ROSTER[id].role][2][k]; return s; };
+  const bonus = (id = act) => { const s = G.stats(d, id); if (id !== 'aiko') for (const k in PASSIVE[ROSTER[id].role][2]) s[k] += PASSIVE[ROSTER[id].role][2][k]; const lit = starsOf(id); for (let i = 0; i < lit; i++) for (const k in G.STARS[i][2]) s[k] += G.STARS[i][2][k]; const up = (d.asc || {})[id] || 0; s.atk += up * .1; s.hp += up * .08; return s; };
+  const starsOf = (id) => (id === 'aiko' ? Math.min(6, Math.floor((save.quest || 0) / 4)) : Math.min(6, d.roster[id] || 0));
+  d.trophies = d.trophies || 0; d.asc = d.asc || {}; d.tier = d.tier || 1; d.stat = d.stat || {}; const stat = (k, n = 1, top) => { d.stat[k] = top ? Math.max(d.stat[k] || 0, n) : (d.stat[k] || 0) + n; };
   let cur = bonus();
   function refresh() {
     cur = bonus(); const w = weaponId(), rank = d.weapons[w] || 1;
@@ -141,7 +144,7 @@ export function createParty(x) {
   function burstAll() {
     if ((energy[act] || 0) < 100 || pause() || open) return; energy[act] = 0; castT = 1.6;
     const c = who(), elem = act === 'aiko' ? P.el : c.elem, k = 1 + (G.talent(d, act, 'burst') - 1) * .09, dmg = power(act) * k * (1 + cur.burst) * (c.rare === 5 ? 6 : 4.2);
-    say(c.name + ' · ' + BURSTS[elem], 2.2); if (x.cinema) x.cinema([EL[elem].c, '#ffffff', EL[elem].c], elem, c.name, BURSTS[elem]); if (x.note) x.note('burst');
+    say(c.name + ' · ' + BURSTS[elem], 2.2); if (x.cinema) x.cinema([EL[elem].c, '#ffffff', EL[elem].c], elem, c.name, BURSTS[elem], act); if (x.note) x.note('burst');
     for (const f of near(14)) hurt(f, dmg, elem);
     if (c.role === 'heal') heal(.5); if (c.role === 'shield') P.shield = P.max * .5; if (c.role === 'buff') { buff = .5; buffT = 10; } if (c.role === 'freeze') for (const f of near(14)) f.slow = 8;
     refresh();
@@ -176,14 +179,16 @@ export function createParty(x) {
     books: { name: 'Domain: Library of Deeds', need: 2, theme: 'domain', text: 'Claim level-up books with resin.' },
     sigils: { name: 'Domain: Hall of Talents', need: 2, theme: 'domain', text: 'Claim talent sigils with resin.' }
   };
+  /* domain difficulty: [enemy strength, account level it opens at] */
+  const TIER = { 1: [1, 1], 2: [1.7, 8], 3: [2.8, 16], 4: [4.4, 28] }, pay_ = () => (d.tier > 1 ? CONF['tier' + d.tier] : 1), tough = () => Math.max(1, P.atk * (P.mul || 1) / 16);
   const domain = (id) => MODES[id].set || id === 'books' || id === 'sigils';
   function claim(id) {
     mode.claimed = true;
     story.choose('Domain clear! Spend ' + CONF.resinCost + ' resin to claim? (You have ' + G.resin(d) + ')', ['Claim reward', 'Leave'], (i) => {
       if (i !== 0 || !G.spendResin(d, CONF.resinCost)) return exit(i === 0 ? 'Not enough resin yet.' : 'You left the domain.');
       let got;
-      if (MODES[id].set) { const n = 1 + (Math.random() < .5 ? 1 : 0), arts = Array.from({ length: n }, () => G.rollArtifact(MODES[id].set)); d.arts.push(...arts); while (d.arts.length > 80) { const worn = new Set(Object.values(d.equip).flatMap(Object.values)), at = d.arts.findIndex((a) => !worn.has(a.id)); d.arts.splice(at, 1); d.essence += 20; } d.essence += 60; got = arts.map((a) => '★' + a.rare + ' ' + G.SLOTS[a.slot]).join(', ') + ' · +60 essence'; }
-      else if (id === 'books') { d.books += 24; got = '+24 books'; } else { d.sigils += 12; got = '+12 sigils'; }
+      if (MODES[id].set) { const n = Math.round((1 + (Math.random() < .5 ? 1 : 0)) * pay_()), arts = Array.from({ length: n }, () => G.rollArtifact(MODES[id].set)); d.arts.push(...arts); while (d.arts.length > 80) { const worn = new Set(Object.values(d.equip).flatMap(Object.values)), at = d.arts.findIndex((a) => !worn.has(a.id)); d.arts.splice(at, 1); d.essence += 20; } d.essence += Math.round(60 * pay_()); got = arts.map((a) => '★' + a.rare + ' ' + G.SLOTS[a.slot]).join(', ') + ' · +60 essence'; }
+      else if (id === 'books') { const n = Math.round(24 * pay_()); d.books += n; got = '+' + n + ' books'; } else { const n = Math.round(12 * pay_()); d.sigils += n; got = '+' + n + ' sigils'; }
       exit(got);
     });
   }
@@ -225,12 +230,13 @@ export function createParty(x) {
     if (m.id === 'spar') { if (m.wave) return sparDone(m); m.wave = 1; const f = duel(m.rival, 0, 5 * Math.max(1, P.atk * (P.mul || 1) / 13)); f.lines = ['Do not hold back!', 'Nice footwork!', 'Ha! Got you thinking.', 'One more round after this!']; return story.play([[person(m.rival).name, 'Friendly rules: first one to kneel buys the tea.'], ['Aiko', 'I hope you brought your purse.']]); }
     if (m.id === 'abyss') return m.room >= 3 ? floorDone(m) : chamber(m);
     if (m.wave) {
-      if (domain(m.id) && m.wave >= 2) { if (!m.claimed) claim(m.id); return; }
+      if (domain(m.id) && m.wave >= (d.tier > 1 ? 3 : 2)) { if (!m.claimed) { stat('domains'); claim(m.id); } return; }
+      if (domain(m.id) && m.wave === 2) { m.wave = 3; big(Object.keys(x.zones).filter((k) => x.zones[k].boss)[(m.id.length + d.tier) % 7], .32 * TIER[d.tier][0] * tough()); story.banner(MODES[m.id].name, 'The guardian wakes'); return; }
       if (m.id === 'raid') { pay(40 + m.wave * 10); d.floor = Math.max(d.floor || 0, m.wave); if (!m.blessed) { m.blessed = true; return story.choose('Floor ' + m.wave + ' clear. Choose a blessing.', ['+15% attack', 'Heal 50%', 'Faster skills'], (i) => { if (i === 0) bless.atk += .15; else if (i === 1) heal(.5); else bless.cd = Math.min(.4, bless.cd + .1); refresh(); }); } }
       if (m.id === 'arena') { if (m.wave > (d.arena || 0)) { d.arena = m.wave; pay(80); } else pay(20); }
       if (m.id === 'rush' && m.wave >= 3) { const week = Math.floor(Date.now() / 6048e5); if (d.week !== week) { d.week = week; pay(CONF.rushReward); return exit('Abyss cleared! Weekly reward claimed.'); } return exit('Abyss cleared! Weekly reward already claimed.'); }
     }
-    m.wave++; m.blessed = false; const boost = 1 + m.wave * .16;
+    m.wave++; m.blessed = false; const boost = (1 + m.wave * .16) * (domain(m.id) ? TIER[d.tier][0] : 1);
     if (m.id === 'rush') big(['titan', 'queen', 'king'][m.wave - 1], 1.1);
     else if (m.id === 'arena') { if (m.wave % CONF.arenaBoss === 0) big(['titan', 'queen', 'king'][(m.wave / CONF.arenaBoss - 1) % 3], boost * .6); else { const at = (m.wave - 1 - Math.floor(m.wave / CONF.arenaBoss)) % RIVALS.length; duel(RIVALS[at], 0, 2.4 * boost); if (m.wave > 6) duel(RIVALS[(at + 5) % RIVALS.length], 1, 1.8 * boost); } }
     else if (m.id === 'raid' && m.wave % 5 === 0) { big(m.wave % 10 === 0 ? 'queen' : 'titan', boost * .7); for (let i = 0; i < 3; i++) spawn('wisp', boost); }
@@ -238,11 +244,11 @@ export function createParty(x) {
     m.time = CONF.arenaTime;
     story.banner(MODES[m.id].name, (m.id === 'raid' ? 'Floor ' : 'Round ') + m.wave);
   }
-  function sparDone(m) { const id = m.rival; exit(null); const n = d.sparred || (d.sparred = {}), today = new Date().toDateString(), paid = n[id] !== today; if (paid) { n[id] = today; d.dust += CONF.sparDust; } if (x.fond) x.fond(id, 6); say(person(id).name + ' kneels, laughing. You win' + (paid ? ' · +' + CONF.sparDust + ' Stardust' : '') + '.', 4); keep(); }
+  function sparDone(m) { const id = m.rival; exit(null); stat('spars'); const n = d.sparred || (d.sparred = {}), today = new Date().toDateString(), paid = n[id] !== today; if (paid) { n[id] = today; d.dust += CONF.sparDust; } if (x.fond) x.fond(id, 6); say(person(id).name + ' kneels, laughing. You win' + (paid ? ' · +' + CONF.sparDust + ' Stardust' : '') + '.', 4); keep(); }
   function kill(f) {
     energy[act] = Math.min(100, (energy[act] || 0) + 9 * (1 + sum('charge')));
     d.books += /^(boss|queen|king)$/.test(f.kind) ? 6 : Math.random() < .25 ? 1 : 0; d.essence += 2;
-    d.dust += /^(boss|queen|king)$/.test(f.kind) ? 120 : 3;
+    d.dust += /^(boss|queen|king)$/.test(f.kind) ? 120 : 3; stat('kills'); if (/^(boss|queen|king)$/.test(f.kind)) stat('bosses');
   }
 
   /* ---------- screen ---------- */
@@ -253,9 +259,11 @@ export function createParty(x) {
   const close = () => { open = false; panel.style.display = 'none'; box.classList.remove('w3-menuopen'); keep(); };
   const pullPeople = (n) => { d.dust -= n * CONF.cost; const got = []; for (let i = 0; i < n; i++) { const w = wish(d); if (w.id) { if (!d.roster[w.id]) { d.roster[w.id] = 1; if (d.team.length < 3) d.team.push(w.id); w.fresh = true; } else if (d.roster[w.id] < 6) d.roster[w.id]++; else d.dust += w.rare === 5 ? 320 : 80; } else d.dust += 20; got.push(w); } refresh(); keep(); return got; };
   const pullArms = (n) => { d.dust -= n * CONF.cost; const got = []; for (let i = 0; i < n; i++) { d.wpity = (d.wpity || 0) + 1; const roll = Math.random(), rare = d.wpity >= 50 || roll < .01 ? 5 : roll < .11 ? 4 : 3; if (rare === 5) d.wpity = 0; const pool = Object.keys(WEAPONS).filter((k) => WEAPONS[k].rare === rare && k !== 'starter'), id = pool[Math.floor(Math.random() * pool.length)]; d.weapons[id] = Math.min(5, (d.weapons[id] || 0) + 1); got.push({ arm: id, rare }); } refresh(); keep(); return got; };
+  const extras = createExtras({ d, save, el, btn, person, ROSTER, art, AGE, say, keep, stat, show: (...a) => show(...a) });
   for (const id in ROSTER) if (ROSTER[id].body) setBody(id, ROSTER[id].body);
-  const pages = createTabs({ d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P, refresh, keep, close, show: (...a) => show(...a), synergies, bonus, weaponId, featured, pullPeople, pullArms, enter: (...a) => enter(...a), MODES, domain, abyss,
+  const pages = createTabs({ say, starsOf, stat, TIER, d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P, refresh, keep, close, show: (...a) => show(...a), synergies, bonus, weaponId, featured, pullPeople, pullArms, enter: (...a) => enter(...a), MODES, domain, abyss,
     four: () => FOUR.filter((k) => !CONF.off.includes(k)), holder: (w) => ['aiko', ...Object.keys(d.roster)].find((o) => d.wield[o] === w) || null, zones: x.zones, realm: () => x.realm(), folk: () => !mode && x.folk && x.folk(), busy: () => !!mode, SLOT_ICON: ['🌸', '🪶', '⏳', '🏆', '👑'] });
+  pages.feats = extras.page;
   /* one frame for every page: icon rail, title, purse, and a picture behind it all */
   const bg = el('div', 'q-bg'), rail = el('div', 'w3-tabs q-rail'), title = el('h3', 'q-title'), purse = el('div', 'q-purse'), top = el('div', 'q-top'), pageBody = el('div', 'w3-body'), main = el('div', 'q-main');
   const shut = btn('x q-close', '✕', close); shut.setAttribute('aria-label', 'Close the menu'); top.append(title, purse, shut); main.append(top, pageBody); panel.classList.add('q-menu'); panel.append(bg, rail, main);
@@ -265,8 +273,8 @@ export function createParty(x) {
     tab = next; open = true; panel.style.display = ''; panel.dataset.tab = tab; box.classList.add('w3-menuopen');
     if (bg.dataset.src !== look.bg) { bg.dataset.src = look.bg; bg.style.backgroundImage = 'url("' + look.bg + '")'; }
     panel.style.setProperty('--shade', CONF.menuShade / 100);
-    const side = rail.scrollLeft; rail.replaceChildren(...tabOrder().filter((id) => !tabLook(id).off || id === tab).map((id) => { const b = btn(id === tab ? 'on' : '', '', () => show(id)); b.append(icon(id), el('span', '', tabLook(id).name)); return b; })); rail.scrollLeft = side; if (moved) { const on = rail.querySelector('.on'); if (on && on.offsetLeft + on.offsetWidth > rail.clientWidth + rail.scrollLeft) rail.scrollLeft = on.offsetLeft - 40; }
-    title.textContent = look.name; purse.replaceChildren(el('b', '', '✦ ' + d.dust), el('b', '', '📘 ' + d.books), el('b', '', '🌙 ' + G.resin(d)));
+    const side = rail.scrollLeft; rail.replaceChildren(...tabOrder().filter((id) => !tabLook(id).off || id === tab).map((id) => { const b = btn(id === tab ? 'on' : '', '', () => show(id)); b.append(icon(id), el('span', '', tabLook(id).name)); const due = id === 'feats' && extras.waiting(); if (due) b.append(el('i', 'q-dot', String(due))); return b; })); rail.scrollLeft = side; if (moved) { const on = rail.querySelector('.on'); if (on && on.offsetLeft + on.offsetWidth > rail.clientWidth + rail.scrollLeft) rail.scrollLeft = on.offsetLeft - 40; }
+    title.textContent = look.name; purse.replaceChildren(el('b', '', '✦ ' + d.dust), el('b', '', '📘 ' + d.books), el('b', '', '🌙 ' + G.resin(d)), el('b', '', '🏵️ ' + d.trophies));
     pageBody.replaceChildren(); if (pages[tab]) pages[tab](pageBody, results); else if (extra) extra.render(pageBody, el, btn, close, () => show(tab));
     pageBody.scrollTop = results && !Array.isArray(results) ? pageBody.scrollTop : at;
   }
@@ -307,5 +315,5 @@ export function createParty(x) {
     else f.arms.forEach((a) => { a.sh.rotation.set(swing > 0 || castT > 0 ? -2 : a.s < 0 ? sw : -sw, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
   }
   refresh();
-  return { data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, show, close, abyss: () => abyss().best, active: () => !!mode, title: () => mode.id === 'spar' ? 'Spar with ' + person(mode.rival).name : mode.id === 'abyss' ? 'Abyss floor ' + mode.floor + ' · Chamber ' + Math.max(1, mode.room) + '/3 · ' + clockText(mode.clock) + ' (★★★ under ' + clockText(CONF.abyssPar3) + ')' : MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
+  return { data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, stat, starsOf, show, close, abyss: () => abyss().best, active: () => !!mode, title: () => mode.id === 'spar' ? 'Spar with ' + person(mode.rival).name : mode.id === 'abyss' ? 'Abyss floor ' + mode.floor + ' · Chamber ' + Math.max(1, mode.room) + '/3 · ' + clockText(mode.clock) + ' (★★★ under ' + clockText(CONF.abyssPar3) + ')' : MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
 }

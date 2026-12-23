@@ -6,6 +6,8 @@ export const SETS = {
   star: { name: 'Starfall Reverie', two: ['+18% attack', { atk: .18 }], four: ['+35% burst damage', { burst: .35 }] },
   tide: { name: 'Tidebound Oath', two: ['+20% max HP', { hp: .2 }], four: ['+30% skill damage', { skill: .3 }] },
   ember: { name: 'Ember Vanguard', two: ['+15% elemental damage', { skill: .15 }], four: ['+20% crit chance', { crit: .2 }] },
+  gale: { name: 'Galewing Vow', two: ['+15% burst damage', { burst: .15 }], four: ['+30% attack', { atk: .3 }] },
+  bond: { name: 'Winterlight Bond', two: ['+25% crit damage', { critd: .25 }], four: ['+15% crit chance, +15% skill', { crit: .15, skill: .15 }] },
   moss: { name: 'Mossheart Guard', two: ['12% less damage taken', { guard: .12 }], four: ['skills recharge 20% faster', { cdr: .2 }] }
 };
 /* stat: [label, value of a +0 five-star main stat, sub stat roll] */
@@ -46,6 +48,9 @@ export const talent = (d, id, k) => (d.talent[id] && d.talent[id][k]) || 1;
 export const talentCost = (d, id, k) => talent(d, id, k) * 2;
 export function talentUp(d, id, k) { const c = talentCost(d, id, k); if (talent(d, id, k) >= 10 || d.sigils < c) return false; d.sigils -= c; (d.talent[id] = d.talent[id] || {})[k] = talent(d, id, k) + 1; return true; }
 
+/* six stars on every character's star map: friends light one each time you meet them again, Aiko one every four chapters */
+export const STARS = [['Kindled Heart', '+10% attack', { atk: .1 }], ['Second Wind', '+12% max HP', { hp: .12 }], ['Clear Mind', '+18% skill damage', { skill: .18 }], ['Quick Study', 'skills recharge 12% faster', { cdr: .12 }], ['Falling Star', '+25% burst damage', { burst: .25 }], ['Full Constellation', '+20% attack, +10% crit, +30% crit damage', { atk: .2, crit: .1, critd: .3 }]];
+export const ASCEND = [1, 2, 4, 6, 9];
 /* every bonus a character has, as fractions */
 export function stats(d, id) {
   const s = { atk: 0, hp: 0, guard: 0, crit: .05, critd: .5, skill: 0, burst: 0, cdr: 0 }, sets = {}, eq = d.equip[id] || {};

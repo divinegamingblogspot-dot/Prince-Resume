@@ -68,7 +68,9 @@ export function createFights(x) {
     if (f.spin) for (const [m, a, r, y] of f.spin) { const k = a + t * 1.1; m.position.set(Math.sin(k) * r, y + Math.sin(t * 2 + a) * .4, Math.cos(k) * r); m.rotation.y = k; }
     if (f.dash) { const k = Math.min(dt, f.dash.t) / .22; f.g.position.x += f.dash.x * k; f.g.position.z += f.dash.z * k; f.dash.t -= dt; if (f.dash.t <= 0) f.dash = null; return true; }
     if (f.busy > 0) { f.busy -= dt; f.g.rotation.y = Math.atan2(hero.position.x - f.g.position.x, hero.position.z - f.g.position.z); f.g.position.y = Math.abs(Math.sin(t * 9)) * .12; return true; }
-    f.think -= dt; if (f.think <= 0 && f.g.position.distanceTo(hero.position) < 24) { const low = f.hp < f.max * .45; f.think = (low ? 1.3 : 2.3) + Math.random() * .8; let p = pick(f.set); if (p === f.last) p = pick(f.set); f.last = p; PATTERNS[p](f); if (audio) audio.sfx('skill'); }
+    /* half way down every boss turns the fight up */
+    if (!f.rage && f.hp < f.max * .5) { f.rage = true; f.v *= 1.25; f.power *= 1.15; f.think = .1; f.last = null; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; burst(f.g.position.x + Math.sin(a) * 3, 1.5, f.g.position.z + Math.cos(a) * 3, f.tint, 1); } if (x.rage) x.rage(f); PATTERNS.nova(f); return true; }
+    f.think -= dt; if (f.think <= 0 && f.g.position.distanceTo(hero.position) < 24) { const low = f.rage; f.think = (low ? 1.3 : 2.3) + Math.random() * .8; let p = pick(f.set); if (p === f.last) p = pick(f.set); f.last = p; PATTERNS[p](f); if (audio) audio.sfx('skill'); }
     return false;                                   // between attacks it walks after Aiko like any other enemy
   }
 

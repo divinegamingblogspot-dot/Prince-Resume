@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { toon } from './gfx.js';
 import { makeRig } from './moves.js';
 import { actTwo } from './act2.js';
+import { actThree } from './act3.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -16,7 +17,7 @@ const FOLK = { mira: ['mei', 1.62, '#d9d4e8', '#4a69bd', '#32406e'], nadim: ['br
   juno: ['zia', 1.7, '#46e0ff', '#1d1f3a', '#10131f'], garron: ['kazan', 1.94, '#d8d8d8', '#3a2620', '#20120e'], willow: ['rhea', 1.7, '#7fbf6a', '#4c7a3a', '#3b2f22'], oriel: ['orin', 1.86, '#f4f0ff', '#2c4a86', '#1c2440'],
   pia: ['lumi', 1.6, '#c4562c', '#e8b23a', '#4a3322'], samir: ['dorian', 1.78, '#1a1210', '#2f7f74', '#2b2118'], hale: ['taro', 1.8, '#7b7f8a', '#6b4a8a', '#2a2438'], rook: ['ashen', 1.72, '#ff3d9a', '#14182c', '#10121c'],
   brisa: ['nila', 1.68, '#3a1d14', '#c0413a', '#2a1a14'], tamsin: ['mei', 1.6, '#b9b9c4', '#7a5a3a', '#3a2c20'], finch: ['sora', 1.74, '#e2763a', '#e9e4d6', '#35507a'],
-  caspian: ['dorian', 1.83, '#6b4a34', '#3d5a4a', '#2a2620'], isolde: ['marisol', 1.82, '#dfe6ff', '#27406b', '#141d33'], nyx: ['vex', 1.77, '#241a33', '#4a1a6e', '#120a1a'], ren: ['orin', 1.88, '#ffd9a0', '#7a2436', '#2a1014'] };
+  caspian: ['dorian', 1.83, '#6b4a34', '#3d5a4a', '#2a2620'], isolde: ['marisol', 1.82, '#dfe6ff', '#27406b', '#141d33'], nyx: ['vex', 1.77, '#241a33', '#4a1a6e', '#120a1a'], ren: ['orin', 1.88, '#ffd9a0', '#7a2436', '#2a1014'], neve: ['sora', 1.74, '#f4fbff', '#8fc8ea', '#33506e'] };
 export function give3D(person, id, load, tint) {
   const folk = FOLK[id], body = folk ? folk[0] : id;
   if (!BODY3D[body] || !load || person.asked) return; person.asked = true;
@@ -160,6 +161,7 @@ export const CAST = {
   kael: { name: 'Kael', skin: '#dca47e', hair: '#1d2338', top: '#2c3a63', trim: '#c9d4ff', legs: '#20263c', boots: '#3b2a1f', cape: '#8c2f45', wide: 1.18, size: 1.07, eye: '#27518f' },
   caspian: { name: 'Caspian', skin: '#e0b08c', hair: '#6b4a34', top: '#3d5a4a', trim: '#e8dcc0', legs: '#2a2620', boots: '#3b2a1f' },
   isolde: { name: 'Isolde', skin: '#e8bb9a', hair: '#dfe6ff', top: '#27406b', trim: '#ffd166', legs: '#141d33', boots: '#0f1524', long: true, cape: '#8c2f45' },
+  neve: { name: 'Neve', skin: '#f6e3dc', hair: '#f4fbff', top: '#8fc8ea', trim: '#ffffff', legs: '#33506e', boots: '#24384e', long: true, cape: '#dff3ff' },
   nyx: { name: 'Nyx', skin: '#e9c1b0', hair: '#17131f', top: '#3a1550', trim: '#c58bff', legs: '#120a1a', boots: '#0d0814', cape: '#1b0d2a' },
   ren: { name: 'Ren', skin: '#d9a37c', hair: '#ffd9a0', top: '#7a2436', trim: '#ffd166', legs: '#2a1014', boots: '#2b2440', cape: '#5a1a28', wide: 1.1 },
   vex: { name: 'Vex', skin: '#e9c1b0', hair: '#f4f0ff', top: '#2a1638', trim: '#ff3d9a', legs: '#160d22', boots: '#0d0814', cape: '#4b1d63', long: true, size: 1.02, eye: '#c0105f' }
@@ -230,12 +232,13 @@ export function createSaga(x) {
       hero.position.set(mx + dir.x * gap / 2, 0, mz + dir.z * gap / 2); p.set(mx - dir.x * gap / 2, 0, mz - dir.z * gap / 2); hero.rotation.y = P.face = n.g.rotation.y = Math.atan2(fx, fz);
       if (kind !== 'hands') { bench.position.set(mx, 0, mz); bench.rotation.y = Math.atan2(fx, fz); bench.visible = true; hero.position.y = p.y = -.4; } }
     snapshot(hero, n.g);
-    n.pose = kind; n.cheek.forEach((c) => { c.visible = true; }); scnT = 0;
+    n.pose = kind; n.cheek.forEach((c) => { c.visible = true; }); scnT = 0; if (x.stat && kind === 'kiss') x.stat('kisses');
     scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z * best.k, 0, dir.x * best.k), k: best.k, along: V(dir.x, 0, dir.z) };
     x.aura.visible = false; if (x.framed) x.framed(true); if (kind === 'kiss' && x.hd) x.hd(true);
     /* warm key light, and soft motes floating around the two of them */
     glowLight.position.set(scene_.mid.x + scene_.side.x * 1.1, 2.1, scene_.mid.z + scene_.side.z * 1.1); glowLight.intensity = kind === 'kiss' ? 1.1 : .7; motes.position.set(scene_.mid.x, 0, scene_.mid.z); motes.visible = true;
-    const tidy = () => { const s = scene_; if (!s) return; restore(); gloss.value = 0; scene_ = null; ending = null; stopBtn.hidden = true; bench.visible = false; glowLight.intensity = 0; motes.visible = false; if (x.framed) x.framed(false); if (x.hd) x.hd(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true;
+    if (x.love) x.love({ kind, mid: scene_.mid, side: scene_.side, who: n.name || 'a friend', heat: x.heat ? x.heat(n) : 0 });
+    const tidy = () => { const s = scene_; if (!s) return; if (x.loveEnd) x.loveEnd(); restore(); gloss.value = 0; scene_ = null; ending = null; stopBtn.hidden = true; bench.visible = false; glowLight.intensity = 0; motes.visible = false; if (x.framed) x.framed(false); if (x.hd) x.hd(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true;
       hero.position.y = 0; s.n.g.position.y = 0; hero.position.x += s.along.x * .6; hero.position.z += s.along.z * .6; };
     ending = () => { story.abort(); tidy(); if (stopped) stopped(); }; stopBtn.hidden = false;
     story.play(lines, { scene: true, done: () => { tidy(); if (done) done(); } });
@@ -268,10 +271,11 @@ export function createSaga(x) {
   /* ---------- the quest line ---------- */
   const goal = x.goal;
   function advance(extra) {
-    save.quest++; save.n = 0; x.gain(150); x.addScore(500); guards = duel = false; act.fresh(); settle(true); x.keep();
+    save.quest++; save.n = 0; x.gain(150); x.addScore(500); guards = duel = false; act.fresh(); winter.fresh(); settle(true); x.keep();
     const s = STEPS[Math.min(STEPS.length - 1, save.quest)]; story.banner(save.quest >= STEPS.length - 1 ? 'Free roam' : 'Chapter ' + (save.quest + 1), s.title);
     if (extra) extra();
   }
+  const winter = actThree({ save, story, place, hide, npc, near, dist, foes, scene: (...a) => scenePose(...a), scene3d: scene, advance, x, over, at });
   const act = actTwo({ save, story, place, hide, npc, near, dist, foes, hug: (...a) => hug(...a), scene: (...a) => scenePose(...a), advance, x, over, at });
   const STEPS = [
     { title: 'First Spark', goal: () => 'Defeat Static slimes ' + save.n + '/' + goal, mark: () => { const f = foes.filter((f) => !f.tag && !f.zone).sort((a, b) => dist(a.g.position) - dist(b.g.position))[0]; return f ? f.g.position : null; } },
@@ -299,7 +303,7 @@ export function createSaga(x) {
     { title: 'Under the Shrine Gate', who: 'kael', goal: () => 'Meet Kael at the shrine gate', mark: () => at('kael'),
       use: () => { if (!near('kael')) return false; if (AGE.minor) return story.play([['Kael', 'You brought this island its voice back. I am glad I walked beside you.'], ['Aiko', 'Friends, then. For every road after this.']], { scene: true, done: () => advance(() => story.play([['Narrator', 'The Static is gone, and every message finds its way home.']])) }) || true; story.play([['Kael', 'I rehearsed this in the ruins. Every word left me just now.'], ['Aiko', 'Take your time. I am not going anywhere.'], ['Kael', 'Stay with me. Not for a quest. Just because.']], { scene: true, done: () => story.choose('The lanterns are lit and Kael is waiting.', ['Kiss him', 'Hold him close'], (i) => { save.love += 3;
         (i ? hug : kiss)('kael', i ? [['Aiko', 'Yes. Come here.'], ['Kael', 'Best answer I ever got.']] : [['Narrator', 'The island held its breath.'], ['Kael', 'I love you, Aiko.'], ['Aiko', 'I love you too.']], () => advance(() => story.play([['Narrator', 'The Static is gone, and every message finds its way home.']]))); }) }); return true; } },
-    ...act.steps,
+    ...act.steps, ...winter.steps,
     { title: 'The Island Remembers', goal: () => 'Free roam. Climb the Abyss or visit a friend', mark: () => null }
   ];
 
@@ -312,7 +316,7 @@ export function createSaga(x) {
     if (q >= 8 && save.vex) { if (!npc.vex || npc.vex.home[0] !== -6) place('vex', -6, -8, .9); } else if (q >= 8) hide('vex');
   }
   /* where people live once their part of act two is over: [first chapter at home, x, z, facing] */
-  const HOMES = { caspian: [11, -8.5, -6.5, .9], isolde: [13, 8.5, 6.5, -2.2], nyx: [17, -12.5, -14, .7], ren: [18, -4.5, -10, .4], rin: [9, 10.5, -8.5, -.8], kael: [9, 2.2, -23.6, .1] };
+  const HOMES = { caspian: [11, -8.5, -6.5, .9], isolde: [13, 8.5, 6.5, -2.2], nyx: [17, -12.5, -14, .7], ren: [18, -4.5, -10, .4], neve: [24, 6.5, -11.5, -.5], rin: [9, 10.5, -8.5, -.8], kael: [9, 2.2, -23.6, .1] };
   let settled = false;
   function settle(moved) { settled = true; if (save.quest < 9) return; if (moved && x.fights) x.fights().dismiss(); for (const id in HOMES) { const [from, px, pz, ry] = HOMES[id]; if (save.quest >= from) { const n = place(id, px, pz, ry); n.move = null; if (id === 'kael') n.atGate = true; } else if (npc[id]) hide(id); } }
   cast();
@@ -326,9 +330,9 @@ export function createSaga(x) {
     if (story.cine()) return;                          // a scene that began this very frame comes first
     /* a few groups stand out in the wilds; the ones left far behind are cleared away */
     for (const f of foes.slice()) if (!f.tag && !f.zone && !f.ai && dist(f.g.position) > 86) { foes.splice(foes.indexOf(f), 1); scene.remove(f.g); }
-    spawn -= dt; if (!story.busy() && spawn <= 0 && foes.length < 3 && !/^(6|7|10|11|12|13|14|16|17|18)$/.test(save.quest)) { const home = Math.hypot(hero.position.x, hero.position.z) < SAFE, a = Math.random() * 7, d = home ? SAFE + 8 + Math.random() * 14 : 14 + Math.random() * 12, px = Math.max(-60, Math.min(60, (home ? 0 : hero.position.x) + Math.cos(a) * d)), pz = Math.max(-60, Math.min(60, (home ? 0 : hero.position.z) + Math.sin(a) * d)); if (Math.hypot(px, pz) > SAFE + 5 && Math.hypot(px, pz) < 63 && dist({ x: px, z: pz }) > 12) x.foe(save.level < 2 ? 'slime' : ['slime', 'slime', 'wisp', 'brute', 'hollow'][Math.floor(Math.random() * (save.quest >= 9 ? 5 : 4))], px, pz, 1 + save.level * .08); else spawn = -9; spawn = spawn === -9 ? .2 : save.quest === 0 ? 2.5 : 10; }
+    spawn -= dt; if (!story.busy() && spawn <= 0 && foes.length < 3 && !/^(6|7|10|11|12|13|14|16|17|18|20|21|22|23)$/.test(save.quest)) { const home = Math.hypot(hero.position.x, hero.position.z) < SAFE, a = Math.random() * 7, d = home ? SAFE + 8 + Math.random() * 14 : 14 + Math.random() * 12, px = Math.max(-60, Math.min(60, (home ? 0 : hero.position.x) + Math.cos(a) * d)), pz = Math.max(-60, Math.min(60, (home ? 0 : hero.position.z) + Math.sin(a) * d)); if (Math.hypot(px, pz) > SAFE + 5 && Math.hypot(px, pz) < 63 && dist({ x: px, z: pz }) > 12) x.foe(save.level < 2 ? 'slime' : ['slime', 'slime', 'wisp', 'brute', 'hollow'][Math.floor(Math.random() * (save.quest >= 9 ? 5 : 4))], px, pz, 1 + save.level * .08); else spawn = -9; spawn = spawn === -9 ? .2 : save.quest === 0 ? 2.5 : 10; }
     if (!queen && save.quest === 2 && hero.position.z < -26) { queen = x.fights().boss(x.foe('boss', 0, -50, x.bossHp * x.tough()), 'titan', 'The Violet Titan'); queen.tag = 'titan'; story.play([['Violet Titan', 'NO... MORE... VOICES.'], ['Aiko', 'Too bad. I talk a lot.']]); }
-    if (step().update) step().update(dt);
+    if (step().update) step().update(dt); if (step().tick) step().tick(dt); x.snow(save.quest >= 19 && save.quest < 24);
   }
   function kill(f) {
     x.gain(/^(boss|queen|king)$/.test(f.kind) ? 400 : 18); barkT -= 1; if (barkT <= 0) { barkT = 4; over('aiko', BARKS[Math.floor(Math.random() * BARKS.length)], '#ffd166'); }
@@ -382,7 +386,7 @@ export function createSaga(x) {
       n.head.rotation.set(hx, 0, hz);
       if (n.m) n.m.step(dt, talking && n.pose === 'idle' && !n.move ? 'Talk' : 'Idle', n.pose === 'idle' ? n.move : null, n.move === 'cheer' ? (t * .8 + n.g.id * .13) % 1 : 1);
     }
-    if (scene_ && Math.floor(scnT * 2.4) !== Math.floor((scnT - dt) * 2.4) && scnT > 1) emote('♥', V(scene_.mid.x + (Math.random() - .5), 2.18 + Math.random() * .25, scene_.mid.z + (Math.random() - .5)), scene_.kind === 'kiss' ? '#ff5d86' : '#ffb3c6', .32, 1.6);   // above the heads, never over a face
+    if (scene_ && !x.love && Math.floor(scnT * 2.4) !== Math.floor((scnT - dt) * 2.4) && scnT > 1) emote('♥', V(scene_.mid.x + (Math.random() - .5), 2.18 + Math.random() * .25, scene_.mid.z + (Math.random() - .5)), scene_.kind === 'kiss' ? '#ff5d86' : '#ffb3c6', .32, 1.6);   // above the heads, never over a face
     for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; const k = f.t / f.life, pop = Math.min(1, f.t * 7); f.s.position.y += dt * .45; f.s.position.x += Math.sin(t * 3 + f.sway) * dt * .15; const sc = f.size * pop * (1 + (1 - pop) * .4); f.s.scale.set(sc * 2.2, sc * .55, 1); f.s.material.opacity = Math.min(1, (1 - k) * 3); if (k >= 1) { scene.remove(f.s); f.s.material.map.dispose(); f.s.material.dispose(); floats.splice(i, 1); } }
     for (const b of blossoms) if (b.visible) { b.rotation.y += dt * 2; b.position.y = .9 + Math.sin(t * 2 + b.position.x) * .15; }
     const m = !scene_ && !story.cine() && step().mark(); marker.visible = !!m; if (m) { marker.position.set(m.x, 3.4 + Math.sin(t * 3) * .25 + (queen ? 3 : 0), m.z); marker.rotation.y += dt * 2; }
@@ -405,7 +409,7 @@ export function createSaga(x) {
     if (scene_.kind === 'kiss') {
       const head = scene_.n.g.getObjectByName('head'), face = head ? (1.52 + head.getWorldPosition(faceAt).y + .07) / 2 : 1.55, t = scnT;
       const shot = t < 2.2 ? 0 : t < 4.4 ? 1 : 2, u = Math.min(1, (t - [0, 2.2, 4.4][shot]) / [2.2, 2.2, 3.5][shot]), v = u * u * (3 - 2 * u);
-      const tall = [2.3, 1.2, .56 - .1 * v][shot], wide = [1.5, .95, .52][shot]; shotLens = [40, 34, 30 - 2 * v][shot];
+      const tall = [2.3, 1.2, .56 - .1 * v][shot], wide = [1.5, .95, .52][shot]; shotLens = [40, 34, 30 - 2 * v][shot] - (t > 2.4 ? Math.pow(Math.max(0, Math.sin(t * 6.2)), 8) * .35 : 0);          // the frame breathes with the heartbeat
       r = Math.max(tall, wide / cam.aspect) / (2 * Math.tan(shotLens * Math.PI / 360));
       y = [1.95 - .25 * v, face + .05, face + .03 - .03 * v][shot]; look = [1.15, face - .1, face - .03][shot];
       sw = scene_.k * [-.35 + .25 * v, .95 - .12 * v, .83 + .14 * v][shot];
@@ -420,7 +424,7 @@ export function createSaga(x) {
   function pose() {
     if (!scene_) return;
     const k = Math.min(1, scnT * 1.6), kind = scene_.kind, n = scene_.n;
-    if (kind === 'kiss' || kind === 'hug') { embrace(hero, k, kind === 'kiss', scnT > .9); if (n.m) embrace(n.g, k, kind === 'kiss', scnT > .9); if (kind === 'kiss' && n.m) meet(n); return; }
+    if (kind === 'kiss' || kind === 'hug') { embrace(hero, k, kind === 'kiss', scnT > .9); if (n.m) embrace(n.g, k, kind === 'kiss', scnT > .9); if (kind === 'kiss' && n.m) meet(n); if (kind === 'kiss' && x.rig && scnT > 2.6) { const r = x.rig(), u = Math.min(1, (scnT - 2.6) / .7); if (r) r.play('tiptoe', u); } return; }
     if (kind === 'dance') { const al = scene_.along, a = Math.atan2(al.z, al.x) + Math.sin(scnT * .8) * .55, m = scene_.mid, sway = Math.abs(Math.sin(scnT * 3.2)) * .03;
       hero.position.set(m.x + Math.cos(a) * .26, sway, m.z + Math.sin(a) * .26); n.g.position.set(m.x - Math.cos(a) * .26, sway, m.z - Math.sin(a) * .26);
       hero.rotation.y = P.face = Math.atan2(-Math.cos(a), -Math.sin(a)); n.g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); }
@@ -430,6 +434,7 @@ export function createSaga(x) {
   }
   /* close the last gap, easing in over the first two seconds, until the two pairs of lips rest against each other */
   function meet(n) {
+    hero.updateMatrixWorld(true); n.g.updateMatrixWorld(true);
     const al = scene_.along, a = lipPoint(hero, V(-al.x, 0, -al.z)), b = lipPoint(n.g, V(al.x, 0, al.z)); if (!a || !b) return;
     glossLips(hero); glossLips(n.g); gloss.value = 1;
     const ease = Math.min(1, scnT / 2.2) * .2, gap = (a.x - b.x) * al.x + (a.z - b.z) * al.z + .004, sx = (b.x - a.x) - al.x * ((b.x - a.x) * al.x + (b.z - a.z) * al.z), sz = (b.z - a.z) - al.z * ((b.x - a.x) * al.x + (b.z - a.z) * al.z);
@@ -444,7 +449,7 @@ export function createSaga(x) {
     const id = closest(); return id ? 'Talk to ' + CAST[id].name : null;
   }
   const guide = () => ({ text: step().goal(), mark: step().mark() });
-  const reset = () => { for (const f of foes) if (f.person) x.fights().release(f); queen = null; guards = duel = false; act.fresh(); x.fights().dismiss(); x.fights().clear(); };
+  const reset = () => { for (const f of foes) if (f.person) x.fights().release(f); queen = null; guards = duel = false; act.fresh(); winter.fresh(); x.fights().dismiss(); x.fights().clear(); };
   const romance = (kind, n, lines, done, stopped) => scenePose(kind, n, lines, done, stopped);
-  return { hint, guide, chests, small, wants, ask, romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
+  return { lips: () => scene_ && scene_.lips, hint, guide, chests, small, wants, ask, romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
 }

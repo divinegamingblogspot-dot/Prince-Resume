@@ -11,6 +11,7 @@ import { createSaga, CAST, SAFE, clearSpot } from './saga.js';
 import { createFights } from './fight.js';
 import { createHall, createGates } from './hall.js';
 import { face } from './art.js';
+import { createFx, album } from './fx.js';
 import { makeRig, moveLength } from './moves.js';
 import { createParty, addCustom } from './party.js';
 import { setConfig, CONF, AGE } from './conf.js';
@@ -85,7 +86,7 @@ function start(mode, stage, api) {
   const chosen = store.get('mk:w3:gfx'), touch = matchMedia('(pointer:coarse)').matches;
   let auto = !LEVELS.includes(chosen);
   const size = () => { const w = box.clientWidth || 360, h = box.clientHeight || 480; pipe.size(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  const ro = new ResizeObserver(size); ro.observe(box); size(); pipe.set(auto ? (touch ? 'high' : 'ultra') : chosen);
+  const ro = new ResizeObserver(size); ro.observe(box); size(); pipe.set(auto ? (LEVELS[CONF.gfx - 1] || (touch ? 'high' : 'max')) : chosen);
   const gfx = el('button', 'w3-gfx'); gfx.type = 'button'; const gfxLabel = () => { gfx.textContent = 'Graphics: ' + pipe.level[0].toUpperCase() + pipe.level.slice(1); };
   gfx.onclick = () => { auto = false; pipe.set(LEVELS[(LEVELS.indexOf(pipe.level) + 1) % LEVELS.length]); store.set('mk:w3:gfx', pipe.level); gfxLabel(); }; gfxLabel(); box.appendChild(gfx);
   /* step down once or twice if the device cannot keep up */
@@ -192,18 +193,21 @@ function start(mode, stage, api) {
   function burst(x, y, z, color, n = 8) { for (let i = 0; i < n; i++) { const m = mesh('ball', color, .2, .2, .2, x, y, z); m.material = glow(color, 1.8); m.castShadow = false; scene.add(m); fx.push({ m, v: V(rnd(-4, 4), rnd(1, 5), rnd(-4, 4)), t: .45 }); } }
   function hurt(f, dmg, element, quiet) {
     if (f.inv > 0) { if (!quiet) numbers.add(f.g.position.x, 2.3, f.g.position.z, 0, '#9fb4d8'); return; }
-    dmg *= P.mul || 1; if (f.guard) dmg *= 1 - f.guard; if (element != null && f.weak === element) dmg *= 1.4; if (Math.random() < (P.crit || 0)) dmg *= 1 + (P.critd || .5);
+    dmg *= (P.mul || 1) * (zen > 0 ? 1.5 : 1); if (!quiet && fx2) { const c = fx2.hit(); dmg *= 1 + c; if (party) party.stat('combo', fx2.combo(), true); } if (f.guard) dmg *= 1 - f.guard; if (element != null && f.weak === element) dmg *= 1.4; const crit = Math.random() < (P.crit || 0); if (crit) dmg *= 1 + (P.critd || .5);
     if (element != null) {
       if (f.el != null && f.el !== element) { const r = REACT[[f.el, element].sort().map((i) => ELEMENTS[i].name).join('+')]; if (r) { dmg *= r[1]; if (r[0] === 'Freeze') f.slow = 5; if (r[0] === 'Crystallize') P.shield = Math.max(P.shield || 0, P.max * .12); if (r[0] === 'Swirl') for (const o of foes) if (o !== f && o.g.position.distanceTo(f.g.position) < 5) { o.hp = Math.max(1, o.hp - dmg * .5); o.hit = .15; } say(r[0] + '!', 1); burst(f.g.position.x, 1.5, f.g.position.z, '#ffffff', 14); } f.el = null; f.mark.visible = false; }
       else { f.el = element; f.mark.material = mat(ELEMENTS[element].c); f.mark.visible = true; }
       if (element === 1) f.slow = 2.5;
     }
-    numbers.add(f.g.position.x, /^(boss|queen|king)$/.test(f.kind) ? 5 : 2.1, f.g.position.z, dmg, element != null ? ELEMENTS[element].c : quiet ? '#ffe9a8' : '#ffffff'); if (!quiet) { hitStop = .045; shake = Math.max(shake, .12); }
+    numbers.add(f.g.position.x, /^(boss|queen|king)$/.test(f.kind) ? 5 : 2.1, f.g.position.z, dmg, element != null ? ELEMENTS[element].c : crit ? '#ffd166' : quiet ? '#ffe9a8' : '#ffffff', crit ? 1.5 : 1); if (!quiet) { hitStop = .045; shake = Math.max(shake, .12); }
     f.hp -= dmg; f.hit = .15; f.angry = true; burst(f.g.position.x, 1, f.g.position.z, KINDS[f.kind].c, 4);
     if (f.hp <= 0 && f.on && f.on.length) f.hp = 1;                       // a story moment is still due before this fight can end
     if (f.hp <= 0 && foes.includes(f)) { if (!(fights && f.person)) fx.push({ m: f.g, v: V(0, 1.5, 0), t: .32, die: .32, s: f.g.scale.x }); burst(f.g.position.x, 1.2, f.g.position.z, '#ffffff', 10); foes.splice(foes.indexOf(f), 1); if (fights) fights.defeat(f); kills++; score += f.kind === 'king' ? 4000 : f.kind === 'queen' ? 2500 : f.kind === 'boss' ? 1000 : f.kind === 'brute' ? 60 : f.kind === 'rival' ? 150 : 25; onKill(f); }
   }
-  function damage(d) { if (P.inv > 0 || over) return; d *= 1 - (P.guard || 0); if (P.shield > 0) { const a = Math.min(P.shield, d); P.shield -= a; d -= a; } P.hp -= d; P.inv = .7; shake = .35; if (d > 0 && P.swing <= 0) heroMove = { name: 'hit', t: 0, len: .34 }; burst(hero.position.x, 1.2, hero.position.z, '#ff3355'); if (P.hp <= 0) { if (party && party.active()) return party.exit('You fell. Rest up and try again.'); if (realm && realm.zone() !== 'home') { realm.home(); return say('You fell. A waypoint brought you home.', 4); } P.hp = 0; end('You fell.'); } }
+  function damage(d) {
+    /* a dodge at the last moment slows everything down and sharpens the next hits */
+    if (P.dodge > .3 && zen <= 0 && mode === 'quest' && CONF.perfectOn && !over) { zen = 4; slowT = 1.5; P.inv = Math.max(P.inv, .9); say('Perfect dodge! +50% damage', 1.6); audio.sfx('zen'); waveT = 0; wave.position.set(hero.position.x, .3, hero.position.z); wave.material.color.set('#9fe8ff').multiplyScalar(2.4); box.classList.remove('w3-zen'); void box.offsetWidth; box.classList.add('w3-zen'); if (party) party.stat('perfect'); return; }
+    if (P.inv > 0 || over) return; d *= 1 - (P.guard || 0); if (P.shield > 0) { const a = Math.min(P.shield, d); P.shield -= a; d -= a; } P.hp -= d; P.inv = .7; shake = .35; if (d > 0 && P.swing <= 0) heroMove = { name: 'hit', t: 0, len: .34 }; burst(hero.position.x, 1.2, hero.position.z, '#ff3355'); if (P.hp <= 0) { if (party && party.active()) return party.exit('You fell. Rest up and try again.'); if (realm && realm.zone() !== 'home') { realm.home(); return say('You fell. A waypoint brought you home.', 4); } P.hp = 0; end('You fell.'); } }
   let over = false; function end(msg) { if (over) return; over = true; say(msg, 99); api.over(Math.round(score)); }
 
   /* ---------- modes ---------- */
@@ -213,7 +217,7 @@ function start(mode, stage, api) {
   const near = (o, d = 2.4) => Math.hypot(hero.position.x - o.x, hero.position.z - o.z) < d;
   const gain = (xp) => { save.xp = (save.xp || 0) + xp; save.level = save.level || 1; while (save.xp >= save.level * 100) { save.xp -= save.level * 100; save.level++; P.max += 12; P.hp = P.max; P.atk += 2; say('Level ' + save.level + '! New power.', 2.5); } };
 
-  let fights = null, hall = null, gates = null, campfire = null, saga = null, questStart = null, party = null, romance = null, realm = null, quests = null, ultT = 0, ultRings = [];
+  let fights = null, fx2 = null, zen = 0, slowT = 0, hall = null, gates = null, campfire = null, saga = null, questStart = null, party = null, romance = null, realm = null, quests = null, ultT = 0, ultRings = [];
   if (mode === 'quest') {
     limit = 70; canGlide = true; ground('#86d86a', 74); const sea = makeWater(240, '#1666c4', '#43d6d0'); sea.position.y = -.4; scene.add(sea); meadow(70);
     const beach = new THREE.Mesh(new THREE.RingGeometry(72, 78, 64), mat('#ffe3a3')); beach.rotation.x = -Math.PI / 2; beach.position.y = -.15; scene.add(beach);
@@ -224,11 +228,12 @@ function start(mode, stage, api) {
     P.max = 100 + (save.level - 1) * 12; P.hp = P.max; P.atk = 10 + (save.level - 1) * 2;
     const goal = Math.max(1, Number(cfg.quest_kills) || 6), bossHp = clamp(Number(cfg.boss_hp) || 1, .5, 4);
     questStart = () => {
-      fights = createFights({ scene, hero, foes, foe, P, damage, burst, hurt, story, box, load3d, audio, solids });
+      fights = createFights({ rage: (f) => { audio.sfx('slam'); shake = Math.max(shake, .5); story.shout(f.name, 'Enough. Now I am angry.'); box.classList.remove('w3-rage'); void box.offsetWidth; box.classList.add('w3-rage'); }, scene, hero, foes, foe, P, damage, burst, hurt, story, box, load3d, audio, solids });
+      fx2 = createFx({ scene, box, cam, pipe, sun, hemi, audio, hero, lite: pipe.level === 'lite', day: () => (life ? Number(life.clock().split(' ')[1]) : 1) });
       hall = createHall(scene, pipe.level === 'lite'); gates = createGates(scene, hero, solids, clearSpot);
       campfire = new THREE.Group(); for (let i = 0; i < 5; i++) { const l = mesh('cyl', '#5a3a22', .22, 1.3, .22, 0, .2, 0, campfire); l.rotation.set(1.25, i * 1.256, 0, 'YXZ'); } const flame = mesh('cone', '#ffb347', .7, 1.3, .7, 0, .8, 0, campfire); flame.material = glow('#ff8a2a', 2.6); const warm = new THREE.PointLight('#ff9a4d', 26, 16); warm.position.y = 1.4; campfire.add(warm); campfire.flame = flame; campfire.position.set(27, 0, 34); campfire.visible = false; scene.add(campfire); clearSpot(solids, 27, 34);
       const drop = (f) => { f.gone = true; if (f.person) fights.release(f); const i = foes.indexOf(f); if (i >= 0) foes.splice(i, 1); scene.remove(f.g); };
-      saga = createSaga({ tough: () => clamp(P.atk * (P.mul || 1) / 13, 1, 14), fights: () => fights, party: () => party, drop, fond: (id, n) => romance.add(id, n), gate: (id) => gates.list().find((g) => g.id === id), abyss: () => party.abyss(), fire: (on) => { if (campfire.visible !== on) campfire.visible = on; }, calm: () => { if (heroRig) heroRig.restore(); heroMove = null; },
+      saga = createSaga({ love: (o) => fx2.begin({ ...o, day0: life ? life.clock().split(' ')[1] : 1 }), loveEnd: () => fx2.end(), heat: (n) => { const id = Object.keys(save.lovers || {}).find((k) => romance && romance.figure(k) === n); return id ? save.lovers[id] : save.love * 9; }, rig: () => heroRig, stat: (k) => party && party.stat(k), sfx: (k) => audio.sfx(k), snow: (on) => fx2.snow(on), fireworks: (n) => { for (let i = 0; i < n; i++) setTimeout(() => { if (!dead) fx2.firework(hero.position.x + rnd(-14, 14), rnd(9, 15), hero.position.z + rnd(8, 20), ['#ff7ab0', '#ffd166', '#8fd3ff', '#9dffc4', '#c79bff'][i % 5]); }, i * 520); }, tough: () => clamp(P.atk * (P.mul || 1) / 13, 1, 14), fights: () => fights, party: () => party, drop, fond: (id, n) => romance.add(id, n), gate: (id) => gates.list().find((g) => g.id === id), abyss: () => party.abyss(), fire: (on) => { if (campfire.visible !== on) campfire.visible = on; }, calm: () => { if (heroRig) heroRig.restore(); heroMove = null; },
         others: () => (romance ? romance.folk().map((f) => romance.figure(f.id)) : []).filter((n) => n && n.name), life: () => motion, box, solids, load3d, scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
         paused: () => !!(party && party.active()) || !!(realm && realm.zone() !== 'home'), framed: (on) => box.classList.toggle('w3-kiss', on), hd: (on) => pipe.cine(on), keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
       update = saga.update; onKill = saga.kill; onUse = saga.use; info = () => 'Lv ' + save.level + ' · ' + saga.title() + ' · Score ' + Math.round(score);
@@ -365,9 +370,10 @@ function start(mode, stage, api) {
       { id: 'home', label: 'Home', render: (body, el, btn, close, refresh) => home.panel(body, el, btn, close, refresh) },
       { id: 'love', label: 'Romance', render: (body, el, btn) => { body.append(el('p', '', 'Talk to a companion and choose Interact ♥ to open the wheel. Either of you can say no or stop at any time.')); bonds.panel(body, romance.met(), btn); } },
       { id: 'life', label: 'Journal', render: (body, el, btn, close) => { body.append(el('p', '', life.clock() + '. Friends move between the village, the plaza and the evening spots.'));
+        const shots = AGE.minor ? [] : album(); if (shots.length) { const row = el('div', 'q-album'); for (const s of shots) { const f = el('figure', ''), i = el('img'); i.src = /^data:image\/jpeg;base64,/.test(s.pic) ? s.pic : ''; i.alt = ''; f.append(i, el('figcaption', '', s.who + ' · day ' + s.day)); row.append(f); } body.append(el('h4', '', 'Album'), row, el('h4', '', 'Friends')); }
         const grid = el('div', 'q-journal'); body.append(grid);
         for (const id of romance.friends()) { const j = life.journal([id])[0], others = life.journal(romance.friends()).find((o) => o.name === j.name), e = el('div', 'q-entry'), t = el('div', ''); t.append(el('strong', '', j.name), el('small', '', '♥ ' + j.love + '/100'), el('span', '', others.friends ? 'Closest: ' + others.friends : ''), el('span', '', j.memories.length ? j.memories.join(' · ') : 'No shared moments yet.'), btn('', 'Chat', () => { close(); chat.open(id); })); e.append(face(id), t); grid.append(e); } } }], load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
-      press, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move) => { ultT = 2.4; audio.sfx('burst'); story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
+      press, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move, id) => { fx2.cutin(id || 'aiko', colors[0], name, move); ultT = 2.4; audio.sfx('burst'); story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
     life = createLife({ save, say, keep, story, hero });
     chat = createChat({ box, save, audio, life, keep });
     photo = createPhoto({ box, renderer, cam, hero, pipe: { render: () => pipe.render() }, life, audio, yaw: () => yaw + Math.PI, pose });
@@ -393,7 +399,7 @@ function start(mode, stage, api) {
         return { text: quests.title() || (realm.zone() === 'house' ? 'Your home. Use the map to go back.' : 'Explore, or use the map to travel.'), mark: quests.mark(), hint }; } });
     const [u, k, o, inf] = [update, onKill, onUse, info];
     update = (dt) => { if (realm.zone() !== 'home') { realm.tick(dt); quests.tick(dt, clock.value); } else if (!party.active()) u(dt); };
-    onKill = (f) => { if (f.name && !f.person) fights.quiet(); party.kill(f); realm.kill(f); quests.kill(f); if (!party.active() && realm.zone() === 'home') k(f); else gain(/^(boss|queen|king)$/.test(f.kind) ? 400 : 18); };
+    onKill = (f) => { if (f.name) { hitStop = .5; shake = Math.max(shake, .5); if (!f.person) fights.quiet(); } party.kill(f); realm.kill(f); quests.kill(f); if (!party.active() && realm.zone() === 'home') k(f); else gain(/^(boss|queen|king)$/.test(f.kind) ? 400 : 18); };
     onUse = () => { if (story.busy()) return story.advance(); if (realm.zone() === 'house') { if (romance.interact()) return realm.note('love'); home.use(); return; } if (party.interact()) return; if (romance.interact()) return realm.note('love'); if (realm.zone() !== 'home') return; const gate = !saga.hint() && gates.near(); if (gate) return party.show('end', gate.id); o(); };
     info = () => (party.active() ? 'Lv ' + save.level + ' · ' + party.title() + ' · Score ' + Math.round(score) : realm.zone() !== 'home' ? 'Lv ' + save.level + ' · ' + realm.title() + (quests.title() ? ' · ▸ ' + quests.title() : '') : inf()) + (P.shield > 1 ? ' · 🛡 ' + Math.round(P.shield) : '');
   }
@@ -404,7 +410,7 @@ function start(mode, stage, api) {
     if (dead) return; raf = requestAnimationFrame(frame);
     const raw = (now - last) / 1000; let dt = clamp(raw, 0, .05); last = now; if (hitStop > 0) { hitStop -= dt; dt *= .15; } if (mixer || mode === 'drive') tune(raw); clock.value += dt;
     story.step(dt); world.step(dt, clock.value);
-    const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance(); if (saga) saga.tick(dt, clock.value); if (party) party.tick(dt, clock.value, cine || over); if (romance) romance.tick(dt, clock.value); if (quests) quests.animate(dt); if (fights) { fights.tick(dt, cine || !!(party && party.open())); hall.tick(dt, clock.value); gates.tick(dt, clock.value); if (campfire.visible) { campfire.flame.scale.set(.7 + Math.sin(clock.value * 13) * .08, 1.3 + Math.sin(clock.value * 17) * .2, .7); } }
+    const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance(); if (saga) saga.tick(dt, clock.value); if (party) party.tick(dt, clock.value, cine || over); if (romance) romance.tick(dt, clock.value); if (quests) quests.animate(dt); if (fights) { if (zen > 0) zen -= dt; if (slowT > 0) slowT -= dt; fights.tick(slowT > 0 ? dt * .28 : dt, cine || !!(party && party.open())); hall.tick(dt, clock.value); gates.tick(dt, clock.value); if (campfire.visible) { campfire.flame.scale.set(.7 + Math.sin(clock.value * 13) * .08, 1.3 + Math.sin(clock.value * 17) * .2, .7); } }
     soundT -= dt; if (soundT <= 0) { soundT = .6; const near = foes.some((f) => f.g.position.distanceTo(hero.position) < 14); audio.place(near ? 'fight' : realm && realm.zone() !== 'home' ? realm.zone() : PLACE[mode]); }
     const still = (chat && chat.isOpen()) || (photo && photo.on());
     if (noteT > 0) { noteT -= dt; if (noteT <= 0 && !over) note.style.display = 'none'; }
@@ -413,6 +419,7 @@ function start(mode, stage, api) {
       P.comboT -= dt; P.inv -= dt; P.cd -= dt; P.skillCd -= dt; P.dodge -= dt; P.swing -= dt;
       if (mode === 'drive') P.drive(dt); else walk(dt);
       update(dt);
+      const fdt = slowT > 0 ? dt * .28 : dt;
       for (const f of foes.slice()) {
         const dx = hero.position.x - f.g.position.x, dz = hero.position.z - f.g.position.z, d = Math.hypot(dx, dz) || 1; f.hit -= dt; f.slow -= dt;
         const calm = mode === 'quest' && !(party && party.active());
@@ -424,8 +431,8 @@ function start(mode, stage, api) {
         if (safe) f.angry = false;
         if (safe || (!hunter && d > 8)) { const h = f.home || (f.home = { x: f.g.position.x, z: f.g.position.z }), t = now / 1600 + f.g.id, wx = h.x + Math.sin(t) * 2 - f.g.position.x, wz = h.z + Math.cos(t) * 2 - f.g.position.z, wd = Math.hypot(wx, wz) || 1;
           f.g.position.x += wx / wd * Math.min(wd, f.v * .4 * dt); f.g.position.z += wz / wd * Math.min(wd, f.v * .4 * dt); f.g.rotation.y = Math.atan2(wx, wz); }
-        else if (f.ai && fights && fights.drive(f, dt, clock.value)) continue;
-        else if ((f.g.rotation.y = Math.atan2(dx, dz), d > f.r + .6)) { const v = f.v * (f.slow > 0 ? .5 : 1) * dt; f.g.position.x += dx / d * v; f.g.position.z += dz / d * v; if (f.kind !== 'wisp') collide(f.g.position, f.r * .7); }
+        else if (f.ai && fights && fights.drive(f, fdt, clock.value)) continue;
+        else if ((f.g.rotation.y = Math.atan2(dx, dz), d > f.r + .6)) { const v = f.v * (f.slow > 0 ? .5 : 1) * fdt; f.g.position.x += dx / d * v; f.g.position.z += dz / d * v; if (f.kind !== 'wisp') collide(f.g.position, f.r * .7); }
         else if (hero.position.y < 1.5) damage(f.dmg);
         const hop = Math.sin(now / 220 + f.g.id), pop = f.hit > 0 ? 1 + f.hit : 1;
         f.g.position.y = f.kind === 'slime' ? Math.abs(hop) * .4 : f.kind === 'wisp' ? Math.sin(now / 300 + f.g.id) * .18 : Math.abs(Math.sin(now / 140 + f.g.id)) * .07;
@@ -467,7 +474,8 @@ function start(mode, stage, api) {
     if (life && !realm.zone().match(/^(neon|ember)$/)) daynight(party.active() ? 12 : life.hour());
     if (photo && photo.on()) photo.camera();
     if (tips) tips.tags();
-    pipe.render();
+    if (fx2) { fx2.weather(dt, realm.zone(), life ? life.hour() : 12, party.active() || realm.zone() === 'house'); fx2.tick(dt, clock.value, saga.lips()); }
+    pipe.render(); if (fx2) fx2.after(renderer.domElement);
   }
   /* the village and most places darken after sunset */
   const noon = { hemi: hemi.intensity, sun: sun.intensity, env: scene.environmentIntensity, sunC: sun.color.clone() }, dusk = new THREE.Color('#ff9a5a'), moon = new THREE.Color('#8fa8ff'), nightSky = new THREE.Color('#0d1433'), dayBg = new THREE.Color(), lastBg = new THREE.Color(-1, -1, -1), dayFog = new THREE.Color();
@@ -492,13 +500,16 @@ function start(mode, stage, api) {
     collide(hero.position, .45);
     const zc = P.zone || { x: 0, z: 0, r: limit }, ox = hero.position.x - zc.x, oz = hero.position.z - zc.z, r = Math.hypot(ox, oz); if (r > zc.r) { hero.position.x = zc.x + ox * zc.r / r; hero.position.z = zc.z + oz * zc.r / r; }
     if (acts.jump && hero.position.y <= 0) audio.sfx('jump'); if (acts.jump && hero.position.y <= 0) P.vy = canGlide ? 9 : 7;
-    P.vy -= 18 * dt; const gliding = canGlide && P.vy < 0 && hero.position.y > .3 && (jumpHeld || keys.Space); if (gliding) P.vy = Math.max(P.vy, -1.6);
+    P.vy -= 18 * dt; const gliding = canGlide && P.vy < 0 && hero.position.y > .3 && (jumpHeld || keys.Space); if (gliding) P.vy = P.plunge ? P.vy : Math.max(P.vy, -1.6);
     hero.position.y = Math.max(0, hero.position.y + P.vy * dt); if (hero.position.y === 0) P.vy = 0;
     hero.rotation.y += Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)) * (1 - Math.exp(-dt * 16));
     hero.rotation.order = 'YXZ'; const turnBy = Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)), pace = Math.min(1, Math.hypot(P.vx || 0, P.vz || 0)), ease = 1 - Math.exp(-dt * 9);
     hero.rotation.x += ((P.dodge > .55 ? .32 : pace * .09) - hero.rotation.x) * ease; hero.rotation.z += (Math.max(-.14, Math.min(.14, -turnBy * .35)) * pace - hero.rotation.z) * ease;
     P.posing = moving ? 0 : (P.posing || 0) - dt; if (P.posing <= 0) anim(hero.position.y > .1 ? 'Jump' : moving ? 'Walk' : 'Idle');
     if (acts.swap) { P.el = (P.el + 1) % ELEMENTS.length; aura.material.color.set(ELEMENTS[P.el].c).multiplyScalar(2); if (buttons.swap) { buttons.swap.textContent = ELEMENTS[P.el].name; buttons.skill.textContent = ELEMENTS[P.el].i; } }
+    /* attack in the air: drop like a stone and shake the ground */
+    if (acts.attack && !noFight && mode === 'quest' && hero.position.y > .9 && !P.plunge) { P.plunge = true; P.vy = -26; P.inv = Math.max(P.inv, .5); acts.attack = false; heroMove = { name: 'plunge', t: 0, len: .55 }; P.drawn = 1; }
+    if (P.plunge && hero.position.y <= 0) { P.plunge = false; audio.sfx('slam'); shake = Math.max(shake, .45); hitStop = .07; waveT = 0; wave.position.set(hero.position.x, .2, hero.position.z); wave.material.color.set(ELEMENTS[P.el].c).multiplyScalar(2.6); for (let i = 0; i < 30; i++) { const a = i / 30 * 6.28; burst(hero.position.x + Math.sin(a) * 2.6, .4, hero.position.z + Math.cos(a) * 2.6, ELEMENTS[P.el].c, 1); } strike(4.4, P.atk * 2.4, P.el, false); if (party) party.stat('plunge'); }
     if (acts.attack && P.cd <= 0 && !noFight) { const hit = party ? party.attack() : { kind: ARMS.sword, mult: 1, elem: null }, arm = hit.kind; P.cd = arm.cd; P.swing = .2; audio.sfx('attack'); P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.comboT = arm.cd + .55; { const name = arm.elemental ? 'cast' : arm.shot ? 'shoot' : arm.range > 3.5 ? 'thrust' : arm.mult > 1.5 ? 'slash3' : ['slash1', 'slash2', 'slash3'][P.combo]; heroMove = { name, t: arm.elemental ? .2 : .12, len: Math.max(arm.cd * 1.15, moveLength(name) * .95) }; P.drawn = 1.6; } if (!arm.shot) { hero.position.x += Math.sin(P.face) * (.12 + P.combo * .08); hero.position.z += Math.cos(P.face) * (.12 + P.combo * .08); collide(hero.position, .45); if (P.combo === 2) { shake = Math.max(shake, .18); waveT = .45; wave.position.set(hero.position.x, .2, hero.position.z); wave.material.color.set(ELEMENTS[P.el].c).multiplyScalar(2); } } if (canChop) P.chop();
       if (!arm.shot) strike(arm.range, P.atk * hit.mult, hit.elem, true);
       else { const f = foes.map((f) => [f, Math.hypot(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z)]).filter((a) => a[1] < arm.range).sort((a, b) => a[1] - b[1])[0]; if (f) { const t = f[0].g.position; P.face = Math.atan2(t.x - hero.position.x, t.z - hero.position.z); for (let i = 1; i < 9; i++) burst(hero.position.x + (t.x - hero.position.x) * i / 9, 1.1, hero.position.z + (t.z - hero.position.z) * i / 9, arm.elemental ? ELEMENTS[hit.elem == null ? P.el : hit.elem].c : '#ffe9a8', 1); hurt(f[0], P.atk * hit.mult, arm.elemental ? (hit.elem == null ? P.el : hit.elem) : null); } } }
@@ -517,7 +528,7 @@ function start(mode, stage, api) {
   say(mode === 'drive' ? '' : 'Loading…', 30);
   if (mode === 'quest') askAge(box);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { get tips() { return tips; }, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, get fights() { return fights; }, get hall() { return hall; }, get rig() { return heroRig; }, move: (m) => { heroMove = m; }, hurt, foe, save, story, hero, foes, P, press, cam, scene, pipe };
+  if (window.__MK_TEST) window.__mk3 = { get tips() { return tips; }, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, get fx() { return fx2; }, zen: () => zen, damage, get fights() { return fights; }, get hall() { return hall; }, get rig() { return heroRig; }, move: (m) => { heroMove = m; }, hurt, foe, save, story, hero, foes, P, press, cam, scene, pipe, get npc() { return saga.npc; } };
 
   return () => {
     dead = true; audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);

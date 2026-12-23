@@ -36,6 +36,7 @@ export function createAudio(box) {
     jump: () => tone(330, .16, 'triangle', .2, 'sfx', 0, 1.8), skill: () => { tone(440, .25, 'triangle', .22, 'sfx', 0, 2); tone(660, .3, 'sine', .15, 'sfx', .08); },
     burst: () => [0, 4, 7, 12, 19].forEach((s, i) => tone(hz(262, s), .6, 'triangle', .2, 'sfx', i * .07)), ui: () => tone(880, .06, 'sine', .12, 'sfx'),
     love: () => [0, 4, 7, 11].forEach((s, i) => tone(hz(523, s), .8, 'sine', .13, 'sfx', i * .14)), coin: () => [0, 7].forEach((s, i) => tone(hz(988, s), .14, 'square', .08, 'sfx', i * .07)),
+    heart: () => { tone(62, .16, 'sine', .5, 'sfx', 0, .7); tone(54, .2, 'sine', .4, 'sfx', .19, .7); }, chime: () => [12, 16, 19, 24, 28].forEach((s, i) => tone(hz(523, s), 1.3, 'sine', .1, 'sfx', i * .09)), pop: () => { tone(110, .22, 'triangle', .16, 'sfx', 0, .4); tone(1400, .3, 'sine', .04, 'sfx', .06, .5); }, zen: () => { tone(880, .5, 'sine', .16, 'sfx', 0, .4); tone(1320, .7, 'triangle', .1, 'sfx', .05, .5); }, slam: () => { tone(70, .3, 'square', .22, 'sfx', 0, .5); tone(180, .18, 'sawtooth', .14, 'sfx', 0, .4); },
     step: () => tone(90 + Math.random() * 30, .05, 'triangle', .08, 'sfx'), shutter: () => { tone(2000, .04, 'square', .15, 'sfx'); tone(900, .05, 'square', .12, 'sfx', .06); }
   };
   function say(who, text) {

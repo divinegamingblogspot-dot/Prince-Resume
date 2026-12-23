@@ -20,8 +20,8 @@ function playable(g){return !g.coming_soon&&!!FILES[g.slug]}
 function thumb(g,eager){var w=h('span','g-thumb',ICON[g.slug]||'🎮'),i=h('img');i.src='/images/games/'+g.slug+'.webp?v='+V;i.alt='';i.width=640;i.height=400;if(!eager)i.loading='lazy';i.onerror=function(){i.remove()};w.appendChild(i);return w}
 /* 3D games install like app games: download once with a progress bar, then play. Files are kept in this browser. */
 /* which build this page belongs to; games/build.json always names the newest one */
-var BUILD=/*BUILD*/'e6834de3'/*BUILDEND*/;
-var PACK=/*PACK*/{"engine":[969477,"945fa766"],"models":{"active":[7767808,"0d108c18"],"bathrobe":[6791612,"20904065"],"biker":[7496540,"ebfa4b57"],"bikini":[7009180,"e1f69a2e"],"boss":[7409300,"263349f4"],"casual":[6818824,"beb7d100"],"dress":[6751228,"29102e4d"],"executive":[7322136,"26d1e2cd"],"gown":[6845624,"865216bb"],"jumpsuit":[7726032,"b5f6abf6"],"kimono":[7129204,"2780f17f"],"kurti":[7318024,"0985836b"],"lehenga":[7003816,"89c0bd78"],"office":[7084732,"51b37f98"],"party":[6770920,"cb731738"],"saree":[7038784,"25cab9c1"],"sassy":[6775208,"4f789142"],"sportswim":[7430116,"75f956fb"],"succubus":[8559892,"cb1653bc"],"surf":[7681048,"7ffa4b9a"],"swimsuit":[7388660,"60056df7"],"tracksuit":[7889616,"54d9b6a6"]}}/*END*/,STORE='mk-games';
+var BUILD=/*BUILD*/'2238bc97'/*BUILDEND*/;
+var PACK=/*PACK*/{"engine":[1002321,"2d8087b0"],"models":{"active":[7767808,"0d108c18"],"bathrobe":[6791612,"20904065"],"biker":[7496540,"ebfa4b57"],"bikini":[7009180,"e1f69a2e"],"boss":[7409300,"263349f4"],"casual":[6818824,"beb7d100"],"dress":[6751228,"29102e4d"],"executive":[7322136,"26d1e2cd"],"gown":[6845624,"865216bb"],"jumpsuit":[7726032,"b5f6abf6"],"kimono":[7129204,"2780f17f"],"kurti":[7318024,"0985836b"],"lehenga":[7003816,"89c0bd78"],"office":[7084732,"51b37f98"],"party":[6770920,"cb731738"],"saree":[7038784,"25cab9c1"],"sassy":[6775208,"4f789142"],"sportswim":[7430116,"75f956fb"],"succubus":[8559892,"cb1653bc"],"surf":[7681048,"7ffa4b9a"],"swimsuit":[7388660,"60056df7"],"tracksuit":[7889616,"54d9b6a6"]}}/*END*/,STORE='mk-games';
 function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}if(!(PACK.models||{})[o])o='casual';out.push(['/models/aiko/'+o+'.glb',(PACK.models||{})[o]])}return out}
 function mb(n){return (n/1048576).toFixed(1)+' MB'}
 function keyOf(f){return f[0]+'?pack='+(f[1]?f[1][1]:V)}
@@ -187,7 +187,7 @@ function checkBuild(){
 }
 checkBuild();setInterval(checkBuild,120000);document.addEventListener('visibilitychange',checkBuild);addEventListener('focus',checkBuild);
 /* the stylesheet carries the build it was made for; fetch it again if an older one came out of a cache */
-(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'64ca4ee9'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
+(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'b86e87ed'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
   if(want&&got!==want&&l){var n=l.cloneNode();n.href='/games/games.css?v='+want+'&t='+Date.now();n.onload=function(){l.remove()};l.after(n)}})();
 addEventListener('hashchange',route);
 api('games?select=*&enabled=eq.true&order=sort.asc').then(function(r){games=r}).catch(function(){games=fallback()}).then(route);

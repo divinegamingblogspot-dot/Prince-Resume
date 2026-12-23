@@ -109,7 +109,7 @@ export function createRealm(x) {
   }
   function summon() {
     const z = ZONES[zone], [name, color, hp] = z.boss;
-    boss = foe('boss', z.x, z.z - 26, hp * CONF.bossHp / 420); boss.zone = zone; boss.r = 2.6; boss.v = 1.6; shape(boss.g, zone, color); atk = 3.5; x.fights().boss(boss, zone, name);
+    const wl = Math.max(0, (save.level || 1) - 1) * .06 * CONF.worldScale; boss = foe('boss', z.x, z.z - 26, hp * CONF.bossHp * (1 + wl) / 420); boss.dmg *= 1 + wl * .3; boss.zone = zone; boss.r = 2.6; boss.v = 1.6; shape(boss.g, zone, color); atk = 3.5; x.fights().boss(boss, zone, name);
     story.banner('World Boss', name);
   }
   function note(key, n = 1) {
@@ -118,7 +118,7 @@ export function createRealm(x) {
   }
   function kill(f) {
     note('kills');
-    if (f === boss) { boss = null; d.beat[f.zone] = 1; party.data.dust += CONF.bossDust; party.data.books += 12; party.data.sigils += 6; party.data.essence += 80; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+' + CONF.bossDust + ' Stardust and materials'); keep(); }
+    if (f === boss) { boss = null; d.beat[f.zone] = 1; party.data.dust += CONF.bossDust; party.data.books += 12; party.data.sigils += 6; party.data.essence += 80; const got = CONF.trophyDrop * (1 + Math.floor((save.level || 1) / 15)); party.data.trophies = (party.data.trophies || 0) + got; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+' + CONF.bossDust + ' Stardust · 🏵️ ' + got + ' · materials'); keep(); }
   }
   function tick(dt) {
     roll();

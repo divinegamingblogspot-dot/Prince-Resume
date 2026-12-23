@@ -12,7 +12,7 @@ const GROUPS=[
 ];
 const FIVE={sora:'Sora',ashen:'Ashen',lumi:'Lumi',orin:'Orin',zia:'Zia',marisol:'Captain Marisol',kazan:'Kazan',rhea:'Rhea'};
 const BUILT=Object.assign({kael:'Kael',rin:'Rin',vex:'Vex',mira:'Elder Mira',taro:'Taro',nila:'Nila',bram:'Bram',dorian:'Dorian',mei:'Mei',suri:'Suri'},FIVE);
-const BOSSES=[['cove','Pirate Cove','Drowned Admiral','#2f8f8a',2400],['sand','Sandhaven City','Dune Colossus','#b9772f',1400],['frost','Frostpeak Town','Rime Wyrm','#59a9e0',1800],['neon','Neon Harbor','Signal Eater','#ff3d9a',2200],['ember','Ember Caldera','Cinder Tyrant','#ff5a1f',2800]];
+const BOSSES=[['cove','Pirate Cove','Drowned Admiral','#2f8f8a',2400],['sand','Sandhaven City','Dune Colossus','#b9772f',1400],['frost','Frostpeak Town','Rime Wyrm','#59a9e0',1800],['neon','Neon Harbor','Signal Eater','#ff3d9a',2200],['ember','Ember Caldera','Cinder Tyrant','#ff5a1f',2800],['grove','Whisperwood Grove','Thorn Matriarch','#5a8f2f',2600],['skyreach','Skyreach Ruins','Storm Regent','#7c6cff',3200]];
 const ELEMS=['Fire','Ice','Lightning','Water','Wind','Stone'],ROLES=[['hit','Damage'],['heal','Healer'],['shield','Shield'],['buff','Buff'],['freeze','Freeze'],['turret','Turret']];
 window.MKQuestAdmin={async render(ctx){
   const {sb,el,view,header,toast}=ctx;

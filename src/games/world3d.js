@@ -163,7 +163,7 @@ function start(mode, stage, api) {
   }, (e) => { if (e.total) say('Loading Aiko… ' + Math.round(e.loaded / e.total * 100) + '%', 9); }, () => say(intro, 6));
 
   /* companions' own 3D bodies, styled like Aiko */
-  const load3d = (url, done) => loader.load(url + '?v=2', (g) => { if (dead) return; const m = g.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); styleAiko(m); if (pipe.level === 'lite') m.traverse((o) => { if (o.userData.outline) o.visible = false; }); m.updateMatrixWorld(true); done(m, g.animations); }, undefined, () => {});
+  const load3d = (url, done) => loader.load(url + '?v=3', (g) => { if (dead) return; const m = g.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); styleAiko(m); if (pipe.level === 'lite') m.traverse((o) => { if (o.userData.outline) o.visible = false; }); m.updateMatrixWorld(true); done(m, g.animations); }, undefined, () => {});
 
   /* ---------- enemies, effects ---------- */
   const inkLine = outlineMaterial(.003);
@@ -473,7 +473,7 @@ function start(mode, stage, api) {
   say(mode === 'drive' ? '' : 'Loading…', 30);
   if (mode === 'quest') askAge(box);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
+  if (window.__MK_TEST) window.__mk3 = { foes, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
 
   return () => {
     dead = true; audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);

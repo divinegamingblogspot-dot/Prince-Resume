@@ -15,6 +15,8 @@ export const ZONES = {
   neon: { name: 'Neon Harbor', x: 0, z: 600, ground: '#2a2f4a', sky: '#171033', boss: ['Signal Eater', '#ff3d9a', 2200], text: 'A night city of glowing towers. World boss: Signal Eater.' },
   cove: { name: 'Pirate Cove', x: 600, z: 600, ground: '#e8d29a', sky: '#5fb8e8', boss: ['Drowned Admiral', '#2f8f8a', 2400], text: 'A beach, a tall ship and Captain Marisol. World boss: Drowned Admiral.' },
   ember: { name: 'Ember Caldera', x: 0, z: -600, ground: '#3a2320', sky: '#57170f', boss: ['Cinder Tyrant', '#ff5a1f', 2800], text: 'Lava fields. The hardest world boss: Cinder Tyrant.' },
+  grove: { name: 'Whisperwood Grove', x: -600, z: 600, ground: '#4f8a4a', sky: '#8fd3a8', boss: ['Thorn Matriarch', '#5a8f2f', 2600], text: 'An old forest of giant trees and lights. World boss: Thorn Matriarch.' },
+  skyreach: { name: 'Skyreach Ruins', x: 600, z: -600, ground: '#cfd3e6', sky: '#7aa6ff', boss: ['Storm Regent', '#7c6cff', 3200], text: 'Broken temples above the clouds. World boss: Storm Regent.' },
   house: { name: 'Your home', x: -600, z: -600, sky: '#9fd3ff', ground: '#b98a5a', text: 'Living room, bedroom and balcony. Decorate it and invite a friend.', boss: null, house: true }
 };
 const TASKS = [['kills', 'Defeat 12 enemies', 12], ['chests', 'Open 2 loot chests', 2], ['boss', 'Beat a world boss', 1], ['burst', 'Use a burst 2 times', 2], ['love', 'Spend time with a companion', 1]];
@@ -41,7 +43,9 @@ export function createRealm(x) {
     for (let i = 0; i < 26; i++) {
       const side = i % 2 ? 1 : -1, px = side * (9 + (i % 4 > 1 ? 9 : 0) + r() * 2), pz = 30 - Math.floor(i / 4) * 8 + r() * 2, w = 4 + r() * 2, h = 3 + r() * (id === 'neon' ? 12 : 4);
       if (id === 'cove') { const s2 = side * (12 + r() * 14); put(g, cone, mat('#8a5a32'), .5, 7, .5, s2, 3.5, pz); for (let k = 0; k < 6; k++) { const a = k * 1.047; put(g, box, mat('#3f9e4c'), 3.2, .12, .7, s2 + Math.cos(a) * 1.4, 6.8, pz - Math.sin(a) * 1.4, a).rotation.z = -.25; } if (i % 3 === 0) put(g, box, mat('#a5713f'), 1.2, 1, 1.2, side * 8, .5, pz, r()); wall(s2, pz, .6); continue; }
-      const body = { sand: ['#d9a15b', '#c98b4a', '#eccb8e'], frost: ['#7a5a44', '#8d6a4f', '#5f7894'], neon: ['#1b2140', '#232a52', '#151a33'], ember: ['#2a1a18', '#40231d', '#1d1210'] }[id][i % 3];
+      const body = { sand: ['#d9a15b', '#c98b4a', '#eccb8e'], frost: ['#7a5a44', '#8d6a4f', '#5f7894'], neon: ['#1b2140', '#232a52', '#151a33'], ember: ['#2a1a18', '#40231d', '#1d1210'], grove: ['#6b4a2f', '#5a3f2a', '#7a5836'], skyreach: ['#e6e2f0', '#c9c4dc', '#f4f0ff'] }[id][i % 3];
+      if (id === 'grove') { put(g, box, mat(body), w * .3, h + 4, w * .3, px, (h + 4) / 2, pz); for (const [dy, k] of [[h + 4, 1.5], [h + 5.6, 1.1], [h + 6.8, .7]]) put(g, ball, mat(['#3f8f4a', '#2f7a3f', '#5aa84f'][i % 3]), w * k, w * k * .7, w * k, px, dy, pz); put(g, ball, mat('#ffe27a', 2), .25, .25, .25, px + side * -w * .5, 2 + r() * 2, pz); wall(px, pz, w * .25); continue; }
+      if (id === 'skyreach') { put(g, box, mat(body), w * .9, .5, w * .9, px, .25, pz); for (const s of [-1, 1]) { put(g, box, mat(body), .8, h + (i % 3 ? 2 : 0), .8, px + s * w * .32, (h + (i % 3 ? 2 : 0)) / 2, pz); } if (i % 3) put(g, box, mat(body), w, .6, 1.1, px, h + 2.2, pz); if (i % 4 === 0) put(g, rock, mat('#7c6cff', 1.4), .9, 1.4, .9, px, h + 4, pz); wall(px, pz, w * .5); continue; }
       put(g, box, mat(body), w, h, w, px, h / 2, pz);
       if (id === 'sand') put(g, ball, mat(i % 3 ? '#2f9e8f' : '#ffd166'), w * .7, w * .6, w * .7, px, h, pz);
       if (id === 'frost') put(g, cone, mat('#f4faff'), w * 1.7, 2.4, w * 1.7, px, h + 1.2, pz, Math.PI / 6);
@@ -54,6 +58,7 @@ export function createRealm(x) {
       if (id === 'frost' || id === 'ember') put(g, cone, mat(id === 'frost' ? '#bfe6ff' : '#1c1010'), s, s * 3, s, px, s * 1.5, pz);
       else if (id === 'sand') put(g, rock, mat('#b98a4c'), s * 1.6, s, s * 1.6, px, s * .3, pz);
       else put(g, box, mat('#4ff0ff', 1.2), .25, s * 2.5, .25, px, s * 1.25, pz);
+      if (id === 'grove' || id === 'skyreach') { const made = g.children[g.children.length - 1]; made.material = mat(id === 'grove' ? '#2f6f38' : '#ffffff'); made.geometry = ball; made.scale.set(s * 2, s * (id === 'grove' ? 2 : .9), s * 2); made.position.y = id === 'grove' ? s * .8 : .1; }
     }
     if (id === 'cove') {                                  // the sea, the pier and the ship
       const sea = new THREE.Mesh(new THREE.RingGeometry(50, 140, 72), new THREE.MeshStandardMaterial({ color: '#1f86b8', roughness: .2, metalness: .5 })); sea.rotation.x = -Math.PI / 2; sea.position.y = .02; g.add(sea);
@@ -69,7 +74,7 @@ export function createRealm(x) {
     for (const [sx, sz, c] of [[-7, 12, '#e4572e'], [7, 2, '#2f9e8f'], [-7, -8, '#7c6cff']]) { put(g, box, mat('#8a5a32'), 2.2, .9, 1.2, sx, .45, sz); put(g, box, mat(c), 2.6, .15, 1.7, sx, 2.2, sz); for (const s of [-1, 1]) put(g, box, mat('#5a3d22'), .1, 2.2, .1, sx + s, 1.1, sz); for (let k = 0; k < 4; k++) put(g, ball, mat(['#ff6b6b', '#ffd166', '#8ce99a', '#ffa94d'][k]), .3, .3, .3, sx - .7 + k * .45, 1.05, sz); }
     const n = 220, pts = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pts[i * 3] = (r() - .5) * 70; pts[i * 3 + 1] = r() * 12; pts[i * 3 + 2] = (r() - .5) * 70; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
-    g.userData.motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: { sand: '#ffe2a8', frost: '#ffffff', neon: '#7ff6ff', ember: '#ff8a3c', cove: '#eaffff' }[id], size: id === 'frost' ? .16 : .11, transparent: true, opacity: .85, depthWrite: false })); g.add(g.userData.motes);
+    g.userData.motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: { sand: '#ffe2a8', frost: '#ffffff', neon: '#7ff6ff', ember: '#ff8a3c', cove: '#eaffff', grove: '#fff3a0', skyreach: '#d9e4ff' }[id], size: id === 'frost' ? .16 : .11, transparent: true, opacity: .85, depthWrite: false })); g.add(g.userData.motes);
     if (id === 'ember') for (let i = 0; i < 12; i++) { const m = put(g, ball, mat('#ff6a1f', 2), 3 + r() * 4, .1, 2 + r() * 3, (r() - .5) * 60, .03, -34 + r() * 14); m.castShadow = false; }
     for (const s of [-1, 1]) put(g, box, mat('#ffd166', .7), .5, 5, .5, s * 4, 2.5, -14);
     put(g, box, mat('#ffd166', .7), 9, .5, .6, 0, 5, -14);
@@ -95,8 +100,10 @@ export function createRealm(x) {
     else if (id === 'frost') { for (let i = 0; i < 7; i++) { const k = 2.6 - i * .28; add(ball, skin, k, k, k, Math.sin(i * .8) * 1.4, 3.6 - i * .42, -i * 1.1); add(cone, mat('#dff6ff', .5), k * .25, k * .8, k * .25, Math.sin(i * .8) * 1.4, 3.6 - i * .42 + k * .6, -i * 1.1); } for (const s of [-1, 1]) add(cone, skin, 3.4, .2, 1.8, s * 2.6, 3.6, -.8); }
     else if (id === 'neon') { add(rock, mat('#1b1030'), 3, 3, 3, 0, 3.6, 0); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; add(box, mat(i % 2 ? '#ff3d9a' : '#4ff0ff', 2), .35, 1.6, .35, Math.sin(a) * 2.6, 3.6 + Math.cos(a) * 2.6, 0); } }
     else if (id === 'cove') { add(box, skin, 2.6, 3.2, 1.6, 0, 3, 0); add(ball, mat('#b9e6d8'), 1.6, 1.6, 1.6, 0, 5.3, .2); add(box, horn, 3, .3, 2, 0, 6.1, .2); add(box, horn, 1.6, .9, 1.2, 0, 6.6, .2); for (const s of [-1, 1]) { add(box, skin, .8, 2.6, .8, s * 2, 3, 0); add(box, horn, .9, 1.6, 1, s * .7, .8, 0); } add(box, mat('#8ff0e0', 1.5), .25, 4, .5, 2.6, 3.4, 1); }
+    else if (id === 'grove') { add(cone, skin, 3.4, 3.2, 3.4, 0, 1.7, 0); add(ball, skin, 2, 2, 2, 0, 4.2, 0); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; add(cone, mat('#e0568a', .4), .7, 2, .7, Math.sin(a) * 1.5, 5.2, Math.cos(a) * .6).rotation.z = -Math.sin(a) * 1.1; } for (const s of [-1, 1]) add(box, horn, .4, 3.4, .4, s * 2.2, 2.6, 0).rotation.z = s * .7; }
+    else if (id === 'skyreach') { add(rock, skin, 2.8, 3.4, 2.2, 0, 3.6, 0); add(ball, mat('#e9e4ff'), 1.6, 1.6, 1.6, 0, 5.8, .2); add(cone, mat('#ffd166', 1), 1.6, 1, 1.6, 0, 6.8, .2); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) add(box, mat('#cfe0ff', .8), 2.6 - k * .5, .18, .7, s * (2.4 + k * .3), 4.8 - k * .9, -.5).rotation.z = s * .35; }
     else { add(box, skin, 2.6, 3, 1.8, 0, 3, 0); add(ball, skin, 1.8, 1.7, 1.7, 0, 5.3, .2); for (const s of [-1, 1]) { add(cone, horn, .6, 2, .6, s * .9, 6.4, 0); add(box, skin, .9, 3, .9, s * 2, 2.8, 0); add(box, horn, 1, 1.6, 1.1, s * .8, .8, 0); add(cone, mat('#ff8a1f', 1.6), 1.2, 2.6, 1.2, s * 1.6, 4.9, -.6); } }
-    for (const s of [-1, 1]) add(ball, eye, .34, .34, .2, s * .42, id === 'sand' ? 5.8 : id === 'neon' ? 3.8 : id === 'frost' ? 3.9 : 5.5, id === 'neon' ? 1.45 : id === 'frost' ? 1.2 : 1.1);
+    for (const s of [-1, 1]) add(ball, eye, .34, .34, .2, s * .42, id === 'sand' ? 5.8 : id === 'grove' ? 4.4 : id === 'skyreach' ? 5.9 : id === 'neon' ? 3.8 : id === 'frost' ? 3.9 : 5.5, id === 'neon' ? 1.45 : id === 'frost' ? 1.2 : id === 'grove' ? 1.02 : 1.1);
   }
   function summon() {
     const z = ZONES[zone], [name, color, hp] = z.boss;

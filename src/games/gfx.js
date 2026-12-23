@@ -73,7 +73,7 @@ export function styleAiko(model) {
       const l = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, line) : new THREE.Mesh(o.geometry, line);
       if (o.isSkinnedMesh) l.bind(o.skeleton, o.bindMatrix);
       if (o.morphTargetInfluences) l.morphTargetInfluences = o.morphTargetInfluences;
-      l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); l.frustumCulled = false; l.userData.outline = true; o.parent.add(l);
+      l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); l.frustumCulled = false; l.userData.outline = true; l.userData.skinLine = /Skin/.test(name); o.parent.add(l);
     }
   }
 }

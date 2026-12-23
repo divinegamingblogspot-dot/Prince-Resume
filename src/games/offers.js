@@ -4,8 +4,8 @@
 import { CONF } from './conf.js';
 import { ROSTER } from './party.js';
 
-const KINDS = { dance: { need: 10, base: 60, name: 'a slow dance', pose: 'hug' }, hug: { need: 20, base: 50, name: 'a long hug', pose: 'hug' },
-  date: { need: 35, base: 120, name: 'an evening walk together', pose: 'hug' }, kiss: { need: 50, base: 90, name: 'a kiss', pose: 'kiss' } };
+const KINDS = { dance: { need: 10, base: 60, name: 'a slow dance', pose: 'dance' }, hug: { need: 20, base: 50, name: 'a long hug', pose: 'hug' },
+  date: { need: 35, base: 120, name: 'an evening walk together', pose: 'hands' }, kiss: { need: 50, base: 90, name: 'a kiss', pose: 'kiss' }, cuddle: { need: 55, base: 110, name: 'a cuddle on the bench', pose: 'cuddle' } };
 /* id: [how generous, their offer, {kind}= what they ask for] */
 const WHO = {
   kael: [1, 'Trail pay came in. I would spend it all on {kind} with you.'], rin: [.9, 'I saved my clinic tips. Is that silly? I was hoping for {kind}.'],
@@ -22,6 +22,7 @@ const DANCE = [['Narrator', 'Someone starts to play. You sway together under the
 const LINES = {
   dance: (n) => DANCE.concat([[n, 'Only because you are leading.']]),
   hug: (n) => [[n, 'Just like this. A little longer.'], ['Aiko', 'Take your time.']],
+  cuddle: (n) => [['Narrator', 'You settle on the bench, shoulder to shoulder.'], [n, 'This. Exactly this.']],
   date: (n) => [['Narrator', 'You walk the shore until the lamps come on, trading small stories.'], [n, 'I had a list of things to say. I only needed you here.'], ['Aiko', 'Then say them next time too.']],
   kiss: (n) => [[n, 'Are you sure?'], ['Aiko', 'I am.'], ['Narrator', 'The village noise fades for a moment.'], [n, 'Worth every bit.']]
 };
@@ -33,12 +34,13 @@ export function createOffers(x) {
   let pending = null, wait = 6;
   const roll = () => { if (o.day !== today()) { o.day = today(); o.done = []; } };
   const open = () => CONF.offersOn && o.done.length < CONF.offerCap;
+  const base = (kind) => CONF['offer' + kind[0].toUpperCase() + kind.slice(1)];
 
   function make(id) {
     const v = save.lovers[id] || 0, fits = Object.keys(KINDS).filter((k) => v >= KINDS[k].need);
     if (!fits.length) return null;
     const kind = fits[(new Date().getDate() + id.length + o.total) % fits.length];
-    return { id, kind, price: Math.round(KINDS[kind].base * WHO[id][0] * (1 + v / 200) * CONF.offerScale / 5) * 5 };
+    return { id, kind, price: Math.round(base(kind) * WHO[id][0] * (1 + v / 200) * CONF.offerScale / 5) * 5 };
   }
   /* now and then a companion standing nearby has something to ask */
   function tick(dt, near) {
@@ -46,7 +48,7 @@ export function createOffers(x) {
     roll(); if (!open() || (pending && near(pending.id))) return;
     pending = null;
     for (const id in WHO) {
-      if (!ROSTER[id] || o.done.includes(id) || !near(id)) continue;
+      if (!ROSTER[id] || (CONF.romanceOff || []).includes(id) || o.done.includes(id) || !near(id)) continue;
       const offer = make(id); if (!offer) continue;
       pending = offer; say(ROSTER[id].name + ' has something to ask you. Press E / Use beside them.', 3.5); return;
     }
@@ -58,7 +60,7 @@ export function createOffers(x) {
     if (o.total === 3) { party.data.dust += 300; say('Special invitation complete: ✦300 bonus.', 3); } else say('+✦' + offer.price + ' Stardust', 2.5);
     keep();
   }
-  function accept(offer, n) { saga.romance(KINDS[offer.kind].pose, n, LINES[offer.kind](ROSTER[offer.id].name), () => pay(offer)); }
+  function accept(offer, n) { saga.romance(KINDS[offer.kind].pose, n, LINES[offer.kind](ROSTER[offer.id].name), () => pay(offer), () => say('Stopped. No Stardust changes hands, and no hard feelings.', 3)); }
   function show(offer, n, talk, haggled) {
     const name = ROSTER[offer.id].name, K = KINDS[offer.kind];
     const opts = [['Accept ✦' + offer.price, () => accept(offer, n)]];
@@ -68,7 +70,7 @@ export function createOffers(x) {
       story.play([[name, yes ? 'Deal. You are worth it.' : 'That is more than I have. The first offer stands, if you like.']], { done: () => show(offer, n, talk, true) });
     }]);
     opts.push(['Decline', () => { o.done.push(offer.id); if (note) note(offer.id, 'refused'); keep(); story.play([[name, 'No harm in asking. Another day, maybe.']]); }], ['Just talk', talk]);
-    story.choose(name + ': "' + WHO[offer.id][1].replace('{kind}', K.name) + '"  (✦' + offer.price + ' for ' + K.name + ')', opts.map((p) => p[0]), (i) => opts[i][1]());
+    story.choose(name + ': "' + WHO[offer.id][1].replace('{kind}', K.name) + '"  (✦' + offer.price + ' for ' + K.name + (x.stage ? ' · you are: ' + x.stage(offer.id) : '') + ')', opts.map((p) => p[0]), (i) => opts[i][1]());
   }
   function take(id, n, talk) {
     if (!pending || pending.id !== id) return false;

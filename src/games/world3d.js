@@ -27,6 +27,7 @@ import { createHome } from './home.js';
 import { createLoveQuests } from './lovequests.js';
 import { createChat } from './chat.js';
 import { createPhoto } from './photo.js';
+import { createBonds } from './bonds.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const mats = {};
@@ -214,7 +215,7 @@ function start(mode, stage, api) {
     P.max = 100 + (save.level - 1) * 12; P.hp = P.max; P.atk = 10 + (save.level - 1) * 2;
     const goal = Math.max(1, Number(cfg.quest_kills) || 6), bossHp = clamp(Number(cfg.boss_hp) || 1, .5, 4);
     questStart = () => {
-      saga = createSaga({ solids, load3d, scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
+      saga = createSaga({ box, solids, load3d, scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
         paused: () => !!(party && party.active()) || !!(realm && realm.zone() !== 'home'), framed: (on) => box.classList.toggle('w3-kiss', on), keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
       update = saga.update; onKill = saga.kill; onUse = saga.use; info = () => 'Lv ' + save.level + ' · ' + saga.title() + ' · Score ' + Math.round(score);
     };
@@ -339,7 +340,7 @@ function start(mode, stage, api) {
 
   const audio = createAudio(box), PLACE = { quest: 'home', survival: 'home', dungeon: 'ember', drive: 'neon', arena: 'fight', city: 'home' };
   box.addEventListener('w3line', (e) => audio.say(e.detail[0], e.detail[1]));
-  let life = null, home = null, loves = null, chat = null, photo = null, soundT = 0;
+  let bonds = null, life = null, home = null, loves = null, chat = null, photo = null, soundT = 0;
   const world = buildWorld(mode, scene, solids, pipe.level === 'lite');
   const story = createStory(mode, box, P.stat, () => { score += 250; });
   if (questStart) {
@@ -348,6 +349,7 @@ function start(mode, stage, api) {
     const pose = (name) => { anim(name); P.posing = 4; };
     party = createParty({ extra: [
       { id: 'home', label: 'Home', render: (body, el, btn, close, refresh) => home.panel(body, el, btn, close, refresh) },
+      { id: 'love', label: 'Romance', render: (body, el, btn) => { body.append(el('p', '', 'Open the wheel from a companion (Talk, then Romance wheel). Either of you can say no or stop at any time.')); bonds.panel(body, romance.friends(), btn); } },
       { id: 'life', label: 'Journal', render: (body, el, btn, close) => { body.append(el('p', '', life.clock() + '. Friends move between the village, the plaza and the evening spots.'));
         for (const id of romance.friends()) { const j = life.journal([id])[0], others = life.journal(romance.friends()).find((o) => o.name === j.name); const e = el('div', 'w3-unit'); e.append(el('strong', '', j.name), el('small', '', '♥ ' + j.love + '/100'), el('span', '', others.friends ? 'Closest: ' + others.friends : ''), el('span', '', j.memories.length ? j.memories.join(' · ') : 'No shared moments yet.'), btn('', 'Chat', () => { close(); chat.open(id); })); body.append(e); } } }], load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
       press, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move) => { ultT = 2.4; audio.sfx('burst'); story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
@@ -356,7 +358,8 @@ function start(mode, stage, api) {
     photo = createPhoto({ box, renderer, cam, hero, pipe: { render: () => pipe.render() }, life, audio, yaw: () => yaw + Math.PI, pose });
     home = createHome({ scene, hero, save, story, say, keep, party, solids, life, audio, pose, photo: () => photo.enter(), heal: () => { P.hp = P.max; }, travel: () => realm.travel('house'), friends: () => romance.friends() });
     loves = createLoveQuests({ save, story, say, party, life, keep, saga, home, add: (id, n) => romance.add(id, n), realm: { zone: () => realm.zone() } });
-    romance = createRomance({ load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm });
+    bonds = createBonds({ box, save, story, say, keep, saga, party, life, audio, hero, add: (id, n) => romance.add(id, n) });
+    romance = createRomance({ bonds, load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm });
     realm = createRealm({ scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, arrive: (id) => { if (quests) quests.arrive(id); if (id === 'house') home.enter(); else home.leave(); audio.place(id); }, snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
     quests = createQuests({ load3d, scene, hero, foes, foe, save, story, say, party, realm, burst, keep: () => store.set('mk:w3:quest', save) });
     const [u, k, o, inf] = [update, onKill, onUse, info];
@@ -468,7 +471,7 @@ function start(mode, stage, api) {
   }
   say(mode === 'drive' ? '' : 'Loading…', 30);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
+  if (window.__MK_TEST) window.__mk3 = { get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
 
   return () => {
     dead = true; audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);

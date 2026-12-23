@@ -6,6 +6,7 @@ const GROUPS=[
   ['Stardust income',[['startDust','New player starts with',1600,0,10000000],['dailyDust','Daily visit',160,0,1000000],['chapterDust','Per story chapter',320,0,1000000],['bossDust','World boss defeat',400,0,1000000],['rushReward','Weekly Abyss reward',1600,0,10000000]]],
   ['Resin, drops and levels',[['resinMax','Resin cap',160,10,2000],['resinMinutes','Minutes per resin',8,.1,120],['resinCost','Resin per domain claim',40,0,500],['dropRate5','★5 artifact chance (%)',25,0,100],['maxLevel','Highest character level',90,20,90],['resetHour','Daily reset hour (0 to 23, player time)',4,0,23]]],
   ['Companion offers',[['offersOn','Offers on (1) or off (0)',1,0,1],['offerScale','Offer size (×)',1,.1,10],['offerCap','Offers per day',3,0,20]]],
+  ['Romance',[['romanceNeed','How much closeness interactions need (×)',1,.2,2],['romanceInvites','Companion invitations on (1) or off (0)',1,0,1],['offerDance','Offer: dance (Stardust)',60,0,100000],['offerHug','Offer: embrace',50,0,100000],['offerDate','Offer: evening walk',120,0,100000],['offerKiss','Offer: kiss',90,0,100000],['offerCuddle','Offer: cuddle',110,0,100000]]],
   ['AI chat with companions',[['aiChat','AI replies on (1) or off (0)',1,0,1]]],
   ['Difficulty',[['bossHp','World boss health (×)',1,.1,20],['enemyHp','All enemy health (×)',1,.1,20]]]
 ];
@@ -51,10 +52,13 @@ window.MKQuestAdmin={async render(ctx){
   chars();
   const actions=el('div',{class:'qa-actions'},el('button',{class:'btn',type:'button',onclick:save},'Save changes'),
     el('button',{class:'btn ghost sm',type:'button',onclick:async()=>{if(!confirm("Reset every Aiko's Quest setting to the default, including custom characters?"))return;Object.keys(q).forEach(k=>delete q[k]);q.bosses={};q.off=[];q.chars=[];await save();window.MKQuestAdmin.render(ctx)}},'Reset to defaults'));
-  const [wishes,income,resin,offers,aiChat,difficulty]=numbers;
+  const [wishes,income,resin,offers,romanceCard,aiChat,difficulty]=numbers;
+  const ADULTS={kael:'Kael',rin:'Rin',vex:'Vex',taro:'Taro',nila:'Nila',bram:'Bram',sora:'Sora',ashen:'Ashen',lumi:'Lumi',orin:'Orin',marisol:'Captain Marisol',kazan:'Kazan',rhea:'Rhea',dorian:'Dorian',mei:'Mei',suri:'Suri',zia:'Zia'};
+  q.romanceOff=q.romanceOff||[];
+  const who=card('Who can be romanced',el('p',{class:'sub'},'Only the built-in adult companions are listed. New or custom characters cannot be added here.'),el('div',{class:'row',style:'flex-wrap:wrap;gap:10px'},Object.entries(ADULTS).map(([id,name])=>el('label',{class:'gm-switch'},el('input',{type:'checkbox',checked:!q.romanceOff.includes(id),onchange:(e)=>{q.romanceOff=q.romanceOff.filter(v=>v!==id);if(!e.target.checked)q.romanceOff.push(id)}}),el('span',{},name)))));
   const noPlayers=el('p',{class:'empty qa-none'},'Player accounts appear here for the site owner.');
   const PAGES=[['economy','Economy','Wishes, Stardust and resin',[wishes,income,resin]],['roster','Characters','Banner, roster and your own characters',[banner,card('Your own characters',el('p',{class:'sub'},'They join the wish pool with a built-in 3D body in your colour.'),list,add)]],
-    ['world','World','Difficulty and world bosses',[difficulty,bosses]],['friends','Companions','Offers and AI chat',[offers,aiChat]],['players','Players','Accounts and cloud saves',[players,noPlayers]]];
+    ['world','World','Difficulty and world bosses',[difficulty,bosses]],['friends','Companions','Romance, offers and AI chat',[who,romanceCard,offers,aiChat]],['players','Players','Accounts and cloud saves',[players,noPlayers]]];
   const panes=PAGES.map(([id,title,sub,cards])=>el('section',{class:'qa-pane','data-pane':id},el('header',{},el('h2',{},title),el('p',{},sub)),el('div',{class:'qa-cards'},cards)));
   const tabs=PAGES.map(([id,title])=>el('button',{type:'button',class:'gm-chip','data-pane':id,onclick:()=>show(id)},title));
   function show(id){window.MKQuestAdmin.tab=id;panes.forEach(p=>{p.hidden=p.dataset.pane!==id});tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.pane===id)))}

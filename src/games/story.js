@@ -73,6 +73,7 @@ export function createStory(mode, box, stat, onChapter) {
     cine: () => cine,
     time: () => t,
     advance, play, choose, banner,
+    abort() { queue = []; after = null; choosing = false; picks.replaceChildren(); talk.style.display = 'none'; setCine(false); },
     objective: (x) => { if (track.textContent !== x) track.textContent = x; },
     busy: () => talk.style.display !== 'none',
     step(dt) {

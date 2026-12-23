@@ -154,3 +154,4 @@ body.g-single main>h1,body.g-single main>h1+p{display:none}
 .w3-age-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .w3-age-card select,.w3-age-card button{padding:11px;border-radius:10px;border:0;font:inherit;color:#111;background:#fff}
 .w3-age-card button{background:#6c5ce7;color:#fff;font-weight:700;cursor:pointer}
+.g-phone{display:inline-block;margin-top:12px;text-decoration:none}

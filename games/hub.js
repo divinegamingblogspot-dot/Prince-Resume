@@ -109,6 +109,7 @@ function open(g){
   t1.onclick=function(){tab(false)};t2.onclick=function(){tab(true)};tabs.append(t1,t2);
   var dl=h('dl','g-controls');controls(g).forEach(function(c){var row=h('div');row.append(h('dt','',c[0]),h('dd','',c[1]));dl.appendChild(row)});
   how.append(h('h3','','How to play'),dl);ranks.append(h('h3','','Leaderboard'),tabs,lb);info.append(how,ranks);
+  if(g.slug==='aikos-quest'&&!/^\/aiko/.test(location.pathname)){var ph=h('a','g-btn g-phone','📱 Install on your phone');ph.href='/aiko';how.appendChild(ph)}
   root.append(back,top,stage,panel,info);if(g.slug==='aikos-quest'&&window.MKCloud)MKCloud.mount(root);
   var more=games.filter(function(x){return x.slug!==g.slug&&playable(x)}).sort(function(x,y){return (cat(y)===kind)-(cat(x)===kind)}).slice(0,4);
   if(more.length)root.appendChild(section('More to play','Picked for you',more,'g-small'));

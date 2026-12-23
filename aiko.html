@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aiko's Quest | Install and play on your phone</title>
+<meta name="description" content="Aiko's Quest is a free 3D anime adventure you can install on your phone and play full screen.">
+<link rel="canonical" href="https://marketerr.divinegamingblogspot.workers.dev/aiko">
+<meta name="theme-color" content="#1c1446">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aiko">
+<link rel="manifest" href="/aiko.webmanifest">
+<link rel="icon" type="image/png" href="/images/aiko/favicon.png">
+<link rel="apple-touch-icon" href="/images/aiko/icon-180.png">
+<link rel="stylesheet" href="games/games.css?v=a6a6d236">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0e0b24;color:#f4f2ff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:12px}
+h1{font-size:1.25rem;margin:4px 0 10px;display:flex;gap:10px;align-items:center}
+h1 img{width:40px;height:40px;border-radius:10px}
+.a-install{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.a-install a,.a-install button{border:0;border-radius:999px;padding:9px 16px;font:600 .9rem system-ui;background:#6c5ce7;color:#fff;text-decoration:none;cursor:pointer}
+.a-install a{background:#2a2456}.a-install p{width:100%;margin:0;font-size:.8rem;opacity:.75}
+.g-title,.g-lead{color:#f4f2ff}.g-back{color:#cbc3ff}.g-stat,.g-box{color:#17152b}
+[hidden]{display:none!important}
+.a-intro{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 42%,#4b2a86,#140f33 70%);animation:a-out .5s ease 2.1s forwards}
+.a-intro img{width:150px;height:150px;border-radius:34px;box-shadow:0 0 60px #ff7ab0aa;animation:a-pop .9s cubic-bezier(.2,1.5,.4,1) both}
+.a-intro b{font-size:1.7rem;letter-spacing:.14em;animation:a-rise .7s ease .5s both}
+.a-intro span{opacity:.75;animation:a-rise .7s ease .8s both}
+@keyframes a-pop{from{transform:scale(.3) rotate(-50deg);opacity:0}}
+@keyframes a-rise{from{transform:translateY(14px);opacity:0}}
+@keyframes a-out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.a-intro *{animation:none}.a-intro{animation-delay:.6s}}
+</style></head>
+<body>
+<div class="a-intro" aria-hidden="true"><img src="/images/aiko/icon-192.png" alt=""><b>AIKO'S QUEST</b><span>marketerr Play</span></div>
+<main>
+<h1><img src="/images/aiko/icon-192.png" alt="">Aiko's Quest</h1>
+<div class="a-install" id="install">
+<button type="button" id="pwa" hidden>Install app</button>
+<a id="apk" href="https://github.com/divinegamingblogspot-dot/prince-resume/releases/download/aiko-apk/aikos-quest.apk" hidden>Download Android APK</a>
+<a href="/play">All games</a>
+<p id="how">On Android use Install app or the browser menu, then Add to Home screen. On iPhone tap Share, then Add to Home Screen.</p>
+</div>
+<div id="arcade"><p>Loading the game…</p></div>
+<noscript><p>The game needs JavaScript.</p></noscript>
+</main>
+<script>
+(function(){
+if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#aikos-quest');
+var app=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||/source=(app|apk)/.test(location.search);
+if(app){document.getElementById('how').hidden=true}
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});
+var ask,b=document.getElementById('pwa');
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;b.hidden=false});
+b.onclick=function(){if(!ask)return;ask.prompt();ask.userChoice.then(function(){ask=null;b.hidden=true})};
+/* the APK link appears once a build has been published */
+var apk=document.getElementById('apk');
+if(!app)fetch('https://api.github.com/repos/divinegamingblogspot-dot/prince-resume/releases/tags/aiko-apk').then(function(r){if(r.ok)apk.hidden=false}).catch(function(){});
+})();
+</script>
+<script src="supabase-config.js?v=789aea25"></script>
+<script src="games/cloud.js?v=019431a2" defer></script>
+<script src="games/hub.js?v=f709544a" defer></script>
+</body></html>

@@ -3,10 +3,14 @@
 export function aikoMotion(model) {
   const bone = (n) => model.getObjectByName(n), hair = ['hair_01', 'hair_02', 'hair_03'].map(bone), eyes = ['eye_l', 'eye_r'].map(bone), chest = bone('spine_02');
   const blinks = []; model.traverse((o) => { const d = o.morphTargetDictionary; if (d && 'Blink' in d && !o.userData.outline) blinks.push([o.morphTargetInfluences, d.Blink]); });
+  const faces = []; model.traverse((o) => { const d = o.morphTargetDictionary; if (d && !o.userData.outline) faces.push([o.morphTargetInfluences, d]); });
+  let talking = 0, mood = 'Smile', feel = 0;
+  const morph = (name, v) => { for (const [inf, d] of faces) if (name in d) { keep(inf, d[name]); inf[d[name]] = Math.max(inf[d[name]], v); } };
   const saved = [], keep = (o, k) => { if (o) saved.push([o, k, o[k]]); };
   const spring = hair.map(() => ({ x: 0, z: 0, vx: 0, vz: 0 }));
   let t = 0, nextBlink = 2, blink = 0, look = [0, 0], nextLook = 1, last = null, speed = 0, turn = 0;
   return {
+    speak(line) { talking = Math.min(5, .5 + line.split(' ').length * .24); mood = /!/.test(line) ? 'Wow' : /\.\.\.|sorry|alone|lost/i.test(line) ? 'Sad' : /love|♥|heart|stay/i.test(line) ? 'Shy' : /\?/.test(line) ? 'Think' : 'Smile'; feel = talking + 1.5; },
     restore() { for (const [o, k, v] of saved) o[k] = v; saved.length = 0; },
     apply(dt, root) {
       if (!dt) return; t += dt;
@@ -23,6 +27,8 @@ export function aikoMotion(model) {
       nextLook -= dt; if (nextLook <= 0) { nextLook = .6 + Math.random() * 2; look = [(Math.random() - .5) * .12, (Math.random() - .5) * .07]; }
       for (const e of eyes) if (e) { keep(e.rotation, 'y'); keep(e.rotation, 'x'); e.rotation.y += look[0]; e.rotation.x += look[1]; }
       nextBlink -= dt; if (nextBlink <= 0) { blink = .18; nextBlink = 2 + Math.random() * 3.5; }
+      if (talking > 0) { talking -= dt; morph('Talk', Math.abs(Math.sin(t * 11) * Math.sin(t * 4.3 + 1)) * .75); }
+      if (feel > 0) { feel -= dt; morph(mood, Math.min(1, feel * 1.5) * (mood === 'Smile' ? .45 : .35)); }
       if (blink > 0) { blink -= dt; const v = Math.sin(Math.max(0, blink) / .18 * Math.PI); for (const [inf, i] of blinks) { keep(inf, i); inf[i] = Math.max(inf[i], v); } }
     },
   };

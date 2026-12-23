@@ -1,3 +1,4 @@
+import { aikoMotion } from './aiko-fx.js';
 /* Aiko's Quest: characters, a ten-step quest line, choices and affectionate scenes (hugs and a kiss between adults). */
 import { AGE } from './conf.js';
 import * as THREE from 'three';
@@ -25,7 +26,8 @@ export function give3D(person, id, load, tint) {
     person.body.visible = false; person.g.scale.setScalar(1); person.g.add(m); const mixer = new THREE.AnimationMixer(m), act = {};
     for (const c of clips) act[c.name] = mixer.clipAction(c);
     let cur = act.Idle; if (cur) cur.play();
-    person.m = { model: m, step(dt, name) { const a = act[name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } mixer.update(dt); } };
+    const life = aikoMotion(m);
+    person.m = { model: m, life, step(dt, name) { const a = act[name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } life.restore(); mixer.update(dt); life.apply(dt, person.g); } };
   });
 }
 
@@ -80,8 +82,44 @@ export function embrace(root, k, kissing, closed) {
     aim('upperarm_' + side, 'lowerarm_' + side, f.clone().multiplyScalar(kissing ? .55 : .9).addScaledVector(right, s * .45).addScaledVector(UP, kissing ? -.7 : -.12));
     aim('lowerarm_' + side, 'hand_' + side, f.clone().multiplyScalar(.6).addScaledVector(right, -s * .85).addScaledVector(UP, kissing ? -.1 : .05));
   }
-  aim('neck_01', 'head', UP.clone().addScaledVector(f, kissing ? .34 : .16).addScaledVector(right, kissing ? .12 : .3));
+  aim('neck_01', 'head', UP.clone().addScaledVector(f, kissing ? .34 : .16).addScaledVector(right, kissing ? .22 : .3));
   if (closed) root.traverse((o) => { const m = o.morphTargetDictionary; if (!m) return; if (m.Blink != null) o.morphTargetInfluences[m.Blink] = 1; if (kissing && m.Kiss != null) o.morphTargetInfluences[m.Kiss] = 1; });
+}
+
+/* the lips are the vertices the Kiss shape moves most; measure them as posed, so any two heights and faces meet exactly */
+function lipsOf(root) {
+  if (root.userData.lips !== undefined) return root.userData.lips;
+  let found = null;
+  root.traverse((o) => { if (found || !o.isMesh || o.userData.outline || !/Skin/.test(o.material.name)) return;
+    const i = o.morphTargetDictionary && o.morphTargetDictionary.Kiss, d = i != null && o.geometry.morphAttributes.position[i]; if (!d) return;
+    const base = o.geometry.attributes.position, size = new Float32Array(d.count), v = V(0, 0, 0); let max = 0;
+    for (let n = 0; n < d.count; n++) { v.fromBufferAttribute(d, n); if (!o.geometry.morphTargetsRelative) v.x -= base.getX(n), v.y -= base.getY(n), v.z -= base.getZ(n); size[n] = v.length(); max = Math.max(max, size[n]); }
+    if (!max) return;
+    const ids = []; for (let n = 0; n < d.count; n++) { size[n] /= max; if (size[n] > .5) ids.push(n); }
+    o.geometry.setAttribute('lip', new THREE.BufferAttribute(size, 1)); found = { mesh: o, ids }; });
+  return (root.userData.lips = found);
+}
+/* the foremost point of the lips, in world space */
+function lipPoint(root, fw) {
+  const l = lipsOf(root); if (!l) return null;
+  root.updateWorldMatrix(true, true);
+  const p = V(0, 0, 0), sum = V(0, 0, 0); let front = -1e9;
+  for (const i of l.ids) { l.mesh.getVertexPosition(i, p).applyMatrix4(l.mesh.matrixWorld); sum.add(p); front = Math.max(front, p.dot(fw)); }
+  sum.divideScalar(l.ids.length); return sum.addScaledVector(fw, front - sum.dot(fw));
+}
+/* soft rose colour and a wet-look highlight on the lips, only while a kiss is on screen */
+const gloss = { value: 0 };
+function glossLips(root) {
+  const l = lipsOf(root); if (!l || l.mesh.material.userData.gloss) return;
+  const m = l.mesh.material, before = m.onBeforeCompile, key = m.customProgramCacheKey(); m.userData.gloss = true;
+  m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.uniforms.lipGloss = gloss;
+    s.vertexShader = 'attribute float lip; varying float vLip;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLip = lip;');
+    s.fragmentShader = 'uniform float lipGloss; varying float vLip;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
+      float lp = smoothstep(.45, .8, vLip) * lipGloss;
+      outgoingLight = mix(outgoingLight, outgoingLight * vec3(1.08, .68, .74), lp);
+      outgoingLight += vec3(1., .86, .88) * pow(clamp(dot(normal, normalize(normalize(vViewPosition) + vec3(.25, .45, 0.))), 0., 1.), 60.) * lp * .28;
+      #include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => key + 'lip'; m.needsUpdate = true;
 }
 
 /* a small jointed character: shoulders, elbows and hips can all be posed */
@@ -184,10 +222,27 @@ export function createSaga(x) {
     x.aura.visible = false; fox.visible = false; if (x.framed) x.framed(true); if (kind === 'kiss' && x.hd) x.hd(true);
     /* warm key light, and soft motes floating around the two of them */
     glowLight.position.set(scene_.mid.x + scene_.side.x * 1.1, 2.1, scene_.mid.z + scene_.side.z * 1.1); glowLight.intensity = kind === 'kiss' ? 1.1 : .7; motes.position.set(scene_.mid.x, 0, scene_.mid.z); motes.visible = true;
-    const tidy = () => { const s = scene_; if (!s) return; restore(); scene_ = null; ending = null; stopBtn.hidden = true; bench.visible = false; glowLight.intensity = 0; motes.visible = false; if (x.framed) x.framed(false); if (x.hd) x.hd(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
+    const tidy = () => { const s = scene_; if (!s) return; restore(); gloss.value = 0; scene_ = null; ending = null; stopBtn.hidden = true; bench.visible = false; glowLight.intensity = 0; motes.visible = false; if (x.framed) x.framed(false); if (x.hd) x.hd(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
       hero.position.y = 0; s.n.g.position.y = 0; hero.position.x += s.along.x * .6; hero.position.z += s.along.z * .6; };
     ending = () => { story.abort(); tidy(); if (stopped) stopped(); }; stopBtn.hidden = false;
     story.play(lines, { scene: true, done: () => { tidy(); if (done) done(); } });
+  }
+  let speaker = null, spokeAt = 0, turnSide = 1, shownFor = null;
+  const setLens = (cam, deg) => { cam.userData.owned = deg !== null; if (deg !== null && Math.abs(cam.fov - deg) > .05) { cam.fov = deg; cam.updateProjectionMatrix(); } };
+  if (x.box) x.box.addEventListener('w3line', (e) => { const [who, text] = e.detail, id = who === 'Aiko' ? 'aiko' : who === 'Elder Mira' ? 'mira' : who.toLowerCase();
+    const life = id === 'aiko' ? x.life && x.life() : npc[id] && npc[id].m && npc[id].m.life; if (life && !(scene_ && scene_.kind === 'kiss')) life.speak(text); speaker = id === 'aiko' || npc[id] ? id : null; spokeAt = 0; });
+  /* over-the-shoulder shots for a conversation that is not an embrace */
+  function talkShot(cam) {
+    const others = Object.entries(npc).filter(([, n]) => n.g.visible && dist(n.g.position) < 9).sort((a, b) => dist(a[1].g.position) - dist(b[1].g.position));
+    const other = speaker !== 'aiko' && npc[speaker] && npc[speaker].g.visible && dist(npc[speaker].g.position) < 12 ? npc[speaker] : others[0] && others[0][1];
+    if (!speaker || !other) return false;
+    const a = hero.position, b = other.g.position, dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, mine = speaker === 'aiko';
+    if (shownFor !== speaker) { shownFor = speaker; spokeAt = 0; turnSide = mine ? -1 : 1; }
+    hero.rotation.y = P.face = Math.atan2(ux, uz); other.g.rotation.y = Math.atan2(-ux, -uz);
+    const head = (mine ? hero : other.g).getObjectByName('head'), h = head ? head.getWorldPosition(faceAt).y + .06 : 1.5, who = mine ? a : b, k = Math.min(1, spokeAt / 4);
+    const back = (mine ? 1 : -1) * (1.55 - .22 * k), side = .62 * turnSide;
+    cam.position.set(who.x + ux * back - uz * side, h + .08, who.z + uz * back + ux * side); cam.lookAt(who.x, h - .06, who.z);
+    faceLight.position.copy(cam.position); faceLight.intensity = .35; setLens(cam, cam.aspect < 1 ? 46 : 34); return true;
   }
   /* either person can end a scene at any moment; nothing is gained or paid for a stopped scene */
   const stopBtn = document.createElement('button'); stopBtn.type = 'button'; stopBtn.className = 'w3-stop'; stopBtn.textContent = '✕ Stop'; stopBtn.hidden = true; stopBtn.onclick = () => { if (ending) ending(); };
@@ -271,7 +326,7 @@ export function createSaga(x) {
     if (dist(fox.position) < 2) { over('aiko', '♥ Good fox', '#ff8fa3'); x.burst(fox.position.x, .6, fox.position.z, '#ff8fa3', 10); }
   }
   function tick(dt, t) {
-    cast(); scnT += dt; if (scene_) { motes.rotation.y += dt * .25; motes.position.y = Math.sin(scnT * .8) * .08; }
+    cast(); scnT += dt; spokeAt += dt; if (scene_) { motes.rotation.y += dt * .25; motes.position.y = Math.sin(scnT * .8) * .08; }
     for (const id in npc) {
       const n = npc[id]; if (!n.g.visible) continue;
       const [l, r] = n.arms, breathe = Math.sin(t * 2 + n.g.id) * .012; n.body.position.y = breathe;
@@ -304,7 +359,7 @@ export function createSaga(x) {
   }
   /* close camera for hugs and the kiss */
   function camera(cam) {
-    if (!scene_) { faceLight.intensity = 0; return false; }
+    if (!scene_) { if (story.cine() && talkShot(cam)) return true; faceLight.intensity = 0; setLens(cam, null); shownFor = null; return false; }
     const close = !!CLOSE[scene_.kind], ease = Math.min(1, scnT / 3), e = ease * ease * (3 - 2 * ease), s = scene_.side, m = scene_.mid, fx = -s.z, fz = s.x;
     /* the kiss moves in to the two faces, a little over the partner's shoulder so hair does not hide them */
     let y = 1.62, look = 1.42, r = 2.3 - Math.min(.55, scnT * .12), sw = Math.sin(scnT * .25) * .4;
@@ -314,29 +369,41 @@ export function createSaga(x) {
       const head = scene_.n.g.getObjectByName('head'), face = head ? (1.52 + head.getWorldPosition(faceAt).y + .07) / 2 : 1.55;
       r = 2.3 - 1.45 * e; y = 1.62 + (face + .02 - 1.62) * e; look = 1.42 + (face - .07 - 1.42) * e; sw = .6 * scene_.k * e + Math.sin(scnT * .18) * .12;
     }
-    let lens = 58;
+    let shotLens = 58;
     if (scene_.kind === 'kiss') {
       const head = scene_.n.g.getObjectByName('head'), face = head ? (1.52 + head.getWorldPosition(faceAt).y + .07) / 2 : 1.55, t = scnT;
       const shot = t < 2.2 ? 0 : t < 4.4 ? 1 : 2, u = Math.min(1, (t - [0, 2.2, 4.4][shot]) / [2.2, 2.2, 3.5][shot]), v = u * u * (3 - 2 * u);
-      const tall = [2.3, 1.2, .72 - .12 * v][shot], wide = [1.5, .95, .66][shot]; lens = [40, 34, 30 - 2 * v][shot];
-      r = Math.max(tall, wide / cam.aspect) / (2 * Math.tan(lens * Math.PI / 360));
+      const tall = [2.3, 1.2, .56 - .1 * v][shot], wide = [1.5, .95, .52][shot]; shotLens = [40, 34, 30 - 2 * v][shot];
+      r = Math.max(tall, wide / cam.aspect) / (2 * Math.tan(shotLens * Math.PI / 360));
       y = [1.95 - .25 * v, face + .05, face + .03 - .03 * v][shot]; look = [1.15, face - .1, face - .03][shot];
-      sw = scene_.k * [-.35 + .25 * v, .95 - .12 * v, .5 + .22 * v][shot];
+      sw = scene_.k * [-.35 + .25 * v, .95 - .12 * v, .83 + .14 * v][shot];
     } else r *= close ? Math.min(1.12, narrow) : narrow;
-    if (Math.abs(cam.fov - lens) > .05) { cam.fov = lens; cam.updateProjectionMatrix(); } faceLight.position.set(m.x + s.x * .85, y + .18, m.z + s.z * .85); faceLight.intensity = .3;
-    cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, y, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, look, m.z); return true;
+    setLens(cam, shotLens); faceLight.position.set(m.x + s.x * .85, y + .18, m.z + s.z * .85); faceLight.intensity = .3;
+    cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, y, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, look, m.z);
+    if (scene_.kind === 'kiss' && scene_.lips && scnT >= 4.4) { const l = scene_.lips; cam.position.set(l.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, l.y + .02, l.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(l.x, l.y + .01, l.z); }
+    if (window.__MK_TEST) window.__kissGap = scene_.apart;
+    return true;
   }
   /* Aiko's (and a 3D partner's) arms, head and eyes during a scene, applied after the animation clips */
   function pose() {
     if (!scene_) return;
     const k = Math.min(1, scnT * 1.6), kind = scene_.kind, n = scene_.n;
-    if (kind === 'kiss' || kind === 'hug') { embrace(hero, k, kind === 'kiss', scnT > .9); if (n.m) embrace(n.g, k, kind === 'kiss', scnT > .9); return; }
+    if (kind === 'kiss' || kind === 'hug') { embrace(hero, k, kind === 'kiss', scnT > .9); if (n.m) embrace(n.g, k, kind === 'kiss', scnT > .9); if (kind === 'kiss' && n.m) meet(n); return; }
     if (kind === 'dance') { const al = scene_.along, a = Math.atan2(al.z, al.x) + Math.sin(scnT * .8) * .55, m = scene_.mid, sway = Math.abs(Math.sin(scnT * 3.2)) * .03;
       hero.position.set(m.x + Math.cos(a) * .26, sway, m.z + Math.sin(a) * .26); n.g.position.set(m.x - Math.cos(a) * .26, sway, m.z - Math.sin(a) * .26);
       hero.rotation.y = P.face = Math.atan2(-Math.cos(a), -Math.sin(a)); n.g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); }
     /* the taller partner gives the forehead and hand kisses */
     const swap = kind === 'forehead' || kind === 'hand';
     pose2(hero, k, kind, swap ? 'partner' : 'hero', n.g.position, scnT > .9); if (n.m) pose2(n.g, k, kind, swap ? 'hero' : 'partner', hero.position, scnT > .9);
+  }
+  /* close the last gap, easing in over the first two seconds, until the two pairs of lips rest against each other */
+  function meet(n) {
+    const al = scene_.along, a = lipPoint(hero, V(-al.x, 0, -al.z)), b = lipPoint(n.g, V(al.x, 0, al.z)); if (!a || !b) return;
+    glossLips(hero); glossLips(n.g); gloss.value = 1;
+    const ease = Math.min(1, scnT / 2.2) * .2, gap = (a.x - b.x) * al.x + (a.z - b.z) * al.z + .004, sx = (b.x - a.x) - al.x * ((b.x - a.x) * al.x + (b.z - a.z) * al.z), sz = (b.z - a.z) - al.z * ((b.x - a.x) * al.x + (b.z - a.z) * al.z);
+    const dx = (-al.x * gap + sx) / 2 * ease, dz = (-al.z * gap + sz) / 2 * ease;
+    hero.position.x += dx; hero.position.z += dz; n.g.position.x -= dx; n.g.position.z -= dz; n.g.position.y += (a.y - b.y) * ease;
+    scene_.lips = a.add(b).multiplyScalar(.5); scene_.apart = Math.abs(gap);
   }
   /* what pressing Use would do from where Aiko stands */
   function hint() {

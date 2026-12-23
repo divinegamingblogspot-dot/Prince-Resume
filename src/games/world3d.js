@@ -5,6 +5,8 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { time as clock, toon, outlineMaterial, styleAiko, makeSky, makeWater, windy, makeDrift, makePipeline, LEVELS } from './gfx.js';
 import { groundMaterial, makeGrass, makeTree, makeRock, makeRidges, contactShadow, makeTrail, makeNumbers, heroPos } from './realism.js';
 import { aikoMotion } from './aiko-fx.js';
+import { createStory } from './story.js';
+import { buildWorld } from './worlds.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -132,7 +134,8 @@ function start(mode, stage, api) {
   let outfit = store.get('mk:w3:outfit') || 'casual';
   if (!outfits.some((o) => o[0] === outfit && o[1] <= level0)) outfit = 'casual';
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  if (mode !== 'drive') loader.load('/models/aiko/' + outfit + '.glb', (g) => {
+  const model = '/models/aiko/' + outfit + '.glb';
+  if (mode !== 'drive') loader.load((api.files && api.files[model]) || model, (g) => {
     if (dead) return;
     const m = g.scene; m.traverse((o) => { if (/^HAIR_/.test(o.name) && !/^HAIR_long/.test(o.name)) o.visible = false; if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
     styleAiko(m); if (pipe.level === 'lite') m.traverse((o) => { if (o.userData.outline) o.visible = false; });
@@ -202,6 +205,7 @@ function start(mode, stage, api) {
       if (!boss && save.quest === 2 && hero.position.z < -26) { boss = foe('boss', 0, -50, bossHp); say('The Violet Titan!', 3); } };
     info = () => 'Lv ' + save.level + ' · ' + QUESTS[Math.min(3, save.quest)][1]() + ' · Score ' + Math.round(score);
     intro = QUESTS[Math.min(3, save.quest)][0] + (save.quest ? '' : ' Talk to her with Use.');
+    P.stat = () => ({ quest: save.quest });
   }
 
   if (mode === 'dungeon') {
@@ -217,13 +221,14 @@ function start(mode, stage, api) {
       say(floor % 5 === 0 ? 'Floor ' + floor + ': boss' : 'Floor ' + floor, 2); };
     info = () => 'Floor ' + floor + ' · Enemies ' + foes.length + ' · Score ' + Math.round(score);
     intro = 'Clear each floor. Every 5th floor has a boss.';
+    P.stat = () => ({ floor });
   }
 
   if (mode === 'survival') {
     limit = 50; canChop = true; ground('#86c06c', 54); meadow(52); const water = makeWater(240, '#14589e', '#3cc4c4'); water.position.y = -.4; scene.add(water); scatter(55, tree, 6, 50); scatter(28, rock, 8, 50);
     let wood = 0, stone = 0, time = 0, nights = 0, night = false, spawn = 0; const turrets = [], fires = [];
     const day = 45, dark = 35;
-    const chopped = (s) => { if (s.kind === 'wood') wood += 3; else stone += 2; score += 5; drop(s); say('+' + (s.kind === 'wood' ? '3 wood' : '2 stone'), 1); setTimeout(() => { if (!dead) scatter(1, s.kind === 'wood' ? tree : rock, 16, 48); }, 15000); };
+    const chopped = (s) => { if (s.kind === 'wood') { wood += 3; P.woodTotal = (P.woodTotal || 0) + 3; } else stone += 2; score += 5; drop(s); say('+' + (s.kind === 'wood' ? '3 wood' : '2 stone'), 1); setTimeout(() => { if (!dead) scatter(1, s.kind === 'wood' ? tree : rock, 16, 48); }, 15000); };
     P.chop = () => { const f = V(Math.sin(P.face), 0, Math.cos(P.face)); for (const s of solids.slice()) { if (!s.kind) continue; const dx = s.x - hero.position.x, dz = s.z - hero.position.z, d = Math.hypot(dx, dz); if (d < 2.6 && (dx * f.x + dz * f.z) / (d || 1) > .2) { s.hp--; burst(s.x, 1, s.z, s.kind === 'wood' ? '#8a5a34' : '#8d91a3', 6); if (s.hp <= 0) chopped(s); return; } } };
     const spot = () => [hero.position.x + Math.sin(P.face) * 2.2, hero.position.z + Math.cos(P.face) * 2.2];
     const builds = { wall: () => { if (wood < 5) return say('A wall needs 5 wood'); wood -= 5; const [x, z] = spot(); const m = mesh('box', '#a9743f', 1.8, 1.8, 1.8, x, .9, z, scene); m.geometry = rbox(); solids.push({ x, z, r: 1, obj: m }); }, fire: () => { if (wood < 8) return say('A campfire needs 8 wood'); wood -= 8; const [x, z] = spot(); mesh('cyl', '#5b3a22', 1.2, .3, 1.2, x, .15, z, scene); mesh('cone', '#ff8c2a', .8, 1.2, .8, x, .8, z, scene); const l = new THREE.PointLight('#ff9a3c', 20, 14); l.position.set(x, 2, z); scene.add(l); fires.push({ x, z }); }, turret: () => { if (wood < 10 || stone < 8) return say('A turret needs 10 wood and 8 stone'); wood -= 10; stone -= 8; const [x, z] = spot(); mesh('cyl', '#6b708a', 1.2, 1.4, 1.2, x, .7, z, scene); mesh('ball', '#6ef3d6', .7, .7, .7, x, 1.7, z, scene); solids.push({ x, z, r: .7 }); turrets.push({ x, z, cd: 0 }); } };
@@ -237,6 +242,7 @@ function start(mode, stage, api) {
     };
     info = () => (night ? '🌙 Night ' : '☀️ Day ') + (nights + 1) + ' · Wood ' + wood + ' · Stone ' + stone + ' · Score ' + Math.round(score);
     intro = 'Attack trees and rocks to gather. Build before night.';
+    P.stat = () => ({ woodTotal: P.woodTotal || 0, nights });
   }
 
   if (mode === 'arena') {
@@ -248,6 +254,7 @@ function start(mode, stage, api) {
     update = (dt) => { if (foes.length) return; wait -= dt; if (wait > 0) return; wait = 3; if (round) { score += 500; P.hp = P.max; } round++; const n = Math.min(6, 1 + Math.ceil(round / 2)); for (let i = 0; i < n; i++) { const a = i / n * 6.28 + 3.14; foe('rival', Math.sin(a) * 16, Math.cos(a) * 16, 1 + round * .12); } say('Round ' + round, 2); };
     info = () => 'Round ' + round + ' · Rivals ' + foes.length + ' · Score ' + Math.round(score);
     intro = 'Beat the rival bots. Mix elements for big damage.';
+    P.stat = () => ({ round });
   }
 
   if (mode === 'city') {
@@ -262,6 +269,7 @@ function start(mode, stage, api) {
     onUse = () => { if (door) location.assign(door.url); };
     info = () => 'Stars ' + stars.filter((s) => !s.visible).length + '/20 · Score ' + Math.round(score);
     intro = 'Explore marketerr City. Collect stars and visit the buildings.';
+    P.stat = () => ({ stars: stars.filter((s) => !s.visible).length });
   }
 
   if (mode === 'drive') {
@@ -291,7 +299,8 @@ function start(mode, stage, api) {
       P.speed = Math.abs(v); yaw += Math.atan2(Math.sin(P.face - yaw), Math.cos(P.face - yaw)) * Math.min(1, dt * 3); };
     update = (dt) => { time -= dt; if (Math.hypot(hero.position.x - beacon.position.x, hero.position.z - beacon.position.z) < 4) { jobs++; score += 300 + Math.round(time) * 5; time = Math.min(60, time + 18 - Math.min(10, jobs * diff * .6)); say('Delivered! Next drop is lit.', 2); target(); } if (time <= 0) { time = 0; end('Out of time.'); } };
     info = () => { const d = Math.round(Math.hypot(hero.position.x - beacon.position.x, hero.position.z - beacon.position.z)); return '⏱ ' + Math.ceil(time) + 's · Drops ' + jobs + ' · ' + d + ' m · ' + Math.round(Math.abs(v) * 4) + ' km/h'; };
-    intro = 'Drive to the glowing beacon before time runs out.'; say(intro, 5);
+    intro = 'Drive to the glowing beacon before time runs out.';
+    P.stat = () => ({ drops: jobs });
   }
 
   const DRIFT = {
@@ -316,13 +325,19 @@ function start(mode, stage, api) {
     const bank = el('button', 'w3-bank', 'Finish & save score'); bank.type = 'button'; bank.onclick = () => end('Run finished. Your progress is saved.'); box.appendChild(bank);
   }
 
+  const world = buildWorld(mode, scene, solids, pipe.level === 'lite');
+  const story = createStory(mode, box, P.stat, () => { score += 250; });
+
   /* ---------- loop ---------- */
   let raf = 0, last = performance.now(), hudT = 0, camYaw = yaw, camPitch = pitch; const aim = V(0, 1.3, 0);
   function frame(now) {
     if (dead) return; raf = requestAnimationFrame(frame);
     const raw = (now - last) / 1000; let dt = clamp(raw, 0, .05); last = now; if (hitStop > 0) { hitStop -= dt; dt *= .15; } if (mixer || mode === 'drive') tune(raw); clock.value += dt;
+    story.step(dt); world.step(dt, clock.value);
+    const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance();
     if (noteT > 0) { noteT -= dt; if (noteT <= 0 && !over) note.style.display = 'none'; }
-    if (!over) {
+    if (cine) anim('Idle');
+    if (!over && !cine) {
       P.inv -= dt; P.cd -= dt; P.skillCd -= dt; P.dodge -= dt; P.swing -= dt;
       if (mode === 'drive') P.drive(dt); else walk(dt);
       update(dt);
@@ -353,6 +368,8 @@ function start(mode, stage, api) {
     aim.lerp(V(hero.position.x, hero.position.y * .7 + 1.3, hero.position.z), 1 - Math.exp(-dt * 14));
     const far = mode === 'drive' ? 10 : 6.2;
     cam.position.set(aim.x - Math.sin(camYaw) * Math.cos(camPitch) * far, aim.y + Math.sin(camPitch) * far, aim.z - Math.cos(camYaw) * Math.cos(camPitch) * far); cam.lookAt(aim);
+    /* opening scene: a slow crane shot that settles behind the player */
+    if (cine) { const t = story.time(), a = yaw + 2.6 - t * .16, r = far + 13 - Math.min(9, t * .8); cam.position.set(aim.x - Math.sin(a) * r, aim.y + 7 - Math.min(5, t * .45), aim.z - Math.cos(a) * r); cam.lookAt(aim.x, aim.y + .6, aim.z); }
     if (shake > 0) { shake = Math.max(0, shake - dt * 1.4); cam.position.x += rnd(-shake, shake) * .5; cam.position.y += rnd(-shake, shake) * .5; }
     const fov = 58 + (mode === 'drive' ? (P.speed || 0) * .5 : P.dodge > .5 ? 10 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix(); }
     hudT -= dt; if (hudT <= 0) { hudT = .15; hud.textContent = info(); fill.style.width = (P.hp / P.max * 100) + '%'; bar.style.display = noFight ? 'none' : ''; if (mode !== 'city') api.score(Math.round(score)); }
@@ -389,9 +406,9 @@ function start(mode, stage, api) {
   function strike(range, dmg, element, front) {
     for (const f of foes.slice()) { const dx = f.g.position.x - hero.position.x, dz = f.g.position.z - hero.position.z, d = Math.hypot(dx, dz); if (d > range + f.r) continue; if (front && d > 1.2 && (dx * Math.sin(P.face) + dz * Math.cos(P.face)) / d < .25) continue; hurt(f, dmg, element); }
   }
-  say('Loading…', 30); if (mode === 'drive') say(intro, 5);
+  say(mode === 'drive' ? '' : 'Loading…', 30);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { hero, foes, P, press, cam, scene, pipe };
+  if (window.__MK_TEST) window.__mk3 = { story, hero, foes, P, press, cam, scene, pipe };
 
   return () => {
     dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);

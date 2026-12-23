@@ -18,6 +18,33 @@ var NAME={'3d':'3D world',arcade:'Arcade',puzzle:'Puzzle and board'};
 function cat(g){return g.category||(FILES[g.slug]==='world3d'?'3d':'arcade')}
 function playable(g){return !g.coming_soon&&!!FILES[g.slug]}
 function thumb(g,eager){var w=h('span','g-thumb',ICON[g.slug]||'🎮'),i=h('img');i.src='/images/games/'+g.slug+'.webp?v='+V;i.alt='';i.width=640;i.height=400;if(!eager)i.loading='lazy';i.onerror=function(){i.remove()};w.appendChild(i);return w}
+/* 3D games install like app games: download once with a progress bar, then play. Files are kept in this browser. */
+var PACK=/*PACK*/{"engine":[724405,"b18ecab0"],"models":{"bathrobe":[6402636,"2f01f5e7"],"biker":[7106944,"dcd7c048"],"bikini":[6622564,"4b81b9d1"],"boss":[7019728,"0287c68a"],"casual":[6427044,"0aeabfb3"],"dress":[6362416,"dd006f9e"],"executive":[6933500,"ecc673c3"],"gown":[6456988,"becddd09"],"kimono":[6740352,"cad77ff9"],"kurti":[6929768,"be17d405"],"lehenga":[6615428,"7a0d3aa8"],"office":[6694796,"8563b46a"],"party":[6383400,"6936d1b1"],"saree":[6650316,"5709ed50"],"sassy":[6386548,"8cc66633"]}}/*END*/,STORE='mk-games';
+function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}if(!(PACK.models||{})[o])o='casual';out.push(['/models/aiko/'+o+'.glb',(PACK.models||{})[o]])}return out}
+function mb(n){return (n/1048576).toFixed(1)+' MB'}
+function keyOf(f){return f[0]+'?pack='+(f[1]?f[1][1]:V)}
+function installed(g){if(!window.caches)return Promise.resolve(false);return caches.open(STORE).then(function(c){return Promise.all(packFiles(g).map(function(f){return c.match(keyOf(f))})).then(function(a){return a.every(Boolean)})}).catch(function(){return false})}
+function fetchFile(f,step){
+  var key=keyOf(f);
+  return (window.caches?caches.open(STORE):Promise.resolve(null)).catch(function(){return null}).then(function(c){
+    return (c?c.match(key):Promise.resolve(null)).then(function(hit){
+      if(hit)return hit.blob().then(function(b){step(b.size);return b});
+      return fetch(f[0]+'?v='+(f[1]?f[1][1]:V)).then(function(r){
+        if(!r.ok)throw new Error(r.status);
+        var done=function(b){if(c)c.put(key,new Response(b,{headers:{'Content-Type':f[0].slice(-3)==='.js'?'text/javascript':'model/gltf-binary'}})).catch(function(){});return b};
+        if(!r.body||!r.body.getReader)return r.blob().then(function(b){step(b.size);return done(b)});
+        var rd=r.body.getReader(),parts=[];
+        return (function pump(){return rd.read().then(function(x){if(x.done)return done(new Blob(parts));parts.push(x.value);step(x.value.length);return pump()})})();
+      });
+    });
+  });
+}
+function download(g,progress){
+  var files=packFiles(g),total=files.reduce(function(n,f){return n+(f[1]?f[1][0]:0)},0)||1,got=0,urls={},i=0;
+  return (function next(){if(i>=files.length)return Promise.resolve(urls);var f=files[i++];return fetchFile(f,function(n){got+=n;progress(Math.min(1,got/total),got,total)}).then(function(b){urls[f[0]]=URL.createObjectURL(b);return next()})})();
+}
+function uninstall(g){return caches.open(STORE).then(function(c){return Promise.all(packFiles(g).slice(1).concat(packFiles(g).slice(0,1)).map(function(f){return c.delete(keyOf(f))}))})}
+function runScript(f,url){return loaded[f]||(loaded[f]=new Promise(function(ok,no){var s=h('script');s.src=url;s.onload=ok;s.onerror=function(){delete loaded[f];s.remove();load(f).then(ok,no)};document.head.appendChild(s)}))}
 function card(g,hero){
   var soon=!playable(g),a=h(soon?'div':'a',(hero?'g-hero':'g-tile')+(soon?' g-soon':''));if(!soon)a.href='#'+g.slug;
   var best=get('mk:best:'+g.slug),body=h('span','g-body'),foot=h('span','g-foot');
@@ -84,17 +111,31 @@ function open(g){
   stage.className='g-stage'+(is3d?' g-stage-wide':'');current=g;board(lb,g,false);
   function start(){
     quit();var mine=++run;if(stop){stop();stop=null}stage.replaceChildren();panel.replaceChildren();score.textContent='0';
-    var cover=h('div','g-cover'),p=h('button','g-btn g-start','▶ Play');p.type='button';cover.append(thumb(g,true),p);stage.appendChild(cover);
-    p.onclick=function(){if(is3d)stage.scrollIntoView({block:'start'});
-      p.disabled=true;p.textContent='Loading…';
-      load(FILES[g.slug]).then(function(){
+    var cover=h('div','g-cover'),p=h('button','g-btn g-start','▶ Play'),dl=h('div','g-dl'),note=h('span'),meter=h('div','g-dlbar'),fill=h('i'),del=h('button','g-del','Delete downloaded files'),files=null,have=!is3d;
+    p.type=del.type='button';meter.appendChild(fill);meter.hidden=true;del.hidden=true;dl.append(p,meter,note,del);cover.append(thumb(g,true),dl);stage.appendChild(cover);
+    var size=is3d?packFiles(g).reduce(function(n,f){return n+(f[1]?f[1][0]:0)},0):0;
+    function fresh(){have=false;files=null;meter.hidden=true;del.hidden=true;p.disabled=false;p.textContent='⬇ Start game';note.textContent=size?'One-time download · '+mb(size):''}
+    function ready(){have=true;meter.hidden=true;p.disabled=false;p.textContent='▶ Play';note.textContent='Installed and ready';del.hidden=!window.caches}
+    if(is3d){fresh();installed(g).then(function(y){if(y&&mine===run&&!files)ready()})}
+    del.onclick=function(){uninstall(g).then(fresh)};
+    function play(){
+      if(is3d)stage.scrollIntoView({block:'start'});
+      p.disabled=true;p.textContent='Opening…';
+      var go=is3d?download(g,function(){}).then(function(u){files=u;return runScript('world3d',u['/games/world3d.js'])}):load(FILES[g.slug]);
+      go.then(function(){
         if(mine!==run)return;stage.replaceChildren();api('rpc/log_play',{method:'POST',body:JSON.stringify({p_game:g.slug})}).catch(function(){});
         var ended=false,last=0;
-        stop=window.MKGames[g.slug](stage,{speed:Number(g.speed)||1,config:g.config||{},
+        stop=window.MKGames[g.slug](stage,{speed:Number(g.speed)||1,config:g.config||{},files:files,
           score:function(n){if(mine===run&&n!==last){last=n;score.textContent=n}},
           over:function(n){if(mine!==run||ended)return;ended=true;if(is3d)setTimeout(function(){if(mine===run){quit();if(document.fullscreenElement)document.exitFullscreen();panel.scrollIntoView({block:'center'})}},1800);finish(Math.min(g.max_score,Math.max(0,Math.round(n))))}});
         var w=stage.querySelector('.w3');if(w){document.body.classList.add('g-playing');var x=h('button','w3-close','✕');x.type='button';x.setAttribute('aria-label','Exit game');x.onclick=start;w.appendChild(x)}
       }).catch(function(){p.disabled=false;p.textContent='Could not load. Try again'});
+    }
+    p.onclick=function(){
+      if(have)return play();
+      p.disabled=true;p.textContent='Downloading… 0%';meter.hidden=false;fill.style.width='0';
+      download(g,function(k,got,total){if(mine!==run)return;var pc=Math.floor(k*100);fill.style.width=pc+'%';p.textContent='Downloading… '+pc+'%';note.textContent=mb(got)+' of '+mb(total)})
+        .then(function(){if(mine===run)ready()}).catch(function(){p.disabled=false;p.textContent='Download failed. Try again';meter.hidden=true});
     };
   }
   function finish(n){

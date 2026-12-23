@@ -1,0 +1,84 @@
+/* Story for the six 3D worlds: an opening scene, chapters with goals, and an ending.
+   One shared tale: the Static is swallowing every signal on the island, and Aiko carries the last Spark. */
+const M = 'Elder Mira', A = 'Aiko', R = 'Radio', N = 'Narrator';
+
+export const STORIES = {
+  quest: { title: 'The Silent Island', open: [[N, 'One night every signal on Marketerr Island went quiet.'], [M, 'The Static did this. It feeds on anything that tries to be heard.'], [A, 'Then we make some noise. Where do I start?'], [M, 'The slimes are what it leaves behind. Come and talk to me.']],
+    chapters: [
+      ['First Spark', 'Defeat 6 Static slimes', (s) => s.quest >= 1, [[M, 'Good. The air is humming again. But the old chests hold the lighthouse keys.'], [A, 'Four chests. On it.']]],
+      ['The Four Keys', 'Open 4 lost chests', (s) => s.quest >= 2, [[A, 'These keys are warm. Something in the north is shaking.'], [M, 'The Violet Titan. It is the voice of the Static here.']]],
+      ['Titanfall', 'Defeat the Violet Titan in the north', (s) => s.quest >= 3, [[N, 'The Titan broke apart into a thousand lost messages, all flying home.'], [M, 'The island can speak again. But the Static ran underground.']]]],
+    end: 'The island speaks again.' },
+  dungeon: { title: 'Beneath the Tower', open: [[N, 'Under the old tower, the Static is rebuilding itself floor by floor.'], [A, 'It hid down here? Cosy. Let us ruin it.'], [R, 'Aiko, every fifth floor holds a Heart. Break them.']],
+    chapters: [
+      ['The Upper Halls', 'Reach floor 3', (s) => s.floor >= 3, [[R, 'Signal is fading. You are deeper than any of us have been.']]],
+      ['The First Heart', 'Break the boss on floor 5', (s) => s.floor >= 6, [[A, 'One Heart down. It screamed in dial-up.'], [R, 'There is another one below.']]],
+      ['Into the Deep', 'Clear floor 10', (s) => s.floor >= 11, [[N, 'The second Heart shattered and the tower above lit up for the first time in years.']]]],
+    end: 'The Hearts are broken. Go as deep as you dare.' },
+  survival: { title: 'The Long Night', open: [[N, 'Your boat broke on an island the maps forgot.'], [A, 'No signal. No bed. Plenty of trees.'], [R, '...if anyone hears this... light the old beacon... survive three nights...'], [A, 'Three nights. Better start chopping.']],
+    chapters: [
+      ['Gather', 'Collect 15 wood', (s) => s.woodTotal >= 15, [[A, 'Enough to build something. The sun will not wait.']]],
+      ['First Dawn', 'Survive the first night', (s) => s.nights >= 1, [[R, 'You are still there? Good. They hate the firelight.']]],
+      ['Rescue Flare', 'Survive three nights', (s) => s.nights >= 3, [[N, 'The beacon caught. Far across the water, a ship turned toward you.']]]],
+    end: 'Rescue is coming. Keep surviving for score.' },
+  drive: { title: 'The Last Courier', open: [[N, 'The city network is down. Messages now travel by car.'], [R, 'Courier, the hospital, the school and the radio tower are waiting on you.'], [A, 'Then nobody waits long. Light up the drop.']],
+    chapters: [
+      ['Urgent Parcel', 'Make 1 delivery', (s) => s.drops >= 1, [[R, 'Hospital says thank you. The next one is bigger.']]],
+      ['Night Shift', 'Make 5 deliveries', (s) => s.drops >= 5, [[R, 'Whole districts are coming back online behind you.']]],
+      ['City Reconnected', 'Make 10 deliveries', (s) => s.drops >= 10, [[N, 'Window by window the city woke up, following a pink car through the rain.']]]],
+    end: 'The city is online. Drive on for the record.' },
+  arena: { title: 'The Proving Ring', open: [[N, 'The Static built copies of every fighter it ever saw.'], [R, 'Welcome to the Ring! Tonight: one challenger, endless rivals!'], [A, 'Endless? Fine. I have all evening.']],
+    chapters: [
+      ['Qualifier', 'Win 2 rounds', (s) => s.round >= 3, [[R, 'The crowd has a new favourite!']]],
+      ['Elements', 'Win 4 rounds', (s) => s.round >= 5, [[A, 'Fire and ice together. They never learn.']]],
+      ['Champion', 'Win 7 rounds', (s) => s.round >= 8, [[N, 'The copies stopped, bowed, and faded. The Ring had a champion.']]]],
+    end: 'Champion of the Ring.' },
+  city: { title: 'Lights Back On', open: [[N, 'marketerr City runs on stars: small signals that carry good work.'], [A, 'The storm scattered twenty of them. I will bring them home.'], [R, 'Each building does a different job. Drop by and have a look.']],
+    chapters: [
+      ['Street Lamps', 'Collect 5 stars', (s) => s.stars >= 5, [[R, 'The avenue lamps are back.']]],
+      ['Half the Sky', 'Collect 12 stars', (s) => s.stars >= 12, [[A, 'The fountain is running. Listen to that.']]],
+      ['Festival', 'Collect all 20 stars', (s) => s.stars >= 20, [[N, 'The whole town came out. Nothing was silent any more.']]]],
+    end: 'The city is shining.' }
+};
+
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+
+export function createStory(mode, box, stat, onChapter) {
+  const S = STORIES[mode];
+  const top = el('div', 'w3-bar-a'), bot = el('div', 'w3-bar-b'), talk = el('div', 'w3-talk'), who = el('b'), line = el('p'), next = el('button', 'w3-next', 'Next ▸'), skip = el('button', 'w3-skip', 'Skip story'), track = el('div', 'w3-track'), card = el('div', 'w3-card');
+  next.type = skip.type = 'button'; talk.append(who, line, next); box.append(top, bot, talk, skip, track, card);
+  let cine = true, queue = S.open.slice(), shown = 0, full = '', hold = 0, cardT = 0, ch = -1, t = 0, done = false;
+  function show() {
+    const q = queue.shift();
+    if (!q) { talk.style.display = 'none'; if (cine) { cine = false; box.classList.remove('w3-cine'); banner('Story', S.title); } return; }
+    who.textContent = q[0]; full = q[1]; shown = 0; hold = 0; line.textContent = ''; talk.style.display = '';
+  }
+  function banner(small, big) { card.replaceChildren(el('small', '', small), el('strong', '', big)); card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); cardT = 3.2; }
+  function advance() { if (shown < full.length) { shown = full.length; line.textContent = full; } else show(); }
+  next.onclick = advance;
+  skip.onclick = () => { queue = []; show(); };
+  box.classList.add('w3-cine'); show();
+  return {
+    cine: () => cine,
+    time: () => t,
+    advance,
+    step(dt) {
+      t += dt;
+      if (talk.style.display !== 'none') {
+        if (shown < full.length) { shown = Math.min(full.length, shown + dt * 45); line.textContent = full.slice(0, Math.floor(shown)); }
+        else { hold += dt; if (hold > (cine ? 4.5 : 3.8)) show(); }
+      }
+      if (cardT > 0) { cardT -= dt; if (cardT <= 0) card.classList.remove('on'); }
+      if (cine || done || !stat) return;
+      const s = stat();
+      let i = 0; while (i < S.chapters.length && S.chapters[i][2](s)) i++;
+      if (ch === -1) { ch = i; if (i < S.chapters.length) banner('Chapter ' + (i + 1), S.chapters[i][0]); }
+      else if (i > ch) {
+        queue = S.chapters[i - 1][3].slice(); show(); ch = i;
+        if (i < S.chapters.length) banner('Chapter ' + (i + 1), S.chapters[i][0]); else banner('The End', S.end);
+        if (onChapter) onChapter(i);
+      }
+      if (i >= S.chapters.length) { done = true; track.textContent = '★ ' + S.end; } else track.textContent = 'Chapter ' + (i + 1) + ' · ' + S.chapters[i][1];
+    }
+  };
+}

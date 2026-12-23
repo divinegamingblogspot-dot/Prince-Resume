@@ -10,6 +10,7 @@ import { createStory } from './story.js';
 import { createSaga, CAST, SAFE, clearSpot } from './saga.js';
 import { createFights } from './fight.js';
 import { createHall, createGates } from './hall.js';
+import { face } from './art.js';
 import { makeRig, moveLength } from './moves.js';
 import { createParty, addCustom } from './party.js';
 import { setConfig, CONF, AGE } from './conf.js';
@@ -364,14 +365,15 @@ function start(mode, stage, api) {
       { id: 'home', label: 'Home', render: (body, el, btn, close, refresh) => home.panel(body, el, btn, close, refresh) },
       { id: 'love', label: 'Romance', render: (body, el, btn) => { body.append(el('p', '', 'Talk to a companion and choose Interact ♥ to open the wheel. Either of you can say no or stop at any time.')); bonds.panel(body, romance.met(), btn); } },
       { id: 'life', label: 'Journal', render: (body, el, btn, close) => { body.append(el('p', '', life.clock() + '. Friends move between the village, the plaza and the evening spots.'));
-        for (const id of romance.friends()) { const j = life.journal([id])[0], others = life.journal(romance.friends()).find((o) => o.name === j.name); const e = el('div', 'w3-unit'); e.append(el('strong', '', j.name), el('small', '', '♥ ' + j.love + '/100'), el('span', '', others.friends ? 'Closest: ' + others.friends : ''), el('span', '', j.memories.length ? j.memories.join(' · ') : 'No shared moments yet.'), btn('', 'Chat', () => { close(); chat.open(id); })); body.append(e); } } }], load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
+        const grid = el('div', 'q-journal'); body.append(grid);
+        for (const id of romance.friends()) { const j = life.journal([id])[0], others = life.journal(romance.friends()).find((o) => o.name === j.name), e = el('div', 'q-entry'), t = el('div', ''); t.append(el('strong', '', j.name), el('small', '', '♥ ' + j.love + '/100'), el('span', '', others.friends ? 'Closest: ' + others.friends : ''), el('span', '', j.memories.length ? j.memories.join(' · ') : 'No shared moments yet.'), btn('', 'Chat', () => { close(); chat.open(id); })); e.append(face(id), t); grid.append(e); } } }], load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
       press, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move) => { ultT = 2.4; audio.sfx('burst'); story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
     life = createLife({ save, say, keep, story, hero });
     chat = createChat({ box, save, audio, life, keep });
     photo = createPhoto({ box, renderer, cam, hero, pipe: { render: () => pipe.render() }, life, audio, yaw: () => yaw + Math.PI, pose });
     home = createHome({ scene, hero, save, story, say, keep, party, solids, life, audio, pose, photo: () => photo.enter(), heal: () => { P.hp = P.max; }, travel: () => realm.travel('house'), friends: () => romance.friends() });
     loves = createLoveQuests({ save, story, say, party, life, keep, saga, home, add: (id, n) => romance.add(id, n), realm: { zone: () => realm.zone() } });
-    bonds = createBonds({ box, save, story, say, keep, saga, party, life, audio, hero, add: (id, n) => romance.add(id, n) });
+    bonds = createBonds({ folk: () => visitFolk, closeMenu: () => party.close(), box, save, story, say, keep, saga, party, life, audio, hero, add: (id, n) => romance.add(id, n) });
     romance = createRomance({ peace: () => !party.active() && !fights.allies().length && !foes.some((f) => f.g.position.distanceTo(hero.position) < 12), regional: (id) => quests && quests.figure(id), jobs: () => quests, solids, bonds, load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm });
     realm = createRealm({ fights: () => fights, scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, arrive: (id) => { if (quests) quests.arrive(id); if (id === 'house') home.enter(); else home.leave(); audio.place(id); }, snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
     quests = createQuests({ load3d, scene, hero, foes, foe, save, story, say, party, realm, burst, keep: () => store.set('mk:w3:quest', save) });

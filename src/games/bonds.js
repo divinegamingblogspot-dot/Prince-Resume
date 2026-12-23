@@ -5,6 +5,7 @@ import { ROSTER, person } from './party.js';
 import { CONF, AGE } from './conf.js';
 import { LOVERS } from './romance.js';
 import { FOLK_TEMPER } from './people.js';
+import { full, img } from './art.js';
 
 /* temperament decides how quickly someone is comfortable and how they speak */
 const TEMPER = { kael: 'reserved', rin: 'warm', vex: 'reserved', taro: 'warm', nila: 'playful', bram: 'shy', sora: 'reserved', ashen: 'bold', lumi: 'shy', orin: 'reserved', marisol: 'bold', kazan: 'warm', rhea: 'playful', dorian: 'bold', mei: 'warm', suri: 'shy', zia: 'playful', ...FOLK_TEMPER };
@@ -108,15 +109,18 @@ export function createBonds(x) {
   }
   /* talking and gifts build trust slowly */
   function small(id, trust, familiar, spark) { const b = of(id); b.trust = cap(b.trust + trust); b.familiar = cap(b.familiar + familiar); b.spark = cap(b.spark + spark); milestone(id); }
+  /* the Friends page: a picture, five hearts and four small meters for everyone you have grown close to */
   function panel(body, ids, btn) {
-    for (const id of ids) {
-      if (!allowed(id)) continue; const b = of(id), e = el('div', 'w3-unit');
-      const dates = (save.hearts || {})[id] || 0;
-      e.append(el('strong', '', person(id).name + ' · ' + stage(love()[id] || 0, b.trust)), el('small', '', TEMPER[id] + ' · story ' + Math.min(3, dates) + '/3'),
-        el('span', '', 'Affection ' + (love()[id] || 0) + ' · Trust ' + b.trust + ' · Familiarity ' + b.familiar + ' · Interest ' + b.spark),
-        el('span', '', b.history.slice(0, 6).map((h) => 'Day ' + h.day + ': ' + (h.act === 'milestone' ? 'became ' + h.result : (ACTS[h.act] ? ACTS[h.act][0] : h.act) + (h.result === 'done' ? '' : ' (' + h.result + ')'))).join(' · ') || 'No history yet.'));
-      body.append(e);
+    const grid = el('div', 'q-friends'), list = ids.filter(allowed), here = x.folk ? x.folk() : null, near = here ? here.list().map((f) => f.id) : [];
+    if (!list.length) return body.append(el('p', '', 'Talk to someone in the village first.'));
+    for (const id of list) {
+      const b = of(id), v = love()[id] || 0, e = el('div', 'q-friend'), info = el('div', 'q-finfo'), hearts = Math.round(v / 20), pic = el('div', 'q-fpic'); pic.append(img(full(id), 'q-full', person(id).name));
+      info.append(el('strong', '', person(id).name), el('small', '', stage(v, b.trust) + ' · ' + TEMPER[id]), el('b', 'q-hearts', '♥'.repeat(hearts) + '♡'.repeat(5 - hearts)));
+      for (const [n, k] of [['Affection', v], ['Trust', b.trust], ['Familiarity', b.familiar], ['Interest', b.spark]]) { const r = el('div', 'q-mini-line'), m = el('div', 'q-meter'), f = el('i'); f.style.width = k + '%'; m.append(f); r.append(el('span', '', n), m, el('b', '', String(k))); info.append(r); }
+      info.append(el('span', 'fine', b.history.slice(0, 3).map((h) => 'Day ' + h.day + ': ' + (h.act === 'milestone' ? 'became ' + h.result : (ACTS[h.act] ? ACTS[h.act][0] : h.act) + (h.result === 'done' ? '' : ' (' + h.result + ')'))).join(' · ') || 'No history yet.'));
+      if (near.includes(id)) info.append(btn('pull', 'Visit', () => { x.closeMenu(); here.go(id); })); e.append(pic, info); grid.append(e);
     }
+    body.append(grid);
   }
   return { small, tick, wheel: showWheel, perform, panel, stage: (id) => stage(love()[id] || 0, of(id).trust), allowed, of, closeWheel };
 }

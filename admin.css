@@ -559,3 +559,8 @@ input[type=color]{width:36px;height:28px;padding:2px;border:1px solid var(--line
 @media(max-width:560px){.gm-line{grid-template-columns:64px minmax(0,1fr)}.gm-thumb{width:64px}.gm-plays{grid-column:1/-1;grid-row:auto;display:flex;gap:6px}.gm-flags{grid-column:1/-1}.gm-line>button{grid-column:1/-1}.gm-name p{white-space:normal}.gm-toolbar input{max-width:none;width:100%}}
 @media(max-width:700px){.qa-bar{position:static}}
 .gm-group label{display:block;margin:0 0 10px}.gm-group input,.gm-group select{width:100%!important}
+
+/* Aiko's Quest: menu pages and pictures */
+.qa-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:10px 0 16px}.qa-tab{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px}.qa-tab.off{opacity:.55}.qa-tab label{margin:0}
+.qa-shot{height:120px;border-radius:10px;background:#39408f center/cover;display:flex;align-items:flex-end;padding:8px 10px;box-shadow:inset 0 -50px 40px -18px rgba(30,30,96,.8)}.qa-shot strong{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.qa-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.qa-person{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px}.qa-person img{width:72px;height:72px;object-fit:cover;object-position:50% 15%;border-radius:12px;background:linear-gradient(170deg,#7a55d8,#4b55b4)}

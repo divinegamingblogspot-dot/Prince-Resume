@@ -1,12 +1,27 @@
 #!/usr/bin/env python3
-"""Writes the size and hash of every downloadable 3D game file into games/hub.js (used for the download progress bar)."""
-import glob, hashlib, json, os, re
+"""Stamps the 3D game's build: sizes and hashes of every download into games/hub.js (progress bar and check), the menu picture
+version into src/games/art.js, the stylesheet's own mark into games/games.css, and the newest build number into games/build.json."""
+import glob, hashlib, json, os, re, sys
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+md5 = lambda b: hashlib.md5(b).hexdigest()[:8]
 def info(p):
     b = open(p, 'rb').read()
-    return [len(b), hashlib.md5(b).hexdigest()[:8]]
+    return [len(b), md5(b)]
+if '--art' in sys.argv:   # before bundling, so the engine asks for the right pictures
+    v = md5(b''.join(open(p, 'rb').read() for p in sorted(glob.glob('images/quest/*.webp'))))
+    s = open('src/games/art.js', encoding='utf-8').read()
+    open('src/games/art.js', 'w', encoding='utf-8').write(re.sub(r"/\*ART\*/.*?/\*ARTEND\*/", "/*ART*/'" + v + "'/*ARTEND*/", s)); sys.exit()
+css = open('games/games.css', encoding='utf-8').read()
+css = re.sub(r'\n?:root\{--mk-games:"[0-9a-f]*"\}\n?', '', css).rstrip() + '\n'
+mark = md5(css.encode())
+open('games/games.css', 'w', encoding='utf-8').write(css + ':root{--mk-games:"' + mark + '"}\n')
 pack = {'engine': info('games/world3d.js'), 'models': {os.path.basename(p)[:-4]: info(p) for p in sorted(glob.glob('models/aiko/*.glb'))}}
-s = open('games/hub.js').read()
+s = open('games/hub.js', encoding='utf-8').read()
 s = re.sub(r'/\*PACK\*/.*?/\*END\*/', lambda m: '/*PACK*/' + json.dumps(pack, separators=(',', ':')) + '/*END*/', s)
-open('games/hub.js', 'w').write(s)
-print('manifest: engine', pack['engine'][0], 'bytes,', len(pack['models']), 'models')
+s = re.sub(r"/\*CSS\*/.*?/\*CSSEND\*/", "/*CSS*/'" + mark + "'/*CSSEND*/", s)
+bare = re.sub(r"/\*BUILD\*/.*?/\*BUILDEND\*/", '', s)
+build = md5(bare.encode())
+s = re.sub(r"/\*BUILD\*/.*?/\*BUILDEND\*/", "/*BUILD*/'" + build + "'/*BUILDEND*/", s)
+open('games/hub.js', 'w', encoding='utf-8').write(s)
+json.dump({'v': build}, open('games/build.json', 'w'))
+print('manifest: build', build, '| engine', pack['engine'][0], 'bytes,', len(pack['models']), 'models')

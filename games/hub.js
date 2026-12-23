@@ -19,22 +19,29 @@ function cat(g){return g.category||(FILES[g.slug]==='world3d'?'3d':'arcade')}
 function playable(g){return !g.coming_soon&&!!FILES[g.slug]}
 function thumb(g,eager){var w=h('span','g-thumb',ICON[g.slug]||'🎮'),i=h('img');i.src='/images/games/'+g.slug+'.webp?v='+V;i.alt='';i.width=640;i.height=400;if(!eager)i.loading='lazy';i.onerror=function(){i.remove()};w.appendChild(i);return w}
 /* 3D games install like app games: download once with a progress bar, then play. Files are kept in this browser. */
-var PACK=/*PACK*/{"engine":[940939,"e14e9e49"],"models":{"active":[7767808,"0d108c18"],"bathrobe":[6791612,"20904065"],"biker":[7496540,"ebfa4b57"],"bikini":[7009180,"e1f69a2e"],"boss":[7409300,"263349f4"],"casual":[6818824,"beb7d100"],"dress":[6751228,"29102e4d"],"executive":[7322136,"26d1e2cd"],"gown":[6845624,"865216bb"],"jumpsuit":[7726032,"b5f6abf6"],"kimono":[7129204,"2780f17f"],"kurti":[7318024,"0985836b"],"lehenga":[7003816,"89c0bd78"],"office":[7084732,"51b37f98"],"party":[6770920,"cb731738"],"saree":[7038784,"25cab9c1"],"sassy":[6775208,"4f789142"],"sportswim":[7430116,"75f956fb"],"succubus":[8559892,"cb1653bc"],"surf":[7681048,"7ffa4b9a"],"swimsuit":[7388660,"60056df7"],"tracksuit":[7889616,"54d9b6a6"]}}/*END*/,STORE='mk-games';
+/* which build this page belongs to; games/build.json always names the newest one */
+var BUILD=/*BUILD*/'e6834de3'/*BUILDEND*/;
+var PACK=/*PACK*/{"engine":[969477,"945fa766"],"models":{"active":[7767808,"0d108c18"],"bathrobe":[6791612,"20904065"],"biker":[7496540,"ebfa4b57"],"bikini":[7009180,"e1f69a2e"],"boss":[7409300,"263349f4"],"casual":[6818824,"beb7d100"],"dress":[6751228,"29102e4d"],"executive":[7322136,"26d1e2cd"],"gown":[6845624,"865216bb"],"jumpsuit":[7726032,"b5f6abf6"],"kimono":[7129204,"2780f17f"],"kurti":[7318024,"0985836b"],"lehenga":[7003816,"89c0bd78"],"office":[7084732,"51b37f98"],"party":[6770920,"cb731738"],"saree":[7038784,"25cab9c1"],"sassy":[6775208,"4f789142"],"sportswim":[7430116,"75f956fb"],"succubus":[8559892,"cb1653bc"],"surf":[7681048,"7ffa4b9a"],"swimsuit":[7388660,"60056df7"],"tracksuit":[7889616,"54d9b6a6"]}}/*END*/,STORE='mk-games';
 function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}if(!(PACK.models||{})[o])o='casual';out.push(['/models/aiko/'+o+'.glb',(PACK.models||{})[o]])}return out}
 function mb(n){return (n/1048576).toFixed(1)+' MB'}
 function keyOf(f){return f[0]+'?pack='+(f[1]?f[1][1]:V)}
 function installed(g){if(!window.caches)return Promise.resolve(false);return caches.open(STORE).then(function(c){return Promise.all(packFiles(g).map(function(f){return c.match(keyOf(f))})).then(function(a){return a.every(Boolean)})}).catch(function(){return false})}
+function grab(f,step,fresh){
+  return fetch(f[0]+'?v='+(f[1]?f[1][1]:V)+(fresh?'&t='+Date.now():''),fresh?{cache:'reload'}:{}).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    if(!r.body||!r.body.getReader)return r.blob().then(function(b){step(b.size);return b});
+    var rd=r.body.getReader(),parts=[];
+    return (function pump(){return rd.read().then(function(x){if(x.done)return new Blob(parts);parts.push(x.value);step(x.value.length);return pump()})})();
+  });
+}
 function fetchFile(f,step){
   var key=keyOf(f);
   return (window.caches?caches.open(STORE):Promise.resolve(null)).catch(function(){return null}).then(function(c){
     return (c?c.match(key):Promise.resolve(null)).then(function(hit){
       if(hit)return hit.blob().then(function(b){step(b.size);return b});
-      return fetch(f[0]+'?v='+(f[1]?f[1][1]:V)).then(function(r){
-        if(!r.ok)throw new Error(r.status);
-        var done=function(b){if(c)c.put(key,new Response(b,{headers:{'Content-Type':f[0].slice(-3)==='.js'?'text/javascript':'model/gltf-binary'}})).catch(function(){});return b};
-        if(!r.body||!r.body.getReader)return r.blob().then(function(b){step(b.size);return done(b)});
-        var rd=r.body.getReader(),parts=[];
-        return (function pump(){return rd.read().then(function(x){if(x.done)return done(new Blob(parts));parts.push(x.value);step(x.value.length);return pump()})})();
+      return grab(f,step,false).then(function(b){return f[1]&&b.size!==f[1][0]?grab(f,function(){},true):b}).then(function(b){
+        /* a copy of the wrong size is an older file from some cache: play it if we must, but never keep it */
+        if(c&&(!f[1]||b.size===f[1][0]))c.put(key,new Response(b,{headers:{'Content-Type':f[0].slice(-3)==='.js'?'text/javascript':'model/gltf-binary'}})).catch(function(){});return b;
       });
     });
   });
@@ -160,6 +167,28 @@ function route(){var s=location.hash.slice(1);if(MERGED[s]&&!games.some(function
 /* Dungeon Raider and Arena Battle now live inside Aiko's Quest (Party & Wishes, endgame). Their code and scores are kept. */
 var MERGED={'dungeon-raider':1,'arena-battle':1};
 function fallback(){return Object.keys(FILES).filter(function(s){return !MERGED[s]}).map(function(s){return {slug:s,title:s.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()}),tagline:'',speed:1,max_score:100000}})}
+/* new version: refresh by itself on the start screen; during a game, offer a button (progress is saved all the time) */
+function reloadFresh(v){
+  try{sessionStorage.setItem('mk:build',v+'|'+Date.now())}catch(e){}
+  var go=function(){location.reload()};
+  if(!window.caches)return go();
+  caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==STORE}).map(function(n){return caches.delete(n)}))}).then(go,go);
+}
+function checkBuild(){
+  if(BUILD==='dev'||document.hidden)return;
+  fetch('/games/build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.v||j.v===BUILD)return;
+    var last=(function(){try{return (sessionStorage.getItem('mk:build')||'').split('|')}catch(e){return []}})();
+    if(last[0]===j.v&&Date.now()-last[1]<90000)return;
+    if(!document.querySelector('.w3')&&!stop)return reloadFresh(j.v);
+    if(document.querySelector('.g-update'))return;
+    var b=h('button','g-update','✨ New version ready. Tap to update, your progress is saved.');b.type='button';b.onclick=function(){reloadFresh(j.v)};(document.querySelector('.w3')||document.body).appendChild(b);
+  }).catch(function(){});
+}
+checkBuild();setInterval(checkBuild,120000);document.addEventListener('visibilitychange',checkBuild);addEventListener('focus',checkBuild);
+/* the stylesheet carries the build it was made for; fetch it again if an older one came out of a cache */
+(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'64ca4ee9'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
+  if(want&&got!==want&&l){var n=l.cloneNode();n.href='/games/games.css?v='+want+'&t='+Date.now();n.onload=function(){l.remove()};l.after(n)}})();
 addEventListener('hashchange',route);
 api('games?select=*&enabled=eq.true&order=sort.asc').then(function(r){games=r}).catch(function(){games=fallback()}).then(route);
 })();

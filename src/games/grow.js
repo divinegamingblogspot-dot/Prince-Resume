@@ -1,7 +1,7 @@
 /* Character growth: levels, talents, artifacts in five slots with set bonuses, and resin. */
 import { CONF } from './conf.js';
 
-export const SLOTS = ['Flower', 'Plume', 'Sands', 'Goblet', 'Circlet'];
+export const SLOTS = ['Blossom', 'Feather', 'Hourglass', 'Chalice', 'Crown'];
 export const SETS = {
   star: { name: 'Starfall Reverie', two: ['+18% attack', { atk: .18 }], four: ['+35% burst damage', { burst: .35 }] },
   tide: { name: 'Tidebound Oath', two: ['+20% max HP', { hp: .2 }], four: ['+30% skill damage', { skill: .3 }] },

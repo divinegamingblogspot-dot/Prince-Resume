@@ -28,6 +28,12 @@ export const ROSTER = {
   ashen: R('Ashen', 5, 0, 'hit', 10, 'Sunfall: enormous fire damage in a wide ring', P4('#d59a74', '#ff5a2e', '#2b1a1a', '#ffb347', '#1c1212', { cape: '#a3231a', wide: 1.15, size: 1.05 })),
   lumi: R('Lumi', 5, 4, 'heal', 14, 'Aurora Hymn: restores 45% HP and +20% attack', P4('#f6d5c2', '#f8f0ff', '#e9dcff', '#ffd166', '#8a6fd6', { long: true, skirt: true, cape: '#b39bff' })),
   orin: R('Orin', 5, 3, 'shield', 16, 'Glacier Oath: a shield worth 60% of max HP', P4('#b98160', '#dfe8ef', '#274b5e', '#9fe0ff', '#172e3a', { wide: 1.25, size: 1.12, cape: '#1d6b80' })),
+  marisol: R('Captain Marisol', 5, 3, 'hit', 10, 'Broadside: a cannon volley that drenches everything near', P4('#d59a74', '#7a2b1c', '#8c2f2f', '#ffd166', '#241a14', { long: true })),
+  kazan: R('Kazan', 5, 5, 'shield', 15, 'Unbroken: a stone shield and a crushing quake', P4('#a9745a', '#1c1414', '#4a3a22', '#e0b04a', '#2a2014', { wide: 1.3, size: 1.12 })),
+  rhea: R('Rhea', 5, 4, 'buff', 16, 'Sky Banner: +60% attack on the wind', P4('#f1ceb6', '#8ff0d0', '#1d5f57', '#eafff8', '#123a36', { pony: true })),
+  dorian: R('Dorian', 4, 0, 'hit', 8, 'Cinder Fang: a fast burning slash', P4('#e0b08c', '#d8b25a', '#6b1f1f', '#ffd166', '#2a1414', {})),
+  mei: R('Mei', 4, 4, 'heal', 13, 'Breeze Tea: restores 28% of max HP', P4('#f6d5c2', '#2a1c2e', '#7fd0b0', '#fff0c2', '#3a5a52', { skirt: true })),
+  suri: R('Suri', 4, 3, 'freeze', 13, 'Tide Snare: soaks and slows nearby enemies', P4('#c98d6b', '#2f6ad0', '#24508f', '#9fe0ff', '#182d55', { long: true })),
   zia: R('Zia', 5, 2, 'buff', 16, 'Overclock: +60% attack and resets ally skills', P4('#e8bb9a', '#ff4fa0', '#10131f', '#6ef3d6', '#1d2440', { pony: true }))
 };
 const FIVE = Object.keys(ROSTER).filter((k) => ROSTER[k].rare === 5), FOUR = Object.keys(ROSTER).filter((k) => ROSTER[k].rare === 4);
@@ -95,7 +101,7 @@ export function createParty(x) {
 
   /* ---------- allies in the world ---------- */
   const figs = {}, cool = {}, dash = {}, held = {};
-  const hold = (id, f) => { const w = weaponId(id); if (held[id] && held[id].w === w) return; if (held[id]) f.g.remove(held[id].m); const m = weaponMesh(w); m.position.set(.42, .95, .05); m.rotation.x = -.5; f.g.add(m); held[id] = { w, m }; };
+  const hold = (id, f) => { const w = weaponId(id); if (held[id] && held[id].w === w) return; if (held[id]) f.g.remove(held[id].m); const m = weaponMesh(w); m.position.set(.36, .92, .08); m.rotation.x = .85; m.scale.setScalar(.66); f.g.add(m); held[id] = { w, m }; };
   const fig = (id) => figs[id] || (figs[id] = (() => { const c = ROSTER[id], f = makePerson(c.look); f.g.position.copy(hero.position); scene.add(f.g); give3D(f, c.body || id, x.load3d, c.tint); return f; })());
   const near = (r) => foes.filter((f) => Math.hypot(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z) < r);
   const ring = (color, r) => { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28; burst(hero.position.x + Math.sin(a) * r, .5, hero.position.z + Math.cos(a) * r, color, 1); } };
@@ -309,5 +315,5 @@ export function createParty(x) {
     else f.arms.forEach((a) => { a.sh.rotation.set(swing > 0 || castT > 0 ? -2 : a.s < 0 ? sw : -sw, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
   }
   refresh();
-  return { data: d, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, onKey, exit, refresh, enter, open: () => open, active: () => !!mode, title: () => MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
+  return { data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, onKey, exit, refresh, enter, open: () => open, active: () => !!mode, title: () => MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
 }

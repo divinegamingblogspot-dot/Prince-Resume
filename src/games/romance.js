@@ -15,9 +15,15 @@ export const LOVERS = {
   ashen: [['I burned dinner. Gloriously.', 'Spar with me. Loser cooks.'], 'You run hot, do you know that?', 'Come closer and check.', 'No more teasing.', 'Now that is a fire I will not put out.'],
   lumi: [['I wrote four lines about the dawn. Three are good.', 'The lights in the sky asked about you.'], 'Sing something about me.', 'I already have. I was too shy to perform it.', 'This is the last verse.', 'I shall need a longer song.'],
   orin: [['The harbour is calm. So am I, mostly.', 'Stand behind me if the wind picks up.'], 'Do you ever let your guard down?', 'I am doing it right now.', 'Only if you are certain.', 'I have kept many oaths. This one is new.'],
+  marisol: [['The tide is kind tonight. So am I.', 'A captain never admits she was waiting. I was not waiting.'], 'Is there room on your ship for one more?', 'There is room by the wheel. Right beside me.', 'Come here, sailor. That is an order.', 'Best treasure I ever brought aboard.'],
+  kazan: [['I moved a boulder for you. You did not ask. Still.', 'Sit. The stone is warm from the sun.'], 'Are you always this solid?', 'Around you, less than I pretend.', 'Tell me if I am too rough.', 'Hm. The mountain moved.'],
+  rhea: [['The wind told me you were coming. It gossips.', 'Race you to the ridge?'], 'Would you fly off with me?', 'Only if you hold on tight.', 'Before the wind changes.', 'Now I cannot keep my feet on the ground.'],
+  dorian: [['I practised a speech. I forgot it.', 'That coat again? It suits you. The coat I mean. And you.'], 'Say something dashing.', 'You make dashing very difficult.', 'May I? Properly this time.', 'I remember the speech now. It was about you.'],
+  mei: [['Tea first, troubles after.', 'I saved you the good cup.'], 'What blend is my favourite?', 'The one you drink slowly, so you stay.', 'You have a little something... there.', 'That was not tea.'],
+  suri: [['Shh. Listen to the water with me.', 'I found a shell shaped like a heart. Here.'], 'Do you ever miss the sea when you are here?', 'Less when you are.', 'Close your eyes.', 'I will keep that one in the shell.'],
   zia: [['I overclocked the kettle. Do not ask.', 'Beep. That means hello.'], 'What would you do if I short-circuited your heart?', 'Already happened. Running on backup.', 'Running a very important test.', 'Test passed. Repeat for accuracy?']
 };
-const SPOTS = [[-7, 3], [-11, -2], [13, 1], [15, -12], [-6, -13], [6, 13], [-14, 9], [16, 9], [-3, 16], [10, -17], [-17, -8]];
+const SPOTS = [[-7, 3], [-11, -2], [13, 1], [15, -12], [-6, -13], [6, 13], [-14, 9], [16, 9], [-3, 16], [10, -17], [-17, -8], [4, 19], [-20, 2], [20, -2], [-9, 19], [11, 19], [-19, 15]];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export function createRomance(x) {

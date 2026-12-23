@@ -13,6 +13,7 @@ export const ZONES = {
   sand: { name: 'Sandhaven City', x: 600, z: 0, ground: '#e2bc74', sky: '#f3b46a', boss: ['Dune Colossus', '#b9772f', 1400], text: 'A walled desert city. World boss: Dune Colossus.' },
   frost: { name: 'Frostpeak Town', x: -600, z: 0, ground: '#dfeaf4', sky: '#9fc4e8', boss: ['Rime Wyrm', '#59a9e0', 1800], text: 'Snow roofs and ice spires. World boss: Rime Wyrm.' },
   neon: { name: 'Neon Harbor', x: 0, z: 600, ground: '#2a2f4a', sky: '#171033', boss: ['Signal Eater', '#ff3d9a', 2200], text: 'A night city of glowing towers. World boss: Signal Eater.' },
+  cove: { name: 'Pirate Cove', x: 600, z: 600, ground: '#e8d29a', sky: '#5fb8e8', boss: ['Drowned Admiral', '#2f8f8a', 2400], text: 'A beach, a tall ship and Captain Marisol. World boss: Drowned Admiral.' },
   ember: { name: 'Ember Caldera', x: 0, z: -600, ground: '#3a2320', sky: '#57170f', boss: ['Cinder Tyrant', '#ff5a1f', 2800], text: 'Lava fields. The hardest world boss: Cinder Tyrant.' }
 };
 const TASKS = [['kills', 'Defeat 12 enemies', 12], ['chests', 'Open 2 loot chests', 2], ['boss', 'Beat a world boss', 1], ['burst', 'Use a burst 2 times', 2], ['love', 'Spend time with a companion', 1]];
@@ -38,6 +39,7 @@ export function createRealm(x) {
     /* two streets of buildings, leaving the boss court to the north clear */
     for (let i = 0; i < 26; i++) {
       const side = i % 2 ? 1 : -1, px = side * (9 + (i % 4 > 1 ? 9 : 0) + r() * 2), pz = 30 - Math.floor(i / 4) * 8 + r() * 2, w = 4 + r() * 2, h = 3 + r() * (id === 'neon' ? 12 : 4);
+      if (id === 'cove') { const s2 = side * (12 + r() * 14); put(g, cone, mat('#8a5a32'), .5, 7, .5, s2, 3.5, pz); for (let k = 0; k < 6; k++) { const a = k * 1.047; put(g, box, mat('#3f9e4c'), 3.2, .12, .7, s2 + Math.cos(a) * 1.4, 6.8, pz - Math.sin(a) * 1.4, a).rotation.z = -.25; } if (i % 3 === 0) put(g, box, mat('#a5713f'), 1.2, 1, 1.2, side * 8, .5, pz, r()); wall(s2, pz, .6); continue; }
       const body = { sand: ['#d9a15b', '#c98b4a', '#eccb8e'], frost: ['#7a5a44', '#8d6a4f', '#5f7894'], neon: ['#1b2140', '#232a52', '#151a33'], ember: ['#2a1a18', '#40231d', '#1d1210'] }[id][i % 3];
       put(g, box, mat(body), w, h, w, px, h / 2, pz);
       if (id === 'sand') put(g, ball, mat(i % 3 ? '#2f9e8f' : '#ffd166'), w * .7, w * .6, w * .7, px, h, pz);
@@ -52,6 +54,21 @@ export function createRealm(x) {
       else if (id === 'sand') put(g, rock, mat('#b98a4c'), s * 1.6, s, s * 1.6, px, s * .3, pz);
       else put(g, box, mat('#4ff0ff', 1.2), .25, s * 2.5, .25, px, s * 1.25, pz);
     }
+    if (id === 'cove') {                                  // the sea, the pier and the ship
+      const sea = new THREE.Mesh(new THREE.RingGeometry(50, 140, 72), new THREE.MeshStandardMaterial({ color: '#1f86b8', roughness: .2, metalness: .5 })); sea.rotation.x = -Math.PI / 2; sea.position.y = .02; g.add(sea);
+      const wood = mat('#6b4428'), sail = mat('#f4ead2');
+      for (let k = 0; k < 9; k++) put(g, box, wood, 3, .18, 1.5, -26, .15, 8 - k * 1.7);
+      const ship = new THREE.Group(); ship.position.set(-34, 0, -12); g.add(ship);
+      put(ship, box, wood, 6, 3, 18, 0, 1.2, 0); put(ship, cone, wood, 6, 5, 3, 0, 1.2, 11.5).rotation.x = Math.PI / 2; put(ship, box, wood, 6.4, 2, 5, 0, 3.6, -6.5);
+      for (const [pz, h] of [[4, 13], [-3, 16]]) { put(ship, box, wood, .4, h, .4, 0, h / 2 + 2, pz); put(ship, box, sail, 7, h * .42, .15, 0, h * .68 + 2, pz + .3); put(ship, box, mat('#1a1420'), 1.6, .9, .1, .8, h + 2.2, pz); }
+      for (let i = 0; i < 14; i++) put(g, rock, mat('#8a8278'), 2 + r() * 3, 1 + r() * 2, 2 + r() * 3, Math.sin(i * .45) * 47, .4, Math.cos(i * .45) * 47);
+    }
+    /* street lamps, market stalls and drifting motes make each place feel lived in */
+    for (let k = 0; k < 6; k++) for (const s of [-1, 1]) { const pz = 26 - k * 8; put(g, box, mat('#3a3140'), .14, 3, .14, s * 6, 1.5, pz); put(g, ball, mat(id === 'neon' ? '#4ff0ff' : '#ffd98a', 1.8), .42, .42, .42, s * 6, 3.1, pz); }
+    for (const [sx, sz, c] of [[-7, 12, '#e4572e'], [7, 2, '#2f9e8f'], [-7, -8, '#7c6cff']]) { put(g, box, mat('#8a5a32'), 2.2, .9, 1.2, sx, .45, sz); put(g, box, mat(c), 2.6, .15, 1.7, sx, 2.2, sz); for (const s of [-1, 1]) put(g, box, mat('#5a3d22'), .1, 2.2, .1, sx + s, 1.1, sz); for (let k = 0; k < 4; k++) put(g, ball, mat(['#ff6b6b', '#ffd166', '#8ce99a', '#ffa94d'][k]), .3, .3, .3, sx - .7 + k * .45, 1.05, sz); }
+    const n = 220, pts = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pts[i * 3] = (r() - .5) * 70; pts[i * 3 + 1] = r() * 12; pts[i * 3 + 2] = (r() - .5) * 70; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    g.userData.motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: { sand: '#ffe2a8', frost: '#ffffff', neon: '#7ff6ff', ember: '#ff8a3c', cove: '#eaffff' }[id], size: id === 'frost' ? .16 : .11, transparent: true, opacity: .85, depthWrite: false })); g.add(g.userData.motes);
     if (id === 'ember') for (let i = 0; i < 12; i++) { const m = put(g, ball, mat('#ff6a1f', 2), 3 + r() * 4, .1, 2 + r() * 3, (r() - .5) * 60, .03, -34 + r() * 14); m.castShadow = false; }
     for (const s of [-1, 1]) put(g, box, mat('#ffd166', .7), .5, 5, .5, s * 4, 2.5, -14);
     put(g, box, mat('#ffd166', .7), 9, .5, .6, 0, 5, -14);
@@ -62,11 +79,11 @@ export function createRealm(x) {
     if (story.busy() || party.active() || !ZONES[id]) return false;
     drop(); zone = id; const z = ZONES[id];
     if (id !== 'home') { build(id); for (const f of foes) scene.remove(f.g); foes.length = 0; if (x.reset) x.reset(); }
-    hero.position.set(z.x, 0, z.z + (id === 'home' ? 0 : 34)); if (x.snap) x.snap(); P.zone = id === 'home' ? null : { x: z.x, z: z.z, r: 48 };
+    if (x.arrive) x.arrive(id); hero.position.set(z.x, 0, z.z + (id === 'home' ? 0 : 34)); if (x.snap) x.snap(); P.zone = id === 'home' ? null : { x: z.x, z: z.z, r: 48 };
     scene.background.copy(id === 'home' ? sky : new THREE.Color(z.sky)); scene.fog.color.copy(id === 'home' ? haze : new THREE.Color(z.sky));
     story.banner('Waypoint', z.name); return true;
   }
-  const home = () => { drop(); zone = 'home'; P.zone = null; hero.position.set(0, 0, 0); if (x.snap) x.snap(); scene.background.copy(sky); scene.fog.color.copy(haze); P.hp = P.max; };
+  const home = () => { drop(); if (x.arrive) x.arrive('home'); zone = 'home'; P.zone = null; hero.position.set(0, 0, 0); if (x.snap) x.snap(); scene.background.copy(sky); scene.fog.color.copy(haze); P.hp = P.max; };
   function drop() { if (boss) { const i = foes.indexOf(boss); if (i >= 0) foes.splice(i, 1); scene.remove(boss.g); boss = null; } for (const f of foes.slice()) if (f.zone) { scene.remove(f.g); foes.splice(foes.indexOf(f), 1); } if (warn) warn.visible = false; warnT = 0; }
 
   /* each world boss has its own shape */
@@ -76,6 +93,7 @@ export function createRealm(x) {
     if (id === 'sand') { add(rock, skin, 3.6, 4, 2.8, 0, 3, 0); add(rock, skin, 1.8, 1.8, 1.8, 0, 5.6, .2); for (const s of [-1, 1]) { add(rock, skin, 1.7, 3, 1.7, s * 2.6, 2.4, .3); add(rock, horn, 1.3, 1.4, 1.8, s * .9, .7, 0); } }
     else if (id === 'frost') { for (let i = 0; i < 7; i++) { const k = 2.6 - i * .28; add(ball, skin, k, k, k, Math.sin(i * .8) * 1.4, 3.6 - i * .42, -i * 1.1); add(cone, mat('#dff6ff', .5), k * .25, k * .8, k * .25, Math.sin(i * .8) * 1.4, 3.6 - i * .42 + k * .6, -i * 1.1); } for (const s of [-1, 1]) add(cone, skin, 3.4, .2, 1.8, s * 2.6, 3.6, -.8); }
     else if (id === 'neon') { add(rock, mat('#1b1030'), 3, 3, 3, 0, 3.6, 0); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; add(box, mat(i % 2 ? '#ff3d9a' : '#4ff0ff', 2), .35, 1.6, .35, Math.sin(a) * 2.6, 3.6 + Math.cos(a) * 2.6, 0); } }
+    else if (id === 'cove') { add(box, skin, 2.6, 3.2, 1.6, 0, 3, 0); add(ball, mat('#b9e6d8'), 1.6, 1.6, 1.6, 0, 5.3, .2); add(box, horn, 3, .3, 2, 0, 6.1, .2); add(box, horn, 1.6, .9, 1.2, 0, 6.6, .2); for (const s of [-1, 1]) { add(box, skin, .8, 2.6, .8, s * 2, 3, 0); add(box, horn, .9, 1.6, 1, s * .7, .8, 0); } add(box, mat('#8ff0e0', 1.5), .25, 4, .5, 2.6, 3.4, 1); }
     else { add(box, skin, 2.6, 3, 1.8, 0, 3, 0); add(ball, skin, 1.8, 1.7, 1.7, 0, 5.3, .2); for (const s of [-1, 1]) { add(cone, horn, .6, 2, .6, s * .9, 6.4, 0); add(box, skin, .9, 3, .9, s * 2, 2.8, 0); add(box, horn, 1, 1.6, 1.1, s * .8, .8, 0); add(cone, mat('#ff8a1f', 1.6), 1.2, 2.6, 1.2, s * 1.6, 4.9, -.6); } }
     for (const s of [-1, 1]) add(ball, eye, .34, .34, .2, s * .42, id === 'sand' ? 5.8 : id === 'neon' ? 3.8 : id === 'frost' ? 3.9 : 5.5, id === 'neon' ? 1.45 : id === 'frost' ? 1.2 : 1.1);
   }
@@ -95,7 +113,8 @@ export function createRealm(x) {
   function tick(dt) {
     roll();
     if (zone === 'home') return;
-    const z = ZONES[zone];
+    const z = ZONES[zone], m = built[zone] && built[zone].userData.motes;
+    if (m) { m.rotation.y += dt * .02; m.position.y = zone === 'ember' ? (m.position.y + dt * .6) % 3 : zone === 'frost' ? 3 - ((performance.now() / 1400) % 3) : Math.sin(performance.now() / 1700) * .4; }
     if (!boss && !d.beat[zone] && !story.busy() && hero.position.z - z.z < 2) summon();
     if (!boss) return;
     boss.g.position.y = zone === 'neon' ? Math.sin(performance.now() / 500) * .6 : boss.g.position.y;

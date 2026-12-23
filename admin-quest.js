@@ -7,9 +7,9 @@ const GROUPS=[
   ['Resin, drops and levels',[['resinMax','Resin cap',160,10,2000],['resinMinutes','Minutes per resin',8,.1,120],['resinCost','Resin per domain claim',40,0,500],['dropRate5','★5 artifact chance (%)',25,0,100],['maxLevel','Highest character level',90,20,90],['resetHour','Daily reset hour (0 to 23, player time)',4,0,23]]],
   ['Difficulty',[['bossHp','World boss health (×)',1,.1,20],['enemyHp','All enemy health (×)',1,.1,20]]]
 ];
-const FIVE={sora:'Sora',ashen:'Ashen',lumi:'Lumi',orin:'Orin',zia:'Zia'};
-const BUILT=Object.assign({kael:'Kael',rin:'Rin',vex:'Vex',mira:'Elder Mira',taro:'Taro',nila:'Nila',bram:'Bram'},FIVE);
-const BOSSES=[['sand','Sandhaven City','Dune Colossus','#b9772f',1400],['frost','Frostpeak Town','Rime Wyrm','#59a9e0',1800],['neon','Neon Harbor','Signal Eater','#ff3d9a',2200],['ember','Ember Caldera','Cinder Tyrant','#ff5a1f',2800]];
+const FIVE={sora:'Sora',ashen:'Ashen',lumi:'Lumi',orin:'Orin',zia:'Zia',marisol:'Captain Marisol',kazan:'Kazan',rhea:'Rhea'};
+const BUILT=Object.assign({kael:'Kael',rin:'Rin',vex:'Vex',mira:'Elder Mira',taro:'Taro',nila:'Nila',bram:'Bram',dorian:'Dorian',mei:'Mei',suri:'Suri'},FIVE);
+const BOSSES=[['cove','Pirate Cove','Drowned Admiral','#2f8f8a',2400],['sand','Sandhaven City','Dune Colossus','#b9772f',1400],['frost','Frostpeak Town','Rime Wyrm','#59a9e0',1800],['neon','Neon Harbor','Signal Eater','#ff3d9a',2200],['ember','Ember Caldera','Cinder Tyrant','#ff5a1f',2800]];
 const ELEMS=['Fire','Ice','Lightning','Water','Wind','Stone'],ROLES=[['hit','Damage'],['heal','Healer'],['shield','Shield'],['buff','Buff'],['freeze','Freeze'],['turret','Turret']];
 window.MKQuestAdmin={async render(ctx){
   const {sb,el,view,header,toast}=ctx;

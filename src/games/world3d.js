@@ -11,6 +11,7 @@ import { createParty, addCustom } from './party.js';
 import { setConfig, CONF } from './conf.js';
 import { createRomance } from './romance.js';
 import { createRealm, ZONES } from './realm.js';
+import { createQuests } from './quests.js';
 import { KINDS as ARMS, WEAPONS, weaponMesh } from './arms.js';
 import { buildWorld } from './worlds.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -195,7 +196,7 @@ function start(mode, stage, api) {
   const near = (o, d = 2.4) => Math.hypot(hero.position.x - o.x, hero.position.z - o.z) < d;
   const gain = (xp) => { save.xp = (save.xp || 0) + xp; save.level = save.level || 1; while (save.xp >= save.level * 100) { save.xp -= save.level * 100; save.level++; P.max += 12; P.hp = P.max; P.atk += 2; say('Level ' + save.level + '! New power.', 2.5); } };
 
-  let saga = null, questStart = null, party = null, romance = null, realm = null, ultT = 0, ultRings = [];
+  let saga = null, questStart = null, party = null, romance = null, realm = null, quests = null, ultT = 0, ultRings = [];
   if (mode === 'quest') {
     limit = 70; canGlide = true; ground('#86d86a', 74); const sea = makeWater(240, '#1666c4', '#43d6d0'); sea.position.y = -.4; scene.add(sea); meadow(70);
     const beach = new THREE.Mesh(new THREE.RingGeometry(72, 78, 64), mat('#ffe3a3')); beach.rotation.x = -Math.PI / 2; beach.position.y = -.15; scene.add(beach);
@@ -336,12 +337,13 @@ function start(mode, stage, api) {
     party = createParty({ load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
       press, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move) => { ultT = 2.4; story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
     romance = createRomance({ load3d, scene, hero, save, story, say, saga, party, keep: () => store.set('mk:w3:quest', save) });
-    realm = createRealm({ scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
+    realm = createRealm({ scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, arrive: (id) => quests && quests.arrive(id), snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
+    quests = createQuests({ load3d, scene, hero, foes, foe, save, story, say, party, realm, burst, keep: () => store.set('mk:w3:quest', save) });
     const [u, k, o, inf] = [update, onKill, onUse, info];
-    update = (dt) => { if (realm.zone() !== 'home') realm.tick(dt); else if (!party.active()) u(dt); };
-    onKill = (f) => { party.kill(f); realm.kill(f); if (!party.active() && realm.zone() === 'home') k(f); else gain(f.kind === 'boss' ? 400 : 18); };
-    onUse = () => { if (story.busy()) return story.advance(); if (party.interact()) return; if (romance.interact()) return realm.note('love'); if (realm.zone() === 'home') o(); };
-    info = () => (party.active() ? 'Lv ' + save.level + ' · ' + party.title() + ' · Score ' + Math.round(score) : realm.zone() !== 'home' ? 'Lv ' + save.level + ' · ' + realm.title() : inf()) + (P.shield > 1 ? ' · 🛡 ' + Math.round(P.shield) : '');
+    update = (dt) => { if (realm.zone() !== 'home') { realm.tick(dt); quests.tick(dt, clock.value); } else if (!party.active()) u(dt); };
+    onKill = (f) => { party.kill(f); realm.kill(f); quests.kill(f); if (!party.active() && realm.zone() === 'home') k(f); else gain(f.kind === 'boss' ? 400 : 18); };
+    onUse = () => { if (story.busy()) return story.advance(); if (party.interact()) return; if (realm.zone() !== 'home' && quests.interact()) return; if (romance.interact()) return realm.note('love'); if (realm.zone() === 'home') o(); };
+    info = () => (party.active() ? 'Lv ' + save.level + ' · ' + party.title() + ' · Score ' + Math.round(score) : realm.zone() !== 'home' ? 'Lv ' + save.level + ' · ' + realm.title() + (quests.title() ? ' · ▸ ' + quests.title() : '') : inf()) + (P.shield > 1 ? ' · 🛡 ' + Math.round(P.shield) : '');
   }
 
   /* ---------- loop ---------- */
@@ -432,7 +434,7 @@ function start(mode, stage, api) {
   }
   say(mode === 'drive' ? '' : 'Loading…', 30);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
+  if (window.__MK_TEST) window.__mk3 = { get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
 
   return () => {
     dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);

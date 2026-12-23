@@ -255,7 +255,13 @@ const CASTS = {
   ashen: [1, 'short', [235, 84, 40], [.84, .68, .56], '#2b1a1a', '#1c1212', '#ff5a2e', '#120a0a', 'coat'],
   lumi: [0, 'twintails', [246, 236, 255], [1, .96, .94], '#e9dcff', '#8a6fd6', '#ffd166', '#6a54b0', 'shorts'],
   orin: [1, 'short', [222, 232, 240], [.68, .53, .45], '#274b5e', '#172e3a', '#9fe0ff', '#0e1d26', 'coat'],
-  zia: [0, 'ponytail', [255, 82, 162], [.98, .9, .86], '#10131f', '#1d2440', '#6ef3d6', '#0a0c16', 'coat']
+  zia: [0, 'ponytail', [255, 82, 162], [.98, .9, .86], '#10131f', '#1d2440', '#6ef3d6', '#0a0c16', 'coat'],
+  marisol: [0, 'long', [150, 46, 32], [.86, .7, .6], '#8c2f2f', '#241a14', '#ffd166', '#1a100c', 'coat'],
+  kazan: [1, 'short', [38, 28, 28], [.66, .5, .4], '#4a3a22', '#2a2014', '#e0b04a', '#1a130c', 'coat'],
+  rhea: [0, 'ponytail', [120, 240, 204], [1, .95, .92], '#1d5f57', '#123a36', '#eafff8', '#0c2824', 'coat'],
+  dorian: [1, 'short', [216, 176, 92], [.9, .78, .68], '#6b1f1f', '#2a1414', '#ffd166', '#180c0c', 'coat'],
+  mei: [0, 'bob', [46, 30, 52], [1, .95, .92], '#7fd0b0', '#3a5a52', '#fff0c2', '#2a443e', 'shorts'],
+  suri: [0, 'twintails', [52, 112, 214], [.82, .68, .58], '#24508f', '#182d55', '#9fe0ff', '#10203e', 'shorts']
 };
 for (const [id, [man, , , , top, low, trim, boot, cut]] of Object.entries(CASTS)) {
   const coat = cut === 'coat';

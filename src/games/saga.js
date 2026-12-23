@@ -6,7 +6,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 
 /* a proper 3D body for some characters: loads over the simple figure, which stays until it arrives */
-const BODY3D = { rin: 1.72, kael: 1.86, vex: 1.76, taro: 1.84, nila: 1.7, bram: 1.95, sora: 1.75, ashen: 1.73, lumi: 1.71, orin: 1.9, zia: 1.68 };
+const BODY3D = { rin: 1.72, kael: 1.86, vex: 1.76, taro: 1.84, nila: 1.7, bram: 1.95, sora: 1.75, ashen: 1.73, lumi: 1.71, orin: 1.9, zia: 1.68, marisol: 1.78, kazan: 1.96, rhea: 1.73, dorian: 1.85, mei: 1.66, suri: 1.69 };
 export function give3D(person, id, load, tint) {
   if (!BODY3D[id] || !load || person.asked) return; person.asked = true;
   load('/models/cast/' + id + '.glb', (m, clips) => {
@@ -35,7 +35,7 @@ export function embrace(root, k, kissing, closed) {
     aim('lowerarm_' + side, 'hand_' + side, f.clone().multiplyScalar(.6).addScaledVector(right, -s * .85).addScaledVector(UP, kissing ? -.1 : .05));
   }
   aim('neck_01', 'head', UP.clone().addScaledVector(f, kissing ? .34 : .16).addScaledVector(right, kissing ? .12 : .3));
-  if (closed) root.traverse((o) => { const i = o.morphTargetDictionary && o.morphTargetDictionary.Blink; if (i != null) o.morphTargetInfluences[i] = 1; });
+  if (closed) root.traverse((o) => { const m = o.morphTargetDictionary; if (!m) return; if (m.Blink != null) o.morphTargetInfluences[m.Blink] = 1; if (kissing && m.Kiss != null) o.morphTargetInfluences[m.Kiss] = 1; });
 }
 
 /* a small jointed character: shoulders, elbows and hips can all be posed */
@@ -103,6 +103,10 @@ export function createSaga(x) {
     fox.tail = m(new THREE.CapsuleGeometry(.09, .32, 6, 10), '#fff3e2', 0, .46, -.42); fox.tail.rotation.x = -.9; } fox.position.set(1, 0, 2); scene.add(fox);
 
   /* ---------- affectionate scenes ---------- */
+  const faceAt = new THREE.Vector3(), dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), grd = g.createRadialGradient(16, 16, 0, 16, 16, 16); grd.addColorStop(0, '#fff'); grd.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = grd; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  const glowLight = new THREE.PointLight('#ffb3a0', 0, 6); scene.add(glowLight);
+  const motes = (() => { const n = 70, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const r = .8 + Math.random() * 1.8, t = Math.random() * 6.28; a[i * 3] = Math.sin(t) * r; a[i * 3 + 1] = .4 + Math.random() * 2.2; a[i * 3 + 2] = Math.cos(t) * r; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ map: dot, color: '#ffd1dc', size: .07, transparent: true, opacity: .8, depthWrite: false })); p.visible = false; scene.add(p); return p; })();
   function scenePose(kind, id, lines, done) {
     const n = typeof id === 'string' ? npc[id] : id, p = n.g.position, dir = V(hero.position.x - p.x, 0, hero.position.z - p.z); if (dir.lengthSq() < .01) dir.set(0, 0, 1); dir.normalize();
     const gap = kind === 'kiss' ? .36 : .46;
@@ -115,9 +119,11 @@ export function createSaga(x) {
     hero.position.set(p.x + dir.x * gap, 0, p.z + dir.z * gap); P.vx = P.vz = 0; P.vy = 0;
     hero.rotation.y = P.face = Math.atan2(-dir.x, -dir.z); n.g.rotation.y = Math.atan2(dir.x, dir.z);
     n.pose = kind; n.cheek.forEach((c) => { c.visible = true; }); scnT = 0;
-    scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z * best.k, 0, dir.x * best.k) };
+    scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z * best.k, 0, dir.x * best.k), k: best.k };
     x.aura.visible = false; fox.visible = false; if (x.framed) x.framed(true);
-    story.play(lines, { scene: true, done: () => { const s = scene_; scene_ = null; if (x.framed) x.framed(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
+    /* warm key light, and soft motes floating around the two of them */
+    glowLight.position.set(scene_.mid.x + scene_.side.x * 1.1, 2.1, scene_.mid.z + scene_.side.z * 1.1); glowLight.intensity = kind === 'kiss' ? 3.2 : 2; motes.position.set(scene_.mid.x, 0, scene_.mid.z); motes.visible = true;
+    story.play(lines, { scene: true, done: () => { const s = scene_; scene_ = null; glowLight.intensity = 0; motes.visible = false; if (x.framed) x.framed(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true; fox.visible = true;
       hero.position.x += dir.x * .6; hero.position.z += dir.z * .6; if (done) done(); } });
   }
   const hug = (id, lines, done) => scenePose('hug', id, lines, done);
@@ -197,7 +203,7 @@ export function createSaga(x) {
     if (dist(fox.position) < 2) { over('aiko', '♥ Good fox', '#ff8fa3'); x.burst(fox.position.x, .6, fox.position.z, '#ff8fa3', 10); }
   }
   function tick(dt, t) {
-    cast(); scnT += dt;
+    cast(); scnT += dt; if (scene_) { motes.rotation.y += dt * .25; motes.position.y = Math.sin(scnT * .8) * .08; }
     for (const id in npc) {
       const n = npc[id]; if (!n.g.visible) continue;
       const [l, r] = n.arms, breathe = Math.sin(t * 2 + n.g.id) * .012; n.body.position.y = breathe;
@@ -231,9 +237,14 @@ export function createSaga(x) {
   /* close camera for hugs and the kiss */
   function camera(cam) {
     if (!scene_) return false;
-    const close = scene_.kind === 'kiss', ease = Math.min(1, scnT / 3), r = close ? 2.3 - 1.55 * ease * ease * (3 - 2 * ease) : 2.8 - Math.min(.6, scnT * .12), sw = Math.sin(scnT * (close ? .18 : .25)) * (close ? .35 : .5), s = scene_.side, m = scene_.mid;
-    const fx = -s.z, fz = s.x;
-    cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, close ? 1.6 : 1.62, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, close ? 1.42 - .02 * ease : 1.42, m.z); return true;
+    const close = scene_.kind === 'kiss', ease = Math.min(1, scnT / 3), e = ease * ease * (3 - 2 * ease), s = scene_.side, m = scene_.mid, fx = -s.z, fz = s.x;
+    /* the kiss moves in to the two faces, a little over the partner's shoulder so hair does not hide them */
+    let y = 1.62, look = 1.42, r = 2.8 - Math.min(.6, scnT * .12), sw = Math.sin(scnT * .25) * .5;
+    if (close) {
+      const head = scene_.n.g.getObjectByName('head'), face = head ? (1.52 + head.getWorldPosition(faceAt).y + .07) / 2 : 1.55;
+      r = 2.3 - 1.35 * e; y = 1.62 + (face + .02 - 1.62) * e; look = 1.42 + (face - .07 - 1.42) * e; sw = .6 * scene_.k * e + Math.sin(scnT * .18) * .12;
+    }
+    cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, y, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, look, m.z); return true;
   }
   /* Aiko's (and a 3D partner's) arms, head and eyes during a scene, applied after the animation clips */
   function pose() {

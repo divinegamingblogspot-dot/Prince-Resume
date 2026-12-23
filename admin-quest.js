@@ -6,6 +6,7 @@ const GROUPS=[
   ['Stardust income',[['startDust','New player starts with',1600,0,10000000],['dailyDust','Daily visit',160,0,1000000],['chapterDust','Per story chapter',320,0,1000000],['bossDust','World boss defeat',400,0,1000000],['rushReward','Weekly Abyss reward',1600,0,10000000]]],
   ['Resin, drops and levels',[['resinMax','Resin cap',160,10,2000],['resinMinutes','Minutes per resin',8,.1,120],['resinCost','Resin per domain claim',40,0,500],['dropRate5','★5 artifact chance (%)',25,0,100],['maxLevel','Highest character level',90,20,90],['resetHour','Daily reset hour (0 to 23, player time)',4,0,23]]],
   ['Companion offers',[['offersOn','Offers on (1) or off (0)',1,0,1],['offerScale','Offer size (×)',1,.1,10],['offerCap','Offers per day',3,0,20]]],
+  ['AI chat with companions',[['aiChat','AI replies on (1) or off (0)',1,0,1]]],
   ['Difficulty',[['bossHp','World boss health (×)',1,.1,20],['enemyHp','All enemy health (×)',1,.1,20]]]
 ];
 const FIVE={sora:'Sora',ashen:'Ashen',lumi:'Lumi',orin:'Orin',zia:'Zia',marisol:'Captain Marisol',kazan:'Kazan',rhea:'Rhea'};

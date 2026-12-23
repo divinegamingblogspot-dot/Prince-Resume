@@ -21,6 +21,13 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+import { createAudio } from './audio.js';
+import { createLife, daylight } from './life.js';
+import { createHome } from './home.js';
+import { createLoveQuests } from './lovequests.js';
+import { createChat } from './chat.js';
+import { createPhoto } from './photo.js';
+
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const mats = {};
 let RB;
@@ -330,19 +337,32 @@ function start(mode, stage, api) {
     const bank = el('button', 'w3-bank', 'Finish & save score'); bank.type = 'button'; bank.onclick = () => end('Run finished. Your progress is saved.'); box.appendChild(bank);
   }
 
+  const audio = createAudio(box), PLACE = { quest: 'home', survival: 'home', dungeon: 'ember', drive: 'neon', arena: 'fight', city: 'home' };
+  box.addEventListener('w3line', (e) => audio.say(e.detail[0], e.detail[1]));
+  let life = null, home = null, loves = null, chat = null, photo = null, soundT = 0;
   const world = buildWorld(mode, scene, solids, pipe.level === 'lite');
   const story = createStory(mode, box, P.stat, () => { score += 250; });
   if (questStart) {
     questStart();
-    party = createParty({ load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
-      press, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move) => { ultT = 2.4; story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
-    romance = createRomance({ load3d, scene, hero, save, story, say, saga, party, keep: () => store.set('mk:w3:quest', save) });
-    realm = createRealm({ scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, arrive: (id) => quests && quests.arrive(id), snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
+    const keep = () => store.set('mk:w3:quest', save);
+    const pose = (name) => { anim(name); P.posing = 4; };
+    party = createParty({ extra: [
+      { id: 'home', label: 'Home', render: (body, el, btn, close, refresh) => home.panel(body, el, btn, close, refresh) },
+      { id: 'life', label: 'Journal', render: (body, el, btn, close) => { body.append(el('p', '', life.clock() + '. Friends move between the village, the plaza and the evening spots.'));
+        for (const id of romance.friends()) { const j = life.journal([id])[0], others = life.journal(romance.friends()).find((o) => o.name === j.name); const e = el('div', 'w3-unit'); e.append(el('strong', '', j.name), el('small', '', '♥ ' + j.love + '/100'), el('span', '', others.friends ? 'Closest: ' + others.friends : ''), el('span', '', j.memories.length ? j.memories.join(' · ') : 'No shared moments yet.'), btn('', 'Chat', () => { close(); chat.open(id); })); body.append(e); } } }], load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
+      press, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move) => { ultT = 2.4; audio.sfx('burst'); story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
+    life = createLife({ save, say, keep, story, hero });
+    chat = createChat({ box, save, audio, life, keep });
+    photo = createPhoto({ box, renderer, cam, hero, pipe: { render: () => pipe.render() }, life, audio, yaw: () => yaw + Math.PI, pose });
+    home = createHome({ scene, hero, save, story, say, keep, party, solids, life, audio, pose, photo: () => photo.enter(), heal: () => { P.hp = P.max; }, travel: () => realm.travel('house'), friends: () => romance.friends() });
+    loves = createLoveQuests({ save, story, say, party, life, keep, saga, home, add: (id, n) => romance.add(id, n), realm: { zone: () => realm.zone() } });
+    romance = createRomance({ load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm });
+    realm = createRealm({ scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, arrive: (id) => { if (quests) quests.arrive(id); if (id === 'house') home.enter(); else home.leave(); audio.place(id); }, snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
     quests = createQuests({ load3d, scene, hero, foes, foe, save, story, say, party, realm, burst, keep: () => store.set('mk:w3:quest', save) });
     const [u, k, o, inf] = [update, onKill, onUse, info];
     update = (dt) => { if (realm.zone() !== 'home') { realm.tick(dt); quests.tick(dt, clock.value); } else if (!party.active()) u(dt); };
     onKill = (f) => { party.kill(f); realm.kill(f); quests.kill(f); if (!party.active() && realm.zone() === 'home') k(f); else gain(f.kind === 'boss' ? 400 : 18); };
-    onUse = () => { if (story.busy()) return story.advance(); if (party.interact()) return; if (realm.zone() !== 'home' && quests.interact()) return; if (romance.interact()) return realm.note('love'); if (realm.zone() === 'home') o(); };
+    onUse = () => { if (story.busy()) return story.advance(); if (realm.zone() === 'house') { if (romance.interact()) return realm.note('love'); home.use(); return; } if (party.interact()) return; if (realm.zone() !== 'home' && quests.interact()) return; if (romance.interact()) return realm.note('love'); if (realm.zone() === 'home') o(); };
     info = () => (party.active() ? 'Lv ' + save.level + ' · ' + party.title() + ' · Score ' + Math.round(score) : realm.zone() !== 'home' ? 'Lv ' + save.level + ' · ' + realm.title() + (quests.title() ? ' · ▸ ' + quests.title() : '') : inf()) + (P.shield > 1 ? ' · 🛡 ' + Math.round(P.shield) : '');
   }
 
@@ -353,9 +373,11 @@ function start(mode, stage, api) {
     const raw = (now - last) / 1000; let dt = clamp(raw, 0, .05); last = now; if (hitStop > 0) { hitStop -= dt; dt *= .15; } if (mixer || mode === 'drive') tune(raw); clock.value += dt;
     story.step(dt); world.step(dt, clock.value);
     const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance(); if (saga) saga.tick(dt, clock.value); if (party) party.tick(dt, clock.value, cine || over); if (romance) romance.tick(dt, clock.value);
+    soundT -= dt; if (soundT <= 0) { soundT = .6; const near = foes.some((f) => f.g.position.distanceTo(hero.position) < 14); audio.place(near ? 'fight' : realm && realm.zone() !== 'home' ? realm.zone() : PLACE[mode]); }
+    const still = (chat && chat.isOpen()) || (photo && photo.on());
     if (noteT > 0) { noteT -= dt; if (noteT <= 0 && !over) note.style.display = 'none'; }
     if (cine) anim('Idle');
-    if (!over && !cine && !(party && party.open())) {
+    if (!over && !cine && !still && !(party && party.open())) {
       P.inv -= dt; P.cd -= dt; P.skillCd -= dt; P.dodge -= dt; P.swing -= dt;
       if (mode === 'drive') P.drive(dt); else walk(dt);
       update(dt);
@@ -397,7 +419,19 @@ function start(mode, stage, api) {
     const fov = 58 + (mode === 'drive' ? (P.speed || 0) * .5 : P.dodge > .5 ? 10 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix(); }
     hudT -= dt; if (hudT <= 0) { hudT = .15; hud.textContent = info(); fill.style.width = (P.hp / P.max * 100) + '%'; bar.style.display = noFight ? 'none' : ''; if (mode !== 'city') api.score(Math.round(score)); }
     for (const k in acts) delete acts[k];
+    if (life && !realm.zone().match(/^(neon|ember)$/)) daynight(life.hour());
+    if (photo && photo.on()) photo.camera();
     pipe.render();
+  }
+  /* the village and most places darken after sunset */
+  const noon = { hemi: hemi.intensity, sun: sun.intensity, env: scene.environmentIntensity, sunC: sun.color.clone() }, dusk = new THREE.Color('#ff9a5a'), moon = new THREE.Color('#8fa8ff'), nightSky = new THREE.Color('#0d1433'), dayBg = new THREE.Color(), lastBg = new THREE.Color(-1, -1, -1), dayFog = new THREE.Color();
+  function daynight(h) {
+    const d = daylight(h), edge = 1 - Math.abs(d * 2 - 1);
+    hemi.intensity = noon.hemi * (.32 + .68 * d); sun.intensity = noon.sun * (.14 + .86 * d); scene.environmentIntensity = noon.env * (.25 + .75 * d);
+    sun.color.copy(moon).lerp(noon.sunC, d).lerp(dusk, edge * .55);
+    if (!scene.background.equals(lastBg)) { dayBg.copy(scene.background); dayFog.copy(scene.fog.color); }   // travel changed the sky
+    scene.background.copy(nightSky).lerp(dayBg, d); scene.fog.color.copy(nightSky).lerp(dayFog, d); lastBg.copy(scene.background);
+    if (dome.material.uniforms) { dome.material.uniforms.night.value = 1 - d; if (!noon.high) noon.high = dome.material.uniforms.high.value.clone(); dome.material.uniforms.high.value.copy(nightSky).lerp(noon.high, d); }
   }
   function walk(dt) {
     let ix = move.x + (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), iz = -move.y + (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
@@ -405,22 +439,22 @@ function start(mode, stage, api) {
     const fwd = V(Math.sin(yaw), 0, Math.cos(yaw)), right = V(-fwd.z, 0, fwd.x), dir = fwd.multiplyScalar(iz).addScaledVector(right, ix), moving = dir.lengthSq() > .02;
     if (moving) P.face = Math.atan2(dir.x, dir.z);
     const grip = 1 - Math.exp(-dt * 13); P.vx = (P.vx || 0) + ((moving ? dir.x : 0) - (P.vx || 0)) * grip; P.vz = (P.vz || 0) + ((moving ? dir.z : 0) - (P.vz || 0)) * grip;
-    if (acts.dodge && P.dodge <= 0) { P.dodge = .8; P.inv = .45; burst(hero.position.x, .5, hero.position.z, '#ffffff'); }
+    if (acts.dodge && P.dodge <= 0) { audio.sfx('dodge'); P.dodge = .8; P.inv = .45; burst(hero.position.x, .5, hero.position.z, '#ffffff'); }
     const boost = P.dodge > .55 ? 3 : 1, step = 5.6 * dt * boost;
     hero.position.x += (boost > 1 && !moving ? Math.sin(P.face) : P.vx) * step; hero.position.z += (boost > 1 && !moving ? Math.cos(P.face) : P.vz) * step;
-    P.stepT = (P.stepT || 0) - dt; if (moving && hero.position.y === 0 && P.stepT <= 0) { P.stepT = .26; dust(hero.position.x, hero.position.z); }
+    P.stepT = (P.stepT || 0) - dt; if (moving && hero.position.y === 0 && P.stepT <= 0) { P.stepT = .26; audio.sfx('step'); dust(hero.position.x, hero.position.z); }
     collide(hero.position, .45);
     const zc = P.zone || { x: 0, z: 0, r: limit }, ox = hero.position.x - zc.x, oz = hero.position.z - zc.z, r = Math.hypot(ox, oz); if (r > zc.r) { hero.position.x = zc.x + ox * zc.r / r; hero.position.z = zc.z + oz * zc.r / r; }
-    if (acts.jump && hero.position.y <= 0) P.vy = canGlide ? 9 : 7;
+    if (acts.jump && hero.position.y <= 0) audio.sfx('jump'); if (acts.jump && hero.position.y <= 0) P.vy = canGlide ? 9 : 7;
     P.vy -= 18 * dt; const gliding = canGlide && P.vy < 0 && hero.position.y > .3 && (jumpHeld || keys.Space); if (gliding) P.vy = Math.max(P.vy, -1.6);
     hero.position.y = Math.max(0, hero.position.y + P.vy * dt); if (hero.position.y === 0) P.vy = 0;
     hero.rotation.y += Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)) * (1 - Math.exp(-dt * 16));
-    anim(hero.position.y > .1 ? 'Jump' : moving ? 'Walk' : 'Idle');
+    P.posing = moving ? 0 : (P.posing || 0) - dt; if (P.posing <= 0) anim(hero.position.y > .1 ? 'Jump' : moving ? 'Walk' : 'Idle');
     if (acts.swap) { P.el = (P.el + 1) % ELEMENTS.length; aura.material.color.set(ELEMENTS[P.el].c).multiplyScalar(2); if (buttons.swap) { buttons.swap.textContent = ELEMENTS[P.el].name; buttons.skill.textContent = ELEMENTS[P.el].i; } }
-    if (acts.attack && P.cd <= 0 && !noFight) { const hit = party ? party.attack() : { kind: ARMS.sword, mult: 1, elem: null }, arm = hit.kind; P.cd = arm.cd; P.swing = .2; if (canChop) P.chop();
+    if (acts.attack && P.cd <= 0 && !noFight) { const hit = party ? party.attack() : { kind: ARMS.sword, mult: 1, elem: null }, arm = hit.kind; P.cd = arm.cd; P.swing = .2; audio.sfx('attack'); if (canChop) P.chop();
       if (!arm.shot) strike(arm.range, P.atk * hit.mult, hit.elem, true);
       else { const f = foes.map((f) => [f, Math.hypot(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z)]).filter((a) => a[1] < arm.range).sort((a, b) => a[1] - b[1])[0]; if (f) { const t = f[0].g.position; P.face = Math.atan2(t.x - hero.position.x, t.z - hero.position.z); for (let i = 1; i < 9; i++) burst(hero.position.x + (t.x - hero.position.x) * i / 9, 1.1, hero.position.z + (t.z - hero.position.z) * i / 9, arm.elemental ? ELEMENTS[hit.elem == null ? P.el : hit.elem].c : '#ffe9a8', 1); hurt(f[0], P.atk * hit.mult, arm.elemental ? (hit.elem == null ? P.el : hit.elem) : null); } } }
-    if (acts.skill && P.skillCd <= 0 && !noFight && !(party && party.field() !== 'aiko' && party.skill())) { P.skillCd = 3; const c = ELEMENTS[P.el].c; waveT = 0; wave.position.set(hero.position.x, .2, hero.position.z); wave.material.color.set(c).multiplyScalar(2.4); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; burst(hero.position.x + Math.sin(a) * 3.5, .6, hero.position.z + Math.cos(a) * 3.5, c, 1); } strike(5, P.atk * 1.6, P.el, false); }
+    if (acts.skill && P.skillCd <= 0 && !noFight && !(party && party.field() !== 'aiko' && party.skill())) { P.skillCd = 3; audio.sfx('skill'); const c = ELEMENTS[P.el].c; waveT = 0; wave.position.set(hero.position.x, .2, hero.position.z); wave.material.color.set(c).multiplyScalar(2.4); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; burst(hero.position.x + Math.sin(a) * 3.5, .6, hero.position.z + Math.cos(a) * 3.5, c, 1); } strike(5, P.atk * 1.6, P.el, false); }
     if (buttons.skill) buttons.skill.style.opacity = P.skillCd > 0 ? .4 : 1;
     if (party && sword.userData.id !== party.weapon()) { sword.userData.id = party.weapon(); sword.clear(); sword.add(...weaponMesh(sword.userData.id).children); }
     sword.visible = P.swing > 0 && !(party && party.field() !== 'aiko'); if (sword.visible) sword.rotation.y = (P.swing / .2) * 2.4 - 1.2;
@@ -434,10 +468,10 @@ function start(mode, stage, api) {
   }
   say(mode === 'drive' ? '' : 'Loading…', 30);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
+  if (window.__MK_TEST) window.__mk3 = { get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, save, story, hero, foes, P, press, cam, scene, pipe };
 
   return () => {
-    dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+    dead = true; audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);
     if (document.fullscreenElement === box) document.exitFullscreen();
     scene.traverse((o) => { if (o.isMesh && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); });
     envRT.dispose(); pipe.dispose(); renderer.dispose(); renderer.forceContextLoss();

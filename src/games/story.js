@@ -54,7 +54,7 @@ export function createStory(mode, box, stat, onChapter) {
       if (cine) { setCine(false); if (!fn) banner('Story', S.title); }
       if (fn) fn(); return;
     }
-    who.textContent = q[0]; talk.dataset.who = q[0]; words = q[1].split(' '); shown = 0; hold = 0; next.style.display = ''; talk.style.display = '';
+    who.textContent = q[0]; talk.dataset.who = q[0]; box.dispatchEvent(new CustomEvent('w3line', { detail: q })); words = q[1].split(' '); shown = 0; hold = 0; next.style.display = ''; talk.style.display = '';
     spans = words.map((w) => el('span', '', w + ' ')); line.replaceChildren(...spans);
   }
   /* lines: [[speaker, text]]; scene pauses the world with the cinematic bars */

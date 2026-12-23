@@ -225,7 +225,7 @@ export function createParty(x) {
   function show(next, results) {
     if (story.busy() || story.cine()) return;
     tab = next; open = true; panel.style.display = '';
-    const head = el('div', 'w3-tabs'); head.append(...[['team', 'Team'], ['grow', 'Characters'], ['wish', 'Wish'], ['arms', 'Weapons'], ['map', 'Map'], ['end', 'Endgame'], ['bag', 'Bag']].map(([k, l]) => btn(k === tab ? 'on' : '', l, () => show(k))), el('b', '', '✦ ' + d.dust), btn('x', '✕', close));
+    const head = el('div', 'w3-tabs'); head.append(...[['team', 'Team'], ['grow', 'Characters'], ['wish', 'Wish'], ['arms', 'Weapons'], ['map', 'Map'], ['end', 'Endgame'], ['bag', 'Bag'], ...(x.extra || []).map((e) => [e.id, e.label])].map(([k, l]) => btn(k === tab ? 'on' : '', l, () => show(k))), el('b', '', '✦ ' + d.dust), btn('x', '✕', close));
     const body = el('div', 'w3-body');
     if (tab === 'team') {
       const s = synergies(); body.append(el('p', '', 'Pick up to 3 allies, then switch with keys 1 to 4. ' + (s.length ? 'Active: ' + s.map((k) => k.name + ' (' + k.text + ')').join(', ') : 'Match elements or pair a healer with a shield for bonuses.')));
@@ -275,6 +275,7 @@ export function createParty(x) {
     }
     if (tab === 'end') for (const [id, m] of Object.entries(MODES)) { const ok = (save.quest || 0) >= m.need, e = el('div', 'w3-unit'); const b = btn('', ok ? 'Enter' : 'Unlocks at chapter ' + (m.need + 1), () => enter(id)); b.disabled = !ok; e.append(el('strong', '', m.name), el('span', '', m.text), el('small', '', id === 'raid' ? 'Best floor ' + (d.floor || 0) : id === 'arena' ? 'Best round ' + (d.arena || 0) : ''), b); body.append(e); }
     if (tab === 'bag') body.append(el('p', '', 'Stardust: ' + d.dust), el('p', '', 'Blade relics ' + d.relic.atk + '/10 · +' + d.relic.atk * 5 + '% attack'), el('p', '', 'Heart relics ' + d.relic.hp + '/10 · +' + d.relic.hp * 5 + '% max HP'), el('p', '', 'Ward relics ' + d.relic.guard + '/10 · ' + d.relic.guard * 3 + '% less damage'), el('p', 'fine', 'Earn Stardust from chapters (320), loot chests, enemies, bosses, endgame modes and a daily visit (160).'));
+    const extra = (x.extra || []).find((e) => e.id === tab); if (extra) extra.render(body, el, btn, close, () => show(tab));
     panel.replaceChildren(head, body);
   }
   const onKey = (code) => { if (/^Digit[1-4]$/.test(code)) swap(Number(code[5]) - 1); else if (code === 'KeyK') skill(); else if (code === 'KeyR') burstAll(); else if (code === 'KeyP') menu.click(); else if (code === 'Escape' && open) close(); };

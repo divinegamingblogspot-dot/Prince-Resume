@@ -27,7 +27,7 @@ const LINES = {
 };
 
 export function createOffers(x) {
-  const { save, story, say, saga, party, keep, add } = x;
+  const { save, story, say, saga, party, keep, add, note } = x;
   const o = save.offers || (save.offers = { day: '', done: [], total: 0, log: [] });
   const today = () => { const d = new Date(Date.now() - CONF.resetHour * 36e5); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   let pending = null, wait = 6;
@@ -54,7 +54,7 @@ export function createOffers(x) {
   function pay(offer) {
     party.data.dust += offer.price; o.done.push(offer.id); o.total++;
     o.log.unshift({ at: Date.now(), id: offer.id, kind: offer.kind, dust: offer.price }); o.log.length = Math.min(o.log.length, 30);
-    add(offer.id, 4);
+    add(offer.id, 4); if (note) note(offer.id, 'offer');
     if (o.total === 3) { party.data.dust += 300; say('Special invitation complete: ✦300 bonus.', 3); } else say('+✦' + offer.price + ' Stardust', 2.5);
     keep();
   }
@@ -67,7 +67,7 @@ export function createOffers(x) {
       if (yes) offer.price = Math.round(offer.price * 1.3);
       story.play([[name, yes ? 'Deal. You are worth it.' : 'That is more than I have. The first offer stands, if you like.']], { done: () => show(offer, n, talk, true) });
     }]);
-    opts.push(['Decline', () => { o.done.push(offer.id); keep(); story.play([[name, 'No harm in asking. Another day, maybe.']]); }], ['Just talk', talk]);
+    opts.push(['Decline', () => { o.done.push(offer.id); if (note) note(offer.id, 'refused'); keep(); story.play([[name, 'No harm in asking. Another day, maybe.']]); }], ['Just talk', talk]);
     story.choose(name + ': "' + WHO[offer.id][1].replace('{kind}', K.name) + '"  (✦' + offer.price + ' for ' + K.name + ')', opts.map((p) => p[0]), (i) => opts[i][1]());
   }
   function take(id, n, talk) {

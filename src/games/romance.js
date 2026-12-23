@@ -3,6 +3,7 @@
 import { makePerson, give3D, CAST } from './saga.js';
 import { ROSTER } from './party.js';
 import { createOffers } from './offers.js';
+import { ZONES } from './realm.js';
 
 /* id: [greetings, flirt line, their reply, kiss line, what they say after] */
 export const LOVERS = {
@@ -28,52 +29,63 @@ const SPOTS = [[-7, 3], [-11, -2], [13, 1], [15, -12], [-6, -13], [6, 13], [-14,
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export function createRomance(x) {
-  const { scene, hero, save, story, say, keep, saga, party } = x;
+  const { scene, hero, save, story, say, keep, saga, party, life } = x;
   const love = save.lovers || (save.lovers = {});
   if (love.kael == null && save.quest >= 9) love.kael = 60;
   const town = {}, last = {};
   const has = (id) => !!party.data.roster[id];
   const add = (id, n) => { love[id] = Math.max(0, Math.min(100, (love[id] || 0) + n)); keep(); say('♥ ' + ROSTER[id].name + ' ' + love[id] + '/100' + (n > 0 ? ' (+' + n + ')' : ''), 2.2); };
   const storyNpc = (id) => { const n = saga.npc[id]; return n && n.g.visible ? n : null; };
-  const figure = (id) => storyNpc(id) || (town[id] && town[id].g.visible ? town[id] : null);
+  /* at your home, or waiting on a date somewhere out in the world */
+  const away = (id) => { const zone = x.realm().zone(); if (zone === 'house') return x.home.guest() === id ? x.home.guestSpot() : null; return x.quests.waiting(zone) === id ? [ZONES[zone].x + 3, ZONES[zone].z + 30] : null; };
+  const figure = (id) => (away(id) ? town[id] : storyNpc(id) || (town[id] && town[id].g.visible ? town[id] : null));
 
   /* everyone you have recruited waits around the village */
-  const offers = createOffers({ save, story, say, saga, party, keep, add });
+  const offers = createOffers({ save, story, say, saga, party, keep, add, note: (id, kind) => life.remember(id, kind) });
   const near = (id) => { const n = has(id) && figure(id); return !!n && n.g.position.distanceTo(hero.position) < 6; };
   function tick(dt, t) {
     if (!party.active()) offers.tick(dt, near);
+    const zone = x.realm().zone(), here = [];
     Object.keys(LOVERS).forEach((id, i) => {
-      if (!has(id) || storyNpc(id)) { if (town[id]) town[id].g.visible = false; return; }
+      const there = has(id) ? away(id) : null;
+      if (!has(id) || (!there && storyNpc(id))) { if (town[id]) town[id].g.visible = false; if (has(id)) here.push(id); return; }
       let n = town[id];
       if (!n) { n = town[id] = makePerson(ROSTER[id].look || CAST[id]); n.g.position.set(SPOTS[i][0], 0, SPOTS[i][1]); scene.add(n.g); give3D(n, id, x.load3d); }
-      n.g.visible = !party.active();
-      if (!n.g.visible || n.pose !== 'idle') { if (n.m) n.m.step(dt, 'Idle'); return; }
-      const d = n.g.position.distanceTo(hero.position);
-      if (d < 7) { const a = Math.atan2(hero.position.x - n.g.position.x, hero.position.z - n.g.position.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 4); }
+      n.g.visible = !party.active() && (zone === 'home' || !!there); here.push(id);
+      if (!n.g.visible) return;
+      if (n.pose !== 'idle') { if (n.m) n.m.step(dt, 'Idle'); return; }
+      const p = n.g.position, goal = there || life.spot(i, SPOTS[i]), gx = goal[0] - p.x, gz = goal[1] - p.z, left = Math.hypot(gx, gz), d = p.distanceTo(hero.position);
+      /* jumps between places far apart, otherwise walks there unless you are talking */
+      if (left > 60 || (there && left > .1)) p.set(goal[0], 0, goal[1]);
+      else if (left > .4 && d > 3.5 && !story.busy()) { const go = Math.min(left, dt * 1.5); p.x += gx / left * go; p.z += gz / left * go; n.g.rotation.y = Math.atan2(gx, gz); if (n.m) n.m.step(dt, 'Walk'); return; }
+      if (d < 7) { const a = Math.atan2(hero.position.x - p.x, hero.position.z - p.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 4); }
       if (n.m) n.m.step(dt, d < 3.5 && Math.sin(t * .7 + i) > .6 ? 'Wave_Hello' : 'Idle');
     });
+    if (!party.active()) life.tick(dt, here, figure);
   }
 
-  function scenes(id, n, kind, lines) { saga.romance(kind, n, lines, () => { add(id, kind === 'kiss' ? 6 : 4); }); }
+  function scenes(id, n, kind, lines) { saga.romance(kind, n, lines, () => { add(id, kind === 'kiss' ? 6 : 4); life.remember(id, kind); life.witnessed(id, kind, figure); }); }
   function menu(id, n) {
     const [hello, flirt, reply, kiss, after] = LOVERS[id], name = ROSTER[id].name, v = love[id] || 0, hearts = '♥'.repeat(Math.round(v / 20)) + '♡'.repeat(5 - Math.round(v / 20));
-    const opts = [['Talk', () => { story.play([[name, pick(hello)], ['Aiko', pick(['I like hearing that.', 'Tell me more later.', 'You always make me smile.'])]]); if (!last[id] || Date.now() - last[id] > 20000) { last[id] = Date.now(); add(id, 4); } }],
+    const opts = [['Talk', () => { const memory = life.recall(id); life.remember(id, 'talk'); story.play([[name, memory || pick(hello)], ['Aiko', pick(['I like hearing that.', 'Tell me more later.', 'You always make me smile.'])]]); if (!last[id] || Date.now() - last[id] > 20000) { last[id] = Date.now(); add(id, 4); } }],
       ['Flirt', () => story.choose('How do you flirt with ' + name + '?', ['Bold', 'Sweet', 'Playful'], (i) => { const line = [flirt, 'I was hoping I would find you here.', 'Bet you cannot go a whole minute without smiling at me.'][i]; story.play([['Aiko', line], [name, i === 0 ? reply : i === 1 ? 'Then I am glad I stayed.' : 'Unfair. You know I will lose.']]); if (!last['f' + id] || Date.now() - last['f' + id] > 20000) { last['f' + id] = Date.now(); add(id, 8); } })],
-      ['Gift ✦50', () => { if (party.data.dust < 50) return say('You need 50 Stardust for a gift.', 2); party.data.dust -= 50; add(id, 12); story.play([[name, 'For me? I will keep it close.']]); }],
+      ['Gift ✦50', () => { if (party.data.dust < 50) return say('You need 50 Stardust for a gift.', 2); party.data.dust -= 50; add(id, 12); life.remember(id, 'gift'); life.witnessed(id, 'gift', figure); story.play([[name, 'For me? I will keep it close.']]); }],
       [v >= 20 ? 'Hug' : 'Hug 🔒20', () => { if (v < 20) return say('Grow closer first. Hugs open at 20 affection.', 2.5); scenes(id, n, 'hug', [[name, 'There you are. Stay a moment.'], ['Aiko', 'As long as you like.']]); }],
       [v >= 50 ? 'Kiss' : 'Kiss 🔒50', () => { if (v < 50) return say('Not yet. A kiss opens at 50 affection.', 2.5); scenes(id, n, 'kiss', [[name, kiss], ['Narrator', 'For a moment the whole island stood still.'], [name, after]]); }]];
     if (v >= 90) opts.push(['Forehead kiss', () => scenes(id, n, 'kiss', [['Aiko', 'Close your eyes.'], [name, 'Now I am never opening them.']])]);
+    opts.push([x.quests.label(id), () => x.quests.run(id, n)], ['Chat', () => x.chat.open(id)]);
     story.choose(name + '  ' + hearts + '  ' + v + '/100', opts.map((o) => o[0]), (i) => opts[i][1]());
   }
   function interact() {
     if (story.busy() || party.active()) return false;
     for (const id in LOVERS) {
       const n = has(id) && figure(id); if (!n || n.g.position.distanceTo(hero.position) > 2.6) continue;
-      if ((save.quest === 3 && id === 'rin') || (save.quest === 8 && id === 'kael') || save.quest < 3) return false;   // the story speaks first
-      if (!offers.take(id, n, () => menu(id, n))) menu(id, n);
+      if (!away(id) && ((save.quest === 3 && id === 'rin') || (save.quest === 8 && id === 'kael') || save.quest < 3)) return false;   // the story speaks first
+      if (away(id) || !offers.take(id, n, () => menu(id, n))) menu(id, n);
       return true;
     }
     return false;
   }
-  return { tick, interact, love };
+  const open = (id) => { const n = has(id) && figure(id); if (n) menu(id, n); };
+  return { tick, interact, love, add, open, friends: () => Object.keys(LOVERS).filter(has) };
 }

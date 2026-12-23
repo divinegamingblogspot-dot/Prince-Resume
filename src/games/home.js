@@ -1,0 +1,105 @@
+/* Your home: living room, bedroom and garden balcony. Buy furniture, arrange it, change walls and light,
+   save three layouts, use what you placed, and invite a companion. */
+import * as THREE from 'three';
+import { toon } from './gfx.js';
+import { ROSTER } from './party.js';
+
+export const HOUSE = { x: -600, z: -600 };
+/* key: [name, price, parts as [w,h,d,x,y,z,colour,round], solid radius, what it does] */
+const ITEMS = {
+  bed: ['Bed', 300, [[2.2, .5, 3, 0, .35, 0, '#8a5a32'], [2.1, .25, 2.8, 0, .72, 0, '#f6f1ff'], [2.1, .12, 1.7, 0, .9, .5, '#b86bd6'], [1.6, .22, .5, 0, .95, -1.1, '#ffffff'], [2.2, 1.2, .16, 0, .8, -1.55, '#6b4428']], 1.2, 'Sleep'],
+  sofa: ['Sofa', 200, [[2.6, .45, 1, 0, .4, 0, '#d9637a'], [2.6, .8, .3, 0, .9, -.4, '#c2506a'], [.3, .7, 1, -1.3, .65, 0, '#c2506a'], [.3, .7, 1, 1.3, .65, 0, '#c2506a']], 1.1, 'Sit'],
+  table: ['Tea table', 90, [[1.3, .1, 1.3, 0, .62, 0, '#a5713f'], [.16, .6, .16, 0, .3, 0, '#6b4428'], [.22, .2, .22, .2, .77, .1, '#ffffff', 1]], .7, 'Tea'],
+  chair: ['Chair', 60, [[.7, .1, .7, 0, .5, 0, '#a5713f'], [.7, .8, .1, 0, .95, -.3, '#a5713f'], [.1, .5, .1, -.28, .25, .28, '#6b4428'], [.1, .5, .1, .28, .25, .28, '#6b4428']], .45, 'Sit'],
+  wardrobe: ['Wardrobe', 220, [[1.8, 2.6, .7, 0, 1.3, 0, '#7a5a44'], [.05, 2.3, .06, 0, 1.3, .37, '#ffd166'], [1.9, .14, .8, 0, 2.65, 0, '#5a3d22']], .9, 'Change outfit'],
+  mirror: ['Mirror', 120, [[1, 2, .12, 0, 1.15, 0, '#c9a35a'], [.84, 1.82, .05, 0, 1.15, .08, '#cfeeff']], .5, 'Photo mode'],
+  lamp: ['Floor lamp', 70, [[.1, 1.7, .1, 0, .85, 0, '#3a3140'], [.6, .45, .6, 0, 1.85, 0, '#ffe2a8', 1], [.5, .08, .5, 0, .04, 0, '#3a3140']], .3, 'Switch light'],
+  rug: ['Rug', 80, [[3, .04, 2.2, 0, .05, 0, '#2f9e8f'], [2.4, .05, 1.6, 0, .06, 0, '#ffd166']], 0, ''],
+  plant: ['Plant', 50, [[.55, .5, .55, 0, .25, 0, '#c26a3f'], [.9, .9, .9, 0, .95, 0, '#3f9e4c', 1], [.55, .55, .55, .2, 1.45, .1, '#57b862', 1]], .4, 'Water'],
+  shelf: ['Bookshelf', 130, [[1.8, 2.2, .45, 0, 1.1, 0, '#6b4428'], [1.6, .35, .1, 0, .6, .25, '#e4572e'], [1.6, .35, .1, 0, 1.15, .25, '#4f8cff'], [1.6, .35, .1, 0, 1.7, .25, '#8ce99a']], .9, 'Read'],
+  piano: ['Piano', 400, [[1.9, 1.1, .7, 0, .75, 0, '#1a1420'], [1.7, .08, .35, 0, .95, .48, '#ffffff'], [.14, .7, .14, -.8, .35, .4, '#1a1420'], [.14, .7, .14, .8, .35, .4, '#1a1420']], 1, 'Play'],
+  trophy: ['Trophy case', 160, [[1.4, 1, .5, 0, .5, 0, '#5a3d22'], [.3, .5, .3, -.35, 1.3, 0, '#ffd166', 1], [.3, .7, .3, .25, 1.4, 0, '#cfd8e3', 1]], .7, 'Admire']
+};
+const WALLS = [['Cream', '#efe3cf'], ['Rose', '#e9bcc6'], ['Sage', '#b9cfb4'], ['Midnight', '#353a63'], ['Sea', '#9fd0d6']];
+const LIGHTS = [['Warm', '#ffcf8f', 14], ['Daylight', '#f4f8ff', 16], ['Candle', '#ff9a4d', 7], ['Violet', '#b98cff', 11]];
+const BOOKS = ['A page on lighthouse keeping: the lamp is for others.', 'Somebody has drawn a slime in the margin, wearing a crown.', 'Rule one of wishing: the pity counter never lies.'];
+const START = [['rug', 0, 1, 0], ['sofa', 0, -2.5, 0], ['table', 0, .8, 0], ['bed', -8, -2, 0], ['plant', 4, -4, 0]];
+
+export function createHome(x) {
+  const { scene, hero, save, story, say, keep, party, solids, life, audio } = x;
+  const d = save.house || (save.house = { items: START.map(([t, px, pz, r]) => ({ t, x: px, z: pz, r })), wall: 0, light: 0, owned: {}, slots: [], lamps: 1 });
+  let g = null, walls = [], lamp = null, guest = null, inside = false;
+  const mine = [];
+  const geo = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.SphereGeometry(.5, 18, 12);
+  const part = (parent, w, h, dp, px, py, pz, c, round) => { const m = new THREE.Mesh(round ? ball : geo, toon({ color: c })); m.scale.set(w, h, dp); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+
+  function build() {
+    if (g) return; g = new THREE.Group(); g.position.set(HOUSE.x, 0, HOUSE.z); scene.add(g);
+    part(g, 26, .1, 14, 0, -.02, 0, '#b98a5a'); part(g, 26, .1, 8, 0, -.03, 11, '#8fbf7a');
+    for (let i = -12; i <= 12; i += 2) part(g, .04, .11, 14, i, -.01, 0, '#a5764a');
+    const w = (px, pz, sx, sz, h = 2.4) => walls.push(part(g, sx, h, sz, px, h / 2, pz, WALLS[d.wall][1]));
+    w(0, -7, 26, .3, 3.4); w(-13, 0, .3, 14); w(13, 0, .3, 14); w(-4.5, -4.2, .3, 5.6); w(-4.5, 4.8, .3, 4.4); w(-10.5, 7, 5, .3, 1); w(9, 7, 8, .3, 1);
+    for (const px of [-8, 0, 8]) { part(g, 2.6, 1.6, .1, px, 1.9, -6.82, '#9fd3ff'); part(g, .1, 1.6, .14, px, 1.9, -6.8, '#ffffff'); for (const s of [-1, 1]) part(g, .5, 1.9, .2, px + s * 1.55, 1.85, -6.75, '#7c6cff'); }
+    for (let px = -12; px <= 12; px += 3) { part(g, .15, 1, .15, px, .5, 14.8, '#ffffff'); part(g, 3, .12, .12, px, 1, 14.8, '#ffffff'); }
+    for (const [px, pz] of [[-11, 12], [11, 12], [6, 13]]) { part(g, .9, .6, .9, px, .3, pz, '#c26a3f'); part(g, 1.5, 1.4, 1.5, px, 1.2, pz, '#3f9e4c', true); }
+    lamp = new THREE.PointLight(LIGHTS[d.light][1], 0, 30, 1.4); lamp.position.set(0, 4.5, 1); g.add(lamp);
+    furnish();
+  }
+  function furnish() {
+    for (const m of mine) { g.remove(m.g); m.g.traverse((o) => o.material && o.material.dispose()); const i = solids.indexOf(m.solid); if (i >= 0) solids.splice(i, 1); }
+    mine.length = 0;
+    for (const it of d.items) {
+      const spec = ITEMS[it.t]; if (!spec) continue; const o = new THREE.Group(); o.position.set(it.x, 0, it.z); o.rotation.y = it.r; for (const p of spec[2]) part(o, ...p); g.add(o);
+      const solid = spec[3] ? { x: HOUSE.x + it.x, z: HOUSE.z + it.z, r: spec[3] * .8, h: 2 } : null; if (solid) solids.push(solid);
+      mine.push({ g: o, it, solid });
+    }
+  }
+  const look = () => { if (!g) return; for (const w of walls) w.material.color.set(WALLS[d.wall][1]); lamp.color.set(LIGHTS[d.light][1]); lamp.intensity = d.lamps ? LIGHTS[d.light][2] : 2; };
+  const nearest = () => mine.map((m) => [m, Math.hypot(hero.position.x - HOUSE.x - m.it.x, hero.position.z - HOUSE.z - m.it.z)]).sort((a, b) => a[1] - b[1]).find((a) => a[1] < 2.4);
+  const spotAhead = () => ({ x: Math.max(-12, Math.min(12, Math.round((hero.position.x - HOUSE.x + Math.sin(hero.rotation.y) * 2) * 4) / 4)), z: Math.max(-6, Math.min(14, Math.round((hero.position.z - HOUSE.z + Math.cos(hero.rotation.y) * 2) * 4) / 4)) });
+
+  function enter() { build(); inside = true; look(); }
+  function leave() { inside = false; if (lamp) lamp.intensity = 0; }
+
+  function use() {
+    if (!inside || story.busy()) return false; const f = nearest(); if (!f || !ITEMS[f[0].it.t][4]) return false; const t = f[0].it.t;
+    if (t === 'bed') story.choose('Sleep until morning?', ['Sleep', 'Not yet'], (i) => { if (i) return; life.sleep(); x.heal(); story.play([['Narrator', 'You sleep well. It is morning, day ' + life.clock().split(' ')[1] + '.']]); });
+    else if (t === 'sofa' || t === 'chair') { x.pose(t === 'sofa' ? 'Think' : 'Talk'); story.play([['Aiko', guest ? 'Stay a while. There is room.' : 'Five quiet minutes. I have earned them.']].concat(guest ? [[ROSTER[guest].name, 'Gladly.']] : [])); }
+    else if (t === 'table') { x.heal(); story.play([['Narrator', 'Warm tea. Your health is restored.']]); }
+    else if (t === 'wardrobe') say('Use the outfit list at the top of the screen. The new outfit shows when you next start.', 4);
+    else if (t === 'mirror') x.photo();
+    else if (t === 'lamp') { d.lamps = d.lamps ? 0 : 1; look(); keep(); }
+    else if (t === 'plant') { say('You water the plant. It looks pleased.', 2.5); }
+    else if (t === 'shelf') story.play([['Narrator', BOOKS[Math.floor(Math.random() * BOOKS.length)]]]);
+    else if (t === 'piano') { [0, 4, 7, 12, 11, 7, 9, 7].forEach((s, i) => setTimeout(() => audio.note(s), i * 260)); x.pose('Dance'); say('You play a little tune.', 2.5); }
+    else if (t === 'trophy') say('Stories completed: ' + Object.values(save.hearts || {}).filter((v) => v >= 3).length + ' · Home day ' + life.clock().split(' ')[1], 4);
+    return true;
+  }
+
+  /* drawn inside the party menu's Home tab */
+  function panel(body, el, btn, close, refresh) {
+    if (!inside) { body.append(el('p', '', 'Your home has a living room, a bedroom and a garden balcony.'), btn('', 'Go home', () => { close(); x.travel(); })); return; }
+    const row = (title, ...kids) => { const r = el('div', 'w3-row'); r.append(el('strong', '', title), ...kids); body.append(r); };
+    const n = nearest();
+    row('Edit nearest' + (n ? ': ' + ITEMS[n[0].it.t][0] : ' (stand beside furniture)'),
+      btn('', 'Rotate', () => { if (!n) return; n[0].it.r += Math.PI / 4; furnish(); keep(); refresh(); }),
+      btn('', 'Move in front of me', () => { if (!n) return; Object.assign(n[0].it, spotAhead()); furnish(); keep(); close(); }),
+      btn('', 'Store', () => { if (!n) return; d.items.splice(d.items.indexOf(n[0].it), 1); d.owned[n[0].it.t] = (d.owned[n[0].it.t] || 0) + 1; furnish(); keep(); refresh(); }));
+    const shop = el('div', 'w3-roster');
+    for (const [t, [name, price]] of Object.entries(ITEMS)) {
+      const have = d.owned[t] || 0, e = el('div', 'w3-unit');
+      e.append(el('strong', '', name), el('small', '', have ? have + ' in storage' : '✦' + price), btn('', have ? 'Place' : 'Buy and place', () => {
+        if (d.items.length >= 40) return say('The house is full.', 2);
+        if (have) d.owned[t]--; else { if (party.data.dust < price) return say('You need ✦' + price + '.', 2); party.data.dust -= price; }
+        d.items.push(Object.assign({ t, r: 0 }, spotAhead())); furnish(); keep(); close();
+      })); shop.append(e);
+    }
+    row('Walls', ...WALLS.map(([name], i) => btn(d.wall === i ? 'on' : '', name, () => { d.wall = i; look(); keep(); refresh(); })));
+    row('Light', ...LIGHTS.map(([name], i) => btn(d.light === i ? 'on' : '', name, () => { d.light = i; d.lamps = 1; look(); keep(); refresh(); })));
+    for (let s = 0; s < 3; s++) row('Layout ' + (s + 1), btn('', 'Save', () => { d.slots[s] = JSON.stringify([d.items, d.wall, d.light, d.owned]); keep(); say('Layout saved.', 2); refresh(); }),
+      btn('', d.slots[s] ? 'Load' : 'Empty', () => { if (!d.slots[s]) return; const [items, wall, light, owned] = JSON.parse(d.slots[s]); Object.assign(d, { items, wall, light, owned }); furnish(); look(); keep(); refresh(); }));
+    row('Invite over', ...x.friends().map((id) => btn(guest === id ? 'on' : '', ROSTER[id].name, () => { guest = guest === id ? null : id; if (guest) { life.remember(id, 'home'); say(ROSTER[id].name + ' is on the sofa side of the living room.', 3); } close(); })));
+    body.append(shop);
+  }
+  return { enter, leave, use, panel, inside: () => inside, guest: () => guest, guestSpot: () => [HOUSE.x + 2.5, HOUSE.z + .5] };
+}

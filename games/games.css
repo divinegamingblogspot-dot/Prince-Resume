@@ -117,3 +117,15 @@ body.g-single main>h1,body.g-single main>h1+p{display:none}
 .w3-chips{flex-wrap:wrap}
 .w3-body h4{margin:8px 0 2px;font-size:15px}
 .g-cloud{margin-top:18px}.g-cloud[hidden]{display:none}.g-cloud-form{display:flex;flex-direction:column;gap:8px;max-width:340px;margin-bottom:8px}.g-cloud-form input[type=checkbox]{width:auto}.g-cloud-ask{border:1px solid rgba(127,127,127,.4);border-radius:12px;padding:12px;margin-top:10px}.g-cloud-ask button{margin:4px 8px 4px 0}
+.w3-sound,.w3-photo-open{position:absolute;z-index:6;top:8px;width:34px;height:34px;border:0;border-radius:8px;background:#0009;color:#fff;font-size:16px;cursor:pointer}
+.w3-sound{right:48px}.w3-photo-open{right:88px}
+.w3 .w3-sound-panel{inset:auto;right:48px;top:48px;width:220px;padding:10px 12px}
+.w3-sound-panel[hidden]{display:none}.w3-sound-panel label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0}.w3-sound-panel input{width:120px}
+.w3-photo{position:absolute;inset:0;z-index:30;touch-action:none;cursor:grab}.w3-photo[hidden],.w3-photo-bar[hidden]{display:none}
+.w3-photo-bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px;border-radius:14px;background:rgba(10,12,28,.85);color:#fff;font:12px system-ui,sans-serif;cursor:default}
+.w3-photo-bar label{display:flex;gap:5px;align-items:center}.w3-photo-bar input{width:90px}.w3-photo-bar button,.w3-photo-bar select{border:1px solid rgba(255,255,255,.3);border-radius:8px;background:#2a2f55;color:#fff;font:700 12px system-ui,sans-serif;padding:7px 10px}
+.w3-shooting>:not(.w3-canvas):not(.w3-photo){visibility:hidden}
+.w3 .w3-chat{inset:auto 8px 8px auto;width:min(380px,calc(100% - 16px));height:min(420px,80%)}
+.w3-chat form{display:flex;gap:6px;padding:8px}.w3-chat input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:#161a36;color:#fff;padding:9px;font:14px system-ui,sans-serif}
+.w3-chat>p{padding:6px 12px 0;margin:0;color:#a9adcf;font-size:11px}.w3-chat .w3-tabs button{margin-left:auto}
+.w3-msg{max-width:85%;border-radius:12px;padding:7px 10px;background:#242a52;white-space:pre-wrap;overflow-wrap:anywhere}.w3-msg.user{margin-left:auto;background:#5b4be0}

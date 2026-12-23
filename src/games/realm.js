@@ -14,7 +14,8 @@ export const ZONES = {
   frost: { name: 'Frostpeak Town', x: -600, z: 0, ground: '#dfeaf4', sky: '#9fc4e8', boss: ['Rime Wyrm', '#59a9e0', 1800], text: 'Snow roofs and ice spires. World boss: Rime Wyrm.' },
   neon: { name: 'Neon Harbor', x: 0, z: 600, ground: '#2a2f4a', sky: '#171033', boss: ['Signal Eater', '#ff3d9a', 2200], text: 'A night city of glowing towers. World boss: Signal Eater.' },
   cove: { name: 'Pirate Cove', x: 600, z: 600, ground: '#e8d29a', sky: '#5fb8e8', boss: ['Drowned Admiral', '#2f8f8a', 2400], text: 'A beach, a tall ship and Captain Marisol. World boss: Drowned Admiral.' },
-  ember: { name: 'Ember Caldera', x: 0, z: -600, ground: '#3a2320', sky: '#57170f', boss: ['Cinder Tyrant', '#ff5a1f', 2800], text: 'Lava fields. The hardest world boss: Cinder Tyrant.' }
+  ember: { name: 'Ember Caldera', x: 0, z: -600, ground: '#3a2320', sky: '#57170f', boss: ['Cinder Tyrant', '#ff5a1f', 2800], text: 'Lava fields. The hardest world boss: Cinder Tyrant.' },
+  house: { name: 'Your home', x: -600, z: -600, sky: '#9fd3ff', ground: '#b98a5a', text: 'Living room, bedroom and balcony. Decorate it and invite a friend.', boss: null, house: true }
 };
 const TASKS = [['kills', 'Defeat 12 enemies', 12], ['chests', 'Open 2 loot chests', 2], ['boss', 'Beat a world boss', 1], ['burst', 'Use a burst 2 times', 2], ['love', 'Spend time with a companion', 1]];
 
@@ -32,7 +33,7 @@ export function createRealm(x) {
   const put = (parent, geo, material, sx, sy, sz, px, py, pz, ry = 0) => { const m = new THREE.Mesh(geo, material); m.scale.set(sx, sy, sz); m.position.set(px, py, pz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
 
   function build(id) {
-    if (built[id]) return; const z = ZONES[id], g = built[id] = new THREE.Group(); g.position.set(z.x, 0, z.z); scene.add(g);
+    if (built[id] || ZONES[id].house) return; const z = ZONES[id], g = built[id] = new THREE.Group(); g.position.set(z.x, 0, z.z); scene.add(g);
     let seed = id.length * 977; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(52, 64), mat(z.ground)); floor.rotation.x = -Math.PI / 2; floor.position.y = .01; floor.receiveShadow = true; g.add(floor);
     const wall = (px, pz, rad) => solids.push({ x: z.x + px, z: z.z + pz, r: rad, h: 8 });
@@ -79,7 +80,7 @@ export function createRealm(x) {
     if (story.busy() || party.active() || !ZONES[id]) return false;
     drop(); zone = id; const z = ZONES[id];
     if (id !== 'home') { build(id); for (const f of foes) scene.remove(f.g); foes.length = 0; if (x.reset) x.reset(); }
-    if (x.arrive) x.arrive(id); hero.position.set(z.x, 0, z.z + (id === 'home' ? 0 : 34)); if (x.snap) x.snap(); P.zone = id === 'home' ? null : { x: z.x, z: z.z, r: 48 };
+    if (x.arrive) x.arrive(id); hero.position.set(z.x, 0, z.z + (id === 'home' ? 0 : z.house ? 3 : 34)); if (x.snap) x.snap(); P.zone = id === 'home' ? null : { x: z.x, z: z.z + (z.house ? 3 : 0), r: z.house ? 14 : 48 };
     scene.background.copy(id === 'home' ? sky : new THREE.Color(z.sky)); scene.fog.color.copy(id === 'home' ? haze : new THREE.Color(z.sky));
     story.banner('Waypoint', z.name); return true;
   }
@@ -115,7 +116,7 @@ export function createRealm(x) {
     if (zone === 'home') return;
     const z = ZONES[zone], m = built[zone] && built[zone].userData.motes;
     if (m) { m.rotation.y += dt * .02; m.position.y = zone === 'ember' ? (m.position.y + dt * .6) % 3 : zone === 'frost' ? 3 - ((performance.now() / 1400) % 3) : Math.sin(performance.now() / 1700) * .4; }
-    if (!boss && !d.beat[zone] && !story.busy() && hero.position.z - z.z < 2) summon();
+    if (!boss && z.boss && !d.beat[zone] && !story.busy() && hero.position.z - z.z < 2) summon();
     if (!boss) return;
     boss.g.position.y = zone === 'neon' ? Math.sin(performance.now() / 500) * .6 : boss.g.position.y;
     atk -= dt;

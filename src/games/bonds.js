@@ -31,8 +31,7 @@ export const ACTS = {
   kiss: ['Kiss', '💋', 50, 20, 'kiss', [6, 2, 1, 5], 'For a moment the whole island stands still.'],
   backhug: ['Back hug', '🫂', 45, 25, 'backhug', [5, 4, 1, 3], 'They ask first, then wrap their arms around you in a gentle embrace.'],
   shoulderlean: ['Shoulder lean', '🌙', 30, 15, 'shoulderlean', [3, 3, 2, 1], 'You rest together, close enough to share the quiet.'],
-  sidehug: ['Side embrace', '🤗', 25, 10, 'hug', [4, 3, 1, 2], 'A warm side embrace makes the walk feel shorter.'],
-  forehead: ['Forehead kiss', '✨', 40, 20, 'forehead', [4, 3, 1, 2], 'A gentle forehead kiss, offered and welcomed.']
+  sidehug: ['Side embrace', '🤗', 25, 10, 'hug', [4, 3, 1, 2], 'A warm side embrace makes the walk feel shorter.']
 };
 export const stage = (love, trust) => (love >= 90 && trust >= 50 ? 'Partner' : love >= 70 && trust >= 30 ? 'Sweetheart' : love >= 45 ? 'Growing closer' : love >= 20 ? 'Friend' : 'Acquaintance');
 const STAGES = ['Acquaintance', 'Friend', 'Growing closer', 'Sweetheart', 'Partner'];

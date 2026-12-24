@@ -135,7 +135,7 @@ export function createOffers(x) {
       }
       if (i >= rows.length) return talk();
       const b = rows[i], kind = KINDS[b.kind];
-      return story.choose('Book ' + kind.name + '? Your companion will pay ✦' + b.price after the non-sexual activity is completed.', ['Confirm booking', 'Cancel'], (yes) => {
+      return story.choose('Book ' + kind.name + '? Your companion will pay ✦' + b.price + ' after the non-sexual activity is completed.', ['Confirm booking', 'Cancel'], (yes) => {
         if (!yes) return story.play([[name, 'No problem. We can book another time.']]);
         const entry = { at: Date.now(), id, service: kind.name, kind: b.kind, price: b.price, paid: 0, status: 'reserved' };
         history.unshift(entry); history.length = Math.min(history.length, 40); keep();

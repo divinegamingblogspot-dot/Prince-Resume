@@ -36,7 +36,7 @@ export function createRomance(x) {
   const { scene, hero, save, story, say, keep, saga, party, life } = x;
   const love = save.lovers || (save.lovers = {});
   if (love.kael == null && save.quest >= 9) love.kael = 60;
-  const town = {}, last = {};
+  const town = {}, last = {}, invitedAt = {};
   const own = (id) => !!party.data.roster[id] && !FOLKS[id];             // someone who can live in the village and visit your home
   const has = (id) => own(id) || !!FOLKS[id] || !!storyNpc(id);
   const add = (id, n) => { love[id] = Math.max(0, Math.min(100, (love[id] || 0) + n)); keep(); say('♥ ' + person(id).name + ' ' + love[id] + '/100' + (n > 0 ? ' (+' + n + ')' : ''), 2.2); };
@@ -71,6 +71,20 @@ export function createRomance(x) {
       if (n.m) n.m.step(dt, d < 3.5 && Math.sin(t * .7 + i) > .6 ? 'Wave_Hello' : 'Idle');
     });
     if (!party.active()) life.tick(dt, here, figure);
+    /* Companions sometimes initiate a low-pressure invitation themselves. A cooldown prevents repeated prompts. */
+    if (!party.active() && !story.busy() && x.peace()) {
+      const now = Date.now(), ready = here.filter((id) => {
+        const n = figure(id);
+        return n && n.g.visible && love[id] >= 55 && near(id) && now - (invitedAt[id] || 0) > 180000 && intimacy.options(id, n).length;
+      });
+      if (ready.length && Math.random() < Math.min(.035, dt * .012)) {
+        const id = pick(ready), n = figure(id), name = person(id).name; invitedAt[id] = now;
+        story.choose(name + ' has come over with a small plan for the two of you.', ['Join their surprise', 'Maybe another time'], (choice) => {
+          if (choice) { life.remember(id, 'invitation-declined'); return; }
+          saga.romance('dance', n, [['Narrator', name + ' takes the initiative and offers a hand.'], [name, 'I wanted to make time for us. No plans, no pressure.'], ['Aiko', 'I am glad you asked.']], () => { life.remember(id, 'npc-initiated-romance'); x.bonds.small(id, 2, 2, 1); }, () => story.play([['Narrator', 'You decide to stop. The invitation ends without pressure.']]));
+        });
+      }
+    }
     if (x.peace()) { x.bonds.tick(dt, here.filter(has), figure); }
   }
 

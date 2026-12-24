@@ -52,6 +52,7 @@ export function createTabs(c) {
     if (page === 'talent') info.append(el('p', 'fine', 'Each level adds 9%. You have ' + d.sigils + ' sigils.'));
     if (page === 'stars') { const lit = c.starsOf(pick), sky = box('q-sky'); G.STARS.forEach(([n, t], i) => sky.append(box('q-star' + (i < lit ? ' lit' : ''), el('b', '', i < lit ? '★' : '☆'), box('', el('strong', '', n), el('span', '', t))))); info.append(sky, el('p', 'fine', pick === 'aiko' ? 'Aiko lights a star every four chapters.' : 'Meet ' + s.name + ' again in a wish to light the next star.')); }
     if (page === 'gear') gearPage(info, again);
+    if (page === 'gear' && gear != null) wrap.classList.add('picking');
     wrap.append(list, stage, info); body.append(wrap);
   }
 

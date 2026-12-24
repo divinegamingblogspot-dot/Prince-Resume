@@ -1,12 +1,24 @@
 plugins { id 'com.android.application' }
+/* The Play Store version is signed with your own key. The key never goes into the repository: the release workflow
+   takes it from the GitHub secrets described in ADMIN-GUIDE.md. */
+def keyFile = System.getenv('ANDROID_KEYSTORE_FILE')
 android {
     namespace 'app.aikosquest'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'app.aikosquest'
         minSdk 26
-        targetSdk 34
+        targetSdk 36
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
         versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
     }
+    signingConfigs {
+        if (keyFile) release {
+            storeFile file(keyFile)
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('ANDROID_KEY_ALIAS')
+            keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+        }
+    }
+    buildTypes { release { minifyEnabled false; if (keyFile) signingConfig signingConfigs.release } }
 }

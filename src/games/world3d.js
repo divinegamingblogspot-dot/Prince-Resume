@@ -423,7 +423,7 @@ function start(mode, stage, api) {
     story.step(dt); world.step(dt, clock.value); holdLock(dt, now);
     const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance(); if (saga) saga.tick(dt, clock.value); if (party) party.tick(dt, clock.value, cine || over); if (romance) romance.tick(dt, clock.value); if (quests) quests.animate(dt); if (fights) { if (zen > 0) zen -= dt; if (slowT > 0) slowT -= dt; fights.tick(slowT > 0 ? dt * .28 : dt, cine || !!(party && party.open())); hall.tick(dt, clock.value); gates.tick(dt, clock.value); if (campfire.visible) { campfire.flame.scale.set(.7 + Math.sin(clock.value * 13) * .08, 1.3 + Math.sin(clock.value * 17) * .2, .7); } }
     soundT -= dt; if (soundT <= 0) { soundT = .6; const near = foes.some((f) => f.g.position.distanceTo(hero.position) < 14); audio.place(near ? 'fight' : realm && realm.zone() !== 'home' ? realm.zone() : PLACE[mode]); }
-    const still = (chat && chat.isOpen()) || (photo && photo.on());
+    const still = (chat && chat.isOpen()) || (photo && photo.on()) || ctl.paused();
     if (noteT > 0) { noteT -= dt; if (noteT <= 0 && !over) note.style.display = 'none'; }
     if (cine) { anim('Idle'); hero.rotation.x = hero.rotation.z = 0; }
     if (!over && !cine && !still && !(party && party.open())) {

@@ -80,9 +80,10 @@ export function createControls(x) {
     body.append(head('Gamepad', padNow ? 'Connected: ' + padNow.id.slice(0, 40) : 'Connect one and press any button. It works at once.'), row('Stick speed', 'Right stick', slide('pad', .3, 3, 'Stick speed')), pads);
   }
   /* games without the big menu get the same page behind a small button */
+  let pane_ = null;
   if (mode !== 'quest') {
     const el = (t, c, v) => { const e = document.createElement(t); if (c) e.className = c; if (v != null) e.textContent = v; return e; }, btn = (c, v, fn) => { const b = el('button', c, v); b.type = 'button'; b.onclick = fn; return b; };
-    const pane = el('div', 'w3-panel w3-opts q-menu-lite'), open = btn('w3-optbtn', '⚙', () => { pane.hidden = !pane.hidden; if (!pane.hidden) { const b = el('div', 'w3-body'); pane.replaceChildren(btn('x', '✕', () => { pane.hidden = true; }), b); page(b, el, btn); } }); open.setAttribute('aria-label', 'Settings'); pane.hidden = true; box.append(open, pane);
+    const pane = el('div', 'w3-panel w3-opts q-menu-lite'), open = btn('w3-optbtn', '⚙', () => { pane.hidden = !pane.hidden; if (!pane.hidden) { const b = el('div', 'w3-body'); pane.replaceChildren(btn('x', '✕', () => { pane.hidden = true; }), b); page(b, el, btn); } }); open.setAttribute('aria-label', 'Settings'); pane.hidden = true; pane_ = pane; box.append(open, pane);
   }
-  return { o, code, capture, keyOf, name: (a) => keyName(keyOf(a)), buzz, poll, page, listening: () => !!wait };
+  return { o, code, capture, keyOf, name: (a) => keyName(keyOf(a)), buzz, poll, page, listening: () => !!wait, paused: () => !!pane_ && !pane_.hidden };
 }

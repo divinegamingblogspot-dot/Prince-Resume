@@ -80,3 +80,27 @@ Speed: pages with no element added download none of the 3D code. Elements use on
 
 ## Site design (templates, fonts, colours)
 Admin > Website > Site design. Pick one of the templates, fine-tune fonts, colours, corners, cards, buttons, header and spacing, check the live preview, then press **Publish to website**. Choose **Original** and publish to go back to the old design. Code: `site-look.js` (templates and options), `site-look.css` (styles), `admin-design.js` (admin screen).
+
+## Aiko's Quest: new in the December 24 update
+Admin > Games > **Aiko's Quest**:
+- **Economy:** weapon wish odds, daily limits on repeatable pay (Dungeon Raider and challenge bosses), essence, artifact bag size and the Stardust shop.
+- **Events:** timed bonuses between two dates or every weekend: more Stardust, more domain rewards, cheaper resin. Press **Save changes**; players get an event the next time they open the game.
+- **Gifts and codes:** create gift codes with a limit and an end date, or send a present to one player or to everyone. These save at once, no Save button needed.
+- **Player stats:** how many players reach each chapter and level, how long visits last and which modes get played. The counts are anonymous.
+
+Database pieces: `supabase/game-tools.sql` (migration `game_tools`).
+
+## Game pages
+Every game has its own page, for example `/play/ludo`. Texts live in `scripts/build_game_pages.py`. After a change run it, then `scripts/bust_cache.py`. A game switched off in admin keeps its page, which then shows the other games.
+
+## Aiko's Quest on the Play Store
+The normal build is for direct installs only. For the Play Store:
+1. Make a signing key once and keep it safe (without it you cannot update the app): `keytool -genkeypair -v -keystore upload.jks -alias aiko -keyalg RSA -keysize 2048 -validity 10000`
+2. Turn it into text: `base64 -w0 upload.jks > key.txt` (on a Mac: `base64 -i upload.jks -o key.txt`).
+3. On GitHub: Settings > Secrets and variables > Actions, add `ANDROID_KEYSTORE_B64` (the text in key.txt), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (aiko) and `ANDROID_KEY_PASSWORD`. Never put the key or passwords in the repository or in a chat.
+4. Actions > **Build Play Store version (signed)** > Run workflow, then download the `.aab` file and upload it in the Play Console.
+
+## Rebuilding styles, scripts and the game
+- Styles: `bash scripts/build-home-css.sh` and `python3 scripts/build_css_bundles.py` (both also run `scripts/trim_css.mjs`, which removes rules nothing uses).
+- Scripts: `python3 scripts/minify_js.py`. Files without a readable copy in `src/js` are edited directly.
+- Game: `sh scripts/build_world3d.sh` (also packs the 3D models). Always finish with `python3 scripts/bust_cache.py`.

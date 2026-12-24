@@ -14,13 +14,16 @@
   }
   function loadModels() { return new Promise(function (res, rej) { if (window.MKModel) return res(); var s = document.createElement('script'); s.src = 'nova-models.js?v=15'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   function fallback(msg) { box.classList.add('nova3d-off'); box.innerHTML = '<p class="nova3d-msg">' + msg + '</p>'; }
+  var sec = box.closest('.nova3d-sec'), chosen = null;
+  /* ask which Nova is chosen first; the big viewer still loads only when it is close to the screen */
+  function look() { getCfg().then(function (raw) { chosen = raw; if (!/^(aiko(:|$)|custom:)/.test((raw && raw.model) || '')) return; if (sec) sec.style.display = ''; near(); }); }
   function start() {
     if (started) return; started = true;
     if (!webgl()) return fallback('Nova in 3D needs WebGL, which this browser has turned off. Chat with her using the button at the bottom right instead.');
-    getCfg().then(function (raw) {
+    Promise.resolve(chosen).then(function (raw) {
       var id = raw && raw.model;
       /* the section is only for the 3D character; with 2D Nova chosen it is left out */
-      if (!/^(aiko(:|$)|custom:)/.test(id || '')) { var sec = box.closest('.nova3d-sec'); if (sec) sec.style.display = 'none'; return null; }
+      if (!/^(aiko(:|$)|custom:)/.test(id || '')) { if (sec) sec.style.display = 'none'; return null; }
       return loadModels().then(function () { return window.MKModel.mount(box, id, { camera: 'full' }); });
     }).then(function (h) { if (h) { handle = h; box.classList.add('nova3d-ready'); } })
       .catch(function () { fallback('The 3D character could not load right now. Please refresh to try again.'); });
@@ -31,5 +34,6 @@
     if (b.dataset.cam) { handle.cam(b.dataset.cam); bar.querySelectorAll('[data-cam]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
     if (b.dataset.mood) { handle.mood(b.dataset.mood); bar.querySelectorAll('[data-mood]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
   });
-  if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '200px' }); io.observe(box); } else start();
+  function near() { if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '200px' }); io.observe(box); } else start(); }
+  look();
 })();

@@ -585,7 +585,7 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     let cameFromInternalLink=false;
     try { cameFromInternalLink=sessionStorage.getItem('prince:internal-navigation')==='1'; sessionStorage.removeItem('prince:internal-navigation'); } catch(e) {}
     let introSeen=false;try{introSeen=sessionStorage.getItem('marketerr:intro')==='1'}catch(e){}
-    const homeIntro=/\/(?:index\.html)?$/i.test(location.pathname)&&!cameFromInternalLink&&!introSeen&&navEntry?.type!=='back_forward';
+    const homeIntro=/^\/(?:index\.html)?$/i.test(location.pathname)&&!cameFromInternalLink&&!introSeen&&navEntry?.type!=='back_forward';
     if(homeIntro){try{sessionStorage.setItem('marketerr:intro','1')}catch(e){}}
     if(!homeIntro){
       /* Inner pages use the cross-document transition, never a second full-screen loader. */

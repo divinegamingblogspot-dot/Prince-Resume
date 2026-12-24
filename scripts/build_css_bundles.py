@@ -22,8 +22,9 @@ for out, parts in BUNDLES.items():
     src = ''.join(open(p + '.css').read() + '\n' for p in parts)
     r = subprocess.run(['npx', '--yes', 'esbuild@0.25.0', '--loader=css', '--minify'], input=src, capture_output=True, text=True, check=True)
     open(out, 'w').write(r.stdout)
-    ver[out] = hashlib.md5(r.stdout.encode()).hexdigest()[:8]
-    print(out, len(r.stdout), 'bytes')
+# drop rules that no page or script can use (needs postcss and postcss-selector-parser on NODE_PATH)
+subprocess.run(['node', 'scripts/trim_css.mjs'] + list(BUNDLES), check=True)
+for out in BUNDLES: ver[out] = hashlib.md5(open(out, 'rb').read()).hexdigest()[:8]
 LINK = re.compile(r'<link rel="stylesheet" href="((?:\.\./)*)([^"?]+)\.css[^"]*">')
 n = 0
 for f in glob.glob('*.html') + glob.glob('*/*.html'):

@@ -659,6 +659,7 @@
     var h;
     if (kind === 'banner') {
       var main = document.querySelector('main') || document.body, ref = main.querySelector('.inner-hero') || main.querySelector('section');
+      var kept = main.querySelector('.k3-wait'); if (kept) kept.remove();
       h = document.createElement('section'); h.className = 'k3-banner'; h.setAttribute('aria-label', '3D models');
       if (ref && ref.parentNode) ref.parentNode.insertBefore(h, ref.nextSibling); else main.insertBefore(h, main.firstChild);
     } else { h = document.createElement('div'); h.className = 'k3-corner ' + (kind === 'right' ? 'r' : 'l'); h.setAttribute('aria-hidden', 'true'); document.body.appendChild(h); }
@@ -671,7 +672,7 @@
     st.appendChild(b); inf.appendChild(t); inf.appendChild(h); inf.appendChild(d); c.appendChild(st); c.appendChild(inf); return c;
   }
   function mount(list) {
-    unmount(); if (!list || !list.length) return;
+    unmount(); if (!list || !list.length) { var gap = document.querySelector('.k3-wait'); if (gap) gap.remove(); return; }
     var hosts = {}, small = window.matchMedia && matchMedia('(max-width:700px)').matches, n = 0;
     list.slice(0, MAX).forEach(function (it) {
       var kind = it.p === 'left' || it.p === 'right' ? it.p : 'banner', b;

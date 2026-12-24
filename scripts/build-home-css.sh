@@ -5,6 +5,7 @@
 set -euo pipefail
 FILES=(style.css portfolio.css pro-enhancements.css themes.css design.css refine.css tidy.css clarity.css polish.css finish.css cinema.css)
 cat "${FILES[@]}" | npx --yes esbuild@0.25.0 --loader=css --minify > home.min.css
+node scripts/trim_css.mjs home.min.css
 echo "home.min.css: $(wc -c < home.min.css) bytes from ${#FILES[@]} files"
 # keep the cache-busting version in index.html in step with the new bundle
 V=$(md5sum home.min.css | cut -c1-8)

@@ -22,18 +22,18 @@
       var end = el.dataset.mkCount, dec = (end.split('.')[1] || '').length, t0 = performance.now();
       (function step(t) { var k = Math.min(1, (t - t0) / 1100); el.textContent = k < 1 ? (Number(end) * (1 - Math.pow(1 - k, 3))).toFixed(dec) : end; if (k < 1) requestAnimationFrame(step); })(t0);
     }
-    function watch(el) {
-      if (el.dataset.mkSeen) return; el.dataset.mkSeen = '1';
-      if (el.getBoundingClientRect().top < innerHeight) el.dataset.mkFirst = '1';
-      if (io) io.observe(el); else el.classList.add('mk-in');
+    function watch(list) {
+      list = list.filter(function (el) { return !el.dataset.mkSeen; });
+      /* measure everything first, then change it, so the browser lays the page out once instead of once per card */
+      var first = list.map(function (el) { return el.getBoundingClientRect().top < innerHeight; });
+      list.forEach(function (el, i) { el.dataset.mkSeen = '1'; if (first[i]) el.dataset.mkFirst = '1'; if (io) io.observe(el); else el.classList.add('mk-in'); });
     }
     function scan() {
-      main.querySelectorAll(CARDS).forEach(function (c) { c.classList.add('mk-lift'); watch(c); });
-      main.querySelectorAll('h2').forEach(function (h) {
-        if (h.closest(CARDS) || h.closest('.hero,.bot-chat,dialog,.resume-document') || getComputedStyle(h).textAlign === 'center') return;
-        h.classList.add('mk-h'); watch(h);
-      });
-      main.querySelectorAll('.proof-strip strong,.proof-strip b').forEach(function (s) { var v = s.textContent.trim(); if (/^\d+(\.\d+)?$/.test(v)) { s.dataset.mkCount = v; watch(s); } });
+      var all = function (q) { return Array.prototype.slice.call(main.querySelectorAll(q)); }, cards = all(CARDS), heads = all('h2').filter(function (h) {
+        return !(h.closest(CARDS) || h.closest('.hero,.bot-chat,dialog,.resume-document') || getComputedStyle(h).textAlign === 'center');
+      }), nums = all('.proof-strip strong,.proof-strip b').filter(function (s) { return /^\d+(\.\d+)?$/.test(s.textContent.trim()); });
+      nums.forEach(function (s) { if (!s.dataset.mkSeen) s.dataset.mkCount = s.textContent.trim(); });
+      watch(cards.concat(heads, nums)); cards.forEach(function (c) { c.classList.add('mk-lift'); }); heads.forEach(function (h) { h.classList.add('mk-h'); });
     }
     scan(); setTimeout(scan, 1200); setTimeout(scan, 3500);
     var head = main.querySelector('h1');

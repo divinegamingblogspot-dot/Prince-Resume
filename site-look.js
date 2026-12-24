@@ -179,4 +179,4 @@
     }).catch(function () {});
 })();
 /* shared polish layer and Nova's site guide */
-(function(){var me=document.currentScript,base=me&&me.src?me.src.replace(/site-look\.js.*/,''):'/';if(window.__mkUp)return;window.__mkUp=1;var l=document.createElement('link');l.rel='stylesheet';l.href=base+'uplift.css?v=1';document.head.appendChild(l);['uplift.js?v=1','nova-guide.js?v=1'].forEach(function(f){var e=document.createElement('script');e.src=base+f;e.async=false;document.head.appendChild(e)})})();
+(function(){var me=document.currentScript,base=me&&me.src?me.src.replace(/site-look\.js.*/,''):'/';if(window.__mkUp)return;window.__mkUp=1;var l=document.createElement('link');l.rel='stylesheet';l.href=base+'uplift.css?v=1';document.head.appendChild(l);['uplift.js?v=2','nova-guide.js?v=1'].forEach(function(f){var e=document.createElement('script');e.src=base+f;e.async=false;document.head.appendChild(e)})})();

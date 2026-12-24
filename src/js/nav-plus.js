@@ -141,7 +141,9 @@
 
   /* buttons do not inherit the link colour in every theme, so copy it from a real link and refresh on theme change */
   var syncColor = function () { var a = $('a:not(.nav-cta)', nav); if (a) nav.style.setProperty('--mk-link', getComputedStyle(a).color); };
-  syncColor(); new MutationObserver(function () { setTimeout(syncColor, 60); }).observe(document.documentElement, { attributes: true }); if (document.body) new MutationObserver(function () { setTimeout(syncColor, 60); }).observe(document.body, { attributes: true });
+  /* many attributes change together while a page starts; one reading after the last change is enough */
+  var colorT = 0, colorSoon = function () { clearTimeout(colorT); colorT = setTimeout(syncColor, 60); };
+  requestAnimationFrame(syncColor); new MutationObserver(colorSoon).observe(document.documentElement, { attributes: true }); if (document.body) new MutationObserver(colorSoon).observe(document.body, { attributes: true });
 
   /* a group opens on click/tap, closes on outside click, Escape or navigation */
   var closeGroups = function (except) { $$('.mk-group.open', nav).forEach(function (g) { if (g !== except) { g.classList.remove('open'); $('.mk-gbtn', g).setAttribute('aria-expanded', 'false'); } }); };
@@ -206,7 +208,8 @@
     /* pages whose header is fixed (the homepage) already reserve space for it, so the bar only appears after the hero */
     var fixedHdr = function () { return getComputedStyle(header).position === 'fixed'; };
     var fit = function () { wrap.style.height = fixedHdr() ? '0' : sub.offsetHeight + 'px'; sub.classList.toggle('late', fixedHdr() && scrollY < innerHeight * 0.6); };
-    fit(); addEventListener('resize', fit); addEventListener('scroll', fit, { passive: true });
+    var fitR = 0, fitSoon = function () { if (!fitR) fitR = requestAnimationFrame(function () { fitR = 0; fit(); }); };
+    fit(); addEventListener('resize', fitSoon); addEventListener('scroll', fitSoon, { passive: true });
     var jump = $('.mk-jump', sub), jb = jump && $('button', jump), links = jump ? $$('.mk-jl a[data-id]', jump) : [], here_ = $('.mk-here', sub);
     if (jb) {
       jb.addEventListener('click', function () { var o = !jump.classList.contains('open'); jump.classList.toggle('open', o); jb.setAttribute('aria-expanded', String(o)); });
@@ -290,4 +293,20 @@
   /* build the sub bar once the page has settled (sections can be added by other scripts) */
   var go = function () { if (!$('.mk-sub')) buildSub(); };
   if (document.readyState === 'complete') setTimeout(go, 50); else addEventListener('load', function () { setTimeout(go, 50); });
+})();
+
+/* Fetch a page as soon as a link is pointed at or touched, so the click feels instant. */
+(function () {
+  if (window.__mkWarm) return; window.__mkWarm = 1;
+  var c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+  var done = {}, n = 0;
+  function warm(e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || n > 12 || a.hasAttribute('download')) return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || u.search || u.pathname === location.pathname || done[u.pathname] || /^\/(admin|portal)|\.(apk|pdf|zip|glb)$/i.test(u.pathname)) return;
+    done[u.pathname] = 1; n++;
+    var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.pathname; document.head.appendChild(l);
+  }
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('touchstart', warm, { passive: true });
 })();

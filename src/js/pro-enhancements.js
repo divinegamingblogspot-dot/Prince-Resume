@@ -93,8 +93,9 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   const canonical=siteRoot.replace(/\/$/,'')+(canonicalPath.startsWith('/Prince-Resume')?canonicalPath:'/'+canonicalPath.replace(/^\//,''));
   const pageTitle=(document.querySelector('h1')?.textContent||document.title||'marketerr Portfolio').replace(/\\s+/g,' ').trim();
   const existingDesc=document.querySelector('meta[name="description"]')?.content?.trim();
-  const bodyText=(document.querySelector('main')?.innerText||document.body.innerText||'').replace(/\\s+/g,' ').trim();
-  const desc=(existingDesc&&existingDesc.length>=70&&existingDesc.length<=180)?existingDesc:bodyText.slice(0,155).replace(/\\s+\\S*$/,'')||'marketerr portfolio covering e-commerce operations, digital marketing, SEO, automation, practical software systems and AI interfaces.';
+  /* reading the whole page's text is slow, so it only happens when the page has no usable description */
+  const bodyText=()=>(document.querySelector('main')?.innerText||document.body.innerText||'').replace(/\\s+/g,' ').trim();
+  const desc=(existingDesc&&existingDesc.length>=70&&existingDesc.length<=180)?existingDesc:bodyText().slice(0,155).replace(/\\s+\\S*$/,'')||'marketerr portfolio covering e-commerce operations, digital marketing, SEO, automation, practical software systems and AI interfaces.';
   const ensureMeta=(name,content)=>{
     let m=document.querySelector('meta[name="'+name+'"]');
     if(!m){m=document.createElement('meta');m.name=name;document.head.appendChild(m)}
@@ -542,9 +543,11 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
 
   /* Accessibility: visible keyboard focus, landmarks, accessible names, and safe motion defaults. */
   if(!$('main#main-content')&&$('main'))$('main').id='main-content';
-  $$('a,button,input,select,textarea,[tabindex]').forEach(el=>{
-    if(el.matches('a')&&!safe(el.innerText)&&!el.getAttribute('aria-label')&&!el.querySelector('img[alt]'))el.setAttribute('aria-label','Open '+(el.getAttribute('href')||'link').split('/').pop().replace(/[-_.]/g,' '));
-    if(el.matches('button')&&!safe(el.innerText)&&!el.getAttribute('aria-label')&&el.title)el.setAttribute('aria-label',el.title);
+  /* textContent, not innerText: it needs no layout, and links further down the page keep their own words as their name */
+  $$('a,button').forEach(el=>{
+    const named=safe(el.textContent);
+    if(el.matches('a')&&!named&&!el.getAttribute('aria-label')&&!el.querySelector('img[alt]'))el.setAttribute('aria-label','Open '+(el.getAttribute('href')||'link').split('/').pop().replace(/[-_.]/g,' '));
+    if(el.matches('button')&&!named&&!el.getAttribute('aria-label')&&el.title)el.setAttribute('aria-label',el.title);
   });
   $$('img').forEach(img=>{if(!img.hasAttribute('alt'))img.setAttribute('alt','');if(!img.closest('a,button')&&!img.hasAttribute('loading')&&!img.closest('header,.article-hero'))img.loading='lazy';img.decoding='async'});
   $$('a[href^="#"]').forEach(a=>{const id=a.getAttribute('href').slice(1);if(id&&!$('#'+CSS.escape(id)))a.setAttribute('aria-disabled','true')});

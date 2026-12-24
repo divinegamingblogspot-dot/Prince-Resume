@@ -143,7 +143,7 @@ export function createRomance(x) {
             (danceChoice) => {
               if (danceChoice === 0) {
                 const lines = [[name, 'Would you like to dance close? I will keep my hands at your waist only if that feels comfortable.'], ['Aiko', 'Yes. Stay with the rhythm, and we can pause whenever we want.'], ['Narrator', 'You dance close together, hands resting respectfully at the waist. The movement stays playful and non-graphic.']];
-                return saga.romance('dance', n, lines, () => { add(id, 4); life.remember(id, 'club-close-dance'); life.remember(id, 'nightlife-club'); state.trust = Math.min(100, state.trust + 2); keep(); }, () => { life.remember(id, 'club-dance-stopped'); say('You step apart. The music keeps playing, and there is no pressure.', 2.5); });
+                return saga.romance('dance', n, lines, () => { add(id, 4); life.remember(id, exclusive ? 'club-stranger-dance-infidelity' : open ? 'club-stranger-dance-open' : 'club-close-dance'); life.remember(id, 'nightlife-club'); state.trust = Math.min(100, state.trust + 2); keep(); }, () => { life.remember(id, 'club-dance-stopped'); say('You step apart. The music keeps playing, and there is no pressure.', 2.5); });
               }
               if (danceChoice === 1) return story.choose(
                 'An adult stranger introduces himself, asks whether you would like to dance, and waits for your answer.',
@@ -196,14 +196,14 @@ export function createRomance(x) {
         ['Dance closely with a willing adult stranger', 'Flirt and see whether they are interested', 'Ask before sharing a mutual kiss', 'Keep the night focused on your partner'],
         (choice) => {
           if (choice === 3) return story.play([[name, 'I like that. Tonight is ours.']], { done: () => { state.trust = Math.min(100, state.trust + 2); keep(); } });
-          const open = agreement === 'open';
+          const open = agreement === 'open', exclusive = agreement === 'exclusive';
           if (choice === 0) {
             story.choose('A stranger smiles and asks whether you would like to dance close. What do you do?', ['Agree, and check that they are comfortable too', 'Keep a little distance', 'Decline'], (answer) => {
               if (answer !== 0) return story.play([[name, answer === 1 ? 'You can enjoy the music without getting closer.' : 'No problem. We can do something else.']]);
               life.remember(id, 'club-close-dance');
               story.play([['Narrator', 'The stranger agrees. You share a close, rhythmic dance, keeping the movement comfortable and checking in with each other.'], [name, open ? 'Thanks for being open with me about it.' : 'We should talk honestly about what this means for our agreement.']], { done: () => {
                 if (open) state.trust = Math.min(100, state.trust + 2);
-                else { state.trust = Math.max(0, state.trust - 7); state.jealousy = Math.min(100, state.jealousy + 8); }
+                else if (exclusive) { state.trust = Math.max(0, state.trust - 7); state.jealousy = Math.min(100, state.jealousy + 8); }
                 keep();
               } });
             });
@@ -212,7 +212,7 @@ export function createRomance(x) {
               if (answer === 2) return story.play([[name, 'That is completely fine.']]);
               if (answer === 1) return story.play([['Aiko', 'Are we both still comfortable with our agreement?'], [name, open ? 'Yes. Let us keep communicating.' : 'I appreciate you asking. We need to talk before crossing that line.']] );
               life.remember(id, 'club-stranger-flirt');
-              if (!open) { state.trust = Math.max(0, state.trust - 4); state.jealousy = Math.min(100, state.jealousy + 4); }
+              if (exclusive) { state.trust = Math.max(0, state.trust - 4); state.jealousy = Math.min(100, state.jealousy + 4); }
               keep();
               story.play([['Stranger', 'I would like that. Let us keep it light and respectful.'], [name, open ? 'Thanks for being honest with me.' : 'I wish you had talked to me first.']]);
             });
@@ -221,10 +221,10 @@ export function createRomance(x) {
               if (answer !== 0) return story.play([[name, answer === 1 ? 'No pressure. We can just dance.' : 'I appreciate you checking with me. Let us talk first.']]);
               story.choose('The stranger confirms they are comfortable. Do you still want to?', ['Yes', 'Change my mind'], (yes) => {
                 if (yes) {
-                  life.remember(id, 'club-stranger-kiss');
-                  story.play([['Narrator', 'You share a brief, mutual kiss. The scene stays non-graphic and ends there.'], [name, open ? 'Thank you for being honest and keeping our agreement.' : 'That crossed the boundary we agreed on. We need to talk.']], { done: () => {
+                  life.remember(id, exclusive ? 'club-stranger-kiss-infidelity' : open ? 'club-stranger-kiss-open' : 'club-stranger-kiss-undecided');
+                  story.play([['Narrator', 'You share a brief, mutual kiss. The scene stays non-graphic and ends there.'], [name, open ? 'Thank you for being honest and keeping our agreement.' : exclusive ? 'That crossed the boundary we agreed on. We need to talk.' : 'We had not decided what this means. Let us talk about our boundaries.']], { done: () => {
                     if (open) state.trust = Math.min(100, state.trust + 2);
-                    else { state.trust = Math.max(0, state.trust - 14); state.jealousy = Math.min(100, state.jealousy + 16); }
+                    else if (exclusive) { state.trust = Math.max(0, state.trust - 14); state.jealousy = Math.min(100, state.jealousy + 16); }
                     keep();
                   } });
                 } else story.play([[name, 'Changing your mind is always okay.']]);

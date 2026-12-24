@@ -137,6 +137,53 @@ export function createRomance(x) {
             [[name, 'A quiet room, a locked door, and no expectations. Are you comfortable?'], ['Aiko', 'Yes. We can keep the rest of tonight private.']]
           ];
           life.remember(id, choice === 0 ? 'nightlife-club' : choice === 1 ? 'nightlife-party' : 'private-evening');
+          if (choice === 0) return story.choose(
+            'The dance floor is crowded. How would you like to enjoy the music?',
+            ['Dance closely with your partner', 'Dance with an adult stranger who asks politely', 'Mingle and keep things friendly'],
+            (danceChoice) => {
+              if (danceChoice === 0) {
+                const lines = [[name, 'Would you like to dance close? I will keep my hands at your waist only if that feels comfortable.'], ['Aiko', 'Yes. Stay with the rhythm, and we can pause whenever we want.'], ['Narrator', 'You dance close together, hands resting respectfully at the waist. The movement stays playful and non-graphic.']];
+                return saga.romance('dance', n, lines, () => { add(id, 4); life.remember(id, 'club-close-dance'); life.remember(id, 'nightlife-club'); state.trust = Math.min(100, state.trust + 2); keep(); }, () => { life.remember(id, 'club-dance-stopped'); say('You step apart. The music keeps playing, and there is no pressure.', 2.5); });
+              }
+              if (danceChoice === 1) return story.choose(
+                'An adult stranger introduces himself, asks whether you would like to dance, and waits for your answer.',
+                ['Accept a close dance', 'Accept a friendly dance', 'Decline politely'],
+                (strangerChoice) => {
+                  if (strangerChoice === 2) { life.remember(id, 'club-stranger-declined'); return story.play([[name, 'No worries. Enjoy your night.'], ['Narrator', 'The stranger smiles and gives you space.']]); }
+                  const close = strangerChoice === 0;
+                  const openAgreement = agreement === 'open';
+                  const infidelity = agreement === 'exclusive';
+                  return story.choose(
+                    close ? 'The stranger asks before placing his hands at your waist. What are your boundaries?' : 'The stranger keeps a respectful distance. How do you want to handle the moment?',
+                    ['Keep it to dancing', 'Allow a brief consensual kiss', 'Stop and return to your partner'],
+                    (boundary) => {
+                      if (boundary === 2) { life.remember(id, 'club-stranger-stopped'); return story.play([[name, 'Of course. Thanks for being clear.'], ['Narrator', 'You return to your partner.']]); }
+                      if (boundary === 1) return story.choose(
+                        'The stranger asks clearly, and waits. Do you want to share a brief kiss?',
+                        ['Yes, I want to', 'No, keep dancing'],
+                        (kiss) => {
+                          if (!kiss) { life.remember(id, 'club-stranger-kiss-declined'); return story.play([[name, 'Absolutely. We can just dance.']]); }
+                          const kind = openAgreement ? 'club-stranger-kiss-open' : infidelity ? 'club-stranger-kiss-infidelity' : 'club-stranger-kiss-undecided';
+                          life.remember(id, kind);
+                          if (openAgreement) { state.trust = Math.min(100, state.trust + 2); story.play([[name, 'That was exciting, but let us talk openly about it together.'], ['Narrator', 'You chose a brief, mutual kiss. Your open agreement makes honesty and check-ins important.']]); }
+                          else if (infidelity) { state.trust = Math.max(0, state.trust - 14); state.jealousy = Math.min(100, state.jealousy + 16); story.play([[name, 'I thought we agreed to be exclusive. We need to talk about what happened.'], ['Narrator', 'The kiss was a breach of your exclusive agreement. Trust falls and jealousy rises.']]); }
+                          else { state.trust = Math.max(0, state.trust - 4); state.jealousy = Math.min(100, state.jealousy + 5); story.play([[name, 'We had not decided what our boundaries were. We should talk before this happens again.'], ['Narrator', 'The moment leaves your relationship agreement unresolved.']]); }
+                          keep();
+                        }
+                      );
+                      const kind = openAgreement ? 'club-stranger-dance-open' : infidelity ? 'club-stranger-dance-infidelity' : 'club-stranger-dance-undecided';
+                      life.remember(id, kind);
+                      if (infidelity) { state.trust = Math.max(0, state.trust - 6); state.jealousy = Math.min(100, state.jealousy + 8); }
+                      else if (openAgreement) state.trust = Math.min(100, state.trust + 1);
+                      keep();
+                      story.play([[name, openAgreement ? 'Thanks for being open with me. Let us check in after the song.' : infidelity ? 'I saw the dance. We need to talk about what our exclusivity means.' : 'I think we should decide our boundaries together.'], ['Narrator', 'The dance ends. Everyone had the chance to say yes, no, or stop.']]);
+                    }
+                  );
+                }
+              );
+              story.play([[name, 'Let us enjoy the music and keep the night easy.'], ['Narrator', 'You mingle, listen to the music, and enjoy the club without pressure.']], { done: () => life.remember(id, 'nightlife-club') });
+            }
+          );
           if (choice === 2) return story.choose('You both agree to spend the night together. How should the scene end?', ['Fade out and continue in the morning', 'Just talk and sleep', 'Change our minds'], (end) => {
             if (end === 2) { life.remember(id, 'private-evening-stopped'); return story.play([[name, 'Of course. Thank you for telling me.']]); }
             story.play(end === 0 ? [...scenes[2], ['Narrator', 'The lights dim and the evening fades to black. The details remain private.'], ['Narrator', 'Morning arrives. You wake rested, with the previous evening kept between you.']] : [...scenes[2], ['Narrator', 'You talk late into the night, then fall asleep side by side.']], { scene: true, done: () => { add(id, 5); life.remember(id, 'morning-after'); state.trust = Math.min(100, state.trust + 3); keep(); } });

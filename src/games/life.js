@@ -36,7 +36,7 @@ export function createLife(x) {
   }
   /* a greeting that refers to the newest thing they remember */
   function recall(id) {
-    const m = (l.mem[id] || [])[0]; if (!m || Math.random() < .35) return null;
+    const memories = l.mem[id] || [], m = memories.find((entry) => entry.kind !== 'talk') || memories[0]; if (!m || Math.random() < .35) return null;
     if (m.kind === 'saw') return m.text;
     return KNOWS[m.kind] ? pick(KNOWS[m.kind]) : null;
   }

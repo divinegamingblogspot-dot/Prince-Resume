@@ -21,7 +21,7 @@ export function createChat(x) {
   const memoryContext = (who) => {
     const events = ((save.life || {}).mem || {})[who] || [];
     const notes = events.slice(0, 8).map((m) => ({ kind: m.kind, day: m.day, note: m.text || '' }));
-    const recent = notes.map((m) => m.kind).filter(Boolean);
+    const recent = notes.filter((m) => m.kind && m.kind !== 'talk').map((m) => m.kind);
     const agreement = (save.relationshipAgreements || {})[who] || 'unspoken';
     const bonds = (save.bonds || {})[who] || {};
     return { recentMemories: recent, memoryNotes: notes, relationshipAgreement: agreement,

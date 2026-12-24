@@ -6,6 +6,7 @@ import { createOffers } from './offers.js';
 import { ZONES } from './realm.js';
 import { FOLKS, FOLK_LINES } from './people.js';
 import { createDates } from './dates.js';
+import { createIntimacy } from './intimacy.js';
 
 /* id: [greetings, flirt line, their reply, kiss line, what they say after] */
 export const LOVERS = {
@@ -47,6 +48,7 @@ export function createRomance(x) {
   /* everyone you have recruited waits around the village */
   const offers = createOffers({ save, story, say, saga, party, keep, add, temper: (id) => x.bonds.temper(id), zone: () => x.realm().zone(), day: () => Number(life.clock().split(' ')[1]) || 1, journal: () => party.show('life'), stage: (id) => x.bonds.stage(id), note: (id, kind) => life.remember(id, kind) });
   const dates = createDates({ save, story, say, saga, hero, life, keep, add, bonds: x.bonds, box: x.box, figure: (id) => figure(id), zone: () => x.realm().zone(), arrive: x.arrive, fireworks: x.fireworks });
+  const intimacy = createIntimacy({ save, story, saga, life, keep, say });
   const near = (id) => { const n = has(id) && figure(id); return !!n && n.g.position.distanceTo(hero.position) < 6; };
   function tick(dt, t) {
     if (x.peace()) { offers.tick(dt, near); if (!party.active()) { dates.tick(dt, near); if (x.realm().zone() === 'home' && life.hour() > 19 && dates.partner() && near(dates.partner())) dates.lanternNight(); } }
@@ -88,6 +90,7 @@ export function createRomance(x) {
     if (own(id)) opts.push(['Chat', () => x.chat.open(id)]);
     const job = x.jobs && x.jobs().wants(id); if (job) opts.unshift(['▸ ' + job, () => x.jobs().talk(id)]);
     if (id === 'mira') opts.unshift(['Ask for advice', () => saga.ask()]);
+    opts.push(...intimacy.options(id, n));
     story.choose(name + '  ' + hearts + '  ' + v + '/100', opts.map((o) => o[0]), (i) => opts[i][1]());
   }
   function interact() {

@@ -167,6 +167,8 @@ export function tailor(body, id, under = []) {
   if (o.pyjama) { /* a loose buttoned shirt with a piped collar, and wide trousers */
     const [c, e] = o.pyjama, V0 = 1.196, K = 1.55;
     cut(body, 'OUTFIT_pyjama_top', 'Cloth', c, (p) => Math.min(p.y - .945, sleeve(p, .398), Math.abs(p.x) > .17 ? 1 : neckV(p, V0, K)), (x, y, z) => { const ax = Math.abs(x); return ax > .17 ? .017 + .009 * step(.24, .39, ax) : .017 - .003 * step(0, .06, z); }, (x, y, z) => (Math.abs(x) > .384 || Math.abs(x) < .17 && z > 0 && V0 + Math.abs(x) * K - y < .017 && V0 + Math.abs(x) * K - y > .004 ? e : c), .003);
+    /* a fitted lining in the same cloth, so no fold can open onto nothing when she lifts an arm */
+    cut(body, 'OUTFIT_pyjama_lining', 'Cloth', c, (p) => Math.min(p.y - .93, .2 - Math.abs(p.x), neckV(p, V0, K) - .012), .009);
     loft(body, 'OUTFIT_pyjama_hem', 'Cloth', c, .985, .8, 7, 48, (t, q) => { const w = 1 + Math.sin(q * 8) * .012 * t; return [mix(.188, .214, t) * w, (mix(.158, .184, t) + (Math.sin(q) > 0 ? .012 * (1 - t) : 0)) * w]; }, 0, (t) => (t > .93 ? e : c));
     cut(body, 'OUTFIT_pyjama_collar', 'Cloth', c, (p) => Math.min(Math.abs(p.x) > .15 ? -1 : 1, (p.z > 0 ? 1.368 : 1.388) - p.y, p.z > 0 ? Math.min(p.y - (1.215 + Math.abs(p.x) * .8), .046 - Math.abs(neckV(p, V0, K)) * 1.15) : p.y - 1.326), (x, y, z) => .026 + (z < 0 ? .005 : 0), null, .012);
     sew(body, 'OUTFIT_pyjama_buttons', 'Jewel', (S) => { for (let i = 0; i < 4; i++) { const y = 1.17 - i * .062; button(S, 0, y, drape(0, y, .15, .003) + .006, e, y > 1.06 ? S.B.spine_02 : S.B.spine_01); } });

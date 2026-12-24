@@ -6,6 +6,7 @@ import { createOffers } from './offers.js';
 import { ZONES } from './realm.js';
 import { FOLKS, FOLK_LINES } from './people.js';
 import { createDates } from './dates.js';
+import { AGE } from './conf.js';
 
 /* id: [greetings, flirt line, their reply, kiss line, what they say after] */
 export const LOVERS = {
@@ -120,6 +121,69 @@ export function createRomance(x) {
       opts.push(['Talk on the bed · bedroom', () => homeScene('whisper', 'home-bedroom-talk', [[name, 'Can we put the day behind us for a while?'], ['Aiko', 'Of course. We can talk, or just sit quietly.']], 3, 'bedroom')]);
       opts.push(['Goodnight embrace · bedroom', () => homeScene('hug', 'home-goodnight', [[name, 'Would a goodnight cuddle be okay?'], ['Aiko', 'Yes. Just a little longer.']], 4, 'bedroom')]);
       opts.push(['Morning coffee · kitchen', () => homeScene('hands', 'home-morning-coffee', [[name, 'I started the coffee. There is a cup waiting for you.'], ['Aiko', 'You are making it difficult to leave home.']], 3, 'kitchen')]);
+    }
+    /* Mature story paths are available only after the game's adult-age check. They stay non-graphic and consent-led. */
+    if (!AGE.minor && v >= 45) {
+      const drama = save.relationshipDrama || (save.relationshipDrama = {});
+      const state = drama[id] || (drama[id] = { jealousy: 0, trust: 0, secrets: [] });
+      opts.push(['Nightlife & private dates · 18+', () => story.choose(
+        'The Neon Harbor is alive tonight. What would you both enjoy?',
+        ['Go dancing at the club', 'Attend a private rooftop party', 'Take a quiet late-night hotel stay', 'Maybe another evening'],
+        (choice) => {
+          if (choice === 3) return story.play([[name, 'No rush. We can make plans when it feels right.']]);
+          const scenes = [
+            [[name, 'One song, then another. I like seeing you let your guard down.'], ['Aiko', 'Tonight can be about having fun together.']],
+            [[name, 'There are people here from every corner of the harbour. Stay close if you want, or mingle.'], ['Aiko', 'Let us keep checking in with each other.']],
+            [[name, 'A quiet room, a locked door, and no expectations. Are you comfortable?'], ['Aiko', 'Yes. We can keep the rest of tonight private.']]
+          ];
+          life.remember(id, choice === 0 ? 'nightlife-club' : choice === 1 ? 'nightlife-party' : 'private-evening');
+          if (choice === 2) return story.choose('You both agree to spend the night together. How should the scene end?', ['Fade out and continue in the morning', 'Just talk and sleep', 'Change our minds'], (end) => {
+            if (end === 2) { life.remember(id, 'private-evening-stopped'); return story.play([[name, 'Of course. Thank you for telling me.']]); }
+            story.play(end === 0 ? [...scenes[2], ['Narrator', 'The lights dim and the evening fades to black. The details remain private.'], ['Narrator', 'Morning arrives. You wake rested, with the previous evening kept between you.']] : [...scenes[2], ['Narrator', 'You talk late into the night, then fall asleep side by side.']], { scene: true, done: () => { add(id, 5); life.remember(id, 'morning-after'); state.trust = Math.min(100, state.trust + 3); keep(); } });
+          });
+          story.play(scenes[choice], { done: () => { add(id, 3); state.trust = Math.min(100, state.trust + 1); keep(); } });
+        }
+      )]);
+      opts.push(['Talk about adult boundaries & desires', () => story.choose(
+        'What matters most when a relationship becomes more serious?',
+        ['Clear boundaries and enthusiastic consent', 'Honesty about attraction to other people', 'Privacy and taking things slowly'],
+        (choice) => {
+          const topics = [
+            'I want us to be able to say yes, no, or not now without fear. Consent should never be assumed.',
+            'Attraction can happen. What matters is honesty, the agreements we make, and not hiding choices that affect each other.',
+            'I do not owe anyone details before I am ready. Let us build trust at our own pace.'
+          ];
+          life.remember(id, 'adult-boundaries-' + choice, topics[choice]);
+          state.trust = Math.min(100, state.trust + 4); keep();
+          story.play([[name, topics[choice]], ['Aiko', 'Agreed. We can revisit our boundaries whenever either of us needs to.']]);
+        }
+      )]);
+      opts.push(['Secrets, rumours & difficult pasts', () => story.choose(
+        'A rumour about adult work has reached the village. How do you respond?',
+        ['Ask privately and listen without judgement', 'Respect their privacy; do not pry', 'Spread the rumour'],
+        (choice) => {
+          if (choice === 2) { state.trust = Math.max(0, state.trust - 12); state.jealousy = Math.min(100, state.jealousy + 5); life.remember(id, 'rumour-betrayal'); keep(); return story.play([[name, 'You turned something personal into gossip. I need some space.']]); }
+          if (choice === 1) { state.trust = Math.min(100, state.trust + 2); life.remember(id, 'rumour-privacy'); return story.play([[name, 'Thank you for not treating gossip as your business. If I ever want to talk, I will.']]); }
+          story.choose('They explain that they once faced financial pressure and did adult-oriented work. They do not owe you details. How do you respond?', ['Thank them for trusting me', 'Ask what support they want', 'Judge them for their past'], (reply) => {
+            if (reply === 2) { state.trust = Math.max(0, state.trust - 15); life.remember(id, 'past-work-judged'); }
+            else { state.trust = Math.min(100, state.trust + 7); life.remember(id, 'past-work-supported'); }
+            keep();
+            story.play([[name, reply === 2 ? 'I hoped you would see me as a person, not a rumour. I need time.' : reply === 0 ? 'Thank you. I wanted to be heard, not judged.' : 'I appreciate you asking instead of deciding for me.']], { done: () => {} });
+          });
+        }
+      )]);
+      if (agreement === 'open' || agreement === 'exclusive') opts.push(['Jealousy & trust · relationship choices', () => story.choose(
+        'Someone at the party has been openly flirting with you. What do you do?',
+        ['Set a clear boundary and tell your partner', 'Discuss whether your agreement still works', 'Hide the interaction'],
+        (choice) => {
+          if (choice === 0) { state.trust = Math.min(100, state.trust + 5); state.jealousy = Math.max(0, state.jealousy - 4); life.remember(id, 'jealousy-reassured'); }
+          if (choice === 1) { state.trust = Math.min(100, state.trust + 3); life.remember(id, 'agreement-revisited'); }
+          if (choice === 2) { state.trust = Math.max(0, state.trust - 10); state.jealousy = Math.min(100, state.jealousy + 12); life.remember(id, 'jealousy-secret'); }
+          keep();
+          const response = choice === 0 ? 'Thank you for being upfront. That makes me feel respected.' : choice === 1 ? 'Our agreement should work for both of us. Let us talk it through.' : 'I found out you hid it. The secrecy hurts more than the flirting.';
+          story.play([[name, response], ['Narrator', 'Trust ' + state.trust + '/100 · Jealousy ' + state.jealousy + '/100.']]);
+        }
+      )]);
     }
     if ((offers.can(id))) opts.push(['Companion bookings', () => offers.bookings(id, n, () => menu(id, n))]);
     if (offers.hasHistory(id)) opts.push(['Paid-date history', () => offers.history(id)]);

@@ -50,6 +50,6 @@ export function createAudio(box) {
   btn.onclick = () => { start(); panel.hidden = !panel.hidden; };
   box.append(btn, panel);
   const wake = () => start(); box.addEventListener('pointerdown', wake); addEventListener('keydown', wake);
-  return { say, start, sfx: (n) => SFX[n] && SFX[n](), place: (p) => { place = p; }, note: (s) => tone(hz(262, s), 1, 'triangle', .22, 'sfx'),
+  return { say, start, sfx: (n) => SFX[n] && SFX[n](), place: (p) => { place = p; }, note: (s, level = .22) => tone(hz(262, s), level < .2 ? 1.4 : 1, 'triangle', level, 'sfx'),
     stop: () => { dead = true; clearInterval(timer); removeEventListener('keydown', wake); if (window.speechSynthesis) speechSynthesis.cancel(); if (ac) ac.close(); ac = null; } };
 }

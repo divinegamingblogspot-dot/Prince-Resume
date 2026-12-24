@@ -27,15 +27,17 @@ const SHAPE = { box: flat(new THREE.BoxGeometry(1, 1, 1)), cyl: smooth(new THREE
 SHAPE.pyr.rotateY(Math.PI / 4);
 /* rough, ledged rock columns for cliffs and islands */
 for (let v = 0; v < 4; v++) { const g = new THREE.CylinderGeometry(.36, .5, 1, 9, 7), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), row = Math.round((y + .5) * 7), r = Math.hypot(p.getX(i), p.getZ(i)); if (r < .01) continue; const k = 1 + Math.sin(a * 3 + v * 2 + row * .4) * .12 + Math.sin(a * 5 + row * 2.1 + v) * .09 + (row % 2 ? .1 : -.06); p.setXYZ(i, p.getX(i) * k, y + Math.sin(a * 4 + v) * .025, p.getZ(i) * k); } SHAPE['crag' + v] = flat(g); }
-function kit() {
+export function kit() {
   const solid = [], lit = [], stack = [new THREE.Matrix4()], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
   const put = (shape, color, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0, light = false) => { const g = SHAPE[shape].clone(); m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)).premultiply(stack[stack.length - 1]); g.applyMatrix4(m); c.set(color); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); (light ? lit : solid).push(g); };
   const tint = (color, k) => '#' + c.set(color).offsetHSL(0, 0, rnd(-k, k)).getHexString();
   return { put, tint, box: (...a) => put('box', ...a), light: (shape, color, sx, sy, sz, x, y, z) => put(shape, color, sx, sy, sz, x, y, z, 0, 0, 0, true), at(x, y, z, ry, fn) { stack.push(stack[stack.length - 1].clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z))); fn(); stack.pop(); }, parts: () => [solid, lit] };
 }
 
+/* the painted wood, stone and cloth of the village; anything built with kit() can wear it */
+export const painted = () => worldShade(toon({ color: '#ffffff', vertexColors: true }, false, .12), 'scenery', 'float mkG = mkF(vec2(mkW.x + mkW.z, mkW.y) * 2.4); diffuseColor.rgb *= (.8 + mkG * .4) * mix(.66, 1., smoothstep(-.1, 1.1, mkW.y));');
 export function buildScenery(scene, solids, lite) {
-  const ticks = [], paint = worldShade(toon({ color: '#ffffff', vertexColors: true }, false, .12), 'scenery', 'float mkG = mkF(vec2(mkW.x + mkW.z, mkW.y) * 2.4); diffuseColor.rgb *= (.8 + mkG * .4) * mix(.66, 1., smoothstep(-.1, 1.1, mkW.y));'), lamp = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, emissive: '#ffb04a', emissiveIntensity: .35, roughness: .6 });
+  const ticks = [], paint = painted(), lamp = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, emissive: '#ffb04a', emissiveIntensity: .35, roughness: .6 });
   const block = (x, z, r, h) => solids.push({ x, z, r, h });
   function bake(k, x, z, ry = 0) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; k.parts().forEach((list, i) => { if (!list.length) return; const o = new THREE.Mesh(mergeGeometries(list), i ? lamp : paint); o.castShadow = !lite && !i; o.receiveShadow = true; g.add(o); }); scene.add(g); return g; }
 

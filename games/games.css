@@ -393,4 +393,7 @@ body:has(.w3) :is(.mk-calm-btn,.theme-dock){display:none!important}
 .w3,#w3{container:w3 / size}
 .w3.w3-turn{position:fixed!important;inset:0 auto auto 0!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)!important;--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px)}
 .w3-land{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--glass:rgba(14,17,40,.5);--line:rgba(255,255,255,.24)}.w3-dots{display:none;position:absolute;color:#fff;cursor:pointer;z-index:5}
-:root{--mk-games:"59eec911"}
+/* evenings for two: night-coloured edges instead of rose, and the list in the journal */
+.w3-rose[data-mood=lantern]{background:radial-gradient(ellipse at 50% 44%,transparent 50%,rgba(58,22,14,.46))}.w3-rose[data-mood=stars]{background:radial-gradient(ellipse at 50% 40%,transparent 56%,rgba(8,12,52,.5))}.w3-rose[data-mood=lantern] i,.w3-rose[data-mood=stars] i{opacity:.3}
+.q-nights{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;margin:2px 0 10px}.q-night{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}.q-night i{font-style:normal;font-size:21px}.q-night div{display:grid;flex:1;min-width:0;font-size:13px;line-height:1.35}.q-night strong{font-size:14.5px}.q-night b{color:#ffe08a!important;font-size:13px;white-space:nowrap}
+:root{--mk-games:"4bca3280"}

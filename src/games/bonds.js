@@ -122,5 +122,5 @@ export function createBonds(x) {
     }
     body.append(grid);
   }
-  return { small, tick, wheel: showWheel, perform, panel, stage: (id) => stage(love()[id] || 0, of(id).trust), allowed, of, closeWheel };
+  return { temper: (id) => TEMPER[id] || 'warm', small, tick, wheel: showWheel, perform, panel, stage: (id) => stage(love()[id] || 0, of(id).trust), allowed, of, closeWheel };
 }

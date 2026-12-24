@@ -74,11 +74,13 @@ function bladeGeometry() {
 }
 
 export const heroPos = { value: new THREE.Vector3(999, 0, 999) };
+/* grass keeps out of the strip between two points while a set is standing there; a negative width switches it off */
+export const clearing = { line: { value: new THREE.Vector4() }, wide: { value: -9 } };
 export function makeGrass(radius, clumps, inner = 3, skip = null) {
   const m = toon({ color: '#8fd45a', vertexColors: true, side: THREE.DoubleSide }, false, .04);
   m.onBeforeCompile = (s) => {
-    s.uniforms.time = time; s.uniforms.heroPos = heroPos;
-    s.vertexShader = 'uniform float time; uniform vec3 heroPos;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.time = time; s.uniforms.heroPos = heroPos; s.uniforms.clearLine = clearing.line; s.uniforms.clearWide = clearing.wide;
+    s.vertexShader = 'uniform float time, clearWide; uniform vec3 heroPos; uniform vec4 clearLine;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 root = instanceMatrix[3].xyz; float h = position.y / .5, k = h * h;
       float gust = sin(time * 1.6 + root.x * .22 + root.z * .17) * .5 + sin(time * 3.3 + root.x * .9 + root.z * .7) * .18;
       transformed.x += gust * k * .28; transformed.z += cos(time * 1.2 + root.z * .3) * k * .1;
@@ -86,7 +88,8 @@ export function makeGrass(radius, clumps, inner = 3, skip = null) {
       float push = smoothstep(1.3, 0., d) * step(heroPos.y, .8);
       vec2 dir = away / max(d, .05);
       mat2 inv = mat2(instanceMatrix[0].x, instanceMatrix[2].x, instanceMatrix[0].z, instanceMatrix[2].z);
-      vec2 loc = inv * dir; transformed.xz += normalize(loc + 1e-4) * push * k * .5; transformed.y -= push * k * .28;`);
+      vec2 loc = inv * dir; transformed.xz += normalize(loc + 1e-4) * push * k * .5; transformed.y -= push * k * .28;
+      vec2 cl = clearLine.zw - clearLine.xy; float cu = clamp(dot(root.xz - clearLine.xy, cl) / max(dot(cl, cl), 1e-4), 0., 1.); transformed *= smoothstep(clearWide, clearWide + .35, distance(root.xz, clearLine.xy + cl * cu));`);
   };
   m.customProgramCacheKey = () => 'mkgrass';
   const per = 5, mesh = new THREE.InstancedMesh(bladeGeometry(), m, clumps * per), o = new THREE.Object3D(), c = new THREE.Color();

@@ -12,6 +12,8 @@ const CHAT = {
 };
 const SEEN = { kiss: 'kissing', hug: 'holding', gift: 'giving a present to' };
 const KNOWS = { talk: ['Yesterday we talked. I kept thinking about it.', 'You listen properly. I noticed.'], gift: ['I still have what you gave me.', 'Your present is on my shelf.'], hug: ['I have been wanting another of those hugs.'], kiss: ['I cannot look at you without remembering that kiss.'],
+  lanternWalk: ['I kept one of the lanterns from our walk. It still lights.'], slowDance: ['I still hum the song from our dance. Off key.'], privateDinner: ['I washed up after our dinner and caught myself smiling at a spoon.'], serenade: ['That song will not leave my head. Neither will you.'],
+  stargazing: ['I found our star again last night.'], backhug: ['It was cold this morning. I thought of you.'], shoulderlean: ['I walked past our bench today. It looked lonely.'],
   offer: ['That was coin well spent.'], refused: ['No hard feelings about the other day.'], date: ['I keep going back to our walk.'], story: ['After everything we said, mornings feel different.'], home: ['Your home is warmer than mine.'] };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -60,7 +62,7 @@ export function createLife(x) {
     const lines = [];
     for (const id of ids) {
       const friends = ids.filter((o) => o !== id).map((o) => [o, bond(id, o)]).sort((a, b) => b[1] - a[1]).slice(0, 2);
-      lines.push({ name: person(id).name, love: (save.lovers || {})[id] || 0, friends: friends.map(([o, v]) => person(o).name + ' ' + v).join(', '), memories: (l.mem[id] || []).slice(0, 4).map((m) => 'Day ' + m.day + ': ' + ({ talk: 'we talked', gift: 'you gave me a present', hug: 'we hugged', kiss: 'we kissed', offer: 'you took my offer', refused: 'you turned down my offer', date: 'our walk', story: 'our story', home: 'I visited your home', saw: 'I saw or heard something' }[m.kind] || m.kind)) });
+      lines.push({ name: person(id).name, love: (save.lovers || {})[id] || 0, friends: friends.map(([o, v]) => person(o).name + ' ' + v).join(', '), memories: (l.mem[id] || []).slice(0, 4).map((m) => 'Day ' + m.day + ': ' + ({ talk: 'we talked', gift: 'you gave me a present', hug: 'we hugged', kiss: 'we kissed', offer: 'you took my offer', lanternWalk: 'we walked by lantern light', slowDance: 'we danced under the lanterns', privateDinner: 'we had dinner for two', serenade: 'I played you a song', stargazing: 'we watched the stars', backhug: 'I held you under the lanterns', shoulderlean: 'we shared the garden bench', refused: 'you turned down my offer', date: 'our walk', story: 'our story', home: 'I visited your home', saw: 'I saw or heard something' }[m.kind] || m.kind)) });
     }
     return lines;
   }

@@ -8,6 +8,7 @@ import { recolor } from './look.js';
 import { makeStride, stage } from './stride.js';
 import { actTwo } from './act2.js';
 import { actThree } from './act3.js';
+import { EVENINGS, posePair, createSets } from './evenings.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -35,14 +36,14 @@ export function give3D(person, id, load, tint) {
     const life = aikoMotion(m), rig = makeRig(person.g, m);
     /* a clip underneath, and optionally a fighting move (k = 0 to 1 through it, w = how strongly) on top */
     const gait = makeStride(person.g, m, rig), lines = []; m.traverse((o) => { if (o.userData.outline) lines.push(o); }); let far = false;
-    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle', hold: !!person.blade }); if (move && rig) rig.play(move, k, w); } };
+    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle' && person.pose !== 'stroll', hold: !!person.blade }); if (move && rig) rig.play(move, k, w); } };
   });
 }
 
 /* turn the arms and head of a rigged figure towards a partner for a hug or a kiss */
 /* hand-holding, dancing, sitting, cuddling, whispering and the lighter kisses, posed on the real skeleton.
    role is 'hero' or 'partner'; other is where the second person stands. */
-export function pose2(root, k, kind, role, other, closed) {
+export function pose2(root, k, kind, role, other, closed, o = {}) {
   const a = V(0, 0, 0), b = V(0, 0, 0), q = new THREE.Quaternion(), pq = new THREE.Quaternion(), bq = new THREE.Quaternion(), at = V(0, 0, 0), turn = new THREE.Quaternion();
   root.updateWorldMatrix(true, true); root.getWorldPosition(at); root.getWorldQuaternion(turn);
   const f = V(0, 0, 1).applyQuaternion(turn).setY(0).normalize(), right = V(f.z, 0, -f.x), near = Math.sign(V(other.x - at.x, 0, other.z - at.z).dot(right)) || 1;
@@ -53,6 +54,15 @@ export function pose2(root, k, kind, role, other, closed) {
   const arm = (side, upper, lower) => { const u = root.getObjectByName('upperarm_' + side); if (!u) return; aim('upperarm_' + side, 'lowerarm_' + side, upper); aim('lowerarm_' + side, 'hand_' + side, lower); };
   const sideOf = (s) => { const u = root.getObjectByName('upperarm_' + s); if (!u) return 1; u.getWorldPosition(a); return Math.sign(a.sub(at).dot(right)) || 1; };
   const head = (fw, side) => aim('neck_01', 'head', UP.clone().addScaledVector(f, fw).addScaledVector(right, side));
+  /* the evening scenes have poses of their own */
+  const spine = (fw, side) => aim('spine_01', 'spine_03', UP.clone().addScaledVector(f, fw).addScaledVector(right, side)), sit = (tf, tu, cf, cu) => { for (const s of ['l', 'r']) { const x = sideOf(s); aim('thigh_' + s, 'calf_' + s, dirOf(tf, x * .08, tu)); aim('calf_' + s, 'foot_' + s, dirOf(cf, 0, cu)); } };
+  /* bend one arm so the wrist lands exactly on a point; the elbow points along pole */
+  const reach = (s, to, pole) => { const u = root.getObjectByName('upperarm_' + s), l = root.getObjectByName('lowerarm_' + s), h = root.getObjectByName('hand_' + s); if (!u || !l || !h) return; u.updateWorldMatrix(true, true); const A = u.getWorldPosition(V(0, 0, 0)), L1 = l.getWorldPosition(b).distanceTo(A), L2 = h.getWorldPosition(V(0, 0, 0)).distanceTo(b), line = to.clone().sub(A), d = Math.min(line.length(), (L1 + L2) * .995) || .01; line.normalize();
+    const c = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))), bend = pole.clone().addScaledVector(line, -pole.dot(line)).normalize(), up = line.clone().multiplyScalar(c).addScaledVector(bend, Math.sqrt(1 - c * c)); arm(s, up, line.multiplyScalar(d).addScaledVector(up, -L1)); };
+  if (posePair({ dirOf, arm, sideOf, head, spine, sit, near, reach, root, V, hold: o.hold, lean: o.lean || 1, view: o.side ? Math.sign(o.side.dot(right)) || 1 : 1 }, kind, role, o.t || 0)) {
+    const shut = closed && ((kind === 'shoulderlean' && role === 'hero') || kind === 'backhug' || (kind === 'serenade' && role === 'hero' && Math.sin((o.t || 0) * .5) > .2)) ? 1 : 0, smile = closed ? .7 : 0;
+    root.traverse((m) => { const d = m.morphTargetDictionary; if (!d) return; if (shut && d.Blink != null) m.morphTargetInfluences[d.Blink] = 1; if (smile && d.Smile != null) m.morphTargetInfluences[d.Smile] = smile; }); return;
+  }
   if (kind === 'sit' || kind === 'cuddle') for (const s of ['l', 'r']) { const x = sideOf(s); aim('thigh_' + s, 'calf_' + s, dirOf(1, x * .08, -.08)); aim('calf_' + s, 'foot_' + s, dirOf(.08, 0, -1)); }
   for (const s of ['l', 'r']) {
     const x = sideOf(s), inner = x === near;
@@ -61,8 +71,6 @@ export function pose2(root, k, kind, role, other, closed) {
     else if (kind === 'cuddle') { if (inner) arm(s, dirOf(-.25, x * .85, -.2), dirOf(.35, x * .8, -.15)); else arm(s, dirOf(.35, x * .15, -.9), dirOf(.5, -x * .8, -.1)); }
     else if (kind === 'dance') { if ((role === 'hero') === (x > 0)) arm(s, dirOf(.5, x * .75, -.25), dirOf(.45, x * .15, .85)); else arm(s, dirOf(.85, x * .25, -.3), dirOf(.55, -x * .75, role === 'hero' ? .25 : -.2)); }
     else if (kind === 'whisper') { if (role === 'hero' && x === near) arm(s, dirOf(.35, x * .2, -.85), dirOf(.45, -x * .35, .8)); }
-    else if (kind === 'backhug') { if (role === 'hero') arm(s, dirOf(.85, x * .22, -.42), dirOf(.9, x * .18, .08)); else arm(s, dirOf(-.12, x * .18, -.9), dirOf(.1, x * .2, -.8)); }
-    else if (kind === 'shoulderlean') { if (role === 'hero' && inner) arm(s, dirOf(.3, x * .42, -.38), dirOf(.48, x * .5, -.18)); else if (role === 'partner' && inner) arm(s, dirOf(.12, x * .78, -.08), dirOf(.25, x * .85, .12)); }
     else if (kind === 'hand') { if (role === 'partner' && x > 0) arm(s, dirOf(.75, x * .1, -.62), dirOf(1, -x * .2, .05)); if (role === 'hero' && x < 0) arm(s, dirOf(.8, x * .05, -.55), dirOf(.95, -x * .15, -.1)); }
     else if (role === 'hero') arm(s, dirOf(.6, x * .35, -.7), dirOf(.55, -x * .6, -.1));
   }
@@ -70,8 +78,6 @@ export function pose2(root, k, kind, role, other, closed) {
   else if (kind === 'sit') head(.04, near * .12);
   else if (kind === 'hands') head(.02, near * .14);
   else if (kind === 'whisper') head(role === 'hero' ? .42 : .08, near * (role === 'hero' ? .42 : .22));
-  else if (kind === 'backhug') head(role === 'hero' ? -.08 : .06, near * (role === 'hero' ? .08 : -.04));
-  else if (kind === 'shoulderlean') head(role === 'hero' ? .1 : .04, near * (role === 'hero' ? .62 : .08));
   else if (kind === 'forehead') head(role === 'hero' ? .32 : .14, 0);
   else if (kind === 'cheek') head(role === 'hero' ? .34 : .05, role === 'hero' ? .34 : -.14);
   else if (kind === 'hand') head(role === 'hero' ? .75 : .05, 0);
@@ -213,43 +219,70 @@ export function createSaga(x) {
   const faceLight = new THREE.PointLight('#fff1e6', 0, 3.5); scene.add(faceLight);   // soft fill from the camera side, so faces read clearly
   const motes = (() => { const n = 70, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const r = .8 + Math.random() * 1.8, t = Math.random() * 6.28; a[i * 3] = Math.sin(t) * r; a[i * 3 + 1] = .4 + Math.random() * 2.2; a[i * 3 + 2] = Math.cos(t) * r; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ map: dot, color: '#ffd1dc', size: .07, transparent: true, opacity: .8, depthWrite: false })); p.visible = false; scene.add(p); return p; })();
-  const bench = (() => { const g = new THREE.Group(), wood = toon({ color: '#8a5a32' }), box = new THREE.BoxGeometry(1, 1, 1);
-    for (const [w, h, d, px, py, pz] of [[1.5, .08, .5, 0, .44, -.06], [1.5, .5, .07, 0, .76, -.33], [.08, .44, .45, -.68, .22, -.06], [.08, .44, .45, .68, .22, -.06]]) { const m = new THREE.Mesh(box, wood); m.scale.set(w, h, d); m.position.set(px, py, pz); g.add(m); }
+  /* the same slatted bench as the ones on the plaza */
+  const bench = (() => { const g = new THREE.Group(), slat = [toon({ color: '#a87547' }), toon({ color: '#9b6a3d' })], iron = toon({ color: '#41454f' }), box = new THREE.BoxGeometry(1, 1, 1);
+    for (const [w, h, d, px, py, pz, m0] of [[1.6, .06, .15, 0, .45, -.24, 0], [1.6, .06, .15, 0, .45, -.06, 1], [1.6, .06, .15, 0, .45, .12, 0], [1.6, .13, .05, 0, .68, -.35, 1], [1.6, .13, .05, 0, .87, -.37, 0], ...[-.7, .7].flatMap((s) => [[.07, .44, .06, s, .22, .14, 2], [.07, .94, .06, s, .47, -.38, 2], [.07, .05, .52, s, .4, -.12, 2], [.08, .05, .5, s * 1.09, .66, -.12, 2], [.06, .24, .05, s * 1.09, .55, .1, 2]])]) { const m = new THREE.Mesh(box, m0 === 2 ? iron : slat[m0]); m.scale.set(w, h, d); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; g.add(m); }
     g.visible = false; scene.add(g); return g; })();
-  const GAP = { kiss: .36, hug: .46, cheek: .4, forehead: .32, hand: .72, whisper: .34, dance: .52, hands: .56, sit: .52, cuddle: .4, backhug: .42, shoulderlean: .5 }, BESIDE = { hands: 1, sit: 1, cuddle: 1, shoulderlean: 1 }, CLOSE = { kiss: 1, cheek: 1, forehead: 1, whisper: 1, backhug: 1, shoulderlean: 1 };
+  const GAP = { kiss: .36, hug: .46, cheek: .4, forehead: .32, hand: .72, whisper: .34, dance: .52, hands: .56, sit: .52, cuddle: .4, backhug: .2, shoulderlean: .4, stargaze: .46, dinner: 1.5, serenade: 1.04, stroll: .56, waltz: .52 }, BESIDE = { hands: 1, sit: 1, cuddle: 1, shoulderlean: 1, stargaze: 1, stroll: 1, backhug: 1 }, CLOSE = { kiss: 1, cheek: 1, forehead: 1, whisper: 1 };
+  /* how far the pair sinks to sit down, and which of them needs the bench */
+  const DROP = { sit: -.4, cuddle: -.4, shoulderlean: -.4, dinner: -.4, stargaze: -.83 }, BENCH = { sit: 1, cuddle: 1, shoulderlean: 1 };
+  /* evening shots: distance, height, where it looks, how far it drifts to the side */
+  const SHOT = { stroll: [3.5, 1.5, 1.2, .3], waltz: [3.5, 1.55, 1.22, .5], dinner: [3.3, 1.5, .86, .34], serenade: [3.1, 1.45, 1.2, .3], stargaze: [3.6, .78, .95, .22], backhug: [2.4, 1.6, 1.36, .3], shoulderlean: [2.5, 1.25, .92, .3] };
+  const sets = createSets({ scene, solids: x.solids || [], lite: !!x.lite, note: x.note }), veil = document.createElement('div'); veil.className = 'w3-fade'; if (x.box) x.box.appendChild(veil); let curtain = false;
+  /* the nearest open ground with room for the set and a clear line to the camera, away from everyone else */
+  function openSpot(n, E) {
+    const c = (x.bounds && x.bounds()) || { x: 0, z: 0, r: 66, home: true }, p = n.g.position, run = E.pose === 'stroll' ? 5 : 0, depth = 4.6, lakes = c.home ? [[46, 39, 11], [52, -31.5, 7.8], [0, -26, 4.4], [0, 6.4, 3], [-3.6, 8.6, 1.3], [3.6, 8.6, 1.3], [-7.4, -5.6, 1.3], [7.6, -4.4, 1.3], [5.5, -9, 1], [-4.5, -9, 1], [13.5, -5, 1]] : [];   // water, the shrine gate, the fountain, the plaza benches and the flags
+    const folk = Object.values(npc).concat(x.others ? x.others() : []).filter((o) => o !== n && o.g.visible).map((o) => ({ x: o.g.position.x, z: o.g.position.z, r: .3 })), things = (x.solids || []).concat(folk, lakes.map(([a, b, r]) => ({ x: a, z: b, r }))).filter((o) => Math.hypot(o.x - p.x, o.z - p.z) < 34 + o.r);
+    const open = (px, pz, r) => Math.hypot(px - c.x, pz - c.z) < c.r - 2 && !things.some((o) => Math.hypot(o.x - px, o.z - pz) < o.r + r);
+    let best = null;
+    for (let ring = 0; ring <= 21; ring += 1.5) { for (let i = 0, m = ring ? 12 : 1; i < m; i++) { const a = i / m * 6.283 + ring, cx = p.x + Math.sin(a) * ring, cz = p.z + Math.cos(a) * ring; if (!open(cx, cz, E.room + .5)) continue;
+        for (let j = 0; j < 12; j++) { const b = j / 12 * 6.283, sx = Math.sin(b), sz = Math.cos(b); let len = 0; while (len < run + depth && open(cx + sx * len, cz + sz * len, len < 1.5 ? E.room : 1.2)) len += .5; if (len >= depth && (!best || len - ring * .2 > best.score)) best = { x: cx, z: cz, sx, sz, reach: Math.max(0, len - depth), score: len - ring * .2 }; } }
+      if (best && best.reach >= run * .7) break; }
+    return best;
+  }
   let ending = null, stance = [];
   /* the animation mixer only rewrites bones that move, so remember the standing pose and put it back afterwards */
   /* the ink line on skin draws stray strokes across faces seen close, so it is lifted for the length of a scene */
   let inked = [];
   const snapshot = (...roots) => { stance = []; for (const r of roots) r.traverse((o) => { if (o.isBone) stance.push([o, o.quaternion.clone()]); else if ((o.userData.skinLine || (o.isMesh && o.material.name === 'Blush')) && o.visible) { o.visible = false; inked.push(o); } }); };
   const restore = () => { for (const [b, q] of stance) b.quaternion.copy(q); stance = []; for (const o of inked) o.visible = true; inked = []; };
-  function scenePose(kind, id, lines, done, stopped) {
+  function scenePose(kind, id, lines, done, stopped, ev) {
     const n = typeof id === 'string' ? npc[id] : id; n.move = null; if (n.m && n.m.rig) n.m.rig.restore(); if (x.calm) x.calm();
     const p = n.g.position, dir = V(hero.position.x - p.x, 0, hero.position.z - p.z); if (dir.lengthSq() < .01) dir.set(0, 0, 1); dir.normalize();
-    const gap = GAP[kind] || .46;
+    const gap = GAP[kind] || .46, E = EVENINGS[ev], indoors = !!(x.indoors && x.indoors()), from = E && { a: hero.position.clone(), ar: hero.rotation.y, b: p.clone(), br: n.g.rotation.y, h: x.hour ? x.hour() : null }, spot = E && !indoors ? openSpot(n, E) : null;
     /* find a way to stand so that no tree, rock or wall sits between the pair and the camera */
     const clear = (mx, mz, sx, sz) => Math.min(9, ...(x.solids || []).map((o) => { const t = Math.max(0, Math.min(2.8, (o.x - mx) * sx + (o.z - mz) * sz)); return Math.hypot(o.x - mx - sx * t, o.z - mz - sz * t) - o.r - .9; }));
     const a0 = Math.atan2(dir.x, dir.z); let best = null;
     for (let i = 0; i < 8 && (!best || best.open < .2); i++) { const a = a0 + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * Math.PI / 4, dx = Math.sin(a), dz = Math.cos(a), mx = p.x + dx * gap / 2, mz = p.z + dz * gap / 2;
       for (const k of [1, -1]) { const open = clear(mx, mz, -dz * k, dx * k); if (!best || open > best.open) best = { open, dx, dz, k }; } }
+    if (spot) { best = { dx: spot.sz, dz: -spot.sx, k: 1 }; p.set(spot.x - best.dx * gap / 2, 0, spot.z - best.dz * gap / 2); }
     dir.set(best.dx, 0, best.dz);
     hero.position.set(p.x + dir.x * gap, 0, p.z + dir.z * gap); P.vx = P.vz = 0; P.vy = 0;
     hero.rotation.y = P.face = Math.atan2(-dir.x, -dir.z); n.g.rotation.y = Math.atan2(dir.x, dir.z);
-    if (kind === 'backhug') { hero.rotation.y = P.face = n.g.rotation.y = Math.atan2(-dir.x, -dir.z); }
+    if (kind === 'serenade' || kind === 'dinner') { const fx = -dir.z * best.k, fz = dir.x * best.k, u = kind === 'dinner' ? [.16, .16] : [.5, 1.15]; hero.rotation.y = P.face = Math.atan2(-dir.x + fx * u[0], -dir.z + fz * u[0]); n.g.rotation.y = Math.atan2(dir.x + fx * u[1], dir.z + fz * u[1]); }
     if (BESIDE[kind]) { const fx = -dir.z * best.k, fz = dir.x * best.k, mx = (p.x + hero.position.x) / 2, mz = (p.z + hero.position.z) / 2;
       hero.position.set(mx + dir.x * gap / 2, 0, mz + dir.z * gap / 2); p.set(mx - dir.x * gap / 2, 0, mz - dir.z * gap / 2); hero.rotation.y = P.face = n.g.rotation.y = Math.atan2(fx, fz);
-      if (kind !== 'hands') { bench.position.set(mx, 0, mz); bench.rotation.y = Math.atan2(fx, fz); bench.visible = true; hero.position.y = p.y = -.4; } }
+      if (BENCH[kind]) { bench.position.set(mx, 0, mz); bench.rotation.y = Math.atan2(fx, fz); bench.visible = true; } }
+    if (DROP[kind]) hero.position.y = p.y = DROP[kind];
     snapshot(hero, n.g);
     n.pose = kind; n.cheek.forEach((c) => { c.visible = true; }); scnT = 0; if (x.stat && kind === 'kiss') x.stat('kisses');
-    scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z * best.k, 0, dir.x * best.k), k: best.k, along: V(dir.x, 0, dir.z) };
+    scene_ = { kind, n, mid: V((p.x + hero.position.x) / 2, 0, (p.z + hero.position.z) / 2), side: V(-dir.z * best.k, 0, dir.x * best.k), k: best.k, along: V(dir.x, 0, dir.z), ev: E && ev, reach: spot ? spot.reach : 0, gone: 0, at: 0 };
     x.aura.visible = false; if (x.framed) x.framed(true); if (kind === 'kiss' && x.hd) x.hd(true);
     /* warm key light, and soft motes floating around the two of them */
-    glowLight.position.set(scene_.mid.x + scene_.side.x * 1.1, 2.1, scene_.mid.z + scene_.side.z * 1.1); glowLight.intensity = kind === 'kiss' ? 1.1 : .7; motes.position.set(scene_.mid.x, 0, scene_.mid.z); motes.visible = true;
-    if (x.love) x.love({ kind, mid: scene_.mid, side: scene_.side, who: n.name || 'a friend', heat: x.heat ? x.heat(n) : 0 });
+    glowLight.position.set(scene_.mid.x + scene_.side.x * 1.1, 2.1, scene_.mid.z + scene_.side.z * 1.1); glowLight.color.set(E ? '#ffb869' : '#ffd6c8'); glowLight.intensity = E ? (E.mood === 'stars' ? .95 : 1.7) : kind === 'kiss' ? 1.1 : .7; motes.position.set(scene_.mid.x, 0, scene_.mid.z); motes.visible = true;
+    if (E) { sets.show(ev, { mid: scene_.mid, side: scene_.side, reach: scene_.reach }, n.g, indoors); if (x.hour && (from.h < E.hour - .6 && from.h > 4.5 || E.mood === 'stars' && from.h > 4)) x.hour(E.hour); if (x.still) x.still(E.mood === 'stars'); }
+    if (x.love) x.love({ mood: E && E.mood, title: E && E.title, kind, mid: scene_.mid, side: scene_.side, who: n.name || 'a friend', heat: x.heat ? x.heat(n) : 0 });
     const tidy = () => { const s = scene_; if (!s) return; if (x.loveEnd) x.loveEnd(); restore(); gloss.value = 0; scene_ = null; ending = null; stopBtn.hidden = true; bench.visible = false; glowLight.intensity = 0; motes.visible = false; if (x.framed) x.framed(false); if (x.hd) x.hd(false); s.n.pose = 'idle'; s.n.cheek.forEach((c) => { c.visible = false; }); x.aura.visible = true;
-      hero.position.y = 0; s.n.g.position.y = 0; hero.position.x += s.along.x * .6; hero.position.z += s.along.z * .6; };
+      hero.position.y = 0; s.n.g.position.y = 0; hero.position.x += s.along.x * .6; hero.position.z += s.along.z * .6;
+      if (from) { sets.hide(); if (x.still) x.still(false); if (x.hour) x.hour(from.h); hero.position.copy(from.a); hero.rotation.y = P.face = from.ar; s.n.g.position.copy(from.b); s.n.g.rotation.y = from.br; } };
     ending = () => { story.abort(); tidy(); if (stopped) stopped(); }; stopBtn.hidden = false;
-    story.play(lines, { scene: true, done: () => { tidy(); if (done) done(); } });
+    /* an evening ends behind the same short fade it began with */
+    story.play(lines, { scene: true, done: () => { if (!E) { tidy(); if (done) done(); return; } const mine = scene_; stopBtn.hidden = true; ending = null; curtain = true; veil.classList.add('on'); setTimeout(() => { curtain = false; if (x.gone && x.gone()) return; if (scene_ === mine) tidy(); setTimeout(() => veil.classList.remove('on'), 220); if (done) done(); }, 420); } });
+  }
+  /* an evening from evenings.js: a short fade, the set and the hour change, then the scene */
+  function evening(ev, n, lines, done, stopped) {
+    const E = EVENINGS[ev]; if (!E || AGE.minor || curtain || scene_) return; curtain = true; veil.classList.add('on');
+    setTimeout(() => { curtain = false; if (x.gone && x.gone()) return; scenePose(E.pose, n, lines, done, stopped, ev); story.banner('An evening with ' + (n.name || 'a friend'), E.title); setTimeout(() => veil.classList.remove('on'), 240); }, 420);
   }
   /* whoever is speaking, by the name on the line: story people first, then anyone else who is here */
   const named = (who) => Object.values(npc).find((n) => n.name === who && n.g.visible) || (x.others ? x.others().find((n) => n.name === who) : null) || null;
@@ -421,8 +454,10 @@ export function createSaga(x) {
       r = Math.max(tall, wide / cam.aspect) / (2 * Math.tan(shotLens * Math.PI / 360));
       y = [1.95 - .25 * v, face + .05, face + .03 - .03 * v][shot]; look = [1.15, face - .1, face - .03][shot];
       sw = scene_.k * [-.35 + .25 * v, .95 - .12 * v, .83 + .14 * v][shot];
+    } else if (SHOT[scene_.kind] && scene_.ev) {
+      const [R, h, l, drift] = SHOT[scene_.kind], tall = cam.aspect < 1; shotLens = scene_.kind === 'stargaze' ? 58 : 46; r = R * (1.16 - .16 * e) * (tall ? Math.min(1.5, 1 / Math.sqrt(cam.aspect)) : 1); y = h + (tall ? .1 : 0); look = l - (tall ? .14 : 0); if (scene_.kind === 'stargaze') { const u = Math.min(1, Math.max(0, (scnT - 1) / 3)); look += .42 * u * u * (3 - 2 * u); } sw = Math.sin(scnT * .16 + .7) * drift * scene_.k;
     } else r *= close ? Math.min(1.12, narrow) : narrow;
-    setLens(cam, shotLens); faceLight.position.set(m.x + s.x * .85, y + .18, m.z + s.z * .85); faceLight.intensity = .3;
+    setLens(cam, shotLens); faceLight.position.set(m.x + s.x * .85, y + .18, m.z + s.z * .85); faceLight.intensity = scene_.ev ? .5 : .3;
     cam.position.set(m.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, y, m.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(m.x, look, m.z);
     if (scene_.kind === 'kiss' && scene_.lips && scnT >= 4.4) { const l = scene_.lips; cam.position.set(l.x + (s.x * Math.cos(sw) + fx * Math.sin(sw)) * r, l.y + .02, l.z + (s.z * Math.cos(sw) + fz * Math.sin(sw)) * r); cam.lookAt(l.x, l.y + .01, l.z); }
     if (window.__MK_TEST) window.__kissGap = scene_.apart;
@@ -433,14 +468,24 @@ export function createSaga(x) {
     if (!scene_) return;
     const k = Math.min(1, scnT * 1.6), kind = scene_.kind, n = scene_.n;
     if (kind === 'kiss' || kind === 'hug') { embrace(hero, k, kind === 'kiss', scnT > .9); if (n.m) embrace(n.g, k, kind === 'kiss', scnT > .9); if (kind === 'kiss' && n.m) meet(n); if (kind === 'kiss' && x.rig && scnT > 2.6) { const r = x.rig(), u = Math.min(1, (scnT - 2.6) / .7); if (r) r.play('tiptoe', u); } return; }
-    if (kind === 'backhug') { const al = scene_.along, m = scene_.mid, sway = Math.sin(scnT * 1.8) * .012; hero.position.set(m.x + al.x * .24, sway, m.z + al.z * .24); n.g.position.set(m.x - al.x * .24, 0, m.z - al.z * .24); hero.rotation.y = P.face = n.g.rotation.y = Math.atan2(-al.x, -al.z); }
-
-    if (kind === 'dance') { const al = scene_.along, a = Math.atan2(al.z, al.x) + Math.sin(scnT * .8) * .55, m = scene_.mid, sway = Math.abs(Math.sin(scnT * 3.2)) * .03;
+    const al = scene_.along, s = scene_.side, m = scene_.mid, o = { t: scnT, side: s, lean: 1 };
+    if (scene_.ev) sets.tick(scnT);
+    /* the partner stands behind Aiko, a little to one side, so both faces are seen; shorter people look around her arm */
+    if (kind === 'backhug') { const sway = Math.sin(scnT * 1.1) * .018, face = Math.atan2(s.x, s.z) - .22 * scene_.k, fx = Math.sin(face), fz = Math.cos(face), rx = fz, rz = -fx, headY = scene_.tall || (scene_.tall = n.g.getObjectByName('head') ? n.g.getObjectByName('head').getWorldPosition(V(0, 0, 0)).y : 1.62), off = .19 + Math.max(0, Math.min(.2, 1.6 - headY)) * .5; o.lean = 1; o.hold = V(m.x + fx * .27 + rx * sway, 1.12, m.z + fz * .27 + rz * sway);
+      hero.position.set(m.x + fx * .1 + rx * sway, 0, m.z + fz * .1 + rz * sway); n.g.position.set(m.x - fx * .1 + rx * (off + sway), 0, m.z - fz * .1 + rz * (off + sway)); hero.rotation.y = P.face = n.g.rotation.y = face; }
+    /* side by side down the path, slowing to a stop before the open ground runs out */
+    if (kind === 'stroll') { const dt = Math.max(0, Math.min(.06, scnT - scene_.at)), left = scene_.reach - scene_.gone, v = Math.min(1, scnT / 1.2) * Math.min(1, Math.max(0, left) / .8) * .78, half = GAP.stroll / 2; scene_.at = scnT; scene_.gone += v * dt; m.x += s.x * v * dt; m.z += s.z * v * dt;
+      glowLight.position.set(m.x + s.x * 1.1, 2.1, m.z + s.z * 1.1); motes.position.x = m.x; motes.position.z = m.z; hero.position.set(m.x + al.x * half, 0, m.z + al.z * half); n.g.position.set(m.x - al.x * half, 0, m.z - al.z * half); }
+    if (kind === 'waltz') { const a = Math.atan2(al.z, al.x) + Math.sin(scnT * .45) * .92, up = Math.abs(Math.sin(scnT * 1.57)) * .022, ox = Math.sin(scnT * .5) * .14, oz = Math.cos(scnT * .5) * .1;
+      hero.position.set(m.x + ox + Math.cos(a) * .26, up, m.z + oz + Math.sin(a) * .26); n.g.position.set(m.x + ox - Math.cos(a) * .26, up, m.z + oz - Math.sin(a) * .26); hero.rotation.y = P.face = Math.atan2(-Math.cos(a), -Math.sin(a)); n.g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); }
+    if (kind === 'shoulderlean') o.hold = V(m.x + s.x * .3, .67, m.z + s.z * .3);
+    if (kind === 'dinner') o.hold = V(m.x - s.x * .13, .86, m.z - s.z * .13);
+    if (kind === 'dance') { const a = Math.atan2(al.z, al.x) + Math.sin(scnT * .8) * .55, sway = Math.abs(Math.sin(scnT * 3.2)) * .03;
       hero.position.set(m.x + Math.cos(a) * .26, sway, m.z + Math.sin(a) * .26); n.g.position.set(m.x - Math.cos(a) * .26, sway, m.z - Math.sin(a) * .26);
       hero.rotation.y = P.face = Math.atan2(-Math.cos(a), -Math.sin(a)); n.g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); }
     /* the taller partner gives the forehead and hand kisses */
-    const swap = kind === 'forehead' || kind === 'hand';
-    pose2(hero, k, kind, swap ? 'partner' : 'hero', n.g.position, scnT > .9); if (n.m) pose2(n.g, k, kind, swap ? 'hero' : 'partner', hero.position, scnT > .9);
+    const swap = kind === 'forehead' || kind === 'hand', as = kind === 'stroll' ? 'hands' : kind === 'waltz' ? 'dance' : kind;
+    pose2(hero, k, as, swap ? 'partner' : 'hero', n.g.position, scnT > .9, o); if (n.m) pose2(n.g, k, as, swap ? 'hero' : 'partner', hero.position, scnT > .9, o);
   }
   /* close the last gap, easing in over the first two seconds, until the two pairs of lips rest against each other */
   function meet(n) {
@@ -461,5 +506,5 @@ export function createSaga(x) {
   const guide = () => ({ text: step().goal(), mark: step().mark() });
   const reset = () => { for (const f of foes) if (f.person) x.fights().release(f); queen = null; guards = duel = false; act.fresh(); winter.fresh(); x.fights().dismiss(); x.fights().clear(); };
   const romance = (kind, n, lines, done, stopped) => scenePose(kind, n, lines, done, stopped);
-  return { staging: () => !!scene_, talking: () => !scene_ && speaker === 'aiko' && spokeAt < 3, lips: () => scene_ && scene_.lips, hint, guide, chests, small, wants, ask, romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
+  return { evening, staging: () => !!scene_ || curtain, strolling: () => !!scene_ && scene_.kind === 'stroll', talking: () => !scene_ && speaker === 'aiko' && spokeAt < 3, lips: () => scene_ && scene_.lips, hint, guide, chests, small, wants, ask, romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
 }

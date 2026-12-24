@@ -45,7 +45,7 @@ export function createRomance(x) {
   const figure = (id) => (own(id) && away(id) ? town[id] : storyNpc(id) || (x.regional && x.regional(id)) || (town[id] && town[id].g.visible ? town[id] : null));
 
   /* everyone you have recruited waits around the village */
-  const offers = createOffers({ save, story, say, saga, party, keep, add, stage: (id) => x.bonds.stage(id), note: (id, kind) => life.remember(id, kind) });
+  const offers = createOffers({ save, story, say, saga, party, keep, add, temper: (id) => x.bonds.temper(id), zone: () => x.realm().zone(), day: () => Number(life.clock().split(' ')[1]) || 1, journal: () => party.show('life'), stage: (id) => x.bonds.stage(id), note: (id, kind) => life.remember(id, kind) });
   const dates = createDates({ save, story, say, saga, hero, life, keep, add, bonds: x.bonds, box: x.box, figure: (id) => figure(id), zone: () => x.realm().zone(), arrive: x.arrive, fireworks: x.fireworks });
   const near = (id) => { const n = has(id) && figure(id); return !!n && n.g.position.distanceTo(hero.position) < 6; };
   function tick(dt, t) {
@@ -83,7 +83,6 @@ export function createRomance(x) {
     if (!free) opts.splice(1, 1); else opts.splice(2, 0, ['Interact ♥', () => x.bonds.wheel(id, figure)]);
     if (free && dates.on(id)) { opts.splice(3, 0, ['Go on a date', () => dates.ask(id, n)]); if (dates.partner() === id || (!dates.partner() && (love[id] || 0) >= 60)) opts.splice(4, 0, [dates.label(id) || 'Be together ♥', () => dates.us(id, n)]); }
     if (free && offers.can(id)) opts.splice(3, 0, ['Kiss and date offers ✦', () => offers.browse(id, n, () => menu(id, n))]);
-    if (offers.hasHistory(id)) opts.push(['Paid-date history', () => offers.history(id)]);
     if (free && own(id) && x.quests.has(id)) opts.push([x.quests.label(id), () => x.quests.run(id, n)]);
     if (id !== 'pia') opts.push(['Spar ⚔', () => party.enter('spar', { rival: id })]);
     if (own(id)) opts.push(['Chat', () => x.chat.open(id)]);
@@ -106,5 +105,5 @@ export function createRomance(x) {
   const folk = () => KNOWN.filter((id) => has(id) && figure(id) && figure(id).g.visible).map((id) => ({ id, name: person(id).name, p: figure(id).g.position }));
   const hint = () => { const id = !party.active() && closest(); return id ? 'Talk to ' + person(id).name : null; };
   const open = (id) => { const n = has(id) && figure(id); if (n) menu(id, n); };
-  return { dates, hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(own), met: () => Object.keys(LOVERS).filter((id) => own(id) || (FOLKS[id] && love[id] > 0)) };
+  return { evenings: offers.list, dates, hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(own), met: () => Object.keys(LOVERS).filter((id) => own(id) || (FOLKS[id] && love[id] > 0)) };
 }

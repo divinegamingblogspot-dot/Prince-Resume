@@ -3,7 +3,7 @@ import { CONF } from './conf.js';
 import { dayKey } from './realm.js';
 
 /* id: [name, level that unlocks it for free (99 = shop only), price] */
-export const OUTFITS = { casual: ['Casual', 1, 0], active: ['Active', 1, 0], biker: ['Biker', 2, 400], tracksuit: ['Tracksuit', 2, 400], office: ['Office', 3, 600], surf: ['Surf', 3, 600], saree: ['Saree', 4, 800], jumpsuit: ['Jumpsuit', 4, 800], boss: ['Boss', 5, 1000], gown: ['Evening gown', 6, 1200], succubus: ['Night queen', 6, 1200], kimono: ['Kimono', 7, 1400], lehenga: ['Lehenga', 8, 1600], kurti: ['Kurti', 99, 2400], dress: ['Summer dress', 99, 2400], party: ['Party dress', 99, 2800], executive: ['Executive', 99, 2800] };
+export const OUTFITS = { boss: ['Velvet suit', 1, 0], casual: ['Casual', 1, 0], active: ['Active', 1, 0], biker: ['Leather jacket', 2, 400], tracksuit: ['Tracksuit', 2, 400], office: ['Office', 3, 600], surf: ['Surf', 3, 600], saree: ['Saree', 4, 800], jumpsuit: ['Satin jumpsuit', 4, 800], trench: ['Trench coat', 5, 1000], gown: ['Evening gown', 6, 1200], succubus: ['Night queen', 6, 1200], kimono: ['Kimono', 7, 1400], winter: ['Winter coat', 7, 1400], lehenga: ['Lehenga', 8, 1600], cocktail: ['Cocktail dress', 9, 1800], armour: ['Knight armour', 12, 2600], bridal: ['Bridal lehenga', 99, 3200], newyear: ['New Year gown', 99, 2800], holi: ['Holi kurti', 99, 2400], diwali: ['Diwali saree', 99, 2800], kurti: ['Kurti', 99, 2400], dress: ['Summer dress', 99, 2400], party: ['Party dress', 99, 2800], executive: ['Executive', 99, 2800] };
 /* id, icon, name, what you get, price, how many, per day or week */
 const GOODS = [
   ['essence', '💠', 'Essence ×200', { essence: 200 }, 120, 5, 'day'], ['books', '📘', 'Books ×12', { books: 12 }, 120, 5, 'day'], ['sigils', '🔖', 'Sigils ×8', { sigils: 8 }, 140, 5, 'day'],
@@ -28,8 +28,8 @@ export function createShop(c) {
       body.append(box('q-strip', ...able.map((i) => { const e = btn('q-chip r' + ROSTER[i].rare + (i === who ? ' on' : ''), '', () => { who = i; c.show('shop'); }); e.append(c.face ? c.face(i) : el('i', ''), el('span', '', c.starsOf(i) + '/6 ★')); e.setAttribute('aria-label', ROSTER[i].name); return e; })), box('q-row', box('', el('strong', '', person(who).name + ' · next: ' + G.STARS[c.starsOf(who)][0]), el('span', '', G.STARS[c.starsOf(who)][1])), b));
     } else body.append(el('p', 'fine', 'Every friend you have already shines with six stars.'));
     const mine = save.outfits || (save.outfits = {}), lv = save.level || 1;
-    body.append(head('Outfits for Aiko', 'Open one before you reach its level, or pick up the four that are only sold here. Change clothes with the outfit list on the game screen.'), box('q-shop q-wear', ...Object.entries(OUTFITS).filter(([id, o]) => o[2] && !(AGE.minor && id === 'succubus')).map(([id, [name, need, cost]]) => {
-      const has = mine[id] || lv >= need, p = price(cost), b = btn(has ? '' : 'pull', has ? '✔ Yours' : '✦ ' + p, () => buy(p, () => { mine[id] = 1; c.say(name + ' is yours. It is in the outfit list.', 3); if (c.outfit) c.outfit(); })); b.disabled = has || d.dust < p;
+    body.append(head('Outfits for Aiko', 'Open one before you reach its level, or pick up the ones that are only sold here. Change clothes in the Wardrobe.'), box('q-shop q-wear', ...Object.entries(OUTFITS).filter(([id, o]) => o[2] && !(AGE.minor && id === 'succubus')).map(([id, [name, need, cost]]) => {
+      const has = mine[id] || lv >= need, p = price(cost), b = btn(has ? '' : 'pull', has ? '✔ Yours' : '✦ ' + p, () => buy(p, () => { mine[id] = 1; c.say(name + ' is yours. It is in the Wardrobe.', 3); if (c.outfit) c.outfit(); })); b.disabled = has || d.dust < p;
       return box('q-good', c.img ? c.img(c.art('wear-' + id), 'q-wearpic', name) : null, el('strong', '', name), el('span', '', has ? '' : need > 90 ? 'Only in the shop' : 'Free at level ' + need), b); })));
   };
 }

@@ -110,4 +110,7 @@ The normal build is for direct installs only. For the Play Store:
 - **Phones play in landscape.** Players can switch it off in the game under Settings, "Always landscape".
 - **3D Photo Studio** at `/photo-studio`: model, outfit, fabric, set, light, pose, photo and short clip. The page is built by `scripts/build_photo_studio.py`; the studio itself is `src/games/studio.js`.
 - **Characters** are shaped and painted in `src/games/look.js`, movement is `src/games/stride.js`, the village is `src/games/scenery.js`. Run `scripts/build_world3d.sh` after changing any of them.
+- **Aiko's wardrobe** (game menu > Wardrobe): outfits, six hairstyles, fringes, jewellery, colours and cloth, shown live on her. Outfits and jewellery are in `src/games/dress.js`, the page is `src/games/wardrobe.js`. New outfits: velvet suit (her usual one), trench coat, winter coat, cocktail dress, knight armour, bridal lehenga, and New Year, Holi and Diwali looks.
+- **Dates and partner** (`src/games/dates.js`, players of 18 and over only): grown-up characters ask Aiko out, she can ask them, and she can choose one partner. Lantern Night is a story evening with that partner. Admin > Aiko's Quest > Balance has "Dates and partner" to switch it off or set how many people ask per day.
+- **Menu pictures** are retaken with `scripts/quest-art` after the characters change.
 - **Admin menu** groups can be folded by clicking their name. The page title and its buttons stay at the top while you scroll.

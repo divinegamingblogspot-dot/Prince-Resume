@@ -382,8 +382,15 @@ body:has(.w3) :is(.mk-calm-btn,.theme-dock){display:none!important}
 :is(#w3,.w3).w3-land .q-grow .q-stage{height:auto;min-height:0}:is(#w3,.w3).w3-land .q-grow .q-info{max-height:none;overflow:auto;min-height:0}
 :is(#w3,.w3).w3-land .q-menu .q-rail button{min-height:36px;font-size:10.5px}
 
+.q-picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.q-picks button{min-height:38px;padding:0 14px}.q-picks button.on{background:linear-gradient(180deg,#ffe08a,#f0b648)!important;color:#2a1c08!important;border-color:#ffe9ad!important}
+.q-dots{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.q-dots button{width:36px;height:36px;min-width:0;min-height:0;padding:0;border-radius:50%!important;border:2px solid rgba(255,255,255,.4)!important}.q-dots button.on{outline:3px solid #ffd166;outline-offset:2px}
+.w3-fade{position:absolute;inset:0;z-index:30;background:#0b0816;opacity:0;pointer-events:none;transition:opacity .4s}.w3-fade.on{opacity:1}
+/* the wardrobe: her on one side, the choices on the other */
+.q-menu[data-tab=style]{background:none!important;touch-action:none}.q-menu[data-tab=style] .q-bg{display:none}.q-menu[data-tab=style] .q-main{cursor:grab}.w3-mirror>:not(.w3-canvas,.q-menu,.w3-fade){visibility:hidden}:is(#w3,.w3) .q-menu[data-tab=style] .q-rail{background:rgba(28,32,92,.92)}
+.q-menu[data-tab=style] .w3-body{max-width:58%;background:linear-gradient(90deg,rgba(34,38,104,.9) 82%,rgba(34,38,104,0));padding-right:9%!important;cursor:auto;touch-action:pan-y}.q-menu[data-tab=style] .q-top{background:linear-gradient(rgba(34,38,104,.9) 60%,rgba(34,38,104,0))}
+@container w3 (max-width:700px){.q-menu[data-tab=style] .w3-body{max-width:none;margin-top:50cqh;background:rgba(34,38,104,.92);border-radius:18px 18px 0 0;padding:4px 12px 16px!important}}
 /* ---------- the game box: containers, and landscape play on phones ---------- */
 .w3,#w3{container:w3 / size}
 .w3.w3-turn{position:fixed!important;inset:0 auto auto 0!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)!important;--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px)}
 .w3-land{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--glass:rgba(14,17,40,.5);--line:rgba(255,255,255,.24)}.w3-dots{display:none;position:absolute;color:#fff;cursor:pointer;z-index:5}
-:root{--mk-games:"543e673b"}
+:root{--mk-games:"59eec911"}

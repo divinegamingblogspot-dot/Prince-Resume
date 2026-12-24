@@ -1,6 +1,6 @@
 /* Look and lighting for the 3D games: toon shading, outlines, sky, water, particles, bloom and grading, quality levels. */
 import * as THREE from 'three';
-import { sculpt, lookFor } from './look.js';
+import { sculpt, lookFor, goldFor, swayLine } from './look.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -52,13 +52,13 @@ export function outlineMaterial(width = .0019) {
 /* the look of every person: shapes corrected once, then painted materials and a fine ink outline */
 export function styleAiko(model) {
   if (!model.userData.person) sculpt(model);
-  const ctx = model.userData, made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
+  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
   model.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const o of meshes) {
-    const old = o.material, name = old.name || '', key = /Outfit|Trim|_Top|_Legs|_Boots|_Belt|_cape|Shoes/.test(name) ? o : old;
+    const old = o.material, name = old.name || '', key = /Blush|Lashes|Teeth|Tongue|^Eyes|Petal/.test(name) || /^Gold/.test(name) && !/^OUTFIT_/.test(o.name) ? old : o;
     if (!made.has(key)) {
       let m;
-      if (/^Gold/.test(name)) { m = old; m.emissive = new THREE.Color('#ffb338'); m.emissiveIntensity = .25; }
+      if (/^Gold/.test(name)) { m = goldFor(o, old, ctx); m.emissive = new THREE.Color('#ffb338'); m.emissiveIntensity = .25; }
       else if (!(m = lookFor(o, old, ramps, ctx))) {
         const face = /Blush|Teeth|Tongue/.test(name);
         m = new THREE.MeshToonMaterial({ name, color: old.color.clone(), map: old.map, gradientMap: face ? SKIN_RAMP : WORLD_RAMP, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest, vertexColors: old.vertexColors });
@@ -67,11 +67,11 @@ export function styleAiko(model) {
       made.set(key, m);
     }
     o.material = made.get(key);
-    if (/Skin|Hair|Outfit|Trim|tuft|_Top|_Legs|_Boots|Shoes/.test(name) && o.visible) {
-      const l = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, line) : new THREE.Mesh(o.geometry, line);
+    if (/Skin|Hair|Outfit|Trim|tuft|_Top|_Legs|_Boots|Shoes|Coat|Scarf|Gown|Veil|Armour|Cape|Bag/.test(name) && !/^Gold/.test(name) || /^OUTFIT_/.test(o.name) && !/^Gold|Jewel/.test(name) && ctx.person === 'aiko') {
+      const ink = swayLine(line, o.material), l = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, ink) : new THREE.Mesh(o.geometry, ink);
       if (o.isSkinnedMesh) l.bind(o.skeleton, o.bindMatrix);
       if (o.morphTargetInfluences) l.morphTargetInfluences = o.morphTargetInfluences;
-      l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); l.frustumCulled = false; l.userData.outline = true; l.userData.skinLine = /Skin/.test(name); o.parent.add(l);
+      l.frustumCulled = false; l.userData.outline = true; l.userData.skinLine = /Skin/.test(name); o.add(l); /* as a child it hides and shows with its mesh */
     }
   }
 }

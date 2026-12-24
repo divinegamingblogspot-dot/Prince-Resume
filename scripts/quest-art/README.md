@@ -6,3 +6,5 @@ Everything in `images/quest` is photographed from the game's own models. To make
 2. `node scenes.mjs` for backgrounds, places and bosses.
 3. `node wear.mjs` for the outfits in the shop.
 4. Save the results as WebP in `images/quest`, then run `scripts/build_world3d.sh` and `scripts/bust_cache.py`.
+
+People stand with the game's own walking code (`stride.js`), so heels, grip and cloth look the same as in play.

@@ -35,7 +35,7 @@ export function give3D(person, id, load, tint) {
     const life = aikoMotion(m), rig = makeRig(person.g, m);
     /* a clip underneath, and optionally a fighting move (k = 0 to 1 through it, w = how strongly) on top */
     const gait = makeStride(person.g, m, rig), lines = []; m.traverse((o) => { if (o.userData.outline) lines.push(o); }); let far = false;
-    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle', hold: !!person.blade }); if (move && rig) rig.play(move, k, w); } };
+    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle', hold: !!person.blade }); if (move && rig) rig.play(move, k, w); } };
   });
 }
 
@@ -251,7 +251,7 @@ export function createSaga(x) {
   let speaker = null, spokeAt = 0, turnSide = 1, shownFor = null;
   const setLens = (cam, deg) => { cam.userData.owned = deg !== null; if (deg !== null && Math.abs(cam.fov - deg) > .05) { cam.fov = deg; cam.updateProjectionMatrix(); } };
   if (x.box) x.box.addEventListener('w3line', (e) => { const [who, text] = e.detail, n = who === 'Aiko' ? 'aiko' : named(who);
-    const life = n === 'aiko' ? x.life && x.life() : n && n.m && n.m.life; if (life && !(scene_ && scene_.kind === 'kiss')) life.speak(text); speaker = n; spokeAt = 0; });
+    const life = n === 'aiko' ? x.life && x.life() : n && n.m && n.m.life; if (life && !(scene_ && scene_.kind === 'kiss')) life.speak(text); if (n && n.g) stage.talkTo = n.g; speaker = n; spokeAt = 0; });
   /* over-the-shoulder shots for a conversation that is not an embrace */
   function talkShot(cam) {
     const others = Object.values(npc).concat(x.others ? x.others() : []).filter((n) => n.g.visible && dist(n.g.position) < 9).sort((a, b) => dist(a.g.position) - dist(b.g.position));

@@ -10,6 +10,7 @@ const GROUPS=[
   ['Stardust shop',[['shopOn','Shop on (1) or off (0)',1,0,1],['shopScale','Shop prices (×)',1,.1,10]]],
   ['Resin, drops and levels',[['resinMax','Resin cap',160,10,2000],['resinMinutes','Minutes per resin',8,.1,120],['resinCost','Resin per domain claim',40,0,500],['dropRate5','★5 artifact chance (%)',25,0,100],['maxLevel','Highest character level',90,20,90],['resetHour','Daily reset hour (0 to 23, player time)',4,0,23]]],
   ['Companion offers',[['offersOn','Offers on (1) or off (0)',1,0,1],['offerScale','Offer size (×)',1,.1,10],['offerCap','Offers per day',3,0,20]]],
+  ['Dates and partner',[['datesOn','Dates and going out together on (1) or off (0)',1,0,1],['datesPerDay','People who ask Aiko out per day',2,0,10]]],
   ['Romance',[['romanceNeed','How much closeness interactions need (×)',1,.2,2],['romanceInvites','Companion invitations on (1) or off (0)',1,0,1],['offerDance','Offer: dance (Stardust)',60,0,100000],['offerHug','Offer: embrace',50,0,100000],['offerDate','Offer: evening walk',120,0,100000],['offerKiss','Offer: kiss',90,0,100000],['offerCuddle','Offer: cuddle',110,0,100000]]],
   ['AI chat with companions',[['aiChat','AI replies on (1) or off (0)',1,0,1]]],
   ['Difficulty',[['bossHp','World boss health (×)',1,.1,20],['enemyHp','All enemy health (×)',1,.1,20]]],
@@ -20,7 +21,7 @@ const GROUPS=[
   ['Achievements and expeditions',[['featScale','Achievement Stardust (×)',1,0,20],['tripSlots','Friends on expedition at once',3,1,4],['tripSpeed','Expedition length (×, smaller is faster)',1,.02,4]]]
 ];
 /* the menu pages, the look each one ships with, and the pictures that come with the game (images/quest) */
-const TABS=[['team','Party','village'],['grow','Characters','skyreach'],['wish','Wishes','night'],['arms','Weapons','ember'],['map','World Map','island'],['end','Challenges','hall'],['bag','Bag','sand'],['home','Home','house'],['love','Friends','cove'],['feats','Rewards','arena'],['shop','Shop','sand'],['life','Journal','grove'],['opts','Settings','frost']];
+const TABS=[['team','Party','village'],['grow','Characters','skyreach'],['wish','Wishes','night'],['arms','Weapons','ember'],['map','World Map','island'],['end','Challenges','hall'],['style','Wardrobe','house'],['bag','Bag','sand'],['home','Home','house'],['love','Friends','cove'],['feats','Rewards','arena'],['shop','Shop','sand'],['life','Journal','grove'],['opts','Settings','frost']];
 const SCENES={village:['Village green','bg-team'],night:['Lantern tree at night','bg-wish'],island:['Island from above','bg-map'],hall:['Abyss hall','bg-end'],house:['Living room','bg-home'],sand:['Sandhaven City','place-sand'],frost:['Frostpeak Town','place-frost'],neon:['Neon Harbor','place-neon'],cove:['Pirate Cove','place-cove'],ember:['Ember Caldera','place-ember'],grove:['Whisperwood Grove','place-grove'],skyreach:['Skyreach Ruins','place-skyreach'],arena:['Arena','place-arena'],raid:['Dungeon','place-raid']};
 const okUrl=(u)=>/^(https:\/\/|\/images\/)[^\s"'()\\<>]{3,400}$/.test(u||'');
 const FIVE={sora:'Sora',ashen:'Ashen',lumi:'Lumi',orin:'Orin',zia:'Zia',marisol:'Captain Marisol',kazan:'Kazan',rhea:'Rhea'};

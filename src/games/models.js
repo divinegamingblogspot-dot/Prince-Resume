@@ -25,8 +25,8 @@ export function bounds(root, holder, r = 4.2) {
 }
 export function createModels(x) {
   const ready = {}, queue = []; let busy = 0;
-  const next = () => { while (busy < 3 && queue.length) { busy++; const [url, ok, no] = queue.shift(); fetchModel(url, x.version).then((buf) => new Promise((o, n) => x.loader.parse(buf, '/models/', o, n))).then((g) => {
-    const m = g.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); styleAiko(m); m.updateMatrixWorld(true); ok({ m, clips: g.animations });
+  const next = () => { while (busy < 3 && queue.length) { busy++; const [url, ok, no] = queue.shift(), [file, wear] = url.split('#'); fetchModel(file, x.version).then((buf) => new Promise((o, n) => x.loader.parse(buf, '/models/', o, n))).then((g) => {
+    const m = g.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); if (wear) m.userData.wear = wear; styleAiko(m); m.updateMatrixWorld(true); ok({ m, clips: g.animations });
   }).catch(no).finally(() => { busy--; next(); }); } };
   const get = (url) => ready[url] || (ready[url] = new Promise((ok, no) => { queue.push([url, ok, no]); next(); }));
   return (url, done) => get(url).then(({ m, clips }) => { if (x.dead()) return; const c = copyPerson(m); if (x.lite()) c.traverse((o) => { if (o.userData.outline) o.visible = false; }); c.updateMatrixWorld(true); done(c, clips); if (c.parent) bounds(c, c.parent); }).catch(() => { delete ready[url]; });

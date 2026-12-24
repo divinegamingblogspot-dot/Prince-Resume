@@ -1,4 +1,6 @@
 import { stage } from './stride.js';
+import { COMBO } from './moves.js';
+import { createWardrobe } from './wardrobe.js';
 /* Aiko's Quest: pullable allies with skills and team synergies, a pity-protected wish system that only spends
    Stardust earned by playing, loot chests with a choice of reward, and three endgame modes. */
 import * as THREE from 'three';
@@ -278,6 +280,7 @@ export function createParty(x) {
     four: () => FOUR.filter((k) => !CONF.off.includes(k)), holder: (w) => ['aiko', ...Object.keys(d.roster)].find((o) => d.wield[o] === w) || null, zones: x.zones, realm: () => x.realm(), folk: () => !mode && x.folk && x.folk(), busy: () => !!mode, SLOT_ICON: ['🌸', '🪶', '⏳', '🏆', '👑'] });
   const mail = createMail({ track: x.track, d, save, el, btn, say, keep, G, person, ROSTER, refresh, show: (...a) => show(...a) });
   pages.feats = (body) => { mail.page(body); extras.page(body); };
+  if (x.wardrobe) pages.style = createWardrobe({ x: x.wardrobe, save, el, btn, art, img, show: (...a) => show(...a) });
   pages.shop = createShop({ d, save, el, btn, art, img, face, outfit: x.outfit, person, ROSTER, G, AGE, say, keep, refresh, starsOf, show: (...a) => show(...a) });
   if (x.options) pages.opts = (body) => x.options(body, el, btn);
   /* one frame for every page: icon rail, title, purse, and a picture behind it all */
@@ -326,10 +329,10 @@ export function createParty(x) {
     const walking = moved > dt * .8, sw = walking ? Math.sin(t * 10) * .6 : 0, lift = castT > 0 ? Math.sin(Math.min(1, castT) * Math.PI) : 0;
     f.g.position.y += lift * .35;
     f.legs.forEach((l, j) => { l.rotation.x = j ? sw : -sw; });
-    if (f.m) { const cast = castT > .1, name = swing > 0 ? arm_.shot ? 'shoot' : arm_ === ARMS.spear ? 'thrust' : ['slash1', 'slash2', 'slash3'][combo % 3] : cast ? 'cast' : null;
+    if (f.m) { const cast = castT > .1, name = swing > 0 ? (COMBO[Object.keys(ARMS).find((k) => ARMS[k] === arm_)] || COMBO.sword)[combo % 3] : cast ? 'cast' : null;
       f.m.step(dt, walking ? 'Walk' : 'Idle', name, swing > 0 ? 1 - swing / .42 : 1 - Math.min(1, castT / 1.1)); if (f.m.rig && held[on]) f.m.rig.hold(held[on].m); }
     else f.arms.forEach((a) => { a.sh.rotation.set(swing > 0 || castT > 0 ? -2 : a.s < 0 ? sw : -sw, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
   }
   refresh();
-  return { mail, resinCost, raidLeft, data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, stat, starsOf, show, close, abyss: () => abyss().best, active: () => !!mode, title: () => mode.id === 'spar' ? 'Spar with ' + person(mode.rival).name : mode.id === 'abyss' ? 'Abyss floor ' + mode.floor + ' · Chamber ' + Math.max(1, mode.room) + '/3 · ' + clockText(mode.clock) + ' (★★★ under ' + clockText(CONF.abyssPar3) + ')' : MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
+  return { mail, resinCost, raidLeft, data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, tab: () => tab, stat, starsOf, show, close, abyss: () => abyss().best, active: () => !!mode, title: () => mode.id === 'spar' ? 'Spar with ' + person(mode.rival).name : mode.id === 'abyss' ? 'Abyss floor ' + mode.floor + ' · Chamber ' + Math.max(1, mode.room) + '/3 · ' + clockText(mode.clock) + ' (★★★ under ' + clockText(CONF.abyssPar3) + ')' : MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
 }

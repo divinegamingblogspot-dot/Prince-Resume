@@ -5,6 +5,7 @@ import { ROSTER, person } from './party.js';
 import { createOffers } from './offers.js';
 import { ZONES } from './realm.js';
 import { FOLKS, FOLK_LINES } from './people.js';
+import { createDates } from './dates.js';
 
 /* id: [greetings, flirt line, their reply, kiss line, what they say after] */
 export const LOVERS = {
@@ -45,9 +46,10 @@ export function createRomance(x) {
 
   /* everyone you have recruited waits around the village */
   const offers = createOffers({ save, story, say, saga, party, keep, add, stage: (id) => x.bonds.stage(id), note: (id, kind) => life.remember(id, kind) });
+  const dates = createDates({ save, story, say, saga, hero, life, keep, add, bonds: x.bonds, box: x.box, figure: (id) => figure(id), zone: () => x.realm().zone(), arrive: x.arrive, fireworks: x.fireworks });
   const near = (id) => { const n = has(id) && figure(id); return !!n && n.g.position.distanceTo(hero.position) < 6; };
   function tick(dt, t) {
-    if (x.peace()) offers.tick(dt, near);
+    if (x.peace()) { offers.tick(dt, near); if (!party.active()) { dates.tick(dt, near); if (x.realm().zone() === 'home' && life.hour() > 19 && dates.partner() && near(dates.partner())) dates.lanternNight(); } }
     const zone = x.realm().zone(), here = [];
     Object.keys(LOVERS).forEach((id, i) => {
       if (FOLKS[id]) { if (figure(id)) here.push(id); return; }          // the story and the regions place these people
@@ -79,6 +81,7 @@ export function createRomance(x) {
     ];
     const free = x.bonds.allowed(id);
     if (!free) opts.splice(1, 1); else opts.splice(2, 0, ['Interact ♥', () => x.bonds.wheel(id, figure)]);
+    if (free && dates.on(id)) { opts.splice(3, 0, ['Go on a date', () => dates.ask(id, n)]); if (dates.partner() === id || (!dates.partner() && (love[id] || 0) >= 60)) opts.splice(4, 0, [dates.label(id) || 'Be together ♥', () => dates.us(id, n)]); }
     if (free && offers.can(id)) opts.splice(3, 0, ['Kiss and date offers ✦', () => offers.browse(id, n, () => menu(id, n))]);
     if (free && own(id) && x.quests.has(id)) opts.push([x.quests.label(id), () => x.quests.run(id, n)]);
     if (id !== 'pia') opts.push(['Spar ⚔', () => party.enter('spar', { rival: id })]);
@@ -102,5 +105,5 @@ export function createRomance(x) {
   const folk = () => KNOWN.filter((id) => has(id) && figure(id) && figure(id).g.visible).map((id) => ({ id, name: person(id).name, p: figure(id).g.position }));
   const hint = () => { const id = !party.active() && closest(); return id ? 'Talk to ' + person(id).name : null; };
   const open = (id) => { const n = has(id) && figure(id); if (n) menu(id, n); };
-  return { hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(own), met: () => Object.keys(LOVERS).filter((id) => own(id) || (FOLKS[id] && love[id] > 0)) };
+  return { dates, hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(own), met: () => Object.keys(LOVERS).filter((id) => own(id) || (FOLKS[id] && love[id] > 0)) };
 }

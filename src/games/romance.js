@@ -143,7 +143,7 @@ export function createRomance(x) {
             (danceChoice) => {
               if (danceChoice === 0) {
                 const lines = [[name, 'Would you like to dance close? I will keep my hands at your waist only if that feels comfortable.'], ['Aiko', 'Yes. Stay with the rhythm, and we can pause whenever we want.'], ['Narrator', 'You dance close together, hands resting respectfully at the waist. The movement stays playful and non-graphic.']];
-                return saga.romance('dance', n, lines, () => { add(id, 4); life.remember(id, exclusive ? 'club-stranger-dance-infidelity' : open ? 'club-stranger-dance-open' : 'club-close-dance'); life.remember(id, 'nightlife-club'); state.trust = Math.min(100, state.trust + 2); keep(); }, () => { life.remember(id, 'club-dance-stopped'); say('You step apart. The music keeps playing, and there is no pressure.', 2.5); });
+                return saga.romance('waistdance', n, lines, () => { add(id, 4); life.remember(id, exclusive ? 'club-stranger-dance-infidelity' : open ? 'club-stranger-dance-open' : 'club-close-dance'); life.remember(id, 'nightlife-club'); state.trust = Math.min(100, state.trust + 2); keep(); }, () => { life.remember(id, 'club-dance-stopped'); say('You step apart. The music keeps playing, and there is no pressure.', 2.5); });
               }
               if (danceChoice === 1) return story.choose(
                 'An adult stranger introduces himself, asks whether you would like to dance, and waits for your answer.',

@@ -1,7 +1,7 @@
 /* Pictures for the menus. All of them were photographed from the game's own models (scripts/quest-art).
    Admin > Aiko's Quest can replace any character picture or tab background with an uploaded one. */
 import { CONF } from './conf.js';
-const V = /*ART*/'305dfcb4'/*ARTEND*/, DIR = '/images/quest/';
+const V = /*ART*/'07bf03ff'/*ARTEND*/, DIR = '/images/quest/';
 /* only plain links to pictures are ever used in a style or an image tag */
 export const safeUrl = (u) => (typeof u === 'string' && /^(https:\/\/|\/images\/)[^\s"'()\\<>]{3,400}$/.test(u) ? u : '');
 export const art = (name) => DIR + name + '.webp?v=' + V;

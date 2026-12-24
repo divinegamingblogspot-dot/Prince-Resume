@@ -2,10 +2,15 @@
    Affection (0-100) is kept per character; scenes stop at a kiss. */
 import { makePerson, give3D, CAST, TALK, clearSpot } from './saga.js';
 import { ROSTER, person } from './party.js';
+import { CONF } from './conf.js';
+import { OUTFITS } from './shop.js';
 import { createOffers } from './offers.js';
 import { ZONES } from './realm.js';
 import { FOLKS, FOLK_LINES } from './people.js';
 import { createDates } from './dates.js';
+import { createSocial } from './social.js';
+import { createTogether } from './together.js';
+import { createTales } from './tales.js';
 
 /* id: [greetings, flirt line, their reply, kiss line, what they say after] */
 export const LOVERS = {
@@ -38,18 +43,21 @@ export function createRomance(x) {
   const town = {}, last = {};
   const own = (id) => !!party.data.roster[id] && !FOLKS[id];             // someone who can live in the village and visit your home
   const has = (id) => own(id) || !!FOLKS[id] || !!storyNpc(id);
-  const add = (id, n) => { love[id] = Math.max(0, Math.min(100, (love[id] || 0) + n)); keep(); say('♥ ' + person(id).name + ' ' + love[id] + '/100' + (n > 0 ? ' (+' + n + ')' : ''), 2.2); };
+  const add = (id, n) => { if (n > 0) n = Math.round(n * CONF.romanceGain); love[id] = Math.max(0, Math.min(100, (love[id] || 0) + n)); keep(); say((x.bonds.allowed(id) ? '♥ ' : '★ ') + person(id).name + ' ' + love[id] + '/100' + (n > 0 ? ' (+' + n + ')' : ''), 2.2); };
   const storyNpc = (id) => { const n = saga.npc[id]; return n && n.g.visible && (n.ally || !x.realm() || x.realm().zone() === 'home') ? n : null; };
   /* at your home, or waiting on a date somewhere out in the world */
   const away = (id) => { const zone = x.realm().zone(); if (zone === 'house') return x.home.guest() === id ? x.home.guestSpot() : null; return x.quests.waiting(zone) === id ? [ZONES[zone].x + 3, ZONES[zone].z + 30] : null; };
   const figure = (id) => (own(id) && away(id) ? town[id] : storyNpc(id) || (x.regional && x.regional(id)) || (town[id] && town[id].g.visible ? town[id] : null));
 
   /* everyone you have recruited waits around the village */
-  const offers = createOffers({ save, story, say, saga, party, keep, add, temper: (id) => x.bonds.temper(id), zone: () => x.realm().zone(), day: () => Number(life.clock().split(' ')[1]) || 1, journal: () => party.show('life'), stage: (id) => x.bonds.stage(id), note: (id, kind) => life.remember(id, kind) });
+  const offers = createOffers({ save, story, say, saga, party, keep, add, temper: (id) => x.bonds.temper(id), zone: () => x.realm().zone(), day: () => Number(life.clock().split(' ')[1]) || 1, journal: () => party.show('life'), stage: (id) => x.bonds.stage(id), note: (id, kind) => life.remember(id, kind), closing: (id, n) => together.closing(id, n) });
   const dates = createDates({ save, story, say, saga, hero, life, keep, add, bonds: x.bonds, box: x.box, figure: (id) => figure(id), zone: () => x.realm().zone(), arrive: x.arrive, fireworks: x.fireworks });
+  const shared = { save, story, say, saga, party, life, bonds: x.bonds, keep, add, audio: x.audio, gone: x.gone, heal: x.heal, temper: (id) => x.bonds.temper(id), small: (...a) => x.bonds.small(...a), sfx: (k) => x.audio.sfx(k) };
+  shared.wear = x.wear; shared.wearing = x.wearing; const social = createSocial(shared), tales = createTales(shared), together = createTogether({ ...shared, dates: () => dates, offers: () => offers });
   const near = (id) => { const n = has(id) && figure(id); return !!n && n.g.position.distanceTo(hero.position) < 6; };
   function tick(dt, t) {
-    if (x.peace()) { offers.tick(dt, near); if (!party.active()) { dates.tick(dt, near); if (x.realm().zone() === 'home' && life.hour() > 19 && dates.partner() && near(dates.partner())) dates.lanternNight(); } }
+    const calm = x.peace() && !saga.staging();   // nobody interrupts a scene
+    if (calm) { offers.tick(dt, near); if (!party.active()) { dates.tick(dt, near); if (x.realm().zone() === 'home' && life.hour() > 19 && dates.partner() && near(dates.partner())) dates.lanternNight(); } }
     const zone = x.realm().zone(), here = [];
     Object.keys(LOVERS).forEach((id, i) => {
       if (FOLKS[id]) { if (figure(id)) here.push(id); return; }          // the story and the regions place these people
@@ -69,30 +77,31 @@ export function createRomance(x) {
       if (n.m) n.m.step(dt, d < 3.5 && Math.sin(t * .7 + i) > .6 ? 'Wave_Hello' : 'Idle');
     });
     if (!party.active()) life.tick(dt, here, figure);
-    if (x.peace()) { x.bonds.tick(dt, here.filter(has), figure); }
+    if (calm) { x.bonds.tick(dt, here.filter(has), figure); }
   }
 
-  function scenes(id, n, kind, lines) { saga.romance(kind, n, lines, () => { add(id, kind === 'kiss' ? 6 : 4); life.remember(id, kind); life.witnessed(id, kind, figure); }); }
+  /* what you can do with somebody. At most eight things at a time: whatever cannot wait comes first, the rest is grouped */
+  const TALKED = { shy: ['Thank you for stopping. Most people wave.', 'I had something clever to say. It has gone.'], reserved: ['All quiet. I like all quiet.', 'You walk louder when you are tired. Sit down a moment.'], warm: ['There you are. I was hoping I would see you today.', 'Have you eaten? Do not lie to me.'], playful: ['Quick, look busy! Oh, it is only you. Carry on.', 'I have a question. No, I have forgotten it. Hello, though!'], bold: ['Good timing. I was about to be bored.', 'You have mud on your face. It suits you.'] };
   function menu(id, n) {
-    const [hello, flirt, reply] = LOVERS[id] || FOLKS[id].lines, name = person(id).name, v = love[id] || 0, hearts = '♥'.repeat(Math.round(v / 20)) + '♡'.repeat(5 - Math.round(v / 20));
-    const opts = [['Talk', () => { const memory = life.recall(id), own_ = saga.small(id); life.remember(id, 'talk'); story.play(own_ || [[name, memory || pick(hello)], ['Aiko', pick(['I like hearing that.', 'Tell me more later.', 'You always make me smile.'])]], { scene: true, done: () => {} }); if (!last[id] || Date.now() - last[id] > 20000) { last[id] = Date.now(); add(id, 4); x.bonds.small(id, 2, 3, 0); } }],
-      ['Flirt', () => story.choose('How do you flirt with ' + name + '?', ['Bold', 'Sweet', 'Playful'], (i) => { const line = [flirt, 'I was hoping I would find you here.', 'Bet you cannot go a whole minute without smiling at me.'][i]; story.play([['Aiko', line], [name, i === 0 ? reply : i === 1 ? 'Then I am glad I stayed.' : 'Unfair. You know I will lose.']]); if (!last['f' + id] || Date.now() - last['f' + id] > 20000) { last['f' + id] = Date.now(); add(id, 8); x.bonds.small(id, 1, 1, 3); } })],
-      ['Gift ✦50', () => { if (party.data.dust < 50) return say('You need 50 Stardust for a gift.', 2); party.data.dust -= 50; add(id, 12); life.remember(id, 'gift'); life.witnessed(id, 'gift', figure); x.bonds.small(id, 4, 2, 1); story.play([[name, 'For me? I will keep it close.']]); }],
-    ];
-    const free = x.bonds.allowed(id);
-    if (!free) opts.splice(1, 1); else opts.splice(2, 0, ['Interact ♥', () => x.bonds.wheel(id, figure)]);
-    if (free && dates.on(id)) { opts.splice(3, 0, ['Go on a date', () => dates.ask(id, n)]); if (dates.partner() === id || (!dates.partner() && (love[id] || 0) >= 60)) opts.splice(4, 0, [dates.label(id) || 'Be together ♥', () => dates.us(id, n)]); }
-    if (free && offers.can(id)) opts.splice(3, 0, ['Kiss and date offers ✦', () => offers.browse(id, n, () => menu(id, n))]);
-    if (free && own(id) && x.quests.has(id)) opts.push([x.quests.label(id), () => x.quests.run(id, n)]);
-    if (id !== 'pia') opts.push(['Spar ⚔', () => party.enter('spar', { rival: id })]);
-    if (own(id)) opts.push(['Chat', () => x.chat.open(id)]);
-    const job = x.jobs && x.jobs().wants(id); if (job) opts.unshift(['▸ ' + job, () => x.jobs().talk(id)]);
-    if (id === 'mira') opts.unshift(['Ask for advice', () => saga.ask()]);
-    story.choose(name + '  ' + hearts + '  ' + v + '/100', opts.map((o) => o[0]), (i) => opts[i][1]());
+    const L = LOVERS[id] || FOLKS[id].lines, [hello, flirt, reply] = L, name = person(id).name, v = love[id] || 0, free = x.bonds.allowed(id), full = Math.round(v / 20), hearts = (free ? '♥' : '★').repeat(full) + (free ? '♡' : '☆').repeat(5 - full), again = () => menu(id, n), opts = [], more = [], recent = (k) => { if (last[k + id] && Date.now() - last[k + id] < 12000) return true; last[k + id] = Date.now(); return false; };
+    const job = x.jobs && x.jobs().wants(id), tale = tales.label(id); if (job) opts.push(['▸ ' + job, () => x.jobs().talk(id)]);
+    if (free && together.hurt(id)) opts.push(['▸ We need to talk', () => together.mend(id, n)]); if (free && offers.due(id)) opts.push(['▸ Our plan for today', () => offers.keepPlan(id, n)]);
+    opts.push(['Talk', () => { const memory = life.recall(id), own_ = saga.small(id), said = free && together.told(id); life.remember(id, 'talk'); const worn = free && x.wearing && OUTFITS[x.wearing()] ? OUTFITS[x.wearing()][0].toLowerCase() : '', praise = worn && !own_ && !said && Math.random() < .22 ? [[name, pick(['That ' + worn + '. You did that on purpose.', 'I had a whole sentence ready. Then I saw the ' + worn + '.', 'The ' + worn + ' suits you. I have been trying to say that for five minutes.'])], ['Aiko', pick(['I was hoping you would notice.', 'You may look a little longer, then.'])]] : null; story.play(own_ || said || praise || [[name, memory || pick(id === 'pia' || Math.random() < .6 ? hello : TALKED[x.bonds.temper(id)] || hello)], ['Aiko', pick(['I like hearing that.', 'Tell me more later.', 'You always make me smile.', 'I will remember you said that.'])]], { scene: true, done: () => {} }); if (!recent('t')) { add(id, 4); x.bonds.small(id, 2, 3, 0); } }]);
+    if (free) opts.push(['Flirt', () => story.choose('How do you flirt with ' + name + '?', ['Bold', 'Sweet', 'Playful'], (i) => { const line = [flirt, 'I was hoping I would find you here.', 'Bet you cannot go a whole minute without smiling at me.'][i]; story.play([['Aiko', line], [name, i === 0 ? reply : i === 1 ? 'Then I am glad I stayed.' : 'Unfair. You know I will lose.']], { scene: true, done: () => {} }); if (!recent('f')) { add(id, 8); x.bonds.small(id, 1, 1, 3); } })]);
+    opts.push(['Interact ' + (free ? '♥' : '★'), () => x.bonds.wheel(id, figure)]);
+    if (free) opts.push(['Together ▸', () => together.menu(id, n, again)]);
+    if (tale) opts.push([tale, () => tales.run(id, n)]); if (free && own(id) && x.quests.has(id)) opts.push(['📖 ' + x.quests.label(id), () => x.quests.run(id, n)]);
+    more.push(['Gift ✦50', () => { if (party.data.dust < 50) return say('You need 50 Stardust for a gift.', 2); party.data.dust -= 50; add(id, 12); life.remember(id, 'gift'); if (free) life.witnessed(id, 'gift', figure); x.bonds.small(id, 4, 2, 1); story.play([[name, pick(['For me? I will keep it close.', 'You did not have to. I am very glad you did.', 'I am going to put this where I can see it from bed.'])]]); }]);
+    if (own(id)) more.push(['Chat', () => x.chat.open(id)]); if (id !== 'pia') more.push(['Spar ⚔', () => party.enter('spar', { rival: id })]); if (id === 'mira') opts.unshift(['Ask for advice', () => saga.ask()]);
+    if (opts.length + more.length <= 7) opts.push(...more); else opts.push(['More ▸', () => story.choose(name, [...more.map((o) => o[0]), 'Back'], (i) => (more[i] ? more[i][1]() : again()))]);
+    opts.push(['Goodbye', () => {}]); const deal = free && together.deal(id);
+    story.choose(name + '  ' + hearts + '  ' + v + '/100' + (deal ? '  ·  ' + deal : ''), opts.map((o) => o[0]), (i) => opts[i][1]());
   }
   function interact() {
     if (story.busy() || party.active()) return false;
-    const id = closest(); if (!id) return false; const n = figure(id);
+    const id = closest(); if (!id) return false; const n = figure(id), far = (q) => q.g.position.distanceTo(hero.position);
+    /* someone the story is waiting for comes before a neighbour who happens to stand a little closer */
+    const w = saga.wanted(), m = w && w !== id && x.realm().zone() === 'home' && figure(w); if (m && far(m) < Math.min(TALK, far(n) + 1.2)) return false;
     if (!(own(id) && away(id)) && saga.wants(id)) return false;          // the story speaks first
     if (x.jobs && x.jobs().ready(id)) return x.jobs().talk(id);
     if (!offers.take(id, n, () => menu(id, n))) menu(id, n);
@@ -105,5 +114,5 @@ export function createRomance(x) {
   const folk = () => KNOWN.filter((id) => has(id) && figure(id) && figure(id).g.visible).map((id) => ({ id, name: person(id).name, p: figure(id).g.position }));
   const hint = () => { const id = !party.active() && closest(); return id ? 'Talk to ' + person(id).name : null; };
   const open = (id) => { const n = has(id) && figure(id); if (n) menu(id, n); };
-  return { evenings: offers.list, dates, hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(own), met: () => Object.keys(LOVERS).filter((id) => own(id) || (FOLKS[id] && love[id] > 0)) };
+  return { evenings: offers.list, plans: offers.plans, tales: tales.progress, social: () => social, together: () => together, dates, hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(own), met: () => Object.keys(LOVERS).filter((id) => own(id) || (FOLKS[id] && love[id] > 0)) };
 }

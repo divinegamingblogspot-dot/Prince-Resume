@@ -1,6 +1,7 @@
 /* The living village: a clock with day and night, daily schedules, what companions remember,
    and friendships between them. News only spreads from someone who was close enough to see it. */
 import { ROSTER, person } from './party.js';
+import { AGE } from './conf.js';
 
 const PLAZA = [[-3, 6], [3, 6], [-5, 2], [5, 2], [-2, 10], [2, 10], [-7, 7], [7, 7]];
 const EVENING = [[-18, -14], [-19, -23], [-27, -13], [-15, -20], [18, 14], [20, 10], [15, 19], [12, 22]];
@@ -10,12 +11,18 @@ const CHAT = {
   friends: ['Same time tomorrow?', 'You still owe me a rematch.', 'I saved you a seat.', 'Did you eat? Be honest.'],
   close: ['I would trust you with the lighthouse key.', 'You knew I was having a day, did you not?', 'Tell me the thing you are not saying.']
 };
-const SEEN = { kiss: 'kissing', hug: 'holding', gift: 'giving a present to' };
+const SEEN = { kiss: 'kissing', hug: 'holding', gift: 'giving a present to', hands: 'holding hands with', closedance: 'dancing very close with', cuddle: 'curled up with', blanket: 'sharing a blanket with' };
 const KNOWS = { talk: ['Yesterday we talked. I kept thinking about it.', 'You listen properly. I noticed.'], gift: ['I still have what you gave me.', 'Your present is on my shelf.'], hug: ['I have been wanting another of those hugs.'], kiss: ['I cannot look at you without remembering that kiss.'],
   lanternWalk: ['I kept one of the lanterns from our walk. It still lights.'], slowDance: ['I still hum the song from our dance. Off key.'], privateDinner: ['I washed up after our dinner and caught myself smiling at a spoon.'], serenade: ['That song will not leave my head. Neither will you.'],
   stargazing: ['I found our star again last night.'], backhug: ['It was cold this morning. I thought of you.'], shoulderlean: ['I walked past our bench today. It looked lonely.'],
   offer: ['That was coin well spent.'], refused: ['No hard feelings about the other day.'], date: ['I keep going back to our walk.'], story: ['After everything we said, mornings feel different.'], home: ['Your home is warmer than mine.'] };
+/* the moments from bonds.js, social.js and together.js */
+Object.assign(KNOWS, { blanket: ['I kept the blanket. It still smells of that evening.'], neckkiss: ['Right there, just below my ear. I can still feel it.'], deepkiss: ['I have been useless all day. I blame that kiss.', 'I walked into a lamp post this morning, thinking about that kiss.'], admitted: ['You told me yourself. That mattered more than the thing you told me.'], hands: ['I keep looking at my hand. The one you were holding.'], sit: ['I sat on our bench today. I left you some room.'], whisper: ['I have not told anyone what you whispered.'], dance: ['I am still counting to three in my head.'], closedance: ['I think we were the only two people there when we danced.'], cuddle: ['I could go back to that bench right now.'], sidehug: ['My shoulder still feels leaned on. I like it.'], squeezehug: ['You span me round! Or did I spin you? We should check.'], noseboop: ['My nose is still laughing.'], cheek: ['I have not washed this cheek. I am joking. Mostly.'], handkiss: ['I felt like somebody in an old story.'], templekiss: ['That little kiss by my eye. I keep touching the spot.'], forehead: ['Everything was quiet for a second there, was it not?'], softkiss: ['That kiss was very short. I have been thinking about it for very long.'], longkiss: ['I lost track of the time. And of the day. And of my own name.'], wave: ['You waved at me from miles away. I liked that.'], highfive: ['My hand is still tingling from that high five.'], shake: ['We shook on it, remember? I keep my deals.'], selfie: ['I look at that picture of us more than I should admit.'], joke: ['I told your joke to somebody. They did not laugh. We are better than them.'], snack: ['Next time the snacks are on me.'], toast: ['To soup, to luck, to you. I meant that toast.'], game: ['I have been practising. Rock, paper, scissors. You are doomed.'], view: ['I went back to look at that view. It is not the same without somebody to point at things for.'], groove: ['I did the dance again. Alone. In front of a mirror. No regrets.'], special: ['What we made together is on my shelf now.'], homeTea: ['There was still tea in the pot when I left. I thought about going back for it.'], homeCook: ['I can still taste that soup. It was terrible. When are we doing it again?'], homeRead: ['I went back and read the end of our book. I did not tell you. I am telling you now.'], homeDance: ['Your living room is a better dance floor than most dance floors.'], homeStars: ['I found our star from my own window last night.'], homeTalk: ['Thank you for that talk. I slept all night.'], homeGoodnight: ['I said goodnight to you once more on the way home. You could not have heard it.'], homeCoffee: ['No coffee has been right since yours.'], morning: ['I woke up and heard you humming in the kitchen. I want to remember that.'], clubNight: ['My ears are still ringing from Low Tide. Best night in ages.'], rooftop: ['I can still see all those windows, and you in front of them.'], pact: ['What we decided, about us. I think about it, and I am glad.'], mattered: ['I liked that we could say those things out loud.'], mended: ['We are all right again, you and I. That is worth a lot.'], hurt: ['I am still a bit sore about it. Give me time.'], letter: ['I read that letter again last night. I cried a bit less.'], tale: ['You know my story now. Most people only know my name.'] });
+/* kinds that belong to romance: kept from players under 18 even if an older save holds them */
+const PRIVATE = /^(blanket.*|neck.?kiss|deepkiss|admitted|lap.*|.*-.*|kiss|softkiss|longkiss|cheek|handkiss|templekiss|forehead|noseboop|hands|whisper|dance|closedance|cuddle|backhug|shoulderlean|date|offer|refused|lanternWalk|slowDance|privateDinner|serenade|stargazing|home[A-Z]\w*|morning|clubNight|rooftop|pact|mended|hurt|saw)$/;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+const LABEL = { blanket: 'one blanket, two people', neckkiss: 'a kiss on the neck', deepkiss: 'that kiss', admitted: 'you told me the truth', 'neck-kiss': 'a kiss on the neck', 'blanket-cuddle': 'one blanket, two people', 'close-dance': 'we danced close', talk: 'we talked', gift: 'you gave me a present', hug: 'we hugged', kiss: 'we kissed', offer: 'you took my offer', lanternWalk: 'we walked by lantern light', slowDance: 'we danced under the lanterns', privateDinner: 'we had dinner for two', serenade: 'I played you a song', stargazing: 'we watched the stars', backhug: 'I held you under the lanterns', shoulderlean: 'you leaned on my shoulder', refused: 'you turned down my offer', date: 'our walk', story: 'our story', home: 'I visited your home', saw: 'I saw or heard something', hands: 'we held hands', sit: 'we sat together', whisper: 'you whispered something', dance: 'we danced', closedance: 'we danced close', cuddle: 'we cuddled up', sidehug: 'a side hug', squeezehug: 'a spinning hug', noseboop: 'our noses met', cheek: 'a kiss on the cheek', handkiss: 'a kiss on the hand', templekiss: 'a kiss by the eye', forehead: 'a kiss on the forehead', softkiss: 'a quick kiss', longkiss: 'a long kiss', wave: 'we waved', highfive: 'a high five', shake: 'we shook hands', selfie: 'we took a picture', joke: 'we told jokes', snack: 'we shared a snack', toast: 'we raised a cup', game: 'rock, paper, scissors', view: 'we looked at the view', groove: 'a very silly dance', special: 'our own thing', homeTea: 'tea at your home', homeCook: 'we cooked', homeRead: 'we read on the sofa', homeDance: 'we danced in your living room', homeStars: 'stars from your balcony', homeTalk: 'a late talk', homeGoodnight: 'a long goodnight', homeCoffee: 'morning coffee', morning: 'a slow morning', clubNight: 'a night at Low Tide', rooftop: 'the rooftop party', pact: 'we talked about us', mattered: 'we talked about what matters', mended: 'we made up', hurt: 'you hurt me', letter: 'you brought me a letter', tale: 'you heard my story' };
 
 export function createLife(x) {
   const { save, say, keep, story, hero } = x;
@@ -29,19 +36,22 @@ export function createLife(x) {
   function remember(id, kind, text) {
     const m = l.mem[id] || (l.mem[id] = []);
     if (m[0] && m[0].kind === kind && m[0].day === l.day) return;
-    m.unshift({ kind, day: l.day, text: text || '' }); m.length = Math.min(m.length, 12); keep();
+    m.unshift({ kind, day: l.day, text: text || '' }); m.length = Math.min(m.length, 16); keep();
   }
   /* something visible happened: friends standing nearby notice it */
   function witnessed(id, kind, figures) {
-    if (!SEEN[kind]) return; const me = figures(id); if (!me) return;
+    if (!SEEN[kind]) return; const me = figures(id); if (!me) return; if (x.seen) x.seen(id, kind, (other) => { const n = figures(other); return !!n && n.g.position.distanceTo(me.g.position) < 12; });
     for (const other in ROSTER) { if (other === id) continue; const n = figures(other); if (n && n.g.position.distanceTo(me.g.position) < 12) remember(other, 'saw', 'I saw you ' + SEEN[kind] + ' ' + person(id).name + '. I am saying nothing. Loudly.'); }
   }
   /* a greeting that refers to the newest thing they remember */
-  function recall(id) {
-    const m = (l.mem[id] || [])[0]; if (!m || Math.random() < .35) return null;
-    if (m.kind === 'saw') return m.text;
-    return KNOWS[m.kind] ? pick(KNOWS[m.kind]) : null;
+  const known = (id) => (l.mem[id] || []).filter((m) => m && (KNOWS[m.kind] || m.kind === 'saw') && !(AGE.minor && PRIVATE.test(m.kind)));
+  /* sure: always say something if there is anything to say */
+  function recall(id, sure) {
+    const all = known(id), m = all.find((e) => e.kind !== 'talk') || all[0]; if (!m || (!sure && Math.random() < .35)) return null;
+    return m.kind === 'saw' ? m.text : pick(KNOWS[m.kind]);
   }
+  /* has this already happened today? */
+  const knows = (id, kind) => (l.mem[id] || []).some((m) => m.kind === kind && m.day === l.day);
   const bond = (a, b) => { const k = [a, b].sort().join('|'); return l.bond[k] == null ? (l.bond[k] = (a.charCodeAt(0) * 7 + b.charCodeAt(0) * 13) % 40) : l.bond[k]; };
   function socialise(ids, figures) {
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
@@ -62,11 +72,11 @@ export function createLife(x) {
     const lines = [];
     for (const id of ids) {
       const friends = ids.filter((o) => o !== id).map((o) => [o, bond(id, o)]).sort((a, b) => b[1] - a[1]).slice(0, 2);
-      lines.push({ name: person(id).name, love: (save.lovers || {})[id] || 0, friends: friends.map(([o, v]) => person(o).name + ' ' + v).join(', '), memories: (l.mem[id] || []).slice(0, 4).map((m) => 'Day ' + m.day + ': ' + ({ talk: 'we talked', gift: 'you gave me a present', hug: 'we hugged', kiss: 'we kissed', offer: 'you took my offer', lanternWalk: 'we walked by lantern light', slowDance: 'we danced under the lanterns', privateDinner: 'we had dinner for two', serenade: 'I played you a song', stargazing: 'we watched the stars', backhug: 'I held you under the lanterns', shoulderlean: 'we shared the garden bench', refused: 'you turned down my offer', date: 'our walk', story: 'our story', home: 'I visited your home', saw: 'I saw or heard something' }[m.kind] || m.kind)) });
+      lines.push({ name: person(id).name, love: (save.lovers || {})[id] || 0, friends: friends.map(([o, v]) => person(o).name + ' ' + v).join(', '), memories: (l.mem[id] || []).filter((m) => LABEL[m.kind] && !(AGE.minor && PRIVATE.test(m.kind))).slice(0, 4).map((m) => 'Day ' + m.day + ': ' + (LABEL[m.kind] || m.kind)) });
     }
     return lines;
   }
-  return { tick, spot, period, clock, remember, witnessed, recall, journal, bond,
+  return { tick, spot, period, clock, remember, witnessed, recall, knows, known, journal, bond,
     hour: () => l.hour, setHour: (h) => { l.hour = h; }, sleep: () => { if (l.hour >= 7) l.day++; l.hour = 7; keep(); } };
 }
 /* how bright the world is at a given hour: 1 by day, low at night */

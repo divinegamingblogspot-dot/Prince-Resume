@@ -220,7 +220,7 @@ class LensPass extends Pass {
 export const LEVELS = ['max', 'ultra', 'high', 'lite'];
 /* renders the scene at one of four quality levels and can switch between them */
 export function makePipeline(renderer, scene, camera, sun, look) {
-  let composer = null, shafts = null, gradePass = null, lens = null, bloom = null, extra = 0, focus = [0, 0], level = 'lite', w = 360, h = 480, hd = false, fine = 1; const soft = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
+  let composer = null, shafts = null, gradePass = null, lens = null, bloom = null, extra = 0, haze = 1, focus = [0, 0], level = 'lite', w = 360, h = 480, hd = false, fine = 1; const soft = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   const sunAt = new THREE.Vector3(), ahead = new THREE.Vector3();
   const drop = () => { if (!composer) return; composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose(); composer = null; };
   function set(next) {
@@ -248,10 +248,10 @@ export function makePipeline(renderer, scene, camera, sun, look) {
     /* render resolution within a level: 1 is full, lowered in small steps before anything else is switched off */
     get fine() { return fine; }, sharpness(k) { fine = Math.max(.6, Math.min(1, k)); set(level); },
     /* a stronger glow for tender moments, and the lens focus: distance and strength */
-    glow(k) { extra = k; if (bloom) bloom.strength = look.bloom * (1 + k); }, focus(at, k) { focus = [at, k]; },
+    glow(k) { extra = k; if (bloom) bloom.strength = look.bloom * (1 + k); }, focus(at, k) { focus = [at, k]; }, haze(k) { haze = k; },
     size(nw, nh) { w = nw; h = nh; renderer.setSize(w, h, false); if (composer) { composer.setSize(w, h); const r = renderer.getPixelRatio(); gradePass.uniforms.px.value.set(1 / (w * r), 1 / (h * r)); } },
     render() {
-      if (shafts) { camera.getWorldDirection(ahead); sunAt.set(-.35, .28, .9).normalize(); const facing = Math.max(0, ahead.dot(sunAt)); sunAt.multiplyScalar(200).add(camera.position).project(camera); shafts.uniforms.sun.value.set(sunAt.x * .5 + .5, sunAt.y * .5 + .5); shafts.uniforms.power.value = look.shafts * facing; shafts.enabled = facing > .05; }
+      if (shafts) { camera.getWorldDirection(ahead); sunAt.set(-.35, .28, .9).normalize(); const facing = Math.max(0, ahead.dot(sunAt)); sunAt.multiplyScalar(200).add(camera.position).project(camera); shafts.uniforms.sun.value.set(sunAt.x * .5 + .5, sunAt.y * .5 + .5); shafts.uniforms.power.value = look.shafts * facing * haze; shafts.enabled = facing * haze > .04; }
       if (lens) { lens.material.uniforms.focus.value = focus[0]; lens.material.uniforms.blur.value = focus[1]; }
       if (composer) composer.render(); else renderer.render(scene, camera); },
     dispose: drop,

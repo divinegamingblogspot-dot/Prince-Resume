@@ -8,7 +8,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 export function buildWorld(mode, scene, solids, lite) {
-  const ticks = [], mats = {}; if (mode !== 'quest') plan.on.value = 0;
+  const beasts = [], ticks = [], mats = {}; if (mode !== 'quest') plan.on.value = 0;
   const mat = (c) => mats[c] || (mats[c] = toon({ color: c }));
   const glow = (c, k = 1.6) => mats[c + k] || (mats[c + k] = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k }));
   const soft = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -26,7 +26,7 @@ export function buildWorld(mode, scene, solids, lite) {
   function banners(list, h = 3.4) { for (const [x, z, c] of list) { add('cyl', '#5b4636', .14, h, .14, x, h / 2, z); const f = add(new THREE.PlaneGeometry(1.1, 1.8, 8, 1), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .8 }), 1, 1, 1, x + .65, h - 1, z); const base = Float32Array.from(f.geometry.attributes.position.array); ticks.push((dt, t) => { const p = f.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const u = (base[i * 3] + .55) / 1.1; p.setZ(i, Math.sin(t * 3 + u * 4 + x) * .16 * u); } p.needsUpdate = true; }); } }
 
   if (mode === 'quest') {
-    const land = buildScenery(scene, solids, lite), centre = new THREE.Vector3(); ticks.push((dt, t, o) => land.step(dt, t, o ? o.night : 0, o ? o.hero : centre));
+    const land = buildScenery(scene, solids, lite); beasts.push(...land.beasts); const centre = new THREE.Vector3(); ticks.push((dt, t, o) => land.step(dt, t, o ? o.night : 0, o ? o.hero : centre));
     /* shrine gate on the road north, to the Titan */
     const gate = group(0, -26); for (const s of [-2.6, 2.6]) { add('cyl', '#c0392b', .55, 5.4, .55, s, 2.7, 0, gate); block(s, -26, .45); } add('box', '#c0392b', 7.4, .45, .7, 0, 5.3, 0, gate); add('box', '#2d2a32', 8.2, .3, .9, 0, 5.75, 0, gate); add('box', '#c0392b', 5.8, .25, .4, 0, 4.4, 0, gate);
     /* spirit tree with lantern fruit */
@@ -82,5 +82,5 @@ export function buildWorld(mode, scene, solids, lite) {
     for (let i = 0; i < 4; i++) { const g = group((i % 2 ? 1 : -1) * 55, (i < 2 ? 1 : -1) * 55); const c = new THREE.Mesh(new THREE.ConeGeometry(5, 70, 20, 1, true), soft('#9db4ff', .05)); c.position.y = 35; c.rotation.x = Math.PI; g.add(c); ticks.push((dt, t) => { g.rotation.z = Math.sin(t * .35 + i * 1.7) * .5; g.rotation.x = Math.cos(t * .28 + i) * .4; }); }
   }
   for (let i = 0; i < 18 && (mode === 'quest' || mode === 'survival'); i++) { const a = rnd(0, 6.28), d = rnd(12, mode === 'quest' ? 64 : 46), k = makeRock(); if (mode === 'quest' && taken(Math.cos(a) * d, Math.sin(a) * d, 1)) continue; k.position.set(Math.cos(a) * d, .1, Math.sin(a) * d); k.scale.setScalar(rnd(.3, .7)); scene.add(k); }
-  return { step(dt, t, o) { for (const f of ticks) f(dt, t, o); } };
+  return { beasts, step(dt, t, o) { for (const f of ticks) f(dt, t, o); } };
 }

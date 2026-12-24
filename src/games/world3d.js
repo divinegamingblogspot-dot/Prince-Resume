@@ -35,8 +35,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 import { createAudio } from './audio.js';
+import { EVENINGS } from './evenings.js';
 import { createLife, daylight } from './life.js';
 import { createHome } from './home.js';
+import { createPets } from './pets.js';
 import { createLoveQuests } from './lovequests.js';
 import { createChat } from './chat.js';
 import { createPhoto } from './photo.js';
@@ -239,7 +241,7 @@ function start(mode, stage, api) {
   const near = (o, d = 2.4) => Math.hypot(hero.position.x - o.x, hero.position.z - o.z) < d;
   const gain = (xp) => { save.xp = (save.xp || 0) + xp; save.level = save.level || 1; while (save.xp >= save.level * 100) { save.xp -= save.level * 100; save.level++; P.max += 12; P.hp = P.max; P.atk += 2; say('Level ' + save.level + '! New power.', 2.5); } };
 
-  let fights = null, fx2 = null, zen = 0, slowT = 0, hall = null, gates = null, campfire = null, saga = null, questStart = null, party = null, romance = null, realm = null, quests = null, ultT = 0, ultRings = [];
+  let fights = null, fx2 = null, zen = 0, slowT = 0, hall = null, gates = null, campfire = null, saga = null, questStart = null, party = null, romance = null, realm = null, quests = null, pets = null, ultT = 0, ultRings = [];
   if (mode === 'quest') {
     limit = 70; canGlide = true; makePlan(); ground('#86d86a', 74); const sea = makeWater(240, '#1666c4', '#43d6d0'); sea.position.y = -.4; scene.add(sea); meadow(70);
     const beach = new THREE.Mesh(new THREE.RingGeometry(72, 78, 64), mat('#ffe3a3')); beach.rotation.x = -Math.PI / 2; beach.position.y = -.15; scene.add(beach);
@@ -256,7 +258,7 @@ function start(mode, stage, api) {
       const drop = (f) => { f.gone = true; if (f.person) fights.release(f); const i = foes.indexOf(f); if (i >= 0) foes.splice(i, 1); scene.remove(f.g); };
       saga = createSaga({ love: (o) => fx2.begin({ ...o, day0: life ? life.clock().split(' ')[1] : 1 }), loveEnd: () => fx2.end(), heat: (n) => { const id = Object.keys(save.lovers || {}).find((k) => romance && romance.figure(k) === n); return id ? save.lovers[id] : save.love * 9; }, rig: () => heroRig, stat: (k) => party && party.stat(k), sfx: (k) => audio.sfx(k), snow: (on) => fx2.snow(on), still: (on) => fx2.still(on), gone: () => dead, lite: pipe.level === 'lite', note: (s, v) => audio.note(s, v), indoors: () => !!realm && realm.zone() === 'house', bounds: () => P.zone || null, hour: (h) => { if (h != null && life) life.setHour(h); return life ? life.hour() : 12; }, fireworks: (n) => { for (let i = 0; i < n; i++) setTimeout(() => { if (!dead) fx2.firework(hero.position.x + rnd(-14, 14), rnd(9, 15), hero.position.z + rnd(8, 20), ['#ff7ab0', '#ffd166', '#8fd3ff', '#9dffc4', '#c79bff'][i % 5]); }, i * 520); }, tough: () => clamp(P.atk * (P.mul || 1) / 13, 1, 14), fights: () => fights, party: () => party, drop, fond: (id, n) => romance.add(id, n), gate: (id) => gates.list().find((g) => g.id === id), abyss: () => party.abyss(), fire: (on) => { if (campfire.visible !== on) campfire.visible = on; }, calm: () => { if (heroRig) heroRig.restore(); heroMove = null; },
         others: () => (romance ? romance.folk().map((f) => romance.figure(f.id)) : []).filter((n) => n && n.name), life: () => motion, box, solids, load3d, scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
-        paused: () => !!(party && party.active()) || !!(realm && realm.zone() !== 'home'), framed: (on) => box.classList.toggle('w3-kiss', on), hd: (on) => pipe.cine(on), keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
+        paused: () => !!(party && party.active()) || !!(realm && realm.zone() !== 'home'), framed: (on, mood) => { box.classList.toggle('w3-kiss', on); box.dataset.mood = on && mood || ''; }, room: (r) => home && home.stage(r), hd: (on) => pipe.cine(on), keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
       update = saga.update; onKill = saga.kill; onUse = saga.use; info = () => 'Lv ' + save.level + ' · ' + saga.title() + ' · Score ' + Math.round(score);
     };
   }
@@ -390,24 +392,27 @@ function start(mode, stage, api) {
     party = createParty({ hall, fights: () => fights, figure: (id) => romance && romance.figure(id), fond: (id, n) => romance.add(id, n), skyTop: (c) => { if (dome.material.uniforms) { if (!noon.high) noon.high = dome.material.uniforms.high.value.clone(); if (!noon.day) noon.day = noon.high.clone(); noon.high.copy(c ? new THREE.Color(c).multiplyScalar(.55) : noon.day); } }, snap: () => { aim.set(hero.position.x, 1.3, hero.position.z); yaw = camYaw = Math.PI; }, folk: () => visitFolk, extra: [
       { id: 'home', label: 'Home', render: (body, el, btn, close, refresh) => home.panel(body, el, btn, close, refresh) },
       { id: 'love', label: 'Romance', render: (body, el, btn) => { body.append(el('p', '', 'Talk to a companion and choose Interact ♥ to open the wheel. Either of you can say no or stop at any time.')); bonds.panel(body, romance.met(), btn); } },
-      { id: 'life', label: 'Journal', render: (body, el, btn, close) => { body.append(el('p', '', life.clock() + '. Friends move between the village, the plaza and the evening spots.'));
+      { id: 'life', label: 'Journal', render: (body, el, btn, close, refresh) => { body.append(el('p', '', life.clock() + '. Friends move between the village, the plaza and the evening spots.'));
         const shots = AGE.minor ? [] : album(); if (shots.length) { const row = el('div', 'q-album'); for (const s of shots) { const f = el('figure', ''), i = el('img'); i.src = /^data:image\/jpeg;base64,/.test(s.pic) ? s.pic : ''; i.alt = ''; f.append(i, el('figcaption', '', (s.title ? s.title + ' · ' : '') + s.who + ' · day ' + s.day)); row.append(f); } body.append(el('h4', '', 'Album'), row); }
         /* every evening Aiko said yes to, newest first */
         const nights = AGE.minor ? [] : romance.evenings(); if (nights.length) { const list = el('div', 'q-nights'); for (const n of nights) { const e = el('div', 'q-night'), t = el('div', ''); t.append(el('strong', '', n.title), el('span', '', n.name + (n.day ? ' · day ' + n.day : ''))); e.append(el('i', '', n.icon), t, el('b', '', '✦' + n.dust)); list.append(e); } body.append(el('h4', '', 'Our evenings'), list); }
-        if (shots.length || nights.length) body.append(el('h4', '', 'Friends'));
+        const plans = AGE.minor ? [] : romance.plans(); if (plans.length) { const list = el('div', 'q-nights'); for (const p of plans) { const e = el('div', 'q-night'), t = el('div', ''); t.append(el('strong', '', p.title), el('span', '', p.name + (p.today ? ' · today' : ' · day ' + p.day))); e.append(el('i', '', p.icon), t, btn('', 'Cancel', () => { p.cancel(); refresh(); })); list.append(e); } body.append(el('h4', '', 'Plans'), list); }
+        const told = romance.tales().filter((q) => q.n); if (told.length) { const list = el('div', 'q-nights'); for (const q of told) { const e = el('div', 'q-night'), t = el('div', ''); t.append(el('strong', '', q.title), el('span', '', q.name)); e.append(el('i', '', q.n >= 3 ? '📖' : '✉️'), t, el('b', '', q.n + '/3')); list.append(e); } body.append(el('h4', '', 'Stories people told you'), list); }
+        if (shots.length || nights.length || told.length) body.append(el('h4', '', 'Friends'));
         const grid = el('div', 'q-journal'); body.append(grid);
         for (const id of romance.friends()) { const j = life.journal([id])[0], others = life.journal(romance.friends()).find((o) => o.name === j.name), e = el('div', 'q-entry'), t = el('div', ''); t.append(el('strong', '', j.name), el('small', '', '♥ ' + j.love + '/100'), el('span', '', others.friends ? 'Closest: ' + others.friends : ''), el('span', '', j.memories.length ? j.memories.join(' · ') : 'No shared moments yet.'), btn('', 'Chat', () => { close(); chat.open(id); })); e.append(face(id), t); grid.append(e); } } }], load3d, scene, hero, foes, foe, hurt, P, save, story, box, burst, say, gain, chest, keep: () => store.set('mk:w3:quest', save), pause: () => story.cine() || over, reset: saga.reset, npc: () => saga.npc, zones: ZONES, realm: () => realm, note: (k) => realm && realm.note(k),
       press, key: (c) => ctl.name(c), options: (body, el, btn) => ctl.page(body, el, btn), outfit: () => wardrobe && wardrobe(), wardrobe: closet, track, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move, id) => { fx2.cutin(id || 'aiko', colors[0], name, move); ultT = 2.4; ctl.buzz(220, .9); audio.sfx('burst'); story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
-    life = createLife({ save, say, keep, story, hero });
+    life = createLife({ save, say, keep, story, hero, seen: (id, kind, near) => romance && romance.together().seen(id, kind, near) });
     chat = createChat({ box, save, audio, life, keep });
     photo = createPhoto({ box, at: (e) => land.at(e), renderer, cam, hero, pipe: { render: () => pipe.render() }, life, audio, yaw: () => yaw + Math.PI, pose });
     home = createHome({ scene, hero, save, story, say, keep, party, solids, life, audio, pose, photo: () => photo.enter(), heal: () => { P.hp = P.max; }, travel: () => realm.travel('house'), friends: () => romance.friends() });
     loves = createLoveQuests({ save, story, say, party, life, keep, saga, home, add: (id, n) => romance.add(id, n), realm: { zone: () => realm.zone() } });
-    bonds = createBonds({ folk: () => visitFolk, closeMenu: () => party.close(), box, save, story, say, keep, saga, party, life, audio, hero, add: (id, n) => romance.add(id, n) });
-    romance = createRomance({ peace: () => !party.active() && !fights.allies().length && !foes.some((f) => f.g.position.distanceTo(hero.position) < 12), regional: (id) => quests && quests.figure(id), jobs: () => quests, solids, bonds, load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm, box, arrive: () => { P.vx = P.vz = P.vy = 0; P.face = hero.rotation.y; yaw = camYaw = hero.rotation.y + .95; pitch = camPitch = .24; aim.set(hero.position.x, 1.3, hero.position.z); }, fireworks: (n) => { for (let i = 0; i < n; i++) setTimeout(() => { if (!dead) fx2.firework(hero.position.x + rnd(-14, 14), rnd(9, 15), hero.position.z + rnd(-20, 20), ['#ff7ab0', '#ffd166', '#8fd3ff', '#9dffc4', '#c79bff'][i % 5]); }, i * 420); } });
+    bonds = createBonds({ folk: () => visitFolk, closeMenu: () => party.close(), box, save, story, say, keep, saga, party, life, audio, hero, add: (id, n) => romance.add(id, n), social: () => romance.social(), hurt: (id) => romance && romance.together().hurt(id), slow: (id) => romance && romance.together().slow(id), deal: (id) => romance && romance.together().deal(id) });
+    romance = createRomance({ wearing: () => closet.wearing(), wear: (id) => closet.wear(id), audio, gone: () => dead, heal: () => { P.hp = P.max; }, peace: () => !party.active() && !fights.allies().length && !foes.some((f) => f.g.position.distanceTo(hero.position) < 12), regional: (id) => quests && quests.figure(id), jobs: () => quests, solids, bonds, load3d, scene, hero, save, story, say, saga, party, keep, life, home, chat, quests: loves, realm: () => realm, box, arrive: () => { P.vx = P.vz = P.vy = 0; P.face = hero.rotation.y; yaw = camYaw = hero.rotation.y + .95; pitch = camPitch = .24; aim.set(hero.position.x, 1.3, hero.position.z); }, fireworks: (n) => { for (let i = 0; i < n; i++) setTimeout(() => { if (!dead) fx2.firework(hero.position.x + rnd(-14, 14), rnd(9, 15), hero.position.z + rnd(-20, 20), ['#ff7ab0', '#ffd166', '#8fd3ff', '#9dffc4', '#c79bff'][i % 5]); }, i * 420); } });
     realm = createRealm({ fights: () => fights, scene, hero, foes, foe, P, save, story, say, party, damage, burst, solids, reset: saga.reset, arrive: (id) => { if (quests) quests.arrive(id); if (id === 'house') home.enter(); else home.leave(); audio.place(id); }, snap: () => { aim.set(hero.position.x, hero.position.y + 1.3, hero.position.z); yaw = camYaw = Math.PI; }, keep: () => store.set('mk:w3:quest', save) });
     quests = createQuests({ load3d, scene, hero, foes, foe, save, story, say, party, realm, burst, keep: () => store.set('mk:w3:quest', save) });
     const inVillage = () => realm.zone() === 'home';
+    pets = createPets({ beasts: world.beasts || [], hero, P, story, audio, save, say, keep, cam, gone: () => dead, emote: (...a) => saga.emote(...a), dust: (n) => { party.data.dust += n; }, framed: (on) => { box.classList.toggle('w3-kiss', on); box.dataset.mood = on ? 'friend' : ''; }, calm: () => { if (heroRig) heroRig.restore(); heroMove = null; }, blocked: (px, pz) => solids.some((o) => Math.hypot(o.x - px, o.z - pz) < o.r + .6) });
     /* everyone you can talk to where you are now */
     const folk = () => { if (party.active()) return []; const friends = romance.folk(), known = new Set(friends.map((f) => f.id)); return friends.concat(inVillage() ? Object.entries(saga.npc).filter(([id, n]) => n.g.visible && !known.has(id)).map(([id, n]) => ({ id, name: CAST[id].name, p: n.g.position })) : quests.givers().filter((f) => !known.has(f.id))); };
     /* walk straight up to someone from the map: stand in front of them, facing them */
@@ -417,14 +422,14 @@ function start(mode, stage, api) {
     tips = createGuide({ box, hero, foes, story, ZONES, store, press, zone: () => realm.zone(), travel: (id) => (id === 'home' ? (inVillage() ? false : (realm.home(), true)) : realm.travel(id)),
       chests: () => (inVillage() ? saga.chests.filter((c) => c.g.visible).map((c) => c.g.position) : []),
       people: folk, go: visit, gates: () => (inVillage() && !party.active() ? gates.list() : []), goGate: (id) => { const o = gates.list().find((g) => g.id === id); if (!o || story.busy()) return false; const r = Math.hypot(o.x, o.z); hero.position.set(o.x * (r - 2.8) / r, 0, o.z * (r - 2.8) / r); P.vx = P.vz = 0; yaw = camYaw = P.face = hero.rotation.y = Math.atan2(o.x, o.z); aim.set(hero.position.x, 1.3, hero.position.z); hudT = 0; return true; }, cam, quiet: () => story.cine() || fights.allies().length > 0 || party.open() || party.active() || !!(photo && photo.on()) || !!(chat && chat.isOpen()) || over,
-      data: () => { const hint = party.hint() || romance.hint() || (inVillage() ? saga.hint() || (gates.near() || {}).hint : quests.hint());
+      data: () => { const hint = party.hint() || romance.hint() || (inVillage() ? saga.hint() || (gates.near() || {}).hint || pets.hint() : quests.hint());
         if (party.active()) return { text: '', mark: null, hint: null };
         if (inVillage()) return { ...saga.guide(), hint };
         return { text: quests.title() || (realm.zone() === 'house' ? 'Your home. Use the map to go back.' : 'Explore, or use the map to travel.'), mark: quests.mark(), hint }; } });
     const [u, k, o, inf] = [update, onKill, onUse, info];
     update = (dt) => { if (realm.zone() !== 'home') { realm.tick(dt); quests.tick(dt, clock.value); } else if (!party.active()) u(dt); };
     onKill = (f) => { if (f.name) { hitStop = .5; shake = Math.max(shake, .5); if (!f.person) fights.quiet(); } party.kill(f); realm.kill(f); quests.kill(f); if (!party.active() && realm.zone() === 'home') k(f); else gain(/^(boss|queen|king)$/.test(f.kind) ? 400 : 18); };
-    onUse = () => { if (story.busy()) return story.advance(); if (realm.zone() === 'house') { if (romance.interact()) return realm.note('love'); home.use(); return; } if (party.interact()) return; if (romance.interact()) return realm.note('love'); if (realm.zone() !== 'home') return; const gate = !saga.hint() && gates.near(); if (gate) return party.show('end', gate.id); o(); };
+    onUse = () => { if (story.busy()) return story.advance(); if (realm.zone() === 'house') { if (romance.interact()) return realm.note('love'); home.use(); return; } if (party.interact()) return; if (romance.interact()) return realm.note('love'); if (realm.zone() !== 'home') return; const gate = !saga.hint() && gates.near(); if (gate) return party.show('end', gate.id); if (!saga.hint() && pets.use()) return; o(); };
     info = () => (party.active() ? 'Lv ' + save.level + ' · ' + party.title() + ' · Score ' + Math.round(score) : realm.zone() !== 'home' ? 'Lv ' + save.level + ' · ' + realm.title() + (quests.title() ? ' · ▸ ' + quests.title() : '') : inf()) + (P.shield > 1 ? ' · 🛡 ' + Math.round(P.shield) : '');
   }
 
@@ -439,7 +444,7 @@ function start(mode, stage, api) {
     soundT -= dt; if (soundT <= 0) { soundT = .6; const near = foes.some((f) => f.g.position.distanceTo(hero.position) < 14); audio.place(near ? 'fight' : realm && realm.zone() !== 'home' ? realm.zone() : PLACE[mode]); }
     const still = (chat && chat.isOpen()) || (photo && photo.on()) || ctl.paused() || !!(saga && saga.staging());
     if (noteT > 0) { noteT -= dt; if (noteT <= 0 && !over) note.style.display = 'none'; }
-    if (cine) { anim('Idle'); hero.rotation.x = hero.rotation.z = 0; }
+    if (cine) { anim('Idle'); hero.rotation.x = hero.rotation.z = 0; if (sword.visible && !(fights && fights.allies().length)) { P.drawn = 0; sword.visible = false; } }   // nobody talks with a blade in hand, unless a fight is on
     if (!over && !cine && !still && !(party && party.open())) {
       P.comboT -= dt; P.inv -= dt; P.cd -= dt; P.skillCd -= dt; P.dodge -= dt; P.swing -= dt;
       if (mode === 'drive') P.drive(dt); else walk(dt);
@@ -474,7 +479,7 @@ function start(mode, stage, api) {
     if (heroMove && heroMove.win && Math.hypot(P.vx || 0, P.vz || 0) > .4) heroMove = null;
     if (heroMove) { heroMove.t += dt / heroMove.len; if (heroMove.t >= 1 || cine && !heroMove.keep) heroMove = null; else if (heroRig) heroRig.play(heroMove.name, heroMove.t); }
     if (heroRig && sword.visible) heroRig.hold(sword);
-    if (saga) saga.pose(); if (party) party.pose(dt, clock.value);
+    if (saga) saga.pose(); if (pets) { pets.tick(dt); pets.pose(heroRig); } if (party) party.pose(dt, clock.value);
     heroPos.value.copy(hero.position); numbers.step(raw > 0 ? Math.min(raw, .05) : 0); shadowBlob.position.y = .04 - hero.position.y;
     if (mode !== 'drive') trail.step(dt, sword, P.swing > 0, ELEMENTS[P.el].c);
     sun.position.set(hero.position.x + 18, 30, hero.position.z + 12); sun.target.position.copy(hero.position); dome.position.copy(hero.position);
@@ -492,7 +497,7 @@ function start(mode, stage, api) {
     if (mode === 'quest') { const bx = -Math.sin(camYaw), bz = -Math.cos(camYaw), cs = Math.cos(camPitch); let free = far; for (const o of solids) { if (!(o.h > 2.4)) continue; const ox = o.x - aim.x, oz = o.z - aim.z, along = ox * bx + oz * bz; if (along < 0 || along > far + o.r) continue; const off2 = ox * ox + oz * oz - along * along, r2 = o.r * o.r; if (off2 >= r2 || ox * ox + oz * oz < r2 * 1.02) continue; const hit = (along - Math.sqrt(r2 - off2)) / cs - .25; if (aim.y + Math.sin(camPitch) * hit < o.h) free = Math.min(free, Math.max(1.5, hit)); } camFar += (free - camFar) * (free < camFar ? 1 - Math.exp(-dt * 18) : 1 - Math.exp(-dt * 3)); far = Math.min(far, camFar); }
     cam.position.set(aim.x - Math.sin(camYaw) * Math.cos(camPitch) * far, aim.y + Math.sin(camPitch) * far, aim.z - Math.cos(camYaw) * Math.cos(camPitch) * far); cam.lookAt(aim);
     /* opening scene: a slow crane shot that settles behind the player */
-    if (cine && !(saga && saga.camera(cam)) && story.time() < 30) { const t = story.time(), a = yaw + 2.6 - t * .16, r = far + 13 - Math.min(9, t * .8); cam.position.set(aim.x - Math.sin(a) * r, aim.y + 7 - Math.min(5, t * .45), aim.z - Math.cos(a) * r); cam.lookAt(aim.x, aim.y + .6, aim.z); }
+    const filmed = !!saga && (cine || saga.staging()) && ((pets && pets.camera(cam)) || saga.camera(cam)); pipe.haze(filmed ? (saga.inside() ? 0 : .1) : 1);   // sun shafts would wash out faces seen close if (cine && !filmed && story.time() < 30) { const t = story.time(), a = yaw + 2.6 - t * .16, r = far + 13 - Math.min(9, t * .8); cam.position.set(aim.x - Math.sin(a) * r, aim.y + 7 - Math.min(5, t * .45), aim.z - Math.cos(a) * r); cam.lookAt(aim.x, aim.y + .6, aim.z); }
     if (cine && ultT > 0) { ultT = 0; box.classList.remove('w3-ulting'); }
     if (ultT > 0) {                 // team burst: the camera pulls far back and circles
       ultT -= dt; const k2 = Math.sin(Math.PI * Math.min(1, Math.max(0, 1 - ultT / 2.4))), a = camYaw + (2.4 - ultT) * 1.1, r = far + 12 * k2; cam.position.set(hero.position.x - Math.sin(a) * r, 2.5 + 8 * k2, hero.position.z - Math.cos(a) * r); cam.lookAt(hero.position.x, 1.4, hero.position.z);
@@ -505,7 +510,7 @@ function start(mode, stage, api) {
     if (life && !realm.zone().match(/^(neon|ember)$/)) daynight(party.active() ? 12 : life.hour());
     if (photo && photo.on()) photo.camera(); mirror(dt);
     if (tips) tips.tags();
-    if (fx2) { fx2.weather(dt, realm.zone(), life ? life.hour() : 12, party.active() || realm.zone() === 'house'); fx2.tick(dt, clock.value, saga.lips()); }
+    if (fx2) { fx2.weather(dt, realm.zone(), life ? life.hour() : 12, party.active() || realm.zone() === 'house' || saga.inside()); fx2.clear(saga.near()); fx2.tick(dt, clock.value, saga.lips(), saga.view()); }
     /* the big menu covers the whole picture, so the world behind it is not drawn again until it closes */
     const covered = !!(party && party.open()) && !glass && !(photo && photo.on()); if (covered && hidden++ > 2) return; if (!covered) hidden = 0;
     pipe.render(); if (fx2) fx2.after(renderer.domElement);
@@ -593,7 +598,7 @@ function start(mode, stage, api) {
   say(mode === 'drive' ? '' : 'Loading…', 30);
   if (mode === 'quest') askAge(box);
   raf = requestAnimationFrame(frame);
-  if (window.__MK_TEST) window.__mk3 = { ctl, closet, lockOn, get lock() { return lock; }, renderer, get yaw() { return yaw; }, get tips() { return tips; }, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, get fx() { return fx2; }, zen: () => zen, damage, get fights() { return fights; }, get hall() { return hall; }, get rig() { return heroRig; }, move: (m) => { heroMove = m; }, hurt, foe, save, story, hero, foes, P, press, cam, scene, pipe, get npc() { return saga.npc; } };
+  if (window.__MK_TEST) window.__mk3 = { world, EV: EVENINGS, get pets() { return pets; }, ctl, closet, lockOn, get lock() { return lock; }, renderer, get yaw() { return yaw; }, get tips() { return tips; }, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, get fx() { return fx2; }, zen: () => zen, damage, get fights() { return fights; }, get hall() { return hall; }, get rig() { return heroRig; }, move: (m) => { heroMove = m; }, hurt, foe, save, story, hero, foes, P, press, cam, scene, pipe, get npc() { return saga.npc; } };
 
   return () => {
     dead = true; land.stop(); clearInterval(watch); audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);

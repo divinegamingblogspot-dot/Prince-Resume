@@ -3,7 +3,7 @@
    lines: [greetings, flirt line, their reply, kiss line, what they say after] · offer: [how generous, what they say, {kind} = what they ask for] */
 export const FOLKS = {
   mira: { name: 'Elder Mira', age: 58, temper: 'warm', offer: [1.2, 'I have saved for sixty winters and spent it on nothing. Let me spend some on {kind}.'],
-    lines: [['The lanterns look brighter since you came.', 'Sit. The kettle is slow and so am I.'], 'You must have broken a few hearts in your day.', 'Only the ones that deserved it. Yours is safe.', 'Come here, child of the Spark. Slowly.', 'Well. The old songs were right about that.'] },
+    lines: [['The lanterns look brighter since you came.', 'Sit. The kettle is slow and so am I.'], 'You must have broken a few hearts in your day.', 'Only the ones that deserved it. Yours is safe.', 'Come here, hero. Slowly. I have all evening.', 'Well. The old songs were right about that.'] },
   caspian: { name: 'Caspian', age: 36, temper: 'shy', offer: [1.3, 'The academy finally paid me. I have... no plans for it, except perhaps {kind}?'],
     lines: [['I found a footnote about you. It is three pages long.', 'Do you know how rare it is to be asked a good question?'], 'Read to me. Anything. I like your voice.', 'I have nine hundred books and suddenly no idea where any of them are.', 'I have read about this. Reading did not help.', 'I will need to correct several authors.'] },
   isolde: { name: 'Isolde', age: 34, temper: 'reserved', offer: [1.5, 'Commander\'s wages, untouched for months. I would like {kind}. That is an honest request.'],

@@ -5,6 +5,8 @@ import { toon } from './gfx.js';
 import { ROSTER } from './party.js';
 
 export const HOUSE = { x: -600, z: -600 };
+/* where the scenes at home are played: [x, z, which way the camera looks from (1 = from the garden, -1 = from the house)] */
+const STAGE = { nook: [9, 1.4, 1], kitchen: [9, -4.95, 1], counter: [9, -2.9, 1], living: [0, -2.4, 1], floor: [0, .9, 1], bedroom: [-8.6, -1.5, 1], hall: [-8, 1.6, 1], balcony: [0, 12.4, -1] };
 /* key: [name, price, parts as [w,h,d,x,y,z,colour,round], solid radius, what it does] */
 const ITEMS = {
   bed: ['Bed', 300, [[2.2, .5, 3, 0, .35, 0, '#8a5a32'], [2.1, .25, 2.8, 0, .72, 0, '#f6f1ff'], [2.1, .12, 1.7, 0, .9, .5, '#b86bd6'], [1.6, .22, .5, 0, .95, -1.1, '#ffffff'], [2.2, 1.2, .16, 0, .8, -1.55, '#6b4428']], 1.2, 'Sleep'],
@@ -25,6 +27,8 @@ const LIGHTS = [['Warm', '#ffcf8f', 14], ['Daylight', '#f4f8ff', 16], ['Candle',
 const BOOKS = ['A page on lighthouse keeping: the lamp is for others.', 'Somebody has drawn a slime in the margin, wearing a crown.', 'Rule one of wishing: the pity counter never lies.'];
 const START = [['rug', 0, 1, 0], ['sofa', 0, -2.5, 0], ['table', 0, .8, 0], ['bed', -8, -2, 0], ['plant', 4, -4, 0]];
 
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
 export function createHome(x) {
   const { scene, hero, save, story, say, keep, party, solids, life, audio } = x;
   const d = save.house || (save.house = { items: START.map(([t, px, pz, r]) => ({ t, x: px, z: pz, r })), wall: 0, light: 0, owned: {}, slots: [], lamps: 1 });
@@ -42,6 +46,13 @@ export function createHome(x) {
     for (const px of [-8, 0, 8]) { part(g, 2.6, 1.6, .1, px, 1.9, -6.82, '#9fd3ff'); part(g, .1, 1.6, .14, px, 1.9, -6.8, '#ffffff'); for (const s of [-1, 1]) part(g, .5, 1.9, .2, px + s * 1.55, 1.85, -6.75, '#7c6cff'); }
     for (let px = -12; px <= 12; px += 3) { part(g, .15, 1, .15, px, .5, 14.8, '#ffffff'); part(g, 3, .12, .12, px, 1, 14.8, '#ffffff'); }
     for (const [px, pz] of [[-11, 12], [11, 12], [6, 13]]) { part(g, .9, .6, .9, px, .3, pz, '#c26a3f'); part(g, 1.5, 1.4, 1.5, px, 1.2, pz, '#3f9e4c', true); }
+    /* the kitchen: a counter under the window, a stove, shelves and an island to cook at */
+    part(g, 6.4, .86, .8, 8.9, .43, -6.35, '#7a5a8c'); part(g, 6.6, .07, .9, 8.9, .89, -6.35, '#f3ead6'); part(g, .9, .06, .6, 6.7, .94, -6.35, '#2c2f3a'); for (const [px, pz] of [[6.5, -6.5], [6.9, -6.5], [6.5, -6.2], [6.9, -6.2]]) part(g, .26, .02, .26, px, .98, pz, '#5b6070', true);
+    for (let i = 0; i < 5; i++) { part(g, 1.1, .66, .04, 6.5 + i * 1.2, .44, -5.94, '#8f6fa6'); part(g, .26, .04, .05, 6.5 + i * 1.2, .68, -5.9, '#ffd166'); } part(g, .7, .1, .5, 10.4, .9, -6.35, '#cfd8e3'); part(g, .05, .34, .05, 10.4, 1.08, -6.58, '#cfd8e3'); part(g, .05, .05, .26, 10.4, 1.24, -6.46, '#cfd8e3');
+    for (const px of [5.6, 11.9]) { part(g, 1.3, .06, .34, px, 1.75, -6.65, '#a5713f'); ['#e4572e', '#ffd166', '#7fbf5a', '#8fc8ea'].forEach((c, i) => part(g, .16, .22, .16, px - .42 + i * .28, 1.89, -6.65, c)); }
+    part(g, 2.9, .86, .74, 9, .43, -4.36, '#8f6fa6'); part(g, 3.1, .06, .9, 9, .89, -4.36, '#d9a56a'); for (const px of [8, 10]) { part(g, .3, .05, .3, px, .62, -3.55, '#c0413a'); part(g, .06, .6, .06, px, .3, -3.55, '#3a3140'); part(g, .3, .03, .3, px, .02, -3.55, '#3a3140'); }
+    for (const px of [8.2, 9.8]) { part(g, .02, 1.1, .02, px, 2.7, -4.36, '#3a3140'); part(g, .34, .2, .34, px, 2.1, -4.36, '#ffe2a8', true); }
+    for (const [px, pz, r] of [[6, -6.3, .8], [7.4, -6.3, .8], [8.8, -6.3, .8], [10.2, -6.3, .8], [11.6, -6.3, .8], [8, -4.36, .62], [9, -4.36, .62], [10, -4.36, .62]]) solids.push({ x: HOUSE.x + px, z: HOUSE.z + pz, r, h: 1 });
     lamp = new THREE.PointLight(LIGHTS[d.light][1], 0, 30, 1.4); lamp.position.set(0, 4.5, 1); g.add(lamp);
     furnish();
   }
@@ -55,14 +66,22 @@ export function createHome(x) {
     }
   }
   const look = () => { if (!g) return; for (const w of walls) w.material.color.set(WALLS[d.wall][1]); lamp.color.set(LIGHTS[d.light][1]); lamp.intensity = d.lamps ? LIGHTS[d.light][2] : 2; };
+  /* the kitchen is part of the house, not furniture */
+  const atKitchen = () => Math.abs(hero.position.x - HOUSE.x - 9) < 2.4 && hero.position.z - HOUSE.z < -2.6 && hero.position.z - HOUSE.z > -6.2;
   const nearest = () => mine.map((m) => [m, Math.hypot(hero.position.x - HOUSE.x - m.it.x, hero.position.z - HOUSE.z - m.it.z)]).sort((a, b) => a[1] - b[1]).find((a) => a[1] < 2.4);
   const spotAhead = () => ({ x: Math.max(-12, Math.min(12, Math.round((hero.position.x - HOUSE.x + Math.sin(hero.rotation.y) * 2) * 4) / 4)), z: Math.max(-6, Math.min(14, Math.round((hero.position.z - HOUSE.z + Math.cos(hero.rotation.y) * 2) * 4) / 4)) });
 
   function enter() { build(); inside = true; look(); }
   function leave() { inside = false; if (lamp) lamp.intensity = 0; }
+  /* a scene at home, from wherever Aiko is: the rooms light up, and furniture standing where the scene happens is put aside until it ends */
+  function stage(room) {
+    const s = STAGE[room]; if (!s) return null; build(); const was = inside, [px, pz, look_] = s, hidden = []; look(); if (!d.lamps) lamp.intensity = LIGHTS[d.light][2] * .6;
+    for (const m of mine) { const dx = m.it.x - px, dz = (m.it.z - pz) * look_; if (Math.hypot(dx, dz) < 3.3 || (dz > 0 && dz < 6 && Math.abs(dx) < 1.9)) { m.g.visible = false; hidden.push(m.g); } }
+    return { x: HOUSE.x + px, z: HOUSE.z + pz, sx: 0, sz: look_, reach: 0, back() { for (const o of hidden) o.visible = true; if (was) look(); else lamp.intensity = 0; } };
+  }
 
   function use() {
-    if (!inside || story.busy()) return false; const f = nearest(); if (!f || !ITEMS[f[0].it.t][4]) return false; const t = f[0].it.t;
+    if (!inside || story.busy()) return false; const f = nearest(); if ((!f || f[1] > 1.8) && atKitchen()) { x.heal(); audio.sfx('clink'); story.play([[guest ? ROSTER[guest].name : 'Narrator', guest ? pick(['I washed two cups. One of them was already clean. I panicked.', 'Your spice shelf is in alphabetical order. I respect that.', 'Shall we cook? I know one recipe. It is toast.']) : pick(['You make toast with too much jam. Your health is restored.', 'Rice, an egg, and whatever was left. It is perfect. Your health is restored.'])]]); return true; } if (!f || !ITEMS[f[0].it.t][4]) return false; const t = f[0].it.t;
     if (t === 'bed') story.choose('Sleep until morning?', ['Sleep', 'Not yet'], (i) => { if (i) return; life.sleep(); x.heal(); story.play([['Narrator', 'You sleep well. It is morning, day ' + life.clock().split(' ')[1] + '.']]); });
     else if (t === 'sofa' || t === 'chair') { x.pose(t === 'sofa' ? 'Think' : 'Talk'); story.play([['Aiko', guest ? 'Stay a while. There is room.' : 'Five quiet minutes. I have earned them.']].concat(guest ? [[ROSTER[guest].name, 'Gladly.']] : [])); }
     else if (t === 'table') { x.heal(); story.play([['Narrator', 'Warm tea. Your health is restored.']]); }
@@ -101,5 +120,5 @@ export function createHome(x) {
     row('Invite over', ...x.friends().map((id) => btn(guest === id ? 'on' : '', ROSTER[id].name, () => { guest = guest === id ? null : id; if (guest) { life.remember(id, 'home'); say(ROSTER[id].name + ' is on the sofa side of the living room.', 3); } close(); })));
     body.append(shop);
   }
-  return { enter, leave, use, panel, inside: () => inside, guest: () => guest, guestSpot: () => [HOUSE.x + 2.5, HOUSE.z + .5] };
+  return { enter, leave, stage, use, panel, inside: () => inside, guest: () => guest, guestSpot: () => [HOUSE.x + 2.5, HOUSE.z + .5] };
 }

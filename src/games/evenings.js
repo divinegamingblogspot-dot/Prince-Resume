@@ -5,17 +5,19 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { kit, painted } from './scenery.js';
 import { clearing } from './realism.js';
+import { ROOMS, makeCrowd } from './rooms.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 /* pose: how the pair is placed and posed · hour: the time of night · mood: the colour of the light · room: metres of open ground
-   needed around them · out: needs the open air. The words: open [before the Static falls, after], say (by temperament), aiko, close */
+   needed around them · out: needs the open air · home: a room of Aiko's house · lot: a set of its own away from the map · acts: [line, new pose].
+   The words: open [before the Static falls, after], say (by temperament), aiko, close */
 export const EVENINGS = {
   lanternWalk: { pose: 'stroll', hour: 20.4, mood: 'lantern', room: 1.7, out: true, title: 'Lantern walk',
     open: ['The radio is still silent, so people here talk in lanterns. Tonight somebody has lit a whole path of them.', 'Somebody has lit the whole path. Every lantern carries a message that finally found its way home.'],
     say: { shy: 'I counted them while I waited for you. I was very early.', reserved: 'I lit these. I had help. I did most of them.', warm: 'There is no hurry. I like the long way best when you are on it.', playful: 'First one to walk into a lantern buys breakfast.', bold: 'I wanted the whole path to see who I am walking with.' },
     aiko: ['Then let us take the long way round.', 'Slower. I want to see every one of them.'], close: 'One lantern comes loose and drifts up over the trees. You both watch until it is a star.' },
-  slowDance: { pose: 'waltz', hour: 20.8, mood: 'lantern', room: 2, title: 'Slow dance',
+  slowDance: { pose: 'waltz', acts: [[2, 'waist']], hour: 20.8, mood: 'lantern', room: 2, title: 'Slow dance',
     open: ['No signal, no songs on the air. But an old gramophone needs neither.', 'The old gramophone crackles, finds its place and plays something slow.'],
     say: { shy: 'I practised with a broom. You are much better company.', reserved: 'Your hand here. Like that. Now trust me for three steps.', warm: 'Never mind the steps. Just stay in time with me.', playful: 'If I step on your foot, it is choreography.', bold: 'Eyes on me. The floor can look after itself.' },
     aiko: ['I stopped counting a while ago. Did you?', 'One more song. Then one more after that.'], close: 'The record ends. Neither of you goes to turn it over.' },
@@ -38,55 +40,58 @@ export const EVENINGS = {
   shoulderlean: { pose: 'shoulderlean', hour: 19.6, mood: 'lantern', room: 1.8, out: true, title: 'Garden bench',
     open: ['The garden kept growing through all the silence. There is one bench, and just enough room.', 'Someone has planted roses around the old bench. They have had a good year.'],
     say: { shy: 'I am not going to move. Not even if my arm falls asleep.', reserved: 'You do not have to say anything. I like this kind of quiet.', warm: 'Rest. I will wake you if anything interesting happens.', playful: 'This shoulder is reserved. Under your name. Until further notice.', bold: 'Fall asleep if you want. I will glare at anyone who makes a noise.' },
-    aiko: ['Five more minutes. Then five more.', 'I did not know how tired I was.'], close: 'A moth circles the lantern, decides it likes it here, and stays.' }
+    aiko: ['Five more minutes. Then five more.', 'I did not know how tired I was.'], close: 'A moth circles the lantern, decides it likes it here, and stays.' },
+
+  /* ---------- at home, never paid ---------- */
+  homeTea: { pose: 'tea', hour: 16.4, exact: true, mood: 'morning', home: 'nook', title: 'Tea at home', icon: '🍵',
+    open: ['Two cups, one pot, and the afternoon light coming in low across the floor.', 'Two cups, one pot. The radio is on in the next room, playing to nobody in particular.'],
+    say: { shy: 'I brought my own cup. Then I thought that was strange. Then it was too late.', reserved: 'It is quiet here. I had forgotten that quiet could be friendly.', warm: 'Tell me about your day. The long version, with the boring parts.', playful: 'I put salt in yours. No I did not. Did I?', bold: 'I could get used to this chair. I am giving you fair warning.' },
+    aiko: ['There is always a cup for you here.', 'Stay for the second pot. It is the better one.'], close: 'The pot runs dry long before the talking does.' },
+  homeCook: { pose: 'cook', hour: 18.6, exact: true, mood: 'lantern', home: 'kitchen', title: 'Cooking together', icon: '🍲',
+    open: ['The recipe says it serves four. The recipe has not met either of you.', 'Fresh vegetables from the market boats, one good knife, and nobody who has read the recipe.'],
+    say: { shy: 'I can chop. I am good at chopping. Please do not ask me about seasoning.', reserved: 'You stir. I will watch the knife. We each have our talents.', warm: 'Taste this. Careful, it is hot. Now tell me it needs nothing.', playful: 'Is it meant to be that colour? Asking for a friend. The friend is the soup.', bold: 'Measure nothing. Trust me. When have I ever been wrong about soup?' },
+    aiko: ['You are doing the washing up. That is the deal.', 'More pepper. More. All right, that was too much.'], close: 'It is far too salty. Both of you have seconds.' },
+  homeRead: { pose: 'couch', hour: 20.2, exact: true, mood: 'lantern', home: 'living', title: 'Reading on the sofa', icon: '📖',
+    open: ['One book, one lamp, one sofa that is a little too small. It works out.', 'One book, one lamp, one sofa that is a little too small. Rain would be perfect, but nobody complains.'],
+    say: { shy: 'I will do the voices. Only if you do not look at me while I do them.', reserved: 'I read this alone once. I missed most of it, I think.', warm: 'Lean here. I will turn the pages.', playful: 'I already know who did it. It was the lighthouse. It is always the lighthouse.', bold: 'Skip to the good part. No? Fine. I will be patient. Watch me be patient.' },
+    aiko: ['One more chapter. That is what I said an hour ago.', 'Read that line again. I like how you say it.'], close: 'Somewhere around chapter nine, the reading slows down, and then it stops.' },
+  homeDance: { pose: 'waltz', acts: [[2, 'waist']], hour: 21, exact: true, mood: 'lantern', home: 'floor', title: 'Dancing in the living room', icon: '🕯️',
+    open: ['You push the table against the wall. The gramophone does the rest.', 'You push the table against the wall and find a slow song. The neighbours can knock if they mind.'],
+    say: { shy: 'Nobody is watching. That helps. You are watching. That helps more.', reserved: 'I do not dance in front of people. You are not people.', warm: 'Mind the rug. Mind the lamp. Never mind the rest.', playful: 'I have knocked over exactly one thing. New record.', bold: 'This is the best dance floor on the island. I have checked them all.' },
+    aiko: ['Barefoot was a good idea.', 'If we bump into the sofa again, we are calling it choreography.'], close: 'The song ends. You keep turning for a while, just in case it comes back.' },
+  homeStars: { pose: 'stargaze', hour: 22.6, exact: true, mood: 'stars', home: 'balcony', plan: ['sky', 'two', 'sky'], title: 'Stars from the balcony', icon: '🌠',
+    open: ['The balcony is cold, the blanket is not, and the sky has put its best things out.', 'The balcony is cold and the blanket is not. Far off, the lighthouse blinks, as if it is in on it.'],
+    say: { shy: 'If you see one fall, tell me. I am looking at the wrong thing. I mean, the other thing.', reserved: 'I could name them for you. Or we could just let them be.', warm: 'Here, take the bigger half of the blanket. Do not argue.', playful: 'I have named that one after your cooking. It is far away and still a bit dangerous.', bold: 'Best seat on the island, and I did not have to fight anyone for it.' },
+    aiko: ['It is a good balcony. It is better with you on it.', 'Five more minutes. I said that already, I know.'], close: 'The kettle whistles inside. Neither of you moves.' },
+  homeTalk: { pose: 'bedtalk', hour: 22, exact: true, mood: 'lantern', home: 'bedroom', title: 'A late talk', icon: '🌙',
+    open: ['You sit on the edge of the bed with the lamp turned low, saying the things that only get said late.', 'You sit on the edge of the bed with the lamp turned low. It is easier to be honest at this hour.'],
+    say: { shy: 'I practise what to say to you all day. Then it is night, and I just say it.', reserved: 'I do not tell people when I am tired. I am telling you.', warm: 'What are you carrying around that I could carry for a bit?', playful: 'Serious question. No jokes. ...I had one, but I am holding it in. Are you proud of me?', bold: 'Ask me anything. I will answer, even if I pull a face.' },
+    aiko: ['Thank you for telling me. I will keep it safe.', 'You do not have to be all right tonight. Just be here.'], close: 'Outside, the last lamp on the road goes out. It feels like a good place to stop.' },
+  homeGoodnight: { pose: 'temple', hour: 22.8, exact: true, mood: 'lantern', home: 'hall', acts: [[2, 'hug']], title: 'Goodnight', icon: '😴',
+    open: ['It is late. {n} is at the door, and has been at the door for a quarter of an hour.', 'It is late. {n} has said goodnight four times now and is still here.'],
+    say: { shy: 'Goodnight. I am going now. This is me, going.', reserved: 'Sleep well. That is an order. A gentle one.', warm: 'Goodnight, you. Lock the door, drink some water, dream something nice.', playful: 'Goodnight. Goodnight. One more. Goodnight.', bold: 'I am leaving before I talk myself out of it. Goodnight, Aiko.' },
+    aiko: ['Goodnight. Text the lighthouse when you get home.', 'Come here first. Now you may go.'], close: 'The door closes. A moment later there is a very small knock, just to say it one more time.' },
+  homeCoffee: { pose: 'coffee', hour: 7.6, exact: true, mood: 'morning', home: 'counter', title: 'Morning coffee', icon: '☕',
+    open: ['Morning. The kitchen smells of coffee, and the light has only just found the window.', 'Morning. Coffee, the radio, the first boats going out. Nobody is in a hurry.'],
+    say: { shy: 'I made it how you like it. I think. I wrote it down, once.', reserved: 'I am not awake yet. This is as pleasant as I get. Good morning.', warm: 'Sit, drink, wake up slowly. The world can have you in ten minutes.', playful: 'Your hair is having its own adventure. No, leave it. I am rooting for it.', bold: 'You are up early. Good. I wanted to be the first person you saw.' },
+    aiko: ['You make better coffee than I do. Never tell anyone.', 'Ten more minutes. Then I will go and be a hero.'], close: 'Two cups in the sink. It looks like a home, somehow.' },
+
+  /* ---------- a night out at Neon Harbor ---------- */
+  clubNight: { pose: 'groove', acts: [[2, 'waist']], hour: 23, mood: 'club', lot: 1, title: 'Low Tide', icon: '🪩',
+    open: ['Low Tide runs its own generator, so even the Static cannot turn the music off. The floor lights up under your shoes.', 'Low Tide, the oldest club in Neon Harbor. The floor lights up under your shoes, and the bass gets into your ribs.'],
+    say: { shy: 'I do not know what to do with my arms. Is this right? What are you doing with yours?', reserved: 'I am only moving because the floor is. ...All right. This is quite good.', warm: 'Look at you! No, keep going, do that again!', playful: 'Watch this one. I invented it. Just now. I regret it already.', bold: 'Now this is my kind of battlefield. Keep up, Aiko!' },
+    aiko: ['This one is slower. Come closer. Is this all right?', 'Slow song. Finally. Come here, I can hardly hear you.'], close: 'Somewhere above you the disco ball throws a hundred small moons across the room.' },
+  clubStranger: { set: 'clubNight', pose: 'groove', hour: 23.4, mood: 'club', lot: 1, title: 'Low Tide', open: ['', ''], say: {}, aiko: [], close: '' },
+  clubKiss: { set: 'clubNight', pose: 'peck', hour: 23.6, mood: 'club', lot: 1, title: 'Low Tide', open: ['', ''], say: {}, aiko: [], close: '' },
+  rooftop: { pose: 'toast', item: 'glass', acts: [[2, 'view'], [3, 'sidehug']], hour: 21.4, mood: 'lantern', lot: 2, big: 1.1, title: 'Rooftop party', icon: '🌆',
+    open: ['Half the city is dark, so somebody carried the party up to the roof, where the stars could join in.', 'The whole harbour is lit, eighteen floors down, and somebody has put you in charge of the oranges.'],
+    say: { shy: 'I have met six people. I remember none of their names. They were very nice.', reserved: 'I do not care for parties. I seem to care for this one.', warm: 'To you. To us. To whoever made these, they are dangerously good.', playful: 'I told everyone you wrestle sharks. Please just go with it.', bold: 'To the best-looking person on this roof! And to you as well. No, I mean you. Drink.' },
+    aiko: ['Look, you can see the lighthouse from here.', 'All those windows. Somebody is home behind every one.'], close: 'The city hums below. Up here there is only the wind, the bulbs and an arm around your shoulder.' }
 };
 /* the lines of one evening: what is happening, what they say, what Aiko answers, and how it ends */
 export function eveningLines(kind, name, temper, saved, indoors) {
   const e = EVENINGS[kind];   // indoors there are no lanterns overhead to mention
   return [['Narrator', e.open[saved && !(indoors && kind === 'backhug') ? 1 : 0].replace('{n}', name)], [name, e.say[temper] || e.say.warm], ['Aiko', pick(e.aiko)], ['Narrator', e.close]];
-}
-
-/* ---------- how they stand, sit and hold on ----------
-   p: the helpers from saga.js (f is forward, and side is + towards the character's left) */
-const SEATED = { sit: 1, cuddle: 1, shoulderlean: 1, dinner: 1, stargaze: 1 };
-export const seated = (kind) => !!SEATED[kind];
-export function posePair(p, kind, role, t) {
-  const { dirOf, arm, sideOf, head, spine, near, reach, hold } = p, hero = role === 'hero', L = 'l', R = 'r', slow = Math.sin(t * .9), breathe = Math.sin(t * 1.6) * .01, by = (fw, side, up) => hold.clone().add(dirOf(fw, side, up));
-  if (kind === 'backhug') {
-    /* the partner's arms close around her waist from behind, and her hands rest on top of theirs */
-    if (hero) { spine(-.05 + breathe, 0); for (const s of [L, R]) { const x = sideOf(s); reach(s, by(-.05, x * .1, x > 0 ? .1 : .07), dirOf(-.45, x * .3, -.8)); } head(-.02, -.24 * p.lean); }
-    else { spine(.12 + breathe, 0); for (const s of [L, R]) { const x = sideOf(s); reach(s, by(.02, x * .13, x > 0 ? .02 : -.02), dirOf(.1, x, -.25)); } head(.22, .04 * p.lean); }
-    return true;
-  }
-  if (kind === 'shoulderlean') {
-    p.sit(1, -.06, .06, -1);
-    if (hero) spine(-.03, near * .2); else spine(-.05 + breathe, near * .04);
-    for (const s of [L, R]) { const x = sideOf(s); if (x === near) reach(s, by(-.05, -x * .055, hero ? .05 : 0), dirOf(-.5, x * .35, -.8)); else arm(s, dirOf(.22, x * .16, -.95), dirOf(.8, -x * .34, -.42)); }
-    if (hero) head(.08, near * (.74 + slow * .015)); else head(.05, near * .3); return true;
-  }
-  if (kind === 'stargaze') {
-    /* on the blanket: knees drawn up, feet flat, faces turned to the sky */
-    p.sit(.78, .5, .52, -.82); spine(hero ? -.16 : -.24, near * (hero ? .16 : .05));
-    const point = Math.min(1, Math.max(0, (t - 1.6) / 1.2)) * (1 - Math.min(1, Math.max(0, (t - 11) / 1.2)));
-    for (const s of [L, R]) { const x = sideOf(s);
-      if (hero) arm(s, dirOf(.62, x * .1, -.72), dirOf(.72, -x * .5, -.05));
-      else if (x === near) arm(s, dirOf(-.45, x * .5, -.75), dirOf(-.35, x * .3, -.9));
-      else arm(s, dirOf(.55, x * .2, -.75).lerp(dirOf(.55, x * .34, .72), point), dirOf(.7, -x * .4, -.05).lerp(dirOf(.42, x * .26 + slow * .04, .9), point)); }
-    head(-.34, near * (hero ? .34 : .12)); return true;
-  }
-  if (kind === 'dinner') {
-    p.sit(1, -.06, .1, -1); spine(.2 + breathe, 0);
-    /* the hands on the side away from the camera meet across the table, the other rests beside the plate */
-    for (const s of [L, R]) { const x = sideOf(s); if (x === -p.view) reach(s, by(-.1, x * .01, hero ? .035 : 0), dirOf(-.2, x * .6, -.8)); else arm(s, dirOf(.4, x * .34, -.84), dirOf(.86, -x * .42, .06)); }
-    head(.02, p.view * (.12 + slow * .02)); return true;
-  }
-  if (kind === 'serenade') {
-    if (hero) { spine(.02 + breathe, slow * .035); for (const s of [L, R]) { const x = sideOf(s); arm(s, dirOf(.34, x * .2, -.9), dirOf(.55, -x * .62, .5)); } head(.05, .16 + slow * .06); }
-    /* one hand on the neck of the lute, the other on the strings, wherever the instrument is */
-    else { spine(.03, slow * .03); const on = (a, b, c) => p.root.localToWorld(p.V(a, b, c)), pluck = Math.sin(t * 10.8); reach(L, on(.315 + Math.sin(t * 1.3) * .02, 1.29, .2), dirOf(-.2, .8, -.7)); reach(R, on(-.16, 1.115 + pluck * .018, .335), dirOf(-.3, -.9, -.2)); head(.1, .1 + slow * .05); }
-    return true;
-  }
-  return false;
 }
 
 /* ---------- the sets ---------- */
@@ -100,7 +105,7 @@ const WOOD = '#8f5f38', DARK = '#5a3b28', IRON = '#3b3f4a', LEAF = ['#4c8a3d', '
 
 export function createSets(x) {
   const { scene, solids, lite, note, sfx } = x;
-  let shared = null, now = null; const built = {};
+  let shared = null, now = null, last = 0; const built = {};
   const share = () => shared || (shared = { paint: painted(), lamp: new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, emissive: '#ffb04a', emissiveIntensity: 2, roughness: .6 }), glow: glowTex(),
     paper: new THREE.MeshBasicMaterial({ map: paperTex(), color: new THREE.Color(1.5, 1.42, 1.3) }),
     lantern: new THREE.LatheGeometry([[0, .5], [.2, .5], [.24, .44], [.4, .3], [.47, .05], [.44, -.2], [.26, -.42], [.2, -.5], [0, -.5]].reverse().map(([r, y]) => new THREE.Vector2(r, y)), lite ? 10 : 18) });
@@ -184,6 +189,17 @@ export function createSets(x) {
     }
   };
 
+  /* what the rooms in rooms.js are built with */
+  const A = { lite, crook, post, cord, candle, chair, lanterns, crowd: (g, list, kind) => makeCrowd(g, list, kind, { load3d: x.load3d, lite, scene }),
+    /* three soft puffs that rise and fade */
+    steam(parent, px, py, pz) { const s = share(), puffs = Array.from({ length: 4 }, () => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: s.glow, color: '#ffffff', transparent: true, depthWrite: false, opacity: 0 })); parent.add(m); return m; }); return (t) => puffs.forEach((m, i) => { const u = (t * .3 + i / 4) % 1; m.position.set(px + Math.sin(u * 5 + i) * .05, py + u * .42, pz); m.scale.setScalar(.1 + u * .2); m.material.opacity = Math.sin(u * Math.PI) * .22; }); },
+    /* a slow tune from the gramophone */
+    tune(song, gap, shift) { let next = .6, i = 0; return { begin() { next = .6; i = 0; }, tick(t) { if (t > next && note) { next = t + gap; note(song[i % song.length] + shift, i % 3 ? .05 : .09); i++; } } }; },
+    /* four to the floor: kick on the beat, a hat between, and a bass line under it */
+    beat(q) { if (sfx) sfx(q % 2 ? 'hat' : 'kick'); if (note && q % 2) note([-24, -24, -21, -24, -17, -19, -21, -19][(q >> 1) % 8], .1); if (note && q % 16 === 6) note([0, 3, 7, 10][(q >> 4) % 4], .05); } };
+  const maker = (kind) => MAKE[kind] || (ROOMS[kind] && ((g) => ROOMS[kind](g, A)));
+  function build(kind) { if (built[kind]) return built[kind]; const g = new THREE.Group(); g.core = new THREE.Group(); g.yard = new THREE.Group(); g.add(g.core, g.yard); built[kind] = Object.assign({ g }, maker(kind)(g)); g.visible = false; scene.add(g); return built[kind]; }
+
   /* the lute, held by whoever is playing: its strings run up towards the left hand */
   let lute = null;
   function instrument() {
@@ -193,14 +209,15 @@ export function createSets(x) {
 
   /* place: { mid, side, reach } in the world; indoors only the part around the pair is shown */
   function show(kind, place, player, indoors) {
-    hide(); if (!MAKE[kind]) return null;
-    let s = built[kind]; if (!s) { const g = new THREE.Group(); g.core = new THREE.Group(); g.yard = new THREE.Group(); g.add(g.core, g.yard); s = built[kind] = Object.assign({ g }, MAKE[kind](g)); scene.add(g); }
-    now = s; s.g.visible = true; s.g.yard.visible = !indoors; s.g.position.set(place.mid.x, indoors ? .04 : 0, place.mid.z); s.g.rotation.y = Math.atan2(place.side.x, place.side.z);
+    const E = EVENINGS[kind] || {}; hide(); kind = E.set || kind; if (!maker(kind)) return null;
+    const s = build(kind); now = s; last = 0; s.g.visible = true; s.g.yard.visible = !indoors; s.g.position.set(place.mid.x, E.lot ? 0 : indoors ? .04 : 0, place.mid.z); s.g.rotation.y = Math.atan2(place.side.x, place.side.z);
     const c = Math.cos(s.g.rotation.y), i = Math.sin(s.g.rotation.y); if (s.fit) s.fit((lx, lz) => { const wx = place.mid.x + lx * c + lz * i, wz = place.mid.z - lx * i + lz * c; return lz > (place.reach || 0) + 3.4 || solids.some((o) => Math.hypot(o.x - wx, o.z - wz) < o.r + .35); });
     /* no blades of grass through the quilt or the dance floor */
-    const ahead = Math.max(place.reach || 0, kind === 'stargazing' ? 2.6 : 0); clearing.line.value.set(place.mid.x, place.mid.z, place.mid.x + place.side.x * ahead, place.mid.z + place.side.z * ahead); clearing.wide.value = kind === 'lanternWalk' ? 1.15 : 1.7;
-    if (kind === 'serenade' && player) player.add(instrument()); if (s.begin) s.begin(); s.tick(0); return s;
+    const ahead = Math.max(place.reach || 0, kind === 'stargazing' ? 2.6 : 0); clearing.line.value.set(place.mid.x, place.mid.z, place.mid.x + place.side.x * ahead, place.mid.z + place.side.z * ahead); clearing.wide.value = E.lot || E.home ? -9 : kind === 'lanternWalk' ? 1.15 : 1.7; s.g.updateMatrixWorld(true); if (s.crowd) { if (!E.set) for (const p of s.crowd.all) p.busy = false; s.crowd.show(true); }
+    if (kind === 'serenade' && player) player.add(instrument()); if (s.begin) s.begin(); s.tick(0, 0); return s;
   }
-  function hide() { clearing.wide.value = -9; if (lute && lute.parent) lute.parent.remove(lute); if (now) now.g.visible = false; now = null; }
-  return { show, hide, tick: (t) => { if (!now) return; now.tick(t); share().lamp.emissiveIntensity = 2 + Math.sin(t * 9) * .12 + Math.sin(t * 5.7) * .14; } };
+  function hide() { clearing.wide.value = -9; if (lute && lute.parent) lute.parent.remove(lute); if (now) { now.g.visible = false; if (now.crowd) now.crowd.show(false); } now = null; }
+  /* somebody from the crowd, to dance with: the figure stops dancing by itself while busy */
+  const crowd = (id) => { const s = build('clubNight'), n = s.crowd.all.find((p) => p.id === id) || null; for (const p of s.crowd.all) p.busy = p === n; return n; };
+  return { crowd, show, hide, tick: (t) => { if (!now) return; now.tick(t, Math.max(0, Math.min(.06, t - last))); last = t; share().lamp.emissiveIntensity = 2 + Math.sin(t * 9) * .12 + Math.sin(t * 5.7) * .14; } };
 }

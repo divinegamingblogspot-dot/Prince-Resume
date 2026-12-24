@@ -191,6 +191,48 @@ export function createRomance(x) {
           story.play(scenes[choice], { done: () => { add(id, 3); state.trust = Math.min(100, state.trust + 1); keep(); } });
         }
       )]);
+      opts.push(['Club floor · close dance & meet strangers', () => story.choose(
+        'The club is crowded with adult guests. How do you spend the night?',
+        ['Dance closely with a willing adult stranger', 'Flirt and see whether they are interested', 'Ask before sharing a mutual kiss', 'Keep the night focused on your partner'],
+        (choice) => {
+          if (choice === 3) return story.play([[name, 'I like that. Tonight is ours.']], { done: () => { state.trust = Math.min(100, state.trust + 2); keep(); } });
+          const open = agreement === 'open';
+          if (choice === 0) {
+            story.choose('A stranger smiles and asks whether you would like to dance close. What do you do?', ['Agree, and check that they are comfortable too', 'Keep a little distance', 'Decline'], (answer) => {
+              if (answer !== 0) return story.play([[name, answer === 1 ? 'You can enjoy the music without getting closer.' : 'No problem. We can do something else.']]);
+              life.remember(id, 'club-close-dance');
+              story.play([['Narrator', 'The stranger agrees. You share a close, rhythmic dance, keeping the movement comfortable and checking in with each other.'], [name, open ? 'Thanks for being open with me about it.' : 'We should talk honestly about what this means for our agreement.']], { done: () => {
+                if (open) state.trust = Math.min(100, state.trust + 2);
+                else { state.trust = Math.max(0, state.trust - 7); state.jealousy = Math.min(100, state.jealousy + 8); }
+                keep();
+              } });
+            });
+          } else if (choice === 1) {
+            story.choose('The stranger seems interested. How do you proceed?', ['Ask if they would like to flirt', 'Check in with my partner first', 'Leave it there'], (answer) => {
+              if (answer === 2) return story.play([[name, 'That is completely fine.']]);
+              if (answer === 1) return story.play([['Aiko', 'Are we both still comfortable with our agreement?'], [name, open ? 'Yes. Let us keep communicating.' : 'I appreciate you asking. We need to talk before crossing that line.']] );
+              life.remember(id, 'club-stranger-flirt');
+              if (!open) { state.trust = Math.max(0, state.trust - 4); state.jealousy = Math.min(100, state.jealousy + 4); }
+              keep();
+              story.play([['Stranger', 'I would like that. Let us keep it light and respectful.'], [name, open ? 'Thanks for being honest with me.' : 'I wish you had talked to me first.']]);
+            });
+          } else {
+            story.choose('The stranger asks whether a kiss would be welcome. What is your answer?', ['Yes, if we both still want it', 'Not tonight', 'Ask my partner first'], (answer) => {
+              if (answer !== 0) return story.play([[name, answer === 1 ? 'No pressure. We can just dance.' : 'I appreciate you checking with me. Let us talk first.']]);
+              story.choose('The stranger confirms they are comfortable. Do you still want to?', ['Yes', 'Change my mind'], (yes) => {
+                if (yes) {
+                  life.remember(id, 'club-stranger-kiss');
+                  story.play([['Narrator', 'You share a brief, mutual kiss. The scene stays non-graphic and ends there.'], [name, open ? 'Thank you for being honest and keeping our agreement.' : 'That crossed the boundary we agreed on. We need to talk.']], { done: () => {
+                    if (open) state.trust = Math.min(100, state.trust + 2);
+                    else { state.trust = Math.max(0, state.trust - 14); state.jealousy = Math.min(100, state.jealousy + 16); }
+                    keep();
+                  } });
+                } else story.play([[name, 'Changing your mind is always okay.']]);
+              });
+            });
+          }
+        }
+      )]);
       opts.push(['Talk about adult boundaries & desires', () => story.choose(
         'What matters most when a relationship becomes more serious?',
         ['Clear boundaries and enthusiastic consent', 'Honesty about attraction to other people', 'Privacy and taking things slowly'],

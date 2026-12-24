@@ -20,19 +20,22 @@ export function createChat(x) {
   const close = () => { panel.style.display = 'none'; id = null; x.keep(); if (window.speechSynthesis) speechSynthesis.cancel(); };
   const memoryContext = (who) => {
     const events = ((save.life || {}).mem || {})[who] || [];
-    const recent = events.slice(0, 8).map((m) => m.kind).filter(Boolean);
+    const notes = events.slice(0, 8).map((m) => ({ kind: m.kind, day: m.day, note: m.text || '' }));
+    const recent = notes.map((m) => m.kind).filter(Boolean);
     const agreement = (save.relationshipAgreements || {})[who] || 'unspoken';
     const bonds = (save.bonds || {})[who] || {};
-    return { recentMemories: recent, relationshipAgreement: agreement,
+    return { recentMemories: recent, memoryNotes: notes, relationshipAgreement: agreement,
+      affection: Math.max(0, Math.min(100, Number((save.lovers || {})[who]) || 0)),
       trust: Math.max(0, Math.min(100, Number(bonds.trust) || 0)),
-      familiarity: Math.max(0, Math.min(100, Number(bonds.familiar) || 0)) };
+      familiarity: Math.max(0, Math.min(100, Number(bonds.familiar) || 0)),
+      interest: Math.max(0, Math.min(100, Number(bonds.spark) || 0)) };
   };
   async function ask(who, history) {
     const cfg = window.MARKETERR_SUPABASE; if (!cfg || !CONF.aiChat) return null;
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
     try {
       const r = await fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/npc-chat', { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey },
-        body: JSON.stringify({ who, messages: history.slice(-8), love: AGE.minor ? Math.min(50, (save.lovers || {})[who] || 0) : (save.lovers || {})[who] || 0, time: life.period(), memories: memoryContext(who).recentMemories, relationship: memoryContext(who) }) });
+        body: JSON.stringify({ who, messages: history.slice(-8), love: AGE.minor ? Math.min(50, (save.lovers || {})[who] || 0) : (save.lovers || {})[who] || 0, time: life.period(), memories: memoryContext(who).recentMemories, memoryNotes: memoryContext(who).memoryNotes, relationship: memoryContext(who) }) });
       const j = await r.json(); return j && typeof j.text === 'string' ? j.text : null;
     } catch (e) { return null; } finally { clearTimeout(timer); }
   }
@@ -42,13 +45,26 @@ export function createChat(x) {
     history.push({ role: 'user', text }); line('user', text); const wait = line('assistant', '…');
     const context = memoryContext(who), recent = context.recentMemories;
     const remembered = recent.includes('kiss') || recent.includes('morning-after') || recent.includes('cuddle');
-    const reply = (await ask(who, history)) || (recent.includes('gift')
-      ? 'I still remember your thoughtful gift. It meant a lot to me.'
-      : recent.includes('overnight-stopped') ? 'We can take things at your pace. I am glad you told me.'
-      : context.relationshipAgreement === 'exclusive' ? 'I value what we agreed: honesty and choosing each other.'
+    const memoryReply = {
+      gift: 'I still have the thoughtful gift you gave me. It means a lot.',
+      'home-tea': 'I remember our tea at home. We should make that a little tradition.',
+      'home-reading': 'I liked reading beside you. The quiet felt easy.',
+      'home-dance': 'I keep smiling about our dance at home. No audience, just us.',
+      'home-stargazing': 'I have been thinking about the stars we watched from your balcony.',
+      'home-goodnight': 'That goodnight embrace made the whole day feel softer.',
+      'home-morning-coffee': 'Next time I will make the coffee. You can choose the cups.',
+      'home-cooking': 'I still remember cooking together. I am holding you to the washing-up deal.',
+      date: 'I keep thinking about our walk. I noticed things I would have missed alone.',
+      'overnight-stopped': 'We can take things at your pace. I am glad you told me.',
+      'morning-after': 'I woke up remembering how peaceful that morning felt.',
+      kiss: 'I still remember that kiss. It made me smile all over again.',
+      saw: 'People have been talking, but I would rather hear your side of the story.'
+    };
+    const reply = (await ask(who, history)) || (memoryReply[recent[0]]
+      || (context.relationshipAgreement === 'exclusive' ? 'I value what we agreed: honesty and choosing each other.'
       : context.relationshipAgreement === 'open' ? 'Whatever we explore, let us keep talking openly and checking in.'
       : remembered ? 'I was thinking about the quiet time we shared. It made me smile.'
-      : FALLBACK[Math.floor(Math.random() * FALLBACK.length)]);
+      : FALLBACK[Math.floor(Math.random() * FALLBACK.length)]));
     history.push({ role: 'assistant', text: reply }); history.splice(0, Math.max(0, history.length - 12)); wait.textContent = reply; busy = false; send.disabled = false; log.scrollTop = log.scrollHeight;
     life.remember(who, 'talk'); if (id === who) audio.say(person(who).name, reply);
   };

@@ -126,7 +126,7 @@ export function createOffers(x) {
     });
     const history = save.companionBookings || (save.companionBookings = []);
     const active = history.filter((b) => b.id === id && b.status === 'reserved');
-    const opts = rows.map((b) => KINDS[b.kind].name + ' · reserve ✦' + b.price);
+    const opts = rows.map((b) => KINDS[b.kind].name + ' · book (earn ✦' + b.price + ')');
     opts.push('View booking history', 'Back');
     story.choose('Companion booking desk · ' + name + (active.length ? ' · ' + active.length + ' active booking(s)' : ''), opts, (i) => {
       if (i === rows.length) {
@@ -135,9 +135,8 @@ export function createOffers(x) {
       }
       if (i >= rows.length) return talk();
       const b = rows[i], kind = KINDS[b.kind];
-      return story.choose('Reserve ' + kind.name + ' for ✦' + b.price + '? This is a non-sexual companionship booking.', ['Confirm booking', 'Cancel'], (yes) => {
+      return story.choose('Book ' + kind.name + '? Your companion will pay ✦' + b.price after the non-sexual activity is completed.', ['Confirm booking', 'Cancel'], (yes) => {
         if (!yes) return story.play([[name, 'No problem. We can book another time.']]);
-        if (party.data.dust < 0) return;
         const entry = { at: Date.now(), id, service: kind.name, kind: b.kind, price: b.price, paid: 0, status: 'reserved' };
         history.unshift(entry); history.length = Math.min(history.length, 40); keep();
         const finish = () => {

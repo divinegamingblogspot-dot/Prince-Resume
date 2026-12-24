@@ -48,7 +48,7 @@ export function eveningLines(kind, name, temper, saved, indoors) {
 
 /* ---------- how they stand, sit and hold on ----------
    p: the helpers from saga.js (f is forward, and side is + towards the character's left) */
-const SEATED = { sit: 1, cuddle: 1, shoulderlean: 1, dinner: 1, stargaze: 1 };
+const SEATED = { sit: 1, cuddle: 1, shoulderlean: 1, dinner: 1, stargaze: 1, lapSit: 1, blanketCuddle: 1 };
 export const seated = (kind) => !!SEATED[kind];
 export function posePair(p, kind, role, t) {
   const { dirOf, arm, sideOf, head, spine, near, reach, hold } = p, hero = role === 'hero', L = 'l', R = 'r', slow = Math.sin(t * .9), breathe = Math.sin(t * 1.6) * .01, by = (fw, side, up) => hold.clone().add(dirOf(fw, side, up));
@@ -85,6 +85,34 @@ export function posePair(p, kind, role, t) {
     /* one hand on the neck of the lute, the other on the strings, wherever the instrument is */
     else { spine(.03, slow * .03); const on = (a, b, c) => p.root.localToWorld(p.V(a, b, c)), pluck = Math.sin(t * 10.8); reach(L, on(.315 + Math.sin(t * 1.3) * .02, 1.29, .2), dirOf(-.2, .8, -.7)); reach(R, on(-.16, 1.115 + pluck * .018, .335), dirOf(-.3, -.9, -.2)); head(.1, .1 + slow * .05); }
     return true;
+  }
+  if (kind === 'lapSit') {
+    /* a close seated embrace: bent knees, relaxed torso, hands resting toward the partner */
+    p.sit(.72, .42, .46, -.78); spine(-.12 + breathe, near * .12);
+    for (const s of [L, R]) { const x = sideOf(s); if (hero) reach(s, by(-.12, x * .16, .02), dirOf(-.3, x * .5, -.7)); else arm(s, dirOf(.12, x * .42, -.72), dirOf(.2, -x * .5, -.65)); }
+    head(hero ? .22 : .12, near * (hero ? .28 : .18)); return true;
+  }
+  if (kind === 'neckKiss') {
+    spine(hero ? .16 : -.04, near * .08);
+    for (const s of [L, R]) { const x = sideOf(s); if (hero) arm(s, dirOf(.42, x * .34, -.38), dirOf(.62, -x * .18, -.08)); else arm(s, dirOf(.08, x * .38, -.78), dirOf(.32, -x * .35, -.3)); }
+    head(hero ? .56 : -.04, hero ? near * .48 : -near * .12); return true;
+  }
+  if (kind === 'blanketCuddle') {
+    p.sit(.8, .36, .48, -.8); spine(-.18 + breathe, near * .18);
+    for (const s of [L, R]) { const x = sideOf(s); if (x === near) reach(s, by(-.12, -x * .06, .02), dirOf(-.5, x * .4, -.65)); else arm(s, dirOf(.18, x * .22, -.8), dirOf(.48, -x * .45, -.25)); }
+    head(-.08, near * (.48 + slow * .025)); return true;
+  }
+  if (kind === 'lapDance') {
+    const sway = Math.sin(t * 2.8), roll = Math.cos(t * 2.8);
+    spine(.08 + breathe, sway * .12); p.sit(.18 + Math.abs(sway) * .08, -.08, .12, -.92);
+    for (const s of [L, R]) { const x = sideOf(s); arm(s, dirOf(.24 + roll * .08, x * .5, -.38), dirOf(.5, -x * .22, -.42)); }
+    head(.12, sway * .12); return true;
+  }
+  if (kind === 'closeDance') {
+    const sway = Math.sin(t * 2.4), counter = Math.cos(t * 2.4);
+    spine(.04 + breathe, sway * .11); 
+    for (const s of [L, R]) { const x = sideOf(s); if ((hero && x === near) || (!hero && x !== near)) reach(s, by(.02, x * .1, -.12 + counter * .025), dirOf(.1, x, -.3)); else arm(s, dirOf(.46, x * .62, -.24), dirOf(.56, -x * .2, .12)); }
+    head(.1, -sway * .08); return true;
   }
   return false;
 }

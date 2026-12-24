@@ -51,7 +51,7 @@ export function createTogether(x) {
   /* how a good evening ends: only what this person is ready for, and "goodnight" is always on the list */
   function closing(id, n, morning) {
     if (AGE.minor || !open(id) || hurt(id) || story.busy()) return; const acts = [['softkiss', '💗 A quick kiss'], ['longkiss', '💞 A lingering kiss'], ['neckkiss', '🌺 A kiss on the neck'], ['deepkiss', '❤️‍🔥 A passionate kiss']].filter(([k]) => bonds.ready(id, k)); if (!acts.length) return;
-    story.choose(name(id) + morning ? ' has not let go of your hand.' : ' does not want the evening to end yet.', [...acts.map((a) => a[1]), morning ? 'Time to go' : 'Goodnight'], (i) => { if (acts[i]) return bonds.perform(id, acts[i][0], () => n); story.play(morning ? [['Aiko', 'The day is waiting. Save me some coffee.'], [name(id), 'Always.']] : [['Aiko', 'Goodnight. I had a lovely time.'], [name(id), 'Goodnight, Aiko. I will be thinking about this one.']]); });
+    story.choose(name(id) + (morning ? ' has not let go of your hand.' : ' does not want the evening to end yet.'), [...acts.map((a) => a[1]), morning ? 'Time to go' : 'Goodnight'], (i) => { if (acts[i]) return bonds.perform(id, acts[i][0], () => n); story.play(morning ? [['Aiko', 'The day is waiting. Save me some coffee.'], [name(id), 'Always.']] : [['Aiko', 'Goodnight. I had a lovely time.'], [name(id), 'Goodnight, Aiko. I will be thinking about this one.']]); });
   }
   /* something comfortable: whatever she owns for an evening in, put on for real */
   function comfy(id, n, back) {

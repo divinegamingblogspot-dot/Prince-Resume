@@ -78,7 +78,7 @@ export function createBonds(x) {
     if (mine >= 3) { record(id, act, 'declined'); keep(); return story.play([[name, pick(voice.no)]]); }
     const n = figure(id); if (!n) return;
     const own = ['kiss', 'softkiss', 'longkiss'].includes(act) && LOVERS[id];   // each companion's own kiss lines
-    const lines = own ? [[name, own[3]], ['Narrator', a[6]], [name, own[4]]] : [[name, pick(voice.yes)], ['Narrator', a[6]]];
+    const lines = own ? [[name, own[3]], ['Narrator', a[6]], ...(act === 'longkiss' ? [['Narrator', 'You pause, smiling, then share one more gentle kiss.'], ['Aiko', 'Stay close. I am not in a hurry.']] : []), [name, own[4]]] : [[name, pick(voice.yes)], ['Narrator', a[6]]];
     saga.romance(a[4], n, lines, () => {
       gain(id, act); record(id, act, 'done'); life.remember(id, ['kiss', 'softkiss', 'longkiss'].includes(act) ? 'kiss' : ['hug', 'squeezehug'].includes(act) ? 'hug' : act); if (['kiss', 'softkiss', 'longkiss'].includes(act)) life.witnessed(id, 'kiss', figure); else if (['hug', 'squeezehug'].includes(act)) life.witnessed(id, 'hug', figure);
       milestone(id); audio.sfx('love'); if (done) done();

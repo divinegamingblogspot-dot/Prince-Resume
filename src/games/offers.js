@@ -110,5 +110,11 @@ export function createOffers(x) {
       show({ id, kind: k, price: price(k), asked: true }, n, talk, false);
     });
   }
-  return { tick, take, browse, can };
+  function hasHistory(id) { return !!((o.history || []).some((entry) => !id || entry.id === id)); }
+  function history(id) {
+    const rows = (o.history || []).filter((entry) => !id || entry.id === id).slice(0, 8);
+    if (!rows.length) return story.play([[id ? person(id).name : 'Aiko', 'There are no paid-date offers in the journal yet.']]);
+    return story.play(rows.map((entry) => [person(entry.id).name, (KINDS[entry.kind] || { name: entry.kind }).name + ' · ' + (entry.status === 'paid' ? '+✦' + entry.dust + ' received' : 'declined') + ' · ' + new Date(entry.at).toLocaleString()]));
+  }
+  return { tick, take, browse, can, hasHistory, history };
 }

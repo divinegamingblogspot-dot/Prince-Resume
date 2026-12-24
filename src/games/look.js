@@ -1,0 +1,218 @@
+/* How every 3D person looks: small shape corrections, smooth skin with make-up, painted eyes, silky hair, tailored cloth and real shoes.
+   All bodies share one skeleton and one resting pose (metres, feet at y = 0, facing +z), so everything here works in that resting pose. */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { time } from './gfx.js';
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const EYES = { aiko: ['#2b1450', '#7a3df0', '#e6c8ff'], rin: ['#3a0d1c', '#d23a5e', '#ffd0c4'], kael: ['#0d2a4a', '#2f86d8', '#c8efff'], vex: ['#3a1204', '#e0761c', '#ffe9a0'], taro: ['#2a1608', '#8a5426', '#f0cf96'], nila: ['#04302e', '#12a08e', '#c2ffe6'],
+  bram: ['#1e2608', '#6d8a2c', '#e6f2a4'], sora: ['#08244e', '#2f7fe6', '#d2f4ff'], ashen: ['#2c0a0a', '#b8343a', '#ffc2a8'], lumi: ['#3c2404', '#d99a1e', '#fff2b0'], orin: ['#181c40', '#5a68d6', '#d8dcff'], zia: ['#04323c', '#14b0c8', '#c8fbff'],
+  marisol: ['#0c2c12', '#2f9c52', '#d4ffc6'], kazan: ['#2c1204', '#b4501c', '#ffd6a0'], rhea: ['#10300c', '#56a03a', '#eaffb8'], dorian: ['#1c1420', '#6a4a7c', '#e6ccf2'], mei: ['#3a0f2c', '#c04a94', '#ffd4ee'], suri: ['#0a2a3c', '#2f8fb4', '#cff4ff'] };
+/* how each costume is cut: 0 jacket, 1 tabard, 2 robe, 3 vest; and the colour of its trim */
+const CUT = { rin: [0, '#ffd27a'], kael: [1, '#d8e2f4'], vex: [2, '#ffb14a'], taro: [3, '#e8c890'], nila: [3, '#ffe1a0'], bram: [1, '#e0b868'], sora: [0, '#f0f6ff'], ashen: [2, '#ff6b5a'], lumi: [3, '#fff0b8'], orin: [2, '#cfd6ff'], zia: [0, '#8ff4ff'], marisol: [1, '#ffe6b0'], kazan: [1, '#ffb070'], rhea: [3, '#dff2a8'], dorian: [0, '#d8b4f0'], mei: [2, '#ffd0ea'], suri: [0, '#d4f6ff'] };
+/* cloth finish by the name of the material: cotton 0, satin 1, velvet 2, leather 3, sequin 4 */
+const FINISH = [[/Satin|gown|party|kimono|saree/i, 1], [/Boots|biker|Leather|Belt/i, 3], [/boss|executive|dress/i, 2], [/lehenga/i, 4]];
+export const FINISHES = ['Cotton', 'Satin', 'Velvet', 'Leather', 'Sequin'];
+
+/* ---------- shape ---------- */
+const LIMB = [[.153, 1.262, .02, .309, 1.094, .024, .9], [.309, 1.094, .024, .418, .973, .16, .92], [.092, .846, .015, .128, .498, .047, .95], [.128, .498, .047, .153, .064, .024, .95]];
+const JAW = [1.385, .98, .96, .93, .87, .84, .82, .79, .78, .785, .81, .86, .93, 1]; // men: face width at every centimetre from the chin up
+const jaw = (y) => { const k = clamp((y - JAW[0]) * 100, 0, 11.99), i = Math.floor(k); return JAW[i + 1] + (JAW[i + 2] - JAW[i + 1]) * (k - i); };
+function shaper(male) {
+  return (p) => {
+    const s = p.x < 0 ? -1 : 1; let x = Math.abs(p.x), y = p.y, z = p.z;
+    if (y > 1.36) {
+      /* open the eyes a little, keep the mouth and nose where they are */
+      const dx = x - .0349, dy = y - 1.4945, dz = z - .114, r = Math.hypot(dx, dy, dz * .7), e = (male ? .05 : .13) * (1 - step(.02, .044, r));
+      x += dx * e; y += dy * e; z += dz * e * .35;
+      if (male) x *= 1 - (1 - jaw(y)) * step(.012, .046, x) * step(1.375, 1.39, y), x *= 1 - (.125 - .085 * step(1.48, 1.54, y)) * step(.028, .066, x) * step(1.375, 1.4, y);
+      else x *= 1 - .07 * step(1.385, 1.405, y) * (1 - step(1.42, 1.47, y)) * step(.012, .05, x);
+      const k = (male ? .07 : .045) * step(1.36, 1.42, y); x *= 1 - k; y = 1.4 + (y - 1.4) * (1 - k); z = .03 + (z - .03) * (1 - k);
+    } else for (const [ax, ay, az, bx, by, bz, f] of LIMB) {
+      const vx = bx - ax, vy = by - ay, vz = bz - az, t = ((x - ax) * vx + (y - ay) * vy + (z - az) * vz) / (vx * vx + vy * vy + vz * vz); if (t < 0 || t > 1) continue;
+      const cx = ax + vx * t, cy = ay + vy * t, cz = az + vz * t, d = Math.hypot(x - cx, y - cy, z - cz); if (d > .14) continue;
+      const w = (1 - f) * step(0, .3, t) * step(1, .85, t) * (1 - step(.1, .14, d)); x += (cx - x) * w; y += (cy - y) * w; z += (cz - z) * w; break;
+    }
+    p.set(x * s, y, z); return p;
+  };
+}
+/* closed toe caps: anything in front of the ball of the foot is pushed out to one smooth rounded shape */
+function toeCap(p, n) {
+  const s = p.x < 0 ? -1 : 1, x = Math.abs(p.x), u = p.z, k = step(.088, .112, u); if (p.y > .1 || k <= 0) return;
+  const cx = .1575 + (u - .1) * .06, t = clamp((u - .1) / .1), W = .05 * Math.sqrt(Math.max(.002, 1 - Math.pow(t, 2.6))), H = .062 * (1 - .42 * t) * Math.sqrt(Math.max(.02, 1 - Math.pow(t, 5))), a = Math.atan2(p.y - .018, x - cx), c = Math.cos(a), q = Math.sin(a), up = q > 0 ? H - .018 : .03;
+  const ex = Math.sign(c) * Math.pow(Math.abs(c), .75) * W, ey = Math.sign(q) * Math.pow(Math.abs(q), .75) * up;
+  p.x += (s * (cx + ex) - p.x) * k; p.y += (.018 + ey - p.y) * k; if (n) { n.x += (s * c - n.x) * k; n.y += (q - n.y) * k; n.z += (t * t * 1.2 - n.z) * k; n.normalize(); }
+}
+const bindOf = (o) => o.skeleton.bones[0].matrixWorld.clone().multiply(o.skeleton.boneInverses[0]);
+function floats(geo, name) { const a = geo.attributes[name]; if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a; const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } const b = new THREE.BufferAttribute(f, 3); geo.setAttribute(name, b); return b; }
+
+/* shoes built around the resting foot and tied to its bones, so they bend at the ball: [shaft height, colour, sole, how pointed] */
+const SHOES = { casual: [0, '#d9d5e2', '#f4f2f8', 0], active: [0, '#ff5d73', '#ffffff', 0], tracksuit: [0, '#262938', '#ffffff', 0], office: [0, '#1c1620', '#0e0b10', 1], biker: [.21, '#1b171e', '#0a090c', .3], jumpsuit: [0, '#caa14a', '#5a4214', 1], boss: [0, '#1a161f', '#7a1238', 1], executive: [0, '#2a1518', '#0e0b10', 1],
+  gown: [0, '#d9b25a', '#5a4214', 1], party: [0, '#b9c0cc', '#30343e', 1], dress: [0, '#8c1f3c', '#2a0c14', 1], kurti: [0, '#b5803a', '#4a3016', .8], saree: [0, '#c79a3c', '#4a3016', .8], lehenga: [0, '#d8a83e', '#4a3016', .8], kimono: [0, '#efe6da', '#7a4a2c', .2] };
+function addShoes(body, [shaft, color, sole, point]) {
+  const M = bindOf(body), I = M.clone().invert(), g = body.geometry, pos = g.attributes.position, p = new THREE.Vector3(), P = [], C = [], J = [], W = [], idx = [], bone = (n) => Math.max(0, body.skeleton.bones.findIndex((b) => b.name === n)), c = new THREE.Color();
+  for (const s of [-1, 1]) {
+    const e = s > 0 ? 'l' : 'r', foot = bone('foot_' + e), ball = bone('ball_' + e), calf = bone('calf_' + e), SEG = 24, RING = 22;
+    const put = (x, y, z, col, k) => { p.set(s * x, y, z).applyMatrix4(I); P.push(p.x, p.y, p.z); C.push(col.r, col.g, col.b); if (y > .09) { const t = step(.09, .2, y) * .8; J.push(foot, calf, 0, 0); W.push(1 - t, t, 0, 0); } else { J.push(foot, ball, 0, 0); W.push(1 - k, k, 0, 0); } };
+    const loft = (rows, ring) => { const base = P.length / 3 - rows * ring; for (let a = 0; a < rows - 1; a++) for (let b = 0; b < ring; b++) { const q = base + a * ring + b, r = base + a * ring + (b + 1) % ring, d = q + ring, f = r + ring; if (s > 0) idx.push(q, r, d, r, f, d); else idx.push(q, d, r, r, d, f); } };
+    const len = .2 + point * .012, half = (t) => { const heel = Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, t / .16), 2.4))), toe = Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, (t - .66) / .34), 2.2 - point * .5)), .55 + point * .15); return (.034 + .0135 * step(.25, .66, t)) * heel * toe; };
+    const cx = (z) => .1545 + z * .045;
+    for (const part of [0, 1]) { for (let a = 0; a < SEG; a++) { const t = a / (SEG - 1), z = -.05 + t * (len + .05), w = half(t) + (part ? .0022 : 0) * step(0, .04, t) * step(1, .97, t), h = part ? .004 : (.074 - point * .012) * (1 - .1 * step(0, .2, t)) - (.03 - point * .004) * step(.36, .74, t) - .022 * Math.pow(Math.max(0, (t - .72) / .28), 2), k = step(.09, .125, z), low = part ? -.0155 : -.004;
+        for (let b = 0; b < RING; b++) { const q = b / RING * 6.2832, cs = Math.cos(q), sn = Math.sin(q), x = Math.sign(cs) * Math.pow(Math.abs(cs), part ? .4 : .62) * w, y = sn > 0 ? Math.pow(sn, .7) * h * Math.min(1, .25 + w / .03) : -Math.pow(-sn, .3) * -low; c.set(part ? sole : color); if (!part && y > h - .01 && t < .42) c.multiplyScalar(.7); if (!part && point < .5 && t > .42 && t < .68 && sn > .86) c.multiplyScalar(((t * 60) | 0) % 3 ? .78 : 1.1); put(cx(z) + x, y, z, c, k); } } loft(SEG, RING); }
+    if (shaft) { const rows = 9; for (let a = 0; a < rows; a++) { const y = .045 + (shaft - .045) * a / (rows - 1), t = (y - .064) / .434, ax = .1533 - .025 * t, az = .0235 + .0234 * t, r = .044 + y * .07 + (a === rows - 1 ? .004 : 0); c.set(color); if (a > rows - 3) c.multiplyScalar(.75); for (let b = 0; b < RING; b++) { const q = b / RING * 6.2832; put(ax + Math.cos(q) * r * .92, y, az + Math.sin(q) * r, c, 0); } } loft(rows, RING); }
+  }
+  /* tuck the bare foot inside */
+  for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i).applyMatrix4(M); if (p.y > .06) continue; const f = 1 - step(.035, .06, p.y), s = p.x < 0 ? -1 : 1; p.x += (s * (.1545 + p.z * .045) - p.x) * .5 * f; p.y += (.024 - p.y) * .55 * f; if (p.z > .06) p.z += (.06 + (p.z - .06) * .6 - p.z) * f; p.applyMatrix4(I); pos.setXYZ(i, p.x, p.y, p.z); }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(J, 4)); G.setAttribute('skinWeight', new THREE.Float32BufferAttribute(W, 4)); G.setIndex(idx); G.computeVertexNormals();
+  const m = new THREE.SkinnedMesh(G, new THREE.MeshStandardMaterial({ name: 'Shoes', vertexColors: true })); m.name = 'OUTFIT_shoes'; m.bind(body.skeleton, body.bindMatrix); body.parent.add(m); return m;
+}
+/* the men's hair was seventy separate balls; now it is one mesh of swept, tapered locks */
+const CROP = { kael: 'back', kazan: 'back', taro: 'short', bram: 'short', dorian: 'fringe', orin: 'fringe', ashen: 'fringe' };
+function locks(tufts, who) {
+  const first = tufts[0], M = bindOf(first), I = M.clone().invert(), parts = [], c = new THREE.Vector3(), mid = new THREE.Vector3(0, 1.5, .02), cut = CROP[who] || 'back', spots = [];
+  const out = new THREE.Vector3(), flow = new THREE.Vector3(), v = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), at = new THREE.Vector3();
+  for (const t of tufts) { t.geometry.computeBoundingBox(); t.geometry.boundingBox.getCenter(c).applyMatrix4(bindOf(t)); spots.push([c.clone(), 0]); spots.push([c.clone().add(at.set(Math.sin(spots.length * 7.7) * .012, .004, Math.cos(spots.length * 5.1) * .012)), 0]); }
+  for (let i = 0; i < 26; i++) { const a = (i / 25 - .5) * 2; spots.push([new THREE.Vector3(.083 * Math.sin(a * 1.42), 1.587 - .062 * a * a, .117 - .062 * a * a), 1]); }
+  spots.forEach(([p0, line], i) => {
+    out.copy(p0).sub(mid).normalize(); const r1 = Math.sin(i * 12.9898) * .5 + .5, r2 = Math.sin(i * 78.233) * .5 + .5, sx = Math.sign(p0.x + (cut === 'fringe' ? .02 : 0)) || 1;
+    const len = (cut === 'short' ? .046 : cut === 'fringe' ? .088 : .082) * (.8 + r1 * .45), R = (cut === 'short' ? .0125 : .0118) * (.85 + r2 * .4), seg = 9, ring = 6;
+    if (cut === 'back') v.set(sx * .18, line ? .6 : -.15, line ? -.5 : -1); else if (cut === 'short') v.set(sx * .5 + (r1 - .5), p0.y > 1.57 ? .1 : -.7, p0.z > .06 ? .4 : -.6); else v.set(sx * (.45 + r1 * .3), -1, p0.z > .05 ? .35 : -.35);
+    flow.copy(v).addScaledVector(out, -v.dot(out)).normalize(); side.crossVectors(out, flow).normalize(); const pos = [], uv = [], idx = [], bend = (r2 - .5) * .03;
+    for (let a = 0; a <= seg; a++) { const k = a / seg, w = R * Math.pow(Math.max(0, 1 - Math.pow(k, 2.6)), .75) * (.55 + .45 * Math.min(1, k * 3.5)) + .0004, along = (k - (line ? .06 : .3)) * len;
+      up.copy(p0).addScaledVector(flow, along).addScaledVector(side, bend * k * k); at.copy(up).sub(mid); const far = p0.distanceTo(mid) + (line ? -.0025 : -.006) + Math.sin(k * 2.7) * (cut === 'back' && line ? .017 : .009) - k * k * .006; up.copy(mid).addScaledVector(at.normalize(), far + (line ? .0085 : 0));
+      for (let b = 0; b <= ring; b++) { const q = b / ring * 6.2832; v.copy(up).addScaledVector(side, Math.cos(q) * w * 1.35).addScaledVector(out, Math.sin(q) * w * .55).applyMatrix4(I); pos.push(v.x, v.y, v.z); uv.push(b / ring * .3 + r1, .1 + k * .78); } }
+    for (let a = 0; a < seg; a++) for (let b = 0; b < ring; b++) { const q = a * (ring + 1) + b, d = q + ring + 1; idx.push(q, q + 1, d, q + 1, d + 1, d); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); parts.push(g);
+  });
+  const G = mergeGeometries(parts), n = G.attributes.position.count, head = first.skeleton.bones.findIndex((b) => b.name === 'head'), J = new Uint16Array(n * 4), W = new Float32Array(n * 4); for (let i = 0; i < n; i++) { J[i * 4] = Math.max(0, head); W[i * 4] = 1; }
+  G.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4));
+  const m = new THREE.SkinnedMesh(G, first.material); m.name = 'HAIR_locks'; m.bind(first.skeleton, first.bindMatrix); first.parent.add(m); for (const t of tufts) t.removeFromParent(); return m;
+}
+/* runs once per downloaded body, before it is copied for the people who share it */
+export function sculpt(model) {
+  model.updateMatrixWorld(true); const skinned = []; model.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
+  const tufts = skinned.filter((o) => /tuft/.test(o.name)), male = tufts.length > 0, shape = shaper(male), p = new THREE.Vector3(), q = new THREE.Vector3(), n = new THREE.Vector3(), done = new Set();
+  const body = skinned.find((o) => o.name === 'Body'), top = skinned.find((o) => /^OUTFIT_/.test(o.name)), outfit = top ? (/^OUTFIT_npc_([a-z]+)/.exec(top.name) || /^OUTFIT_([a-z]+)/.exec(top.name) || [])[1] : '';
+  model.userData.person = male || /npc_/.test(top ? top.name : '') ? outfit : 'aiko'; model.userData.outfit = outfit; model.userData.male = male;
+  if (tufts.length) skinned.push(locks(tufts, outfit));
+  for (const o of skinned) {
+    if (/tuft|HAIR_(bob|pony|twin)/.test(o.name) && !o.visible || done.has(o.geometry) || /tuft/.test(o.name)) continue; done.add(o.geometry);
+    const M = bindOf(o), I = M.clone().invert(), g = o.geometry, boots = /Boots/.test(o.name), pos = floats(g, 'position'), nor = boots ? floats(g, 'normal') : null, morph = (g.morphAttributes.position || []).filter(() => /Body|Lashes/.test(o.name)), S = new THREE.Vector3().setFromMatrixScale(M).x;
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(M); q.copy(p); shape(p);
+      if (boots) { n.fromBufferAttribute(nor, i); toeCap(p, n); nor.setXYZ(i, n.x, n.y, n.z); const cuff = step(.35, .385, p.y); if (cuff) { const cx = (p.x < 0 ? -1 : 1) * .134, cz = .041, k = 1 + .13 * cuff; p.x = cx + (p.x - cx) * k; p.z = cz + (p.z - cz) * k; } if (p.y < .002) p.y -= .008; }
+      if (/Flower/.test(o.name)) { p.x -= .009; p.z -= .012; }
+      const near = morph.length && q.y > 1.46 && q.y < 1.53 ? 1 + (male ? .05 : .13) * (1 - step(.03, .05, Math.hypot(Math.abs(q.x) - .0349, q.y - 1.4945))) : 1; p.applyMatrix4(I); pos.setXYZ(i, p.x, p.y, p.z);
+      if (near > 1) for (const m of morph) { const x = m.getX(i), y = m.getY(i), z = m.getZ(i); if (x || y || z) m.setXYZ(i, clamp(x * near, -1, 1), clamp(y * near, -1, 1), clamp(z * near, -1, 1)); }
+    }
+    pos.needsUpdate = true; void S;
+  }
+  if (body && SHOES[outfit] && !male && model.userData.person === 'aiko') addShoes(body, SHOES[outfit]);
+  return model;
+}
+
+/* ---------- painted textures, drawn once and shared ---------- */
+const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const eyeMaps = {};
+function eyeMap(who) {
+  if (eyeMaps[who]) return eyeMaps[who]; const [dark, main, light] = EYES[who] || EYES.aiko, S = 1024, [c, g] = canvas(S), X = S * .5, Y = S * .508, RX = S * .318, RY = S * .362; let r = g.createLinearGradient(0, 0, 0, S);
+  r.addColorStop(0, '#9d97a8'); r.addColorStop(.26, '#b9b3c2'); r.addColorStop(.44, '#f3eff4'); r.addColorStop(1, '#fffafb'); g.fillStyle = r; g.fillRect(0, 0, S, S);
+  g.save(); g.translate(X, Y); g.scale(RX, RY); g.beginPath(); g.arc(0, 0, 1, 0, 7); g.clip();
+  r = g.createLinearGradient(0, -1, 0, 1); r.addColorStop(0, dark); r.addColorStop(.42, main); r.addColorStop(.8, light); r.addColorStop(1, main); g.fillStyle = r; g.fillRect(-1, -1, 2, 2);
+  for (let i = 0; i < 260; i++) { const a = i / 260 * 6.2832 + Math.random() * .02, r0 = .36 + Math.random() * .12, r1 = .62 + Math.random() * .34; g.strokeStyle = i % 3 ? light : dark; g.globalAlpha = i % 3 ? .1 + Math.max(0, Math.sin(a)) * .34 : .26; g.lineWidth = .004 + Math.random() * .011; g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a + .03) * r1, Math.sin(a + .03) * r1); g.stroke(); }
+  g.globalAlpha = 1; r = g.createRadialGradient(0, 0, .7, 0, 0, 1); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(.72, dark + 'aa'); r.addColorStop(1, '#0a0510'); g.fillStyle = r; g.fillRect(-1, -1, 2, 2);
+  r = g.createRadialGradient(0, .02, .3, 0, .02, .52); r.addColorStop(0, '#07040c'); r.addColorStop(.35, dark + 'dd'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(-1, -1, 2, 2); g.fillStyle = '#050308'; g.beginPath(); g.arc(0, .02, .34, 0, 7); g.fill();
+  r = g.createLinearGradient(0, -1, 0, .1); r.addColorStop(0, 'rgba(6,2,14,.85)'); r.addColorStop(1, 'rgba(6,2,14,0)'); g.fillStyle = r; g.fillRect(-1, -1, 2, 1.1);
+  r = g.createRadialGradient(0, .72, 0, 0, .72, .6); r.addColorStop(0, light); r.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = .7; g.fillStyle = r; g.fillRect(-1, 0, 2, 1); g.globalAlpha = 1; g.restore();
+  g.fillStyle = '#fff'; g.save(); g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 16; g.beginPath(); g.ellipse(X - RX * .36, Y - RY * .4, RX * .21, RY * .2, -.3, 0, 7); g.fill(); g.globalAlpha = .85; g.beginPath(); g.ellipse(X + RX * .38, Y + RY * .42, RX * .1, RY * .09, 0, 0, 7); g.fill(); g.globalAlpha = .6; g.beginPath(); g.arc(X + RX * .16, Y - RY * .56, RX * .05, 0, 7); g.fill(); g.restore();
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (eyeMaps[who] = t);
+}
+let strands;
+function strandMap() {
+  if (strands) return strands; const [c, g] = canvas(1024), n = 1024; g.fillStyle = '#b4b4b4'; g.fillRect(0, 0, n, n);
+  for (let i = 0; i < 46; i++) { const x = Math.random() * n, w = 18 + Math.random() * 60, r = g.createLinearGradient(x, 0, x + w, 0), d = Math.random() < .5 ? '0,0,0' : '255,255,255'; r.addColorStop(0, `rgba(${d},0)`); r.addColorStop(.5, `rgba(${d},.2)`); r.addColorStop(1, `rgba(${d},0)`); g.fillStyle = r; g.fillRect(x, 0, w, n); if (x + w > n) { g.save(); g.translate(-n, 0); g.fillRect(x, 0, w, n); g.restore(); } }
+  for (let i = 0; i < 1900; i++) { const x = Math.random() * n, l = Math.random(); g.strokeStyle = l > .5 ? '#fff' : '#000'; g.globalAlpha = .05 + Math.random() * .17; g.lineWidth = .6 + Math.random() * 1.5; g.beginPath(); g.moveTo(x, -10); g.bezierCurveTo(x + (Math.random() - .5) * 9, n * .3, x + (Math.random() - .5) * 9, n * .7, x, n + 10); g.stroke(); } g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; return (strands = t);
+}
+/* the average colour of a few rows of a picture: tells us the root and tip colours of the original hair */
+function sample(tex, from, to, fallback) { try { const [, g] = canvas(8, 8), i = tex.image; g.drawImage(i, 0, i.height * from, i.width, i.height * (to - from), 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data; let r = 0, a = 0, b = 0; for (let k = 0; k < 256; k += 4) { r += d[k]; a += d[k + 1]; b += d[k + 2]; } return new THREE.Color().setRGB(r / 16320, a / 16320, b / 16320, THREE.SRGBColorSpace); } catch (e) { return new THREE.Color(fallback); } }
+
+/* ---------- shading ---------- */
+const HEAD = `varying vec3 vBind;
+  float lkH(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float lkN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(lkH(i), lkH(i + vec2(1, 0)), f.x), mix(lkH(i + vec2(0, 1)), lkH(i + 1.), f.x), f.y); }
+  float band(float v, float a, float b){ float w = max(fwidth(v), 1e-4); return smoothstep(a - w, a + w, v) * (1. - smoothstep(b - w, b + w, v)); }
+  float spot(vec2 p, vec2 c, vec2 r){ p = (p - c) / r; return exp(-dot(p, p)); }\n`;
+const LIGHT = `vec3 kV = normalize(vViewPosition), kN = normalize(normal), kL = vec3(0., 1., 0.), kC = vec3(1.);
+  #if NUM_DIR_LIGHTS > 0
+    kL = directionalLights[0].direction; kC = min(directionalLights[0].color * .42, vec3(1.));
+  #endif
+  vec3 kHv = normalize(kL + kV); float kNL = dot(kN, kL), kNV = clamp(dot(kN, kV), 0., 1.), kLit = smoothstep(.12, .5, dot(reflectedLight.directDiffuse, vec3(.333)) / max(dot(diffuseColor.rgb, vec3(.333)), .03)), kRim = pow(1. - kNV, 3.);\n`;
+function shade(m, key, before, after, uniforms = {}, vertex = '') {
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms, { mkTime: time }); const decl = Object.entries(uniforms).map(([k, u]) => `uniform ${u.value.isColor ? 'vec3' : u.value.isMatrix4 ? 'mat4' : 'float'} ${k};`).join('\n');
+    s.vertexShader = `varying vec3 vBind; uniform mat4 uBind; uniform float mkTime;\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vBind = (uBind * vec4(position, 1.)).xyz;\n${vertex}`);
+    s.fragmentShader = decl + '\nuniform float mkTime;\n' + HEAD + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + before).replace('#include <opaque_fragment>', LIGHT + after + '\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'look-' + key; m.userData.look = uniforms; return m;
+}
+const SKIN_IN = `vec3 kP = vBind; float kFace = step(1.36, kP.y) * smoothstep(.02, .06, kP.z); vec3 kSmooth = textureLod(map, vec2(.3, .3), 6.).rgb, kRaw = texture2D(map, vMapUv).rgb; float kLip = smoothstep(.52, .36, kRaw.g / max(kRaw.r, .05)) * kFace * smoothstep(.034, .029, abs(kP.x)) * smoothstep(1.447, 1.443, kP.y) * smoothstep(1.398, 1.404, kP.y);
+  diffuseColor.rgb *= mix(kSmooth * 1.03, kRaw, max(kLip, .16)) / max(kRaw, vec3(.02));
+  vec2 kF = vec2(abs(kP.x), kP.y);
+  diffuseColor.rgb *= mix(vec3(1.), vec3(1.06, .82, .8), kFace * (spot(kF, vec2(.043, 1.457), vec2(.019, .012)) * .62 * uMake + spot(kF, vec2(0., 1.452), vec2(.011, .008)) * .28));
+  diffuseColor.rgb *= mix(vec3(1.), vec3(.6, .4, .44), kFace * uMake * spot(kF, vec2(.036, 1.5165), vec2(.021, .0072)) * .62);
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(uLip, diffuseColor.rgb, .25) * (.86 + .22 * kRaw.g / max(kSmooth.g, .05)), kLip * uLipOn);`;
+const SKIN_OUT = `outgoingLight = mix(outgoingLight, outgoingLight * vec3(1.1, .84, .82), (1. - kLit) * .75);
+  outgoingLight += diffuseColor.rgb * vec3(.55, .12, .06) * smoothstep(-.18, .1, kNL) * (1. - smoothstep(.1, .42, kNL)) * .32;
+  float kS = max(dot(kN, kHv), 0.); outgoingLight += kC * (pow(kS, 26.) * .1 + pow(kS, 90.) * (.1 + kLip * .75) + kFace * spot(vec2(kP.x, kP.y), vec2(0., 1.4595), vec2(.0042, .006)) * .16) * (.25 + .75 * kLit);
+  outgoingLight += diffuseColor.rgb * vec3(1., .8, .76) * kRim * (.22 + .4 * clamp(kN.y * .6 + .4, 0., 1.));`;
+const HAIR_IN = `float kSt = texture2D(map, vMapUv * vec2(1.6, 1.)).r; float kT = clamp(vMapUv.y, 0., 1.); diffuseColor.rgb = mix(uRoot, uTip, smoothstep(.15, 1., kT)) * (.55 + kSt * .66);`;
+const HAIR_OUT = `vec3 kDn = normalize((viewMatrix * vec4(0., -1., 0., 0.)).xyz + 1e-4), kTg = normalize(kDn - kN * dot(kDn, kN)); float kSh = (kSt - .7) * .42; vec3 kT1 = normalize(kTg + kN * (kSh - .08)), kT2 = normalize(kTg + kN * (kSh + .22));
+  float kA = dot(kT1, kHv), kB = dot(kT2, kHv), kR1 = pow(max(1. - kA * kA, 0.), 60.), kR2 = pow(max(1. - kB * kB, 0.), 14.); float kFr = smoothstep(.05, .5, kNV) * (.3 + .7 * kLit);
+  outgoingLight = mix(outgoingLight, outgoingLight * vec3(.86, .8, 1.02), (1. - kLit) * .6);
+  outgoingLight += (mix(uTip, vec3(1.), .55) * kR1 * .5 + uTip * kR2 * .34) * kFr * (.45 + kSt * .8);
+  outgoingLight += mix(uTip, vec3(1., .86, .95), .4) * smoothstep(.45, .95, pow(1. - kNV, 2.)) * .34 * clamp(kN.y * .5 + .6, 0., 1.);`;
+const CLOTH_IN = `vec3 kP = vBind; float kWear = lkN(kP.xy * 26. + kP.z * 19.); float kTrim = 0., kMetal = 0.; diffuseColor.rgb *= (.93 + kWear * .1) / (1. + .42 * dot(diffuseColor.rgb, vec3(.333)));`;
+const CUTS = `if (uPart < .5) { float ax = abs(kP.x), tor = 1. - smoothstep(.17, .19, ax); float hem = band(kP.y, .905, .921) * tor, cuff = band(ax, .388, .402) * step(kP.y, 1.12), col = band(length(vec2(kP.x * 1.05, kP.y - 1.36)), .092, .1);
+    float lap = band(ax - (kP.y - 1.) * .24, .004, .0105) * step(1.02, kP.y) * step(kP.y, 1.32) * step(0., kP.z), mid = band(kP.x, -.0018, .0018) * step(0., kP.z), pan = step(ax, .055 + (kP.y - .9) * .1) * tor * step(0., kP.z);
+    kTrim = max(max(hem, cuff), col);
+    if (uCut < .5) { kTrim = max(kTrim, max(lap, mid * step(kP.y, 1.1))); kMetal = step(length(vec2(ax - .02, fract(kP.y * 14.) / 14. - .036)), .0056) * step(kP.y, 1.08) * step(.93, kP.y) * step(0., kP.z); diffuseColor.rgb *= mix(1., .62, step(ax, (kP.y - 1.) * .24) * step(1.02, kP.y) * step(0., kP.z)); }
+    else if (uCut < 1.5) { diffuseColor.rgb = mix(diffuseColor.rgb, uTrim * .55, pan * .85); kTrim = max(kTrim, band(ax - (.055 + (kP.y - .9) * .1), -.004, .004) * step(0., kP.z)); kMetal = max(kMetal, step(length(vec2(ax - .115, kP.y - 1.285)), .012) * step(0., kP.z)); }
+    else if (uCut < 2.5) { float w = kP.x + (kP.y - 1.13) * .62; kTrim = max(kTrim, band(w, -.008, .008) * step(0., kP.z) * tor); diffuseColor.rgb *= mix(1., .7, step(w, 0.) * step(0., kP.z) * tor); kTrim = max(kTrim, band(ax, .3, .307)); }
+    else { diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.7 + .05, step(.205, ax)); kTrim = max(kTrim, band(ax, .198, .207)); kTrim = max(kTrim, max(mid, band(ax, .062, .066) * step(0., kP.z) * step(kP.y, 1.2))); } }
+  else if (uPart < 1.5) { float sd = band(atan(kP.z - .03, abs(kP.x) - .11), -.16, .16) * step(.1, abs(kP.x)); kTrim = sd * .75; diffuseColor.rgb *= 1. - .35 * band(kP.y, .5, .506) - .35 * band(kP.y, .56, .566); }
+  else if (uPart < 2.5) { float st = max(band(kP.y, .1, .118), max(band(kP.y, .215, .232), band(kP.y, .3, .317))); diffuseColor.rgb *= 1. - st * .45; kMetal = st * step(abs(abs(kP.x) - .142), .012) * step(.03, kP.z); kTrim = band(kP.y, .392, .404); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.018, .014, .016), step(kP.y, .012)); }
+  else { kMetal = step(abs(kP.x), .024) * step(abs(kP.y - .935), .02) * step(0., kP.z) * (1. - step(abs(kP.x), .014) * step(abs(kP.y - .935), .01)); }
+  diffuseColor.rgb = mix(diffuseColor.rgb, uTrim * (.75 + kWear * .3), kTrim); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95, .68, .28), kMetal);`;
+const CLOTH_OUT = `float kFd = lkN(vec2(kP.x * 17. + kP.y * 9., kP.y * 21. - kP.z * 14.)) - .5; float kS = max(dot(normalize(kN + vec3(dFdx(kFd), dFdy(kFd), 0.) * 2.2), kHv), 0.), kE = 1. - kNV; vec3 kD = diffuseColor.rgb, kW = mix(kD, vec3(1.), .5);
+  outgoingLight *= 1. + kFd * .2; outgoingLight = mix(outgoingLight, outgoingLight * vec3(.86, .85, 1.06), (1. - kLit) * .6); float kO = .3 + .7 * kLit;
+  if (uFinish < .5) outgoingLight += kD * pow(kE, 2.5) * .5 + kC * pow(kS, 12.) * .035 * kO;
+  else if (uFinish < 1.5) outgoingLight += kW * (pow(kS, 16.) * .42 + pow(max(1. - abs(dot(kN, kHv) - .72) * 3.2, 0.), 3.) * .16) * kO + kD * pow(kE, 2.) * .55;
+  else if (uFinish < 2.5) { outgoingLight *= .8; outgoingLight += mix(kD, vec3(1., .9, .95), .22) * pow(kE, 1.6) * .75; }
+  else if (uFinish < 3.5) outgoingLight += kC * (pow(kS, 52.) * .5 + pow(kS, 9.) * .1) * kO + vec3(.75, .85, 1.) * pow(kE, 4.) * .3;
+  else { vec2 sq = vec2(atan(kP.x, kP.z + .02) * 62., kP.y * 260.); sq.x += step(1., mod(sq.y, 2.)) * .5; float sr = lkH(floor(sq)); outgoingLight *= .82 + sr * .3; outgoingLight += kW * pow(max(0., sin(sr * 40. + kN.x * 22. + kN.y * 17. + kV.x * 14.)), 24.) * 1.1 * smoothstep(.5, .35, length(fract(sq) - .5)); outgoingLight += kD * pow(kE, 2.) * .4; }
+  outgoingLight += kC * kMetal * (pow(kS, 20.) * 1.1 + .12) + uTrim * kTrim * pow(kS, 18.) * .5; outgoingLight += vec3(.72, .86, 1.) * pow(kE, 4.) * .22 * clamp(kN.y * .6 + .5, 0., 1.);`;
+const CAPE_V = `float cpT = clamp((1.36 - vBind.y) / .75, 0., 1.); float cpA = sin(vBind.x * 34. + 1.) * .5 + sin(vBind.x * 61. + mkTime * .7) * .22; vec3 cpD = normalize((vec4(0., 0., 1., 0.) * uBind).xyz); transformed += cpD * (-(sin(mkTime * 1.7 - cpT * 4. + vBind.x * 5.) * .035 + .03) * cpT * cpT - cpA * .012 * cpT) / length((uBind * vec4(1., 0., 0., 0.)).xyz);`;
+
+/* give one mesh its new material. `old` is the material that came with the model. */
+export function lookFor(o, old, ramps, ctx) {
+  const name = old.name || '', bind = { value: o.isSkinnedMesh ? bindOf(o) : new THREE.Matrix4() }, who = ctx.person || 'aiko', make = (p, g) => new THREE.MeshToonMaterial(Object.assign({ name, gradientMap: g, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest }, p));
+  if (/^Skin/.test(name)) { const m = make({ color: old.color.clone(), map: old.map, normalMap: old.normalMap, normalScale: new THREE.Vector2(.12, .12) }, ramps.skin); if (m.map) m.map.anisotropy = 8; m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = .13;
+    return shade(m, 'skin', SKIN_IN, SKIN_OUT, { uBind: bind, uMake: { value: ctx.male ? .12 : who === 'aiko' ? 1 : .7 }, uLip: { value: new THREE.Color(ctx.male ? '#b9786c' : who === 'aiko' ? '#b8404f' : '#cf6a68') }, uLipOn: { value: ctx.male ? .45 : .9 } }); }
+  if (/^Eyes/.test(name)) { const m = make({ map: eyeMap(who) }, ramps.skin); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = .5; return m; }
+  if (/^Hair$|tuft/.test(name)) { const own = old.map ? [sample(old.map, .3, .55, '#4a2040'), sample(old.map, .84, 1, '#d06a94')] : [old.color.clone().multiplyScalar(1.1), old.color.clone().lerp(new THREE.Color('#ffffff'), .09)]; const m = make({ color: '#ffffff', map: strandMap(), side: THREE.DoubleSide }, ramps.world); m.emissive = own[0].clone(); m.emissiveIntensity = .1;
+    return shade(m, 'hair', HAIR_IN, HAIR_OUT, { uBind: bind, uRoot: { value: own[0] }, uTip: { value: own[1] } }); }
+  if (/Blush|Lashes|Teeth|Tongue|Petal/.test(name)) { if (/Petal/.test(name)) old.color.set('#f3a9bd'); return null; }
+  const cast = CUT[who], part = /_Top$/.test(name) ? 0 : /_Legs$/.test(name) ? 1 : /_Boots$/.test(name) ? 2 : /_Belt$/.test(name) ? 3 : -1, cape = /_cape$/.test(name), finish = (FINISH.find((f) => f[0].test(name)) || [0, name === 'Shoes' ? 3 : cape ? 2 : 0])[1];
+  const m = make({ color: old.color.clone(), map: old.map, normalMap: old.normalMap, vertexColors: old.vertexColors, normalScale: finish === 1 || finish === 3 ? new THREE.Vector2(.06, .06) : new THREE.Vector2(.22, .22) }, ramps.world);
+  for (const t of [m.map, m.normalMap]) if (t && !t.userData.fine) { t.userData.fine = true; t.anisotropy = 8; if (part >= 0) t.repeat.multiplyScalar(2.6); }
+  m.emissive = new THREE.Color(m.vertexColors ? '#000000' : m.map ? '#ffffff' : old.color); if (m.map) { m.emissiveMap = m.map; m.emissive.copy(old.color); } m.emissiveIntensity = .1; if (cape) m.side = THREE.DoubleSide;
+  return shade(m, 'cloth' + (part >= 0 ? 'cut' : '') + (cape ? 'cape' : ''), CLOTH_IN + (part >= 0 ? CUTS : cape ? 'kTrim = max(band(abs(kP.x) / (.13 + (1.36 - kP.y) * .2), .9, .97), 0.); diffuseColor.rgb = mix(diffuseColor.rgb, uTrim, kTrim * .8) * (.8 + .3 * sin(kP.x * 34. + 1.) * smoothstep(1.3, .8, kP.y));' : ''), CLOTH_OUT, { uBind: bind, uTrim: { value: new THREE.Color(cast ? cast[1] : '#ffe2a8') }, uCut: { value: cast ? cast[0] : 0 }, uPart: { value: Math.max(0, part) }, uFinish: { value: finish } }, cape ? CAPE_V : '');
+}
+/* change hair or cloth colour later without losing the shading */
+export function recolor(o, color) {
+  const u = o.material.userData.look; o.material = Object.assign(o.material.clone(), { onBeforeCompile: o.material.onBeforeCompile, customProgramCacheKey: o.material.customProgramCacheKey }); const c = new THREE.Color(color);
+  if (u && u.uRoot) { const own = Object.assign({}, u, { uRoot: { value: c.clone().multiplyScalar(.62) }, uTip: { value: c.clone().lerp(new THREE.Color('#ffffff'), .16) } }); shade(o.material, 'hair', HAIR_IN, HAIR_OUT, own); o.material.emissive.copy(own.uRoot.value); }
+  else { o.material.color.copy(c); if (o.material.emissiveMap) o.material.emissive.copy(c); }
+}
+export function setFinish(root, finish) { root.traverse((o) => { const u = o.isMesh && !o.userData.outline && o.material.userData.look; if (u && u.uFinish && !/Shoes|Boots|Belt/.test(o.material.name)) u.uFinish.value = finish; }); }

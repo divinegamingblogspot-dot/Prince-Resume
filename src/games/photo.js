@@ -36,8 +36,8 @@ export function createPhoto(x) {
     g.font = '600 ' + Math.round(c.height / 45) + 'px system-ui,sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)'; g.textAlign = 'right'; g.fillText("Aiko's Quest · marketerr", c.width - 14, c.height - 14);
     const a = el('a'); a.href = c.toDataURL('image/png'); a.download = 'aiko-photo-' + Date.now() + '.png'; document.body.appendChild(a); a.click(); a.remove(); audio.sfx('shutter');
   }
-  layer.onpointerdown = (e) => { if (e.target !== layer) return; drag = [e.clientX, e.clientY]; layer.setPointerCapture(e.pointerId); bar.hidden = false; };
-  layer.onpointermove = (e) => { if (!drag) return; v.yaw -= (e.clientX - drag[0]) * .008; v.pitch = Math.max(-.12, Math.min(1.2, v.pitch + (e.clientY - drag[1]) * .004)); drag = [e.clientX, e.clientY]; };
+  layer.onpointerdown = (e) => { if (e.target !== layer) return; { const p = x.at(e); drag = [p.x, p.y]; } layer.setPointerCapture(e.pointerId); bar.hidden = false; };
+  layer.onpointermove = (e) => { if (!drag) return; const p = x.at(e); v.yaw -= (p.x - drag[0]) * .008; v.pitch = Math.max(-.12, Math.min(1.2, v.pitch + (p.y - drag[1]) * .004)); drag = [p.x, p.y]; };
   layer.onpointerup = layer.onpointercancel = () => { drag = null; };
   layer.onwheel = (e) => { e.preventDefault(); v.far = Math.max(1.4, Math.min(14, v.far + e.deltaY * .004)); };
   open.onclick = enter;

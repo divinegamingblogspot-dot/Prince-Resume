@@ -4,6 +4,8 @@ import { AGE } from './conf.js';
 import * as THREE from 'three';
 import { toon } from './gfx.js';
 import { makeRig } from './moves.js';
+import { recolor } from './look.js';
+import { makeStride, stage } from './stride.js';
 import { actTwo } from './act2.js';
 import { actThree } from './act3.js';
 
@@ -23,16 +25,17 @@ export function give3D(person, id, load, tint) {
   if (!BODY3D[body] || !load || person.asked) return; person.asked = true;
   load('/models/cast/' + body + '.glb', (m, clips) => {
     if (folk) m.traverse((o) => { if (!o.isMesh || !o.material) return; const n = o.material.name, c = /^Hair$|tuft/.test(n) ? folk[2] : /_Top$|_cape$/.test(n) ? folk[3] : /_Legs$/.test(n) ? folk[4] : null;
-      if (c) { o.material = o.material.clone(); o.material.map = null; o.material.color.set(c); o.material.needsUpdate = true; } });
+      if (c && !o.userData.outline) recolor(o, c); });
     const tall = folk ? folk[1] : BODY3D[id];
     const bb = new THREE.Box3().setFromObject(m), h = bb.max.y - bb.min.y; if (h > .01) { m.scale.multiplyScalar(tall / h); m.position.y = -bb.min.y * tall / h; }
-    if (tint) m.traverse((o) => { if (o.isMesh && o.material && /npc|top|coat|trim|cloth|fabric/i.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set(tint); } });
+    if (tint) m.traverse((o) => { if (o.isMesh && !o.userData.outline && o.material && /npc|top|coat|trim|cloth|fabric/i.test(o.material.name)) recolor(o, tint); });
     person.body.visible = false; person.g.scale.setScalar(1); person.g.add(m); const mixer = new THREE.AnimationMixer(m), act = {};
     for (const c of clips) act[c.name] = mixer.clipAction(c);
     let cur = act.Idle; if (cur) cur.play();
     const life = aikoMotion(m), rig = makeRig(person.g, m);
     /* a clip underneath, and optionally a fighting move (k = 0 to 1 through it, w = how strongly) on top */
-    person.m = { model: m, life, rig, step(dt, name, move, k, w) { const a = act[name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); mixer.update(dt); life.apply(dt, person.g); if (move && rig) rig.play(move, k, w); } };
+    const gait = makeStride(person.g, m, rig);
+    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle', hold: !!person.blade }); if (move && rig) rig.play(move, k, w); } };
   });
 }
 
@@ -288,7 +291,7 @@ export function createSaga(x) {
       kill: (f) => { if (f.tag !== 'guard') return; save.n++; x.keep(); if (save.n < 5) return; x.fights().dismiss(); story.play([['Kael', 'You came for me.'], ['Aiko', 'Of course I did.']], { scene: true, done: () => story.choose('Kael is hurt and smiling at you.', ['Hug him tight', 'Tease him first'], (i) => { save.love += i ? 1 : 2;
         hug('kael', i ? [['Aiko', 'So the great ranger needed rescuing?'], ['Kael', 'Laugh all you like. Just stay a moment.']] : [['Aiko', 'I thought I had lost you.'], ['Kael', 'Not while you are still out there looking.']], () => advance()); }) }); } },
     { title: 'Moon Blossoms', goal: () => 'Gather blossoms for Rin\'s charm ' + save.n + '/3', mark: () => blossoms.filter((b) => b.visible).map((b) => b.position)[0],
-      update: () => { if (!guards) { guards = true; blossoms.forEach((b, i) => { b.visible = i >= save.n; }); } for (const b of blossoms) if (b.visible && dist(b.position) < 1.5) { b.visible = false; save.n++; x.burst(b.position.x, 1, b.position.z, '#bfe8ff', 18); over('aiko', 'Blossom ' + save.n + '!', '#bfe8ff'); x.keep(); if (save.n >= 3) advance(() => story.play([['Rin', 'The charm is ready. It will shield you from the Static.'], ['Rin', 'But someone at the tower has been asking for you. Vex.']])); } } },
+      update: () => { if (!guards) { guards = true; blossoms.forEach((b, i) => { b.visible = i >= save.n; }); } for (const b of blossoms) if (b.visible && dist(b.position) < 1.5) { if (stage.act) stage.act('pickup'); b.visible = false; save.n++; x.burst(b.position.x, 1, b.position.z, '#bfe8ff', 18); over('aiko', 'Blossom ' + save.n + '!', '#bfe8ff'); x.keep(); if (save.n >= 3) advance(() => story.play([['Rin', 'The charm is ready. It will shield you from the Static.'], ['Rin', 'But someone at the tower has been asking for you. Vex.']])); } } },
     { title: 'The Rival', who: 'vex', goal: () => 'Face Vex beside the old tower', mark: () => ({ x: -18, z: -15 }),
       update: () => { if (duel) return; place('vex', -18, -15, .8); if (dist({ x: -18, z: -15 }) > 8) return; duel = true; story.play([['Vex', 'So this is the famous Aiko. The Queen promised me your Spark.'], ['Aiko', 'She promised you a leash. Come and see the difference.'], ['Vex', 'Show me, then!']], { scene: true, done: () => { hide('vex'); const v = x.fights().duelist('vex', -18, -15, 4.6 * x.tough(), { tag: 'vex', person: npc.vex, on: [[.5, () => story.shout('Vex', 'Lucky. That was luck!')]] }); v.lines = ['Is that the best the island has?', 'Pathetic guard!', 'Stand still!', 'The Queen will laugh at you.']; v.leave = (f) => { x.drop(f); const n = place('vex', f.g.position.x, f.g.position.z, f.g.rotation.y); n.move = 'kneel'; }; } }); },
       kill: (f) => { if (f.tag !== 'vex') return; story.play([['Vex', '...Enough. You win.']], { scene: true, done: () => story.choose('Vex is on her knees.', ['Offer your hand', 'Tell her to leave'], (i) => { save.vex = i === 0; npc.vex.move = null; x.keep(); story.play(i ? [['Vex', 'You will regret sending me away.'], ['Aiko', 'Prove me wrong some day.']] : [['Vex', 'Why would you help me?'], ['Aiko', 'Because nobody should fight alone.'], ['Vex', '...Fine. I know the way to the Queen.']], { done: () => advance() }); }) }); } },
@@ -356,7 +359,7 @@ export function createSaga(x) {
   function use() {
     if (story.busy()) return story.advance();
     if (step().use && step().use()) return;
-    for (const c of chests) if (c.g.visible && dist(c) < 2.4) { c.g.visible = false; save.chests.push(c.id); x.addScore(200); x.gain(60); x.burst(c.x, 1, c.z, '#ffd166', 18); over('aiko', 'Treasure!', '#ffd166'); if (save.quest === 1 && save.chests.length >= 4) advance(() => story.play([['Elder Mira', 'All four keys! But the north is shaking. The Violet Titan has woken.']])); x.keep(); return; }
+    for (const c of chests) if (c.g.visible && dist(c) < 2.4) { if (stage.act) stage.act('open'); c.g.visible = false; save.chests.push(c.id); x.addScore(200); x.gain(60); x.burst(c.x, 1, c.z, '#ffd166', 18); over('aiko', 'Treasure!', '#ffd166'); if (save.quest === 1 && save.chests.length >= 4) advance(() => story.play([['Elder Mira', 'All four keys! But the north is shaking. The Violet Titan has woken.']])); x.keep(); return; }
     const id = closest(); if (!id) return;
     if (id === 'mira') return ask();
     if (save.quest >= 8 && id === 'kael') return story.choose('Kael smiles. What do you do?', AGE.minor ? ['Hug', 'Talk'] : ['Hug', 'Kiss', 'Talk'], (pickAt) => { const i = AGE.minor && pickAt === 1 ? 2 : pickAt; if (i === 0) hug('kael', [['Kael', 'There you are.'], ['Aiko', 'Five more minutes like this.']]); else if (i === 1) kiss('kael', [['Kael', 'I will never get used to that.'], ['Aiko', 'Good.']]); else story.play([['Kael', 'Patrol is quiet. I kept your seat by the fire.']]); });
@@ -451,5 +454,5 @@ export function createSaga(x) {
   const guide = () => ({ text: step().goal(), mark: step().mark() });
   const reset = () => { for (const f of foes) if (f.person) x.fights().release(f); queen = null; guards = duel = false; act.fresh(); winter.fresh(); x.fights().dismiss(); x.fights().clear(); };
   const romance = (kind, n, lines, done, stopped) => scenePose(kind, n, lines, done, stopped);
-  return { lips: () => scene_ && scene_.lips, hint, guide, chests, small, wants, ask, romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
+  return { staging: () => !!scene_, talking: () => !scene_ && speaker === 'aiko' && spokeAt < 3, lips: () => scene_ && scene_.lips, hint, guide, chests, small, wants, ask, romance, reset, update, kill, use, tick, camera, pose, title: () => step().goal(), npc };
 }

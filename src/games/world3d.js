@@ -13,6 +13,8 @@ import { createHall, createGates } from './hall.js';
 import { face } from './art.js';
 import { createFx, album } from './fx.js';
 import { makeRig, moveLength } from './moves.js';
+import { createLandscape } from './land.js';
+import { makeStride, stage as moving3d } from './stride.js';
 import { createParty, addCustom } from './party.js';
 import { setConfig, CONF, AGE } from './conf.js';
 import { loadAge, askAge } from './agegate.js';
@@ -100,27 +102,28 @@ function start(mode, stage, api) {
 
   /* ---------- input ---------- */
   let wardrobe = null;
-  const keys = {}, move = { x: 0, y: 0 }, acts = {}; let yaw = 0, pitch = .38, stickId = null, lookId = null, lx = 0, ly = 0, jumpHeld = false;
+  const keys = {}, move = { x: 0, y: 0 }, acts = {}; let yaw = 0, pitch = .38, stickId = null, lookId = null, lx = 0, ly = 0, jumpHeld = false, dashHeld = false;
   const press = (a) => { acts[a] = true; };
   const kmap = { KeyJ: 'attack', KeyK: 'skill', KeyL: 'dodge', KeyE: 'use', KeyQ: 'swap', Space: 'jump' };
   const padMove = { x: 0, y: 0, jump: false };
   /* everything a gamepad button can do; the rest of the game only ever sees presses and keys */
   const ACT = { one: 'Digit1', two: 'Digit2', three: 'Digit3', four: 'Digit4', burst: 'KeyR', menu: 'KeyP' };
-  const ctl = createControls({ box, mode, touch, act: (a) => { if (ACT[a]) { if (party) party.onKey(ACT[a]); else if (a === 'menu') { const b = box.querySelector('.w3-optbtn'); if (b) b.click(); } } else if (a === 'map') { if (tips) tips.key('KeyM'); } else if (a === 'close') { if (party) party.close(); } else if (a === 'lock') lockOn(); else press(a); } });
+  const ctl = createControls({ box, mode, touch, land: { on: () => land.on, set: (v) => land.set(v) }, act: (a) => { if (ACT[a]) { if (party) party.onKey(ACT[a]); else if (a === 'menu') { const b = box.querySelector('.w3-optbtn'); if (b) b.click(); } } else if (a === 'map') { if (tips) tips.key('KeyM'); } else if (a === 'close') { if (party) party.close(); } else if (a === 'lock') lockOn(); else press(a); } });
   const kd = (e) => { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; if (ctl.capture(e)) return; const c = ctl.code(e.code); if (/^(Arrow|Space|Tab)/.test(e.code) && !(party && party.open() && e.target.tagName === 'BUTTON')) e.preventDefault(); if (!c) return; keys[c] = true; if (e.repeat) return; if (party) party.onKey(c); if (kmap[c]) press(kmap[c]); if (c === 'KeyT' && !(party && party.open())) lockOn(); if (tips) tips.key(c); };
   const ku = (e) => { const c = ctl.code(e.code); if (c) keys[c] = false; };
   addEventListener('keydown', kd); addEventListener('keyup', ku);
-  const cv = renderer.domElement;
-  const moveStick = (e) => { const r = stick.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } move.x = x; move.y = y; knob.style.transform = `translate(${x * 30}px,${y * 30}px)`; };
+  const cv = renderer.domElement, land = createLandscape({ box, touch, store });
+  const moveStick = (e) => { const r = land.of(stick), at = land.at(e); let x = (at.x - (stickAt ? stickAt.x : r.x)) / r.r, y = (at.y - (stickAt ? stickAt.y : r.y)) / r.r; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } move.x = x; move.y = y; knob.style.transform = `translate(${x * r.r * .58}px,${y * r.r * .58}px)`; stick.classList.toggle('on', l > .05); };
+  let stickAt = null;
   stick.onpointerdown = (e) => { stickId = e.pointerId; stick.setPointerCapture(e.pointerId); moveStick(e); e.preventDefault(); };
   stick.onpointermove = (e) => { if (e.pointerId === stickId) moveStick(e); };
-  stick.onpointerup = stick.onpointercancel = () => { stickId = null; move.x = move.y = 0; knob.style.transform = ''; };
-  cv.onpointerdown = (e) => { lookId = e.pointerId; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); cv.focus(); e.preventDefault(); };
-  cv.onpointermove = (e) => { if (e.pointerId !== lookId) return; yaw -= (e.clientX - lx) * .008 * ctl.o.sens; pitch = clamp(pitch + (e.clientY - ly) * .004 * ctl.o.sens * (ctl.o.invert ? -1 : 1), .1, 1.1); lookedAt = performance.now(); lx = e.clientX; ly = e.clientY; };
+  stick.onpointerup = stick.onpointercancel = () => { stickId = null; stickAt = null; stick.classList.remove('on'); move.x = move.y = 0; knob.style.transform = ''; };
+  cv.onpointerdown = (e) => { const at = land.at(e); lookId = e.pointerId; lx = at.x; ly = at.y; cv.setPointerCapture(e.pointerId); cv.focus(); e.preventDefault(); };
+  cv.onpointermove = (e) => { if (e.pointerId !== lookId) return; const at = land.at(e); yaw -= (at.x - lx) * .008 * ctl.o.sens; pitch = clamp(pitch + (at.y - ly) * .004 * ctl.o.sens * (ctl.o.invert ? -1 : 1), .1, 1.1); lookedAt = performance.now(); lx = at.x; ly = at.y; };
   cv.onpointerup = cv.onpointercancel = () => { lookId = null; };
   const buttons = {}; let lookedAt = 0;
-  function button(id, label) { const b = el('button', 'w3-btn', label); b.type = 'button'; b.onpointerdown = (e) => { e.preventDefault(); press(id); if (id === 'jump') jumpHeld = true; }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { if (id === 'jump') jumpHeld = false; }; pad.appendChild(b); buttons[id] = b; return b; }
-  const full = el('button', 'w3-full', '⛶'); full.type = 'button'; full.setAttribute('aria-label', 'Full screen'); full.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (box.requestFullscreen) box.requestFullscreen(); }; box.appendChild(full);
+  function button(id, label) { const b = el('button', 'w3-btn', label); b.type = 'button'; b.dataset.act = id; b.onpointerdown = (e) => { e.preventDefault(); press(id); if (id === 'jump') jumpHeld = true; if (id === 'dodge') dashHeld = true; }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { if (id === 'jump') jumpHeld = false; if (id === 'dodge') dashHeld = false; }; pad.appendChild(b); buttons[id] = b; return b; }
+  const full = el('button', 'w3-full', '⛶'); full.type = 'button'; full.setAttribute('aria-label', 'Full screen'); full.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (box.requestFullscreen) box.requestFullscreen(); }; box.appendChild(full); const dots = el('button', 'w3-dots', '⋯'); dots.type = 'button'; dots.setAttribute('aria-label', 'Outfit, graphics and saving'); dots.onclick = () => box.classList.toggle('w3-more'); box.appendChild(dots);
 
   let noteT = 0; const say = (t, secs = 2.5) => { note.textContent = t; note.style.display = t ? '' : 'none'; noteT = secs; };
 
@@ -156,7 +159,7 @@ function start(mode, stage, api) {
   if (mode !== 'drive') hero.add(aura, slash); scene.add(wave);
   const shadowBlob = contactShadow(1.5); if (mode !== 'drive') hero.add(shadowBlob);
   const trail = makeTrail(); scene.add(trail.mesh); const numbers = makeNumbers(scene);
-  let motion = null, shake = 0, hitStop = 0, heroRig = null, heroMove = null;
+  let motion = null, shake = 0, hitStop = 0, heroRig = null, heroMove = null, heroGait = null;
   const fallbackBody = new THREE.Group(); mesh('cyl', '#7c6cff', .6, .9, .6, 0, .75, 0, fallbackBody); mesh('ball', '#ffd9c4', .55, .55, .55, 0, 1.45, 0, fallbackBody); mesh('ball', '#3b2a66', .6, .4, .6, 0, 1.65, -.04, fallbackBody); hero.add(fallbackBody);
   const sword = new THREE.Group(); mesh('box', '#e9f1ff', .08, .06, 1.1, 0, 0, .65, sword).material = glow('#bfe4ff', 1.6); mesh('box', '#ffd166', .3, .08, .08, 0, 0, .08, sword); sword.position.set(.45, 1, .1); hero.add(sword); sword.visible = false;
   function anim(name) { const a = clips[name]; if (!a || a === cur) return; a.reset().fadeIn(.18).play(); if (cur) cur.fadeOut(.18); cur = a; }
@@ -174,7 +177,7 @@ function start(mode, stage, api) {
     styleAiko(m); if (pipe.level === 'lite') m.traverse((o) => { if (o.userData.outline) o.visible = false; });
     m.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(m), h = bb.max.y - bb.min.y; if (h > .01) { m.scale.multiplyScalar(1.75 / h); m.position.y = -bb.min.y * 1.75 / h; }
-    heroRig = makeRig(hero, m); hero.remove(fallbackBody); hero.add(m); aikoModel = m; mixer = new THREE.AnimationMixer(m); for (const c of g.animations) clips[c.name] = mixer.clipAction(c); anim('Idle'); motion = aikoMotion(m);
+    heroRig = makeRig(hero, m); hero.remove(fallbackBody); hero.add(m); m.updateMatrixWorld(true); heroGait = makeStride(hero, m, heroRig); moving3d.hero = hero; moving3d.act = (name, len) => { heroMove = { name, t: 0, len: len || moveLength(name), keep: true }; }; aikoModel = m; mixer = new THREE.AnimationMixer(m); for (const c of g.animations) clips[c.name] = mixer.clipAction(c); anim('Idle'); motion = aikoMotion(m);
     say(intro, 6);
   }, (e) => { if (e.total) say('Loading Aiko… ' + Math.round(e.loaded / e.total * 100) + '%', 9); }, () => say(intro, 6));
 
@@ -386,7 +389,7 @@ function start(mode, stage, api) {
       press, key: (c) => ctl.name(c), options: (body, el, btn) => ctl.page(body, el, btn), outfit: () => wardrobe && wardrobe(), track, showAiko: (on) => { if (motion && motion.root) motion.root.visible = on; else if (aikoModel) aikoModel.visible = on; }, cinema: (colors, elem, name, move, id) => { fx2.cutin(id || 'aiko', colors[0], name, move); ultT = 2.4; ctl.buzz(220, .9); audio.sfx('burst'); story.banner(name, move); box.classList.add('w3-ulting'); colors.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 48, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.copy(hero.position); scene.add(m); ultRings.push({ m, t: -i * .35 }); }); } });
     life = createLife({ save, say, keep, story, hero });
     chat = createChat({ box, save, audio, life, keep });
-    photo = createPhoto({ box, renderer, cam, hero, pipe: { render: () => pipe.render() }, life, audio, yaw: () => yaw + Math.PI, pose });
+    photo = createPhoto({ box, at: (e) => land.at(e), renderer, cam, hero, pipe: { render: () => pipe.render() }, life, audio, yaw: () => yaw + Math.PI, pose });
     home = createHome({ scene, hero, save, story, say, keep, party, solids, life, audio, pose, photo: () => photo.enter(), heal: () => { P.hp = P.max; }, travel: () => realm.travel('house'), friends: () => romance.friends() });
     loves = createLoveQuests({ save, story, say, party, life, keep, saga, home, add: (id, n) => romance.add(id, n), realm: { zone: () => realm.zone() } });
     bonds = createBonds({ folk: () => visitFolk, closeMenu: () => party.close(), box, save, story, say, keep, saga, party, life, audio, hero, add: (id, n) => romance.add(id, n) });
@@ -453,8 +456,9 @@ function start(mode, stage, api) {
     }
     for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.t -= dt; p.v.y -= 12 * dt; p.m.position.addScaledVector(p.v, dt); if (p.die) p.m.scale.setScalar(Math.max(.01, p.s * p.t / p.die)); if (p.t <= 0) { scene.remove(p.m); fx.splice(i, 1); } }
     if (heroRig) heroRig.restore(); if (motion) motion.restore(); if (mixer) mixer.update(dt); if (motion) motion.apply(dt, hero);
+    moving3d.eye.copy(cam.position); if (heroGait) { heroGait.step(dt, { clip: cur && cur.getClip().name, quiet: !!(saga && saga.staging()), hold: sword.visible, talk: !!(saga && saga.talking()) }); if (heroGait.landed && !P.thud) { P.thud = true; audio.sfx('step'); dust(hero.position.x + .3, hero.position.z); dust(hero.position.x - .3, hero.position.z); if (heroGait.landed > .75) shake = Math.max(shake, .1); } else if (!heroGait.landed) P.thud = false; }
     /* Aiko's own attack, dodge and hit moves, layered over whatever clip is playing */
-    if (heroMove) { heroMove.t += dt / heroMove.len; if (heroMove.t >= 1 || cine) heroMove = null; else if (heroRig) heroRig.play(heroMove.name, heroMove.t); }
+    if (heroMove) { heroMove.t += dt / heroMove.len; if (heroMove.t >= 1 || cine && !heroMove.keep) heroMove = null; else if (heroRig) heroRig.play(heroMove.name, heroMove.t); }
     if (heroRig && sword.visible) heroRig.hold(sword);
     if (saga) saga.pose(); if (party) party.pose(dt, clock.value);
     heroPos.value.copy(hero.position); numbers.step(raw > 0 ? Math.min(raw, .05) : 0); shadowBlob.position.y = .04 - hero.position.y;
@@ -508,18 +512,18 @@ function start(mode, stage, api) {
     if (moving) P.face = Math.atan2(dir.x, dir.z);
     const grip = 1 - Math.exp(-dt * 13); P.vx = (P.vx || 0) + ((moving ? dir.x : 0) - (P.vx || 0)) * grip; P.vz = (P.vz || 0) + ((moving ? dir.z : 0) - (P.vz || 0)) * grip;
     if (acts.dodge && P.dodge <= 0) { audio.sfx('dodge'); heroMove = { name: 'dodge', t: 0, len: .42 }; P.dodge = .8; P.inv = .45; burst(hero.position.x, .5, hero.position.z, '#ffffff'); }
-    const boost = P.dodge > .55 ? 3 : 1, step = 5.6 * dt * boost;
+    if (acts.dodge) P.dash = true; if (!moving || !(dashHeld || keys.ShiftLeft || keys.ShiftRight || padMove.dash || ctl.held && ctl.held('dodge'))) P.dash = false; const boost = P.dodge > .55 ? 3 : 1; P.quick = (P.quick || 1) + ((P.dash ? 1.42 : 1) - (P.quick || 1)) * (1 - Math.exp(-dt * 6)); const step = 5.6 * dt * boost * (boost > 1 ? 1 : P.quick);
     hero.position.x += (boost > 1 && !moving ? Math.sin(P.face) : P.vx) * step; hero.position.z += (boost > 1 && !moving ? Math.cos(P.face) : P.vz) * step;
-    P.stepT = (P.stepT || 0) - dt; if (moving && hero.position.y === 0 && P.stepT <= 0) { P.stepT = .26; audio.sfx('step'); dust(hero.position.x, hero.position.z); }
+    P.stepT = (P.stepT || 0) - dt; if (moving && hero.position.y === 0 && P.stepT <= 0) { P.stepT = .3 / (P.quick || 1) / Math.max(.6, Math.hypot(P.vx, P.vz)); audio.sfx('step'); dust(hero.position.x, hero.position.z); }
     collide(hero.position, .45);
     const zc = P.zone || { x: 0, z: 0, r: limit }, ox = hero.position.x - zc.x, oz = hero.position.z - zc.z, r = Math.hypot(ox, oz); if (r > zc.r) { hero.position.x = zc.x + ox * zc.r / r; hero.position.z = zc.z + oz * zc.r / r; }
     if (acts.jump && hero.position.y <= 0) audio.sfx('jump'); if (acts.jump && hero.position.y <= 0) P.vy = canGlide ? 9 : 7;
-    P.vy -= 18 * dt; const gliding = canGlide && P.vy < 0 && hero.position.y > .3 && (jumpHeld || keys.Space || padMove.jump); if (gliding) P.vy = P.plunge ? P.vy : Math.max(P.vy, -1.6);
+    P.vy -= 18 * dt; const gliding = canGlide && P.vy < 0 && hero.position.y > .3 && (jumpHeld || keys.Space || padMove.jump); if (gliding) P.vy = P.plunge ? P.vy : Math.max(P.vy, -1.6); moving3d.glide = gliding && !P.plunge; P.wing = (P.wing || 0) + ((moving3d.glide ? 1 : 0) - (P.wing || 0)) * (1 - Math.exp(-dt * 10));
     hero.position.y = Math.max(0, hero.position.y + P.vy * dt); if (hero.position.y === 0) P.vy = 0;
     hero.rotation.y += Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)) * (1 - Math.exp(-dt * 16));
     hero.rotation.order = 'YXZ'; const turnBy = Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)), pace = Math.min(1, Math.hypot(P.vx || 0, P.vz || 0)), ease = 1 - Math.exp(-dt * 9);
-    hero.rotation.x += ((P.dodge > .55 ? .32 : pace * .09) - hero.rotation.x) * ease; hero.rotation.z += (Math.max(-.14, Math.min(.14, -turnBy * .35)) * pace - hero.rotation.z) * ease;
-    P.posing = moving ? 0 : (P.posing || 0) - dt; if (P.posing <= 0) anim(hero.position.y > .1 ? 'Jump' : moving ? 'Walk' : 'Idle');
+    hero.rotation.x += ((P.dodge > .55 ? .32 : 0) - hero.rotation.x) * ease; hero.rotation.z += (Math.max(-.14, Math.min(.14, -turnBy * .35)) * pace - hero.rotation.z) * ease;
+    P.posing = moving ? 0 : (P.posing || 0) - dt; if (P.posing <= 0) anim(heroGait ? 'Idle' : hero.position.y > .1 ? 'Jump' : moving ? 'Walk' : 'Idle');
     if (acts.swap) { P.el = (P.el + 1) % ELEMENTS.length; aura.material.color.set(ELEMENTS[P.el].c).multiplyScalar(2); if (buttons.swap) { buttons.swap.textContent = ELEMENTS[P.el].name; buttons.skill.textContent = ELEMENTS[P.el].i; } }
     /* attack in the air: drop like a stone and shake the ground */
     if (acts.attack && !noFight && mode === 'quest' && hero.position.y > .9 && !P.plunge) { P.plunge = true; P.vy = -26; P.inv = Math.max(P.inv, .5); acts.attack = false; heroMove = { name: 'plunge', t: 0, len: .55 }; P.drawn = 1; }
@@ -567,7 +571,7 @@ function start(mode, stage, api) {
   if (window.__MK_TEST) window.__mk3 = { ctl, lockOn, get lock() { return lock; }, renderer, get yaw() { return yaw; }, get tips() { return tips; }, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, get fx() { return fx2; }, zen: () => zen, damage, get fights() { return fights; }, get hall() { return hall; }, get rig() { return heroRig; }, move: (m) => { heroMove = m; }, hurt, foe, save, story, hero, foes, P, press, cam, scene, pipe, get npc() { return saga.npc; } };
 
   return () => {
-    dead = true; clearInterval(watch); audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+    dead = true; land.stop(); clearInterval(watch); audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);
     if (document.fullscreenElement === box) document.exitFullscreen();
     scene.traverse((o) => { if (o.isMesh && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); });
     envRT.dispose(); pipe.dispose(); renderer.dispose(); renderer.forceContextLoss();

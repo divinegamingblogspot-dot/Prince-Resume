@@ -1,6 +1,6 @@
 /* Look and lighting for the 3D games: toon shading, outlines, sky, water, particles, bloom and grading, quality levels. */
 import * as THREE from 'three';
-import { aikoShade } from './aiko-fx.js';
+import { sculpt, lookFor } from './look.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -14,7 +14,7 @@ export const time = { value: 0 };
 /* soft cel shading steps */
 const ramp = (steps) => { const t = new THREE.DataTexture(new Uint8Array(steps.flatMap((v) => [v, v, v, 255])), steps.length, 1); t.needsUpdate = true; t.minFilter = t.magFilter = THREE.LinearFilter; return t; };
 const WORLD_RAMP = ramp([110, 120, 185, 215, 245, 255]);
-const SKIN_RAMP = ramp([175, 180, 195, 240, 255, 255]);
+const SKIN_RAMP = ramp([168, 172, 182, 214, 246, 255, 255, 255]);
 
 /* a bright edge where the surface turns away from the camera */
 function rim(m, color, strength, power = 3) {
@@ -34,8 +34,8 @@ export function toon(params, flat = true, edge = .22) {
 }
 
 /* dark line around a mesh, a constant width on screen */
-export function outlineMaterial(width = .0026) {
-  const m = new THREE.MeshBasicMaterial({ color: '#2a1426', side: THREE.BackSide });
+export function outlineMaterial(width = .0019) {
+  const m = new THREE.MeshBasicMaterial({ color: '#3a1c2c', side: THREE.BackSide });
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
     #ifdef USE_SKINNING
@@ -49,28 +49,25 @@ export function outlineMaterial(width = .0026) {
   return m;
 }
 
-/* anime look for Aiko: cel shading, rim light, glowing eyes, ink outline */
+/* the look of every person: shapes corrected once, then painted materials and a fine ink outline */
 export function styleAiko(model) {
-  const made = new Map(), line = outlineMaterial(), meshes = [];
+  if (!model.userData.person) sculpt(model);
+  const ctx = model.userData, made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
   model.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const o of meshes) {
-    const old = o.material, name = old.name || '';
-    if (!made.has(old)) {
+    const old = o.material, name = old.name || '', key = /Outfit|Trim|_Top|_Legs|_Boots|_Belt|_cape|Shoes/.test(name) ? o : old;
+    if (!made.has(key)) {
       let m;
       if (/^Gold/.test(name)) { m = old; m.emissive = new THREE.Color('#ffb338'); m.emissiveIntensity = .25; }
-      else {
-        const face = /Skin|Blush|Teeth|Tongue/.test(name);
-        m = new THREE.MeshToonMaterial({ name, color: old.color.clone(), map: old.map, normalMap: old.normalMap, normalScale: old.normalScale, gradientMap: face ? SKIN_RAMP : WORLD_RAMP, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest, vertexColors: old.vertexColors });
-        if (m.map) m.map.anisotropy = 8;
-        /* a little of the texture as its own light keeps colours clean in shade */
-        const lift = /Eyes/.test(name) ? .5 : face ? .16 : /Hair/.test(name) ? .12 : .1;
-        m.emissive = new THREE.Color(m.map ? '#ffffff' : old.color); m.emissiveMap = m.map; m.emissiveIntensity = lift;
-        if (!/Blush|Eyes|Lashes|Teeth|Tongue/.test(name)) aikoShade(m, /Hair/.test(name), /Skin/.test(name));
+      else if (!(m = lookFor(o, old, ramps, ctx))) {
+        const face = /Blush|Teeth|Tongue/.test(name);
+        m = new THREE.MeshToonMaterial({ name, color: old.color.clone(), map: old.map, gradientMap: face ? SKIN_RAMP : WORLD_RAMP, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest, vertexColors: old.vertexColors });
+        m.emissive = new THREE.Color(m.map ? '#ffffff' : old.color); m.emissiveMap = m.map; m.emissiveIntensity = face ? .16 : .1;
       }
-      made.set(old, m);
+      made.set(key, m);
     }
-    o.material = made.get(old);
-    if (/Skin|Hair|Outfit|Trim/.test(name) && o.visible) {
+    o.material = made.get(key);
+    if (/Skin|Hair|Outfit|Trim|tuft|_Top|_Legs|_Boots|Shoes/.test(name) && o.visible) {
       const l = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, line) : new THREE.Mesh(o.geometry, line);
       if (o.isSkinnedMesh) l.bind(o.skeleton, o.bindMatrix);
       if (o.morphTargetInfluences) l.morphTargetInfluences = o.morphTargetInfluences;

@@ -1,3 +1,4 @@
+import { stage } from './stride.js';
 /* Aiko's Quest: pullable allies with skills and team synergies, a pity-protected wish system that only spends
    Stardust earned by playing, loot chests with a choice of reward, and three endgame modes. */
 import * as THREE from 'three';
@@ -160,7 +161,7 @@ export function createParty(x) {
   const spot = () => { const a = Math.random() * 6.28, r = 14 + Math.random() * 40; return [Math.sin(a) * r, Math.cos(a) * r]; };
   const loot = [0, 1, 2, 3, 4].map(() => { const c = chest(...spot()); c.g.scale.setScalar(.85); const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.22), new THREE.MeshBasicMaterial({ color: '#8ff0ff' })); gem.position.y = 1.5; c.g.add(gem); c.gem = gem; c.wait = 0; return c; });
   function openLoot(c) {
-    c.g.visible = false; c.wait = 90; if (x.note) x.note('chests'); burst(c.x, 1, c.z, '#8ff0ff', 20); gain(30);
+    if (stage.act) stage.act('open'); c.g.visible = false; c.wait = 90; if (x.note) x.note('chests'); burst(c.x, 1, c.z, '#8ff0ff', 20); gain(30);
     const stat = ['atk', 'hp', 'guard'][Math.floor(Math.random() * 3)], label = { atk: 'Blade Relic (+5% attack)', hp: 'Heart Relic (+5% HP)', guard: 'Ward Relic (+3% guard)' }[stat], dust = 60 + 10 * Math.floor(Math.random() * 7);
     story.choose('A loot chest! Take one.', ['✦ ' + dust + ' Stardust', d.relic[stat] < 10 ? label : '✦ 100 Stardust', 'Full heal + XP'], (i) => {
       if (i === 0) d.dust += dust; else if (i === 1) { if (d.relic[stat] < 10) d.relic[stat]++; else d.dust += 100; } else { P.hp = P.max; gain(120); }

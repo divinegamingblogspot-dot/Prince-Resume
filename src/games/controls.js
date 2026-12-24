@@ -10,7 +10,7 @@ const PAD = { 0: 'jump', 1: 'dodge', 2: 'attack', 3: 'skill', 4: 'swap', 5: 'use
 const PADTEXT = [['Left stick', 'Walk, steer'], ['Right stick', 'Camera'], ['A / ✕', 'Jump, next line'], ['B / ○', 'Dodge, close'], ['X / □', 'Attack'], ['Y / △', 'Skill'], ['LB', 'Change element'], ['RB', 'Use, talk'], ['LT', 'Lock on a target'], ['RT', 'Burst'], ['D-pad', 'Switch friend, move in menus'], ['Start', 'Menu'], ['Select', 'Map']];
 
 export function createControls(x) {
-  const { box, mode } = x; let raw = {}; try { raw = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* first visit */ }
+  const { box, mode, touch } = x; let raw = {}; try { raw = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* first visit */ }
   const o = { sens: num(raw.sens, .3, 3, 1), pad: num(raw.pad, .3, 3, 1), zoom: num(raw.zoom, .7, 1.6, 1), invert: !!raw.invert, aim: raw.aim !== false, buzz: raw.buzz !== false, turn: raw.turn !== false, keys: {} };
   for (const [a] of ACTIONS) if (raw.keys && /^(Key[A-Z]|Digit\d|Space|Arrow\w+|Numpad\w+|Shift\w+|Control\w+|Alt\w+|Tab|Backquote|Comma|Period|Slash|Semicolon|Quote|Bracket\w+|Minus|Equal|Enter|CapsLock)$/.test(raw.keys[a] || '')) o.keys[a] = raw.keys[a];
   let back = {};
@@ -72,6 +72,7 @@ export function createControls(x) {
     const flip = (k, label) => { const b = btn('', '', () => { o[k] = !o[k]; keep(); paint(); }), paint = () => { b.textContent = o[k] ? 'On' : 'Off'; b.className = o[k] ? 'pull' : ''; b.setAttribute('aria-pressed', String(o[k])); }; b.setAttribute('aria-label', label); paint(); return b; };
     const card = el('div', 'q-card'); body.append(head('Camera and help', 'Saved on this device. Graphics and sound have their own buttons on the game screen.'), card);
     card.append(row('Camera speed', 'Mouse and finger', slide('sens', .3, 3, 'Camera speed')), row('Camera distance', mode === 'drive' ? 'How far behind the car' : 'How far behind the player', slide('zoom', .7, 1.6, 'Camera distance')), row('Invert up and down', 'Drag up to look down', flip('invert', 'Invert up and down')));
+    if (touch && x.land) { const b = btn('', '', () => { x.land.set(!x.land.on()); paint(); }), paint = () => { b.textContent = x.land.on() ? 'On' : 'Off'; b.className = x.land.on() ? 'pull' : ''; b.setAttribute('aria-pressed', String(x.land.on())); }; b.setAttribute('aria-label', 'Always landscape'); paint(); card.append(row('Always landscape', 'Off: the game follows how you hold the phone', b)); }
     if (mode !== 'drive' && mode !== 'city') card.append(row('Face enemies', 'Attacks turn to the nearest enemy when you stand still', flip('aim', 'Face enemies')), row('Camera follows the target', 'While an enemy is locked, with 🎯 or ' + keyName(keyOf('KeyT')), flip('turn', 'Camera follows the target')));
     card.append(row('Vibration', 'Phone and gamepad', flip('buzz', 'Vibration')));
     const keys = el('div', 'q-keys'), draw = () => { keys.replaceChildren(...ACTIONS.filter(([a]) => !SIMPLE[mode] || SIMPLE[mode].includes(a)).filter(([a]) => mode === 'quest' || !/^(Digit|KeyR|KeyP|KeyM)/.test(a)).map(([a, name]) => { const b = btn(wait === a ? 'on' : '', wait === a ? 'Press a key' : keyName(keyOf(a)), () => { wait = wait === a ? null : a; draw(); }), r = el('div', 'q-line'); r.append(el('span', '', name), b); return r; })); };

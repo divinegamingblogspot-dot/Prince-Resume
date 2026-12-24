@@ -22,3 +22,4 @@ html body[data-page=photo-studio] :is(.mobile-action-bar,.mk-calm-btn,.mk-top,.p
 @media(max-width:860px){html body[data-page=photo-studio] .theme-dock{display:none!important}html body .ps{padding-top:88px!important}.ps-top{margin-bottom:12px}.st{height:calc(100dvh - 84px);min-height:560px}.st-bar button:nth-child(4){display:none}}
 /* message when the studio cannot start: centred in the empty frame */
 .st{position:relative}.st>.st-busy{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 40px);border-radius:14px;text-align:center;background:#1c141c}html body .st .st-busy{color:#fff!important}
+#photoStudio#photoStudio .st-busy{color:#fff!important;-webkit-text-fill-color:#fff}

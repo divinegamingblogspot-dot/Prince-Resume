@@ -9,7 +9,7 @@ const bones = (body) => { const map = {}; body.skeleton.bones.forEach((b, i) => 
 
 /* outfits sewn here: [the downloaded outfit underneath, how it is finished]. print: 1 embroidery, 2 colour powder, 3 stars, 4 woven border */
 export const EXTRA = {
-  sleepwear: ['tracksuit', { tone: { tracksuit: '#71819a' } }],
+  sleepwear: ['tracksuit', { tone: { tracksuit: '#71819a' }, print: 3, trim: '#e8c6d6', finish: 4 }],
   trench: ['office', { coat: 'trench', tone: { office: '#f3ede2' } }], winter: ['office', { coat: 'winter', tone: { office: '#f3ede2' }, scarf: '#a8323e', boots: ['#3a2418', '#1a100a'] }],
   cocktail: ['party', { bare: true, gown: 'cocktail' }], bridal: ['lehenga', { tone: { 'choli|blouse': '#6d0d1a', '': '#a3121f' }, print: 1, trim: '#f2c25a', veil: '#b3202c', jewels: ['jhumka', 'choker', 'necklace', 'tikka', 'bangles'] }],
   armour: ['jumpsuit', { tone: { '': '#1c2030' }, plate: '#a9b3c6', trim: '#e0b04a', boots: ['#aab3c4', '#3a4152'], finish: 3 }], newyear: ['gown', { tone: { '': '#141a4a' }, print: 3, trim: '#ffe6a8', finish: 4, jewels: ['drops', 'necklace'] }],
@@ -19,7 +19,7 @@ export const baseOf = (id) => (EXTRA[id] ? EXTRA[id][0] : id);
 export const JEWELS = { drops: 'Drop earrings', jhumka: 'Jhumka earrings', necklace: 'Pendant necklace', choker: 'Choker', glasses: 'Glasses', watch: 'Watch', bangles: 'Bangles', bag: 'Shoulder bag', tikka: 'Forehead jewel', flower: 'Hair flower' };
 export const HAIRS = { long: 'Long', waves: 'Loose waves', bun: 'Low bun', bob: 'Bob', ponytail: 'Ponytail', twintails: 'Twin tails' }, FRINGES = { swept: 'Side swept', curtain: 'Curtain', soft: 'Soft and straight', none: 'Off the face' };
 /* what she wears with an outfit unless the player chooses otherwise */
-const SUITS = { boss: ['drops', 'watch'], executive: ['drops', 'glasses', 'watch'], office: ['glasses', 'watch', 'drops'], gown: ['drops', 'necklace'], party: ['drops', 'choker'], jumpsuit: ['drops', 'bangles'], saree: ['jhumka', 'necklace', 'bangles'], lehenga: ['jhumka', 'necklace', 'bangles', 'tikka'], kurti: ['jhumka', 'bangles'], dress: ['drops', 'flower'], casual: ['drops', 'flower'], kimono: ['flower'], trench: ['drops', 'watch'], winter: ['drops'], cocktail: ['drops', 'necklace', 'bangles'], biker: ['drops', 'choker'] };
+const SUITS = { sleepwear: [], boss: ['drops', 'watch'], executive: ['drops', 'glasses', 'watch'], office: ['glasses', 'watch', 'drops'], gown: ['drops', 'necklace'], party: ['drops', 'choker'], jumpsuit: ['drops', 'bangles'], saree: ['jhumka', 'necklace', 'bangles'], lehenga: ['jhumka', 'necklace', 'bangles', 'tikka'], kurti: ['jhumka', 'bangles'], dress: ['drops', 'flower'], casual: ['drops', 'flower'], kimono: ['flower'], trench: ['drops', 'watch'], winter: ['drops'], cocktail: ['drops', 'necklace', 'bangles'], biker: ['drops', 'choker'] };
 export const suits = (id) => (EXTRA[id] && EXTRA[id][1].jewels) || SUITS[id] || ['drops'];
 
 /* ---------- cloth that hangs ---------- */

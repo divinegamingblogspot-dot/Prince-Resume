@@ -116,6 +116,20 @@ export function createOffers(x) {
   }
   /* Client-style reservations for non-sexual companionship: the player selects a service,
      confirms a slot, then the booking is fulfilled as a scene. Payment is only settled on completion. */
+  function fulfilBooking(entry, n, name) {
+    if (!entry || !['reserved', 'in-progress'].includes(entry.status)) return;
+    const kind = KINDS[entry.kind]; if (!kind || !LINES[entry.kind]) return;
+    entry.status = 'in-progress'; entry.startedAt = Date.now(); keep();
+    saga.romance(kind.pose, n, LINES[entry.kind](name), () => {
+      if (entry.status !== 'in-progress') return;
+      party.data.dust += entry.price; entry.paid = entry.price; entry.status = 'completed'; entry.completedAt = Date.now();
+      add(entry.id, 4); if (note) note(entry.id, 'booking'); keep();
+      say('Appointment completed · +✦' + entry.price + ' Stardust', 3);
+    }, () => {
+      entry.status = 'cancelled'; entry.cancelledAt = Date.now(); keep();
+      say('Appointment stopped and cancelled. No payment was made.', 3);
+    });
+  }
   function bookings(id, n, talk) {
     roll();
     const name = person(id).name, v = save.lovers[id] || 0;
@@ -125,7 +139,7 @@ export function createOffers(x) {
       price: Math.round(base(kind) * (WHO[id] ? WHO[id][0] : 1) * (1 + v / 200) * CONF.offerScale / 5) * 5
     }));
     const history = save.companionBookings || (save.companionBookings = []);
-    const active = () => history.filter((b) => b.id === id && b.status === 'reserved');
+    const active = () => history.filter((b) => b.id === id && ['reserved', 'in-progress'].includes(b.status));
     const slots = ['Next available', 'Today · Afternoon', 'Tonight', 'Tomorrow · Morning'];
     const opts = rows.map((b) => KINDS[b.kind].name + ' · book (earn ✦' + b.price + ')');
     opts.push('Manage upcoming bookings', 'View booking history', 'Back');
@@ -133,10 +147,16 @@ export function createOffers(x) {
       if (i === rows.length) {
         const upcoming = active();
         if (!upcoming.length) return story.play([[name, 'You have no upcoming bookings.']]);
-        return story.choose('Upcoming appointments', [...upcoming.map((b) => b.service + ' · ' + b.slot + ' · cancel'), 'Back'], (j) => {
+        return story.choose('Upcoming appointments', [...upcoming.map((b) => b.service + ' · ' + b.slot), 'Back'], (j) => {
           const entry = upcoming[j]; if (!entry) return bookings(id, n, talk);
-          entry.status = 'cancelled'; entry.cancelledAt = Date.now(); keep();
-          story.play([[name, 'Appointment cancelled. We can arrange another time whenever you like.']]);
+          return story.choose(entry.service + ' · ' + entry.slot, ['Start appointment', 'Cancel appointment', 'Back'], (action) => {
+            if (action === 0) return fulfilBooking(entry, n, name);
+            if (action === 1) {
+              entry.status = 'cancelled'; entry.cancelledAt = Date.now(); keep();
+              return story.play([[name, 'Appointment cancelled. We can arrange another time whenever you like.']]);
+            }
+            return bookings(id, n, talk);
+          });
         });
       }
       if (i === rows.length + 1) {
@@ -148,21 +168,12 @@ export function createOffers(x) {
       const b = rows[i], kind = KINDS[b.kind], occupied = active().map((a) => a.slot), available = slots.filter((slot) => !occupied.includes(slot));
       if (!available.length) return say('There are no appointment slots left. Complete or cancel an existing booking first.', 3);
       story.choose('Choose a time for ' + kind.name + '.', available, (slotIndex) => {
-        const slot = available[slotIndex];
-        if (!slot) return;
-        story.choose('Confirm ' + kind.name + ' · ' + slot + '? This is a non-sexual companionship appointment. ✦' + b.price + ' is paid to you only after completion.', ['Confirm booking', 'Cancel'], (yes) => {
+        const slot = available[slotIndex]; if (!slot) return;
+        story.choose('Confirm ' + kind.name + ' · ' + slot + '? This is a non-sexual companionship appointment. ✦' + b.price + ' is paid to you only after you start and complete the appointment.', ['Confirm booking', 'Cancel'], (yes) => {
           if (!yes) return story.play([[name, 'No problem. We can book another time.']]);
           const entry = { at: Date.now(), id, service: kind.name, kind: b.kind, slot, price: b.price, paid: 0, status: 'reserved' };
           history.unshift(entry); history.length = Math.min(history.length, 40); keep();
-          const finish = () => {
-            if (entry.status !== 'reserved') return;
-            party.data.dust += b.price; entry.paid = b.price; entry.status = 'completed'; entry.completedAt = Date.now();
-            add(id, 4); if (note) note(id, 'booking'); keep();
-            say('Booking completed · +✦' + b.price + ' Stardust', 3);
-          };
-          saga.romance(kind.pose, n, LINES[b.kind](name), finish, () => {
-            entry.status = 'cancelled'; entry.cancelledAt = Date.now(); keep(); say('Booking cancelled. No payment was made.', 3);
-          });
+          story.play([[name, 'Your appointment is reserved for ' + slot + '. Come back to the booking desk when you are ready to start it.']]);
         });
       });
     });

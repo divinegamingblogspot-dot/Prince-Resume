@@ -114,11 +114,49 @@ export function createOffers(x) {
       show({ id, kind: k, price: price(k), asked: true }, n, talk, false);
     });
   }
+  /* Client-style reservations for non-sexual companionship: the player selects a service,
+     confirms a slot, then the booking is fulfilled as a scene. Payment is only settled on completion. */
+  function bookings(id, n, talk) {
+    roll();
+    const name = person(id).name, v = save.lovers[id] || 0;
+    const services = ['lanternWalk', 'privateDinner', 'slowDance', 'serenade', 'stargazing', 'shoulderlean'];
+    const rows = services.map((kind) => {
+      const price = Math.round(base(kind) * WHO[id][0] * (1 + v / 200) * CONF.offerScale / 5) * 5;
+      return { kind, price };
+    });
+    const history = save.companionBookings || (save.companionBookings = []);
+    const active = history.filter((b) => b.id === id && b.status === 'reserved');
+    const opts = rows.map((b) => KINDS[b.kind].name + ' · reserve ✦' + b.price);
+    opts.push('View booking history', 'Back');
+    story.choose('Companion booking desk · ' + name + (active.length ? ' · ' + active.length + ' active booking(s)' : ''), opts, (i) => {
+      if (i === rows.length) {
+        const recent = history.filter((b) => b.id === id).slice(0, 5);
+        return story.play(recent.length ? recent.map((b) => [name, b.service + ' · ' + b.status + (b.status === 'completed' ? ' · ✦' + b.paid : '')]) : [[name, 'No bookings yet.']]);
+      }
+      if (i >= rows.length) return talk();
+      const b = rows[i], kind = KINDS[b.kind];
+      return story.choose('Reserve ' + kind.name + ' for ✦' + b.price + '? This is a non-sexual companionship booking.', ['Confirm booking', 'Cancel'], (yes) => {
+        if (!yes) return story.play([[name, 'No problem. We can book another time.']]);
+        if (party.data.dust < 0) return;
+        const entry = { at: Date.now(), id, service: kind.name, kind: b.kind, price: b.price, paid: 0, status: 'reserved' };
+        history.unshift(entry); history.length = Math.min(history.length, 40); keep();
+        const finish = () => {
+          if (entry.status !== 'reserved') return;
+          party.data.dust += b.price; entry.paid = b.price; entry.status = 'completed'; entry.completedAt = Date.now();
+          add(id, 4); if (note) note(id, 'booking'); keep();
+          say('Booking completed · +✦' + b.price + ' Stardust', 3);
+        };
+        saga.romance(kind.pose, n, LINES[b.kind](name), finish, () => {
+          entry.status = 'cancelled'; keep(); say('Booking cancelled. No payment was made.', 3);
+        });
+      });
+    });
+  }
   function hasHistory(id) { return !!((o.history || []).some((entry) => !id || entry.id === id)); }
   function history(id) {
     const rows = (o.history || []).filter((entry) => !id || entry.id === id).slice(0, 8);
     if (!rows.length) return story.play([[id ? person(id).name : 'Aiko', 'There are no paid-date offers in the journal yet.']]);
     return story.play(rows.map((entry) => [person(entry.id).name, (KINDS[entry.kind] || { name: entry.kind }).name + ' · ' + (entry.status === 'paid' ? '+✦' + entry.dust + ' received' : 'declined') + ' · ' + new Date(entry.at).toLocaleString()]));
   }
-  return { tick, take, browse, can, hasHistory, history };
+  return { tick, take, browse, bookings, can, hasHistory, history };
 }

@@ -28,7 +28,11 @@ export const ACTS = {
   handkiss: ['Hand kiss', '🌹', 35, 15, 'hand', [3, 3, 1, 3], 'A bow, and a kiss on the hand, only half joking.'],
   forehead: ['Forehead kiss', '✨', 45, 25, 'forehead', [4, 4, 1, 2], 'A soft kiss to the forehead. You both close your eyes.'],
   cuddle: ['Cuddle', '🫂', 55, 30, 'cuddle', [5, 4, 2, 3], 'Shoulder to shoulder under one blanket of evening air.'],
-  kiss: ['Kiss', '💋', 50, 20, 'kiss', [6, 2, 1, 5], 'For a moment the whole island stands still.']
+  kiss: ['Kiss', '💋', 50, 20, 'kiss', [6, 2, 1, 5], 'For a moment the whole island stands still.'],
+  backhug: ['Back hug', '🫂', 45, 25, 'backhug', [5, 4, 1, 3], 'They ask first, then wrap their arms around you in a gentle embrace.'],
+  shoulderlean: ['Shoulder lean', '🌙', 30, 15, 'shoulderlean', [3, 3, 2, 1], 'You rest together, close enough to share the quiet.'],
+  sidehug: ['Side embrace', '🤗', 25, 10, 'hug', [4, 3, 1, 2], 'A warm side embrace makes the walk feel shorter.'],
+  forehead: ['Forehead kiss', '✨', 40, 20, 'forehead', [4, 3, 1, 2], 'A gentle forehead kiss, offered and welcomed.']
 };
 export const stage = (love, trust) => (love >= 90 && trust >= 50 ? 'Partner' : love >= 70 && trust >= 30 ? 'Sweetheart' : love >= 45 ? 'Growing closer' : love >= 20 ? 'Friend' : 'Acquaintance');
 const STAGES = ['Acquaintance', 'Friend', 'Growing closer', 'Sweetheart', 'Partner'];

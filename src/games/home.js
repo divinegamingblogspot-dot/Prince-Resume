@@ -74,8 +74,8 @@ export function createHome(x) {
   function enter() { build(); inside = true; look(); }
   function leave() { inside = false; if (lamp) lamp.intensity = 0; }
   /* a scene at home, from wherever Aiko is: the rooms light up, and furniture standing where the scene happens is put aside until it ends */
-  function stage(room) {
-    const s = STAGE[room]; if (!s) return null; build(); const was = inside, [px, pz, look_] = s, hidden = []; look(); if (!d.lamps) lamp.intensity = LIGHTS[d.light][2] * .6;
+  function stage(room, dim) {
+    const s = STAGE[room]; if (!s) return null; build(); const was = inside, [px, pz, look_] = s, hidden = []; look(); if (!d.lamps) lamp.intensity = LIGHTS[d.light][2] * .6; if (dim) lamp.intensity = LIGHTS[d.light][2] * dim;
     for (const m of mine) { const dx = m.it.x - px, dz = (m.it.z - pz) * look_; if (Math.hypot(dx, dz) < 3.3 || (dz > 0 && dz < 6 && Math.abs(dx) < 1.9)) { m.g.visible = false; hidden.push(m.g); } }
     return { x: HOUSE.x + px, z: HOUSE.z + pz, sx: 0, sz: look_, reach: 0, back() { for (const o of hidden) o.visible = true; if (was) look(); else lamp.intensity = 0; } };
   }

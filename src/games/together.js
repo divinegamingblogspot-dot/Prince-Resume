@@ -9,7 +9,7 @@ import { OUTFITS } from './shop.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 /* evenings at home: [what to call it, affection needed] */
-export const HOME_NIGHTS = { homeCoffee: 10, homeTea: 10, homeCook: 20, homeRead: 30, homeDance: 40, homeStars: 45, homeTalk: 55, homeGoodnight: 60 };
+export const HOME_NIGHTS = { homeCoffee: 10, homeTea: 10, homeCook: 20, homeRead: 30, homeDance: 40, homeStars: 45, homeTalk: 55, homeSlow: 70, homeGoodnight: 60 };
 export const CITY_NIGHTS = { rooftop: 20, clubNight: 25 };
 const MORNING = new Set(['homeCoffee']);
 
@@ -44,10 +44,15 @@ export function createTogether(x) {
 
   /* ---------- at home ---------- */
   function home(id, n, back) {
-    const v = love(id), keys = Object.keys(HOME_NIGHTS), opts = keys.map((k) => [v >= at(HOME_NIGHTS[k]) ? title(k) : '🔒 ' + EVENINGS[k].title + ' at ♥' + at(HOME_NIGHTS[k]), () => { if (v < at(HOME_NIGHTS[k])) { say(name(id) + ' would like to know you a little better first.', 2.5); return home(id, n, back); } if (k === 'homeGoodnight') return goodnight(id, n); spend(k, id, n); }]);
+    const v = love(id), keys = Object.keys(HOME_NIGHTS), opts = keys.map((k) => [v >= at(HOME_NIGHTS[k]) ? title(k) : '🔒 ' + EVENINGS[k].title + ' at ♥' + at(HOME_NIGHTS[k]), () => { if (v < at(HOME_NIGHTS[k])) { say(name(id) + ' would like to know you a little better first.', 2.5); return home(id, n, back); } if (k === 'homeGoodnight') return goodnight(id, n); if (k === 'homeSlow') return candles(id, n, back); spend(k, id, n); }]);
     opts.unshift(['🛏️ Get comfortable', () => comfy(id, n, () => home(id, n, back))]); opts.push(['Back', back]); story.choose('An evening at your home with ' + name(id) + '. What shall you do?', opts.map((o) => o[0]), (i) => opts[i][1]());
   }
   const spend = (k, id, n, done) => saga.evening(k, n, eveningLines(k, name(id), bonds.temper(id), (save.quest || 0) >= 9, true), () => { reward(id, k, 5, 4); audio.sfx('love'); if (done) done(); else closing(id, n, MORNING.has(k)); }, () => { say('You call it a night. ' + name(id) + ' does not mind at all.', 3); }, { card: MORNING.has(k) ? 'A morning with ' + name(id) : 'At home with ' + name(id) });
+  /* one song, a little closer with every verse, and it ends in a kiss without anybody having to ask */
+  function candles(id, n, back) {
+    if (!bonds.ready(id, 'deepkiss') || hurt(id)) { say(name(id) + (hurt(id) ? ' would rather talk first.' : ' needs to trust you a little more for this one.'), 3); return home(id, n, back); }
+    spend('homeSlow', id, n, () => { life.remember(id, 'deepkiss'); seen(id, 'kiss', () => false); story.play([[name(id), pick(['Put the song on again.', 'I forgot there was a floor.', 'Stay right there. Do not move. I want to remember this.'])]]); });
+  }
   /* how a good evening ends: only what this person is ready for, and "goodnight" is always on the list */
   function closing(id, n, morning) {
     if (AGE.minor || !open(id) || hurt(id) || story.busy()) return; const acts = [['softkiss', '💗 A quick kiss'], ['longkiss', '💞 A lingering kiss'], ['neckkiss', '🌺 A kiss on the neck'], ['deepkiss', '❤️‍🔥 A passionate kiss']].filter(([k]) => bonds.ready(id, k)); if (!acts.length) return;

@@ -59,6 +59,11 @@ export const EVENINGS = {
     open: ['You push the table against the wall. The gramophone does the rest.', 'You push the table against the wall and find a slow song. The neighbours can knock if they mind.'],
     say: { shy: 'Nobody is watching. That helps. You are watching. That helps more.', reserved: 'I do not dance in front of people. You are not people.', warm: 'Mind the rug. Mind the lamp. Never mind the rest.', playful: 'I have knocked over exactly one thing. New record.', bold: 'This is the best dance floor on the island. I have checked them all.' },
     aiko: ['Barefoot was a good idea.', 'If we bump into the sofa again, we are calling it choreography.'], close: 'The song ends. You keep turning for a while, just in case it comes back.' },
+  homeSlow: { set: 'homeDance', dim: .22, pose: 'waltz', acts: [[2, 'waist'], [4, 'nose'], [5, 'deepkiss']], hour: 22.4, exact: true, mood: 'lantern', home: 'floor', title: 'A slow dance by candlelight', icon: '💃',
+    open: ['You put out the lamp and light the candles, one after another. {n} holds out a hand.', 'You put out the lamp and light the candles, one after another. {n} holds out a hand and does not say a word.'],
+    say: { shy: 'I practised this with a chair. You are much nicer than the chair.', reserved: 'I have wanted to ask you this all week.', warm: 'Come here. The whole world can wait for one song.', playful: 'No jokes tonight. Well, one. No. None.', bold: 'Give me your hand. Now look at me, not at your feet.' },
+    aiko: ['Closer. You can come closer than that.', 'I can hear your heart from here.'], close: 'The song ends. Neither of them notices.',
+    more: ['By the second verse there is no room left between you for the music.', { shy: 'If I say something now I will ruin it. So...', reserved: 'I am out of words. I do not think I need any.', warm: 'You are trembling a little. So am I.', playful: 'I had a line for this. It has gone. Come here.', bold: 'Tell me to stop, and I will. Otherwise...' }, 'Do not stop.', 'They part just long enough to breathe, foreheads together, both of them smiling. Then somebody leans in again.'] },
   homeStars: { pose: 'stargaze', hour: 22.6, exact: true, mood: 'stars', home: 'balcony', plan: ['sky', 'two', 'sky'], title: 'Stars from the balcony', icon: '🌠',
     open: ['The balcony is cold, the blanket is not, and the sky has put its best things out.', 'The balcony is cold and the blanket is not. Far off, the lighthouse blinks, as if it is in on it.'],
     say: { shy: 'If you see one fall, tell me. I am looking at the wrong thing. I mean, the other thing.', reserved: 'I could name them for you. Or we could just let them be.', warm: 'Here, take the bigger half of the blanket. Do not argue.', playful: 'I have named that one after your cooking. It is far away and still a bit dangerous.', bold: 'Best seat on the island, and I did not have to fight anyone for it.' },
@@ -91,7 +96,7 @@ export const EVENINGS = {
 /* the lines of one evening: what is happening, what they say, what Aiko answers, and how it ends */
 export function eveningLines(kind, name, temper, saved, indoors) {
   const e = EVENINGS[kind];   // indoors there are no lanterns overhead to mention
-  return [['Narrator', e.open[saved && !(indoors && kind === 'backhug') ? 1 : 0].replace('{n}', name)], [name, e.say[temper] || e.say.warm], ['Aiko', pick(e.aiko)], ['Narrator', e.close]];
+  return [['Narrator', e.open[saved && !(indoors && kind === 'backhug') ? 1 : 0].replace('{n}', name)], [name, e.say[temper] || e.say.warm], ['Aiko', pick(e.aiko)], ...(e.more ? [['Narrator', e.more[0]], [name, e.more[1][temper] || e.more[1].warm], ['Aiko', e.more[2]], ['Narrator', e.more[3]]] : []), ['Narrator', e.close]];
 }
 
 /* ---------- the sets ---------- */

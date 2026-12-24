@@ -16,7 +16,10 @@ export const KISSES = { deepkiss: 1, kiss: 1, longkiss: 1, peck: 1 };
 export const FRIENDLY = { wave: 1, highfive: 1, shake: 1, selfie: 1, joke: 1, snack: 1, toast: 1, game: 1, view: 1, read: 1, craft: 1, teach: 1, groove: 1 };
 export const MOOD = { highfive: 'happy', selfie: 'happy', joke: 'laugh', snack: 'happy', toast: 'happy', game: 'happy', groove: 'happy', wave: 'happy', shake: 'smile', view: 'smile', read: 'think', craft: 'focus', teach: 'focus', cook: 'happy', coffee: 'tender', tea: 'smile', couch: 'tender', bedtalk: 'tender', sidehug: 'happy', longhug: 'happy', nose: 'tender', temple: 'tender', waist: 'tender', waltz: 'tender', dance: 'tender', hands: 'tender', stroll: 'happy', cuddle: 'tender', backhug: 'tender', shoulderlean: 'tender', serenade: 'tender', dinner: 'happy', stargaze: 'smile' };
 /* how far a light kiss has leaned in: up, a moment, and back to smile about it */
-export const lean = (kind, t) => (kind === 'peck' ? bump(t, .3, 1.5, 2.5, 3.5) : kind === 'nose' ? .55 + .45 * bump(t, .2, 1.3, 5.2, 6.4) : kind === 'deepkiss' ? ease((t - .1) / 1.5) * (1 - .5 * bump(t % 12.5, 9.6, 10, 10.3, 10.9)) : { cheek: 1, forehead: 1, temple: 1, neck: 1, hand: 1 }[kind] ? .3 + .7 * Math.max(bump(t, .2, 1.3, 2.9, 4.1), bump(t, 8.2, 9.2, 10.2, 11.2)) : 1);
+/* a long kiss comes in waves: they kiss, part for a breath with their foreheads together, and lean in again */
+export const wave = (t) => (t < 13 ? t : 4 + (t - 13) % 9);
+export const rest = (kind, t) => (kind === 'deepkiss' ? bump(wave(t), 9.4, 10.1, 12, 12.8) : 0);
+export const lean = (kind, t) => (kind === 'peck' ? bump(t, .3, 1.5, 2.5, 3.5) : kind === 'nose' ? .55 + .45 * bump(t, .2, 1.3, 5.2, 6.4) : kind === 'deepkiss' ? ease((t - .1) / 1.5) * (1 - .78 * bump(wave(t), 9.2, 9.9, 12.1, 12.9)) : { cheek: 1, forehead: 1, temple: 1, neck: 1, hand: 1 }[kind] ? .3 + .7 * Math.max(bump(t, .2, 1.3, 2.9, 4.1), bump(t, 8.2, 9.2, 10.2, 11.2)) : 1);
 /* sounds that belong to a moment in a pose: [seconds, sound] */
 export const CUES = { highfive: [[.98, 'clap'], [3.02, 'clap']], toast: [[1.32, 'clink']], selfie: [[1.9, 'shutter']], game: [[.55, 'tick'], [1.05, 'tick'], [1.55, 'tick'], [2.05, 'pop']], longhug: [[1.2, 'love']], peck: [[1.55, 'chime']], teach: [[.6, 'attack'], [1.7, 'attack'], [2.8, 'attack'], [3.9, 'attack'], [5, 'attack']] };
 

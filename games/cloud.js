@@ -125,7 +125,16 @@ function tick(){if(user&&running&&!blocked){var local=parse(get(KEY));if(local&&
 addEventListener('online',function(){sync()});
 addEventListener('pagehide',tick);
 document.addEventListener('visibilitychange',function(){if(document.hidden)tick()});
+/* calls that know who is signed in, and work without signing in too */
+function rpc(name,args){
+  return (ready?ready.catch(function(){}):Promise.resolve()).then(function(){
+    if(user&&sb)return sb.rpc(name,args||{}).then(function(r){if(r.error)throw r.error;return r.data});
+    var c=window.MARKETERR_SUPABASE;if(!c)throw new Error('offline');
+    return fetch(c.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args||{})}).then(function(r){if(!r.ok)throw new Error(String(r.status));return r.status===204?null:r.json()});
+  });
+}
 window.MKCloud={
+  rpc:rpc,
   mount:function(parent){
     if(!window.MARKETERR_SUPABASE)return;
     box=h('section',{class:'g-box g-cloud'});box.hidden=true;parent.appendChild(box);

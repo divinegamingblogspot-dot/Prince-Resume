@@ -54,3 +54,11 @@ window.shootWeapon = async (id) => {
   const cam = new THREE.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, Math.max(z.x, z.y, z.z) * 2.45 + .35); cam.lookAt(0, 0, 0); renderer.setSize(800, 800, false); renderer.setClearColor(0, 0); renderer.render(s, cam); return out(320, 320);
 };
 window.people = Object.keys(ROSTER).concat(['aiko', 'caspian', 'isolde', 'nyx', 'neve', 'ren', 'nadim', 'elin', 'juno', 'garron', 'willow', 'oriel', 'samir', 'hale', 'rook', 'brisa', 'tamsin', 'finch', 'pia']); window.weapons = Object.keys(WEAPONS); window.ready = 1;
+/* Aiko in one outfit, for the shop */
+window.shootWear = async (id) => {
+  const s = stage('#ff9fd6'), root = new THREE.Group(); s.add(root); let rig, model;
+  await new Promise((ok) => load('/models/aiko/' + id + '.glb', (m, clips) => { m.traverse((o) => { if (/^HAIR_/.test(o.name) && !/^HAIR_long/.test(o.name)) o.visible = false; }); const bb = new THREE.Box3().setFromObject(m), h = bb.max.y - bb.min.y; m.scale.multiplyScalar(1.75 / h); m.position.y = -bb.min.y * 1.75 / h; root.add(m); const mix = new THREE.AnimationMixer(m); mix.clipAction(clips.find((c) => c.name === 'Idle')).play(); mix.update(.4); rig = makeRig(root, m); model = m; ok(); }));
+  model.traverse((o) => { const d = o.morphTargetDictionary; if (d) { if (d.Smile != null) o.morphTargetInfluences[d.Smile] = .45; if (d.Blink != null) o.morphTargetInfluences[d.Blink] = 0; } });
+  root.rotation.y = .3; root.updateMatrixWorld(true); rig.play('art_proud', .5, 1); root.updateMatrixWorld(true);
+  const cam = new THREE.PerspectiveCamera(20, 3 / 4, .1, 50); cam.position.set(0, 1, 5.9); cam.lookAt(0, .9, 0); renderer.setSize(1080, 1440, false); renderer.setClearColor(0, 0); renderer.render(s, cam); return out(330, 440);
+};

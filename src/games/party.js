@@ -205,7 +205,7 @@ export function createParty(x) {
   function enter(id, o = {}) {
     if ((save.quest || 0) < MODES[id].need || story.busy() || (id === 'abyss' && o.floor > abyss().best + 1)) return;
     if (x.realm && x.realm().zone() !== 'home') x.realm().home();
-    close(); if (x.reset) x.reset(); clear();
+    close(); if (x.track) x.track(domain(id) ? 'domain' : id, true); if (x.reset) x.reset(); clear();
     mode = { id, wave: 0, wait: 2, time: 0, clock: 0, floor: o.floor || 1, room: 0, rival: o.rival }; bless = { atk: 0, cd: 0 }; P.hp = P.max; leave.style.display = ''; soon.style.display = 'none';
     const top = x.hall.show(MODES[id].theme); x.skyTop(top); scene.background.set(top); scene.fog.color.set(top); hero.position.set(HALL.x, 0, HALL.z + 9); P.face = Math.PI; P.zone = { x: HALL.x, z: HALL.z, r: 16.6 }; x.snap(); F().pen({ x: HALL.x, z: HALL.z, r: 16.6 });
     if (id !== 'spar') d.team.slice(0, 2).forEach((o, i) => { const n = x.figure(o); if (n && !n.away) F().join(o, n, [HALL.x + (i ? 2.4 : -2.4), HALL.z + 10]); });
@@ -275,7 +275,7 @@ export function createParty(x) {
   const roleOf = (id) => (id === 'aiko' ? AIKO : ROSTER[id]).role;
   const pages = createTabs({ say, bare, roleOf, raidLeft, resinCost, starsOf, stat, TIER, d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P, refresh, keep, close, show: (...a) => show(...a), synergies, bonus, weaponId, featured, pullPeople, pullArms, enter: (...a) => enter(...a), MODES, domain, abyss,
     four: () => FOUR.filter((k) => !CONF.off.includes(k)), holder: (w) => ['aiko', ...Object.keys(d.roster)].find((o) => d.wield[o] === w) || null, zones: x.zones, realm: () => x.realm(), folk: () => !mode && x.folk && x.folk(), busy: () => !!mode, SLOT_ICON: ['🌸', '🪶', '⏳', '🏆', '👑'] });
-  const mail = createMail({ d, save, el, btn, say, keep, G, person, ROSTER, refresh, show: (...a) => show(...a) });
+  const mail = createMail({ track: x.track, d, save, el, btn, say, keep, G, person, ROSTER, refresh, show: (...a) => show(...a) });
   pages.feats = (body) => { mail.page(body); extras.page(body); };
   pages.shop = createShop({ d, save, el, btn, art, img, face, outfit: x.outfit, person, ROSTER, G, AGE, say, keep, refresh, starsOf, show: (...a) => show(...a) });
   if (x.options) pages.opts = (body) => x.options(body, el, btn);
@@ -285,7 +285,7 @@ export function createParty(x) {
   function show(next, results) {
     if ((!open && (story.busy() || story.cine())) || (next === 'end' && mode)) return;
     const extra = (x.extra || []).find((e) => e.id === next), look = tabLook(next), moved = tab !== next || !open, at = moved ? 0 : pageBody.scrollTop;
-    tab = next; open = true; panel.style.display = ''; panel.dataset.tab = tab; box.classList.add('w3-menuopen');
+    if (x.track && (next === 'shop' || next === 'wish') && moved) x.track(next); tab = next; open = true; panel.style.display = ''; panel.dataset.tab = tab; box.classList.add('w3-menuopen');
     if (bg.dataset.src !== look.bg) { bg.dataset.src = look.bg; bg.style.backgroundImage = 'url("' + look.bg + '")'; }
     panel.style.setProperty('--shade', CONF.menuShade / 100);
     const side = rail.scrollLeft; rail.replaceChildren(...tabOrder().filter((id) => (!tabLook(id).off || id === tab) && (id !== 'shop' || CONF.shopOn)).map((id) => { const b = btn(id === tab ? 'on' : '', '', () => show(id)); b.append(icon(id), el('span', '', tabLook(id).name)); const due = id === 'feats' && extras.waiting() + mail.waiting(); if (due) b.append(el('i', 'q-dot', String(due))); return b; })); rail.scrollLeft = side; if (moved) { const on = rail.querySelector('.on'); if (on && on.offsetLeft + on.offsetWidth > rail.clientWidth + rail.scrollLeft) rail.scrollLeft = on.offsetLeft - 40; }

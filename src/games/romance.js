@@ -79,6 +79,31 @@ export function createRomance(x) {
       ['Flirt', () => story.choose('How do you flirt with ' + name + '?', ['Bold', 'Sweet', 'Playful'], (i) => { const line = [flirt, 'I was hoping I would find you here.', 'Bet you cannot go a whole minute without smiling at me.'][i]; story.play([['Aiko', line], [name, i === 0 ? reply : i === 1 ? 'Then I am glad I stayed.' : 'Unfair. You know I will lose.']]); if (!last['f' + id] || Date.now() - last['f' + id] > 20000) { last['f' + id] = Date.now(); add(id, 8); x.bonds.small(id, 1, 1, 3); } })],
       ['Gift ✦50', () => { if (party.data.dust < 50) return say('You need 50 Stardust for a gift.', 2); party.data.dust -= 50; add(id, 12); life.remember(id, 'gift'); life.witnessed(id, 'gift', figure); x.bonds.small(id, 4, 2, 1); story.play([[name, 'For me? I will keep it close.']]); }],
     ];
+    /* A relationship is defined by both people: these choices are remembered and can be revisited. */
+    const agreements = save.relationshipAgreements || (save.relationshipAgreements = {});
+    const agreement = agreements[id] || 'unspoken';
+    if (v >= 35) opts.push(['Relationship agreement · ' + agreement, () => story.choose(
+      'What kind of relationship feels right to both of you?',
+      ['Exclusive', 'Open, with honesty', 'Not ready to decide'],
+      (i) => {
+        const next = ['exclusive', 'open', 'undecided'][i];
+        agreements[id] = next;
+        life.remember(id, 'relationship-' + next);
+        story.play([[name, next === 'exclusive' ? 'Then it is just us. I want that because we both chose it.' : next === 'open' ? 'Honesty first. We talk before anything changes, and either of us can say no.' : 'No pressure. We can talk again when we know what we want.'], ['Aiko', 'Agreed. No assumptions, no pressure, and either of us can change our mind.']], { done: keep });
+      }
+    )]);
+    if (v >= 75 && free) opts.push(['Stay the night · non-graphic', () => story.choose(
+      'The evening is quiet. Would you both like to stay together until morning?',
+      ['Yes, together', 'Not tonight'],
+      (i) => {
+        if (!i) {
+          life.remember(id, 'overnight-declined');
+          return story.play([[name, 'Of course. I am happy just being here with you.']]);
+        }
+        life.remember(id, 'overnight-together');
+        story.play([[name, 'Are you sure? We can stop or change our minds at any time.'], ['Aiko', 'Yes. Let us leave the rest private.'], ['Narrator', 'The room grows quiet. The scene fades out, leaving the details private.'], ['Narrator', 'Morning light slips through the curtains. You wake rested, close, and smiling.'], [name, 'Good morning. I was hoping you would still be here.'], ['Aiko', 'I would not have wanted to be anywhere else.']], { scene: true, done: () => { add(id, 5); life.remember(id, 'morning-after'); life.witnessed(id, 'morning-after', figure); } });
+      }
+    )]);
     const free = x.bonds.allowed(id);
     if (!free) opts.splice(1, 1); else opts.splice(2, 0, ['Interact ♥', () => x.bonds.wheel(id, figure)]);
     if (free && dates.on(id)) { opts.splice(3, 0, ['Go on a date', () => dates.ask(id, n)]); if (dates.partner() === id || (!dates.partner() && (love[id] || 0) >= 60)) opts.splice(4, 0, [dates.label(id) || 'Be together ♥', () => dates.us(id, n)]); }

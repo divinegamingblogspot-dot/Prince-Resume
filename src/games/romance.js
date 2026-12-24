@@ -83,7 +83,7 @@ export function createRomance(x) {
     /* A relationship is defined by both people: these choices are remembered and can be revisited. */
     const agreements = save.relationshipAgreements || (save.relationshipAgreements = {});
     const agreement = agreements[id] || 'unspoken';
-    if (v >= 35) opts.push(['Relationship agreement · ' + agreement, () => story.choose(
+    if (v >= 35 && free) opts.push(['Relationship agreement · ' + agreement, () => story.choose(
       'What kind of relationship feels right to both of you?',
       ['Exclusive', 'Open, with honesty', 'Not ready to decide'],
       (i) => {

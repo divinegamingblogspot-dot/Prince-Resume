@@ -110,6 +110,12 @@ export function createRomance(x) {
     if (!free) opts.splice(1, 1); else opts.splice(2, 0, ['Interact ♥', () => x.bonds.wheel(id, figure)]);
     if (free && dates.on(id)) { opts.splice(3, 0, ['Go on a date', () => dates.ask(id, n)]); if (dates.partner() === id || (!dates.partner() && (love[id] || 0) >= 60)) opts.splice(4, 0, [dates.label(id) || 'Be together ♥', () => dates.us(id, n)]); }
     if (free && offers.can(id)) opts.splice(3, 0, ['Kiss and date offers ✦', () => offers.browse(id, n, () => menu(id, n))]);
+    if (x.realm().zone() === 'house' && x.home.guest() === id && free) {
+      opts.push(['Make tea together · home', () => saga.romance('sit', n, [[name, 'I brought the tea. You choose the cups?'], ['Aiko', 'Only if you stay and keep me company.']], () => { add(id, 3); life.remember(id, 'home-tea'); })]);
+      opts.push(['Read together · home', () => saga.romance('shoulderlean', n, [['Narrator', 'You settle side by side with a book, trading pages and quiet smiles.'], [name, 'This is a lovely way to spend an evening.']], () => { add(id, 3); life.remember(id, 'home-reading'); })]);
+      opts.push(['Goodnight embrace · home', () => saga.romance('cuddle', n, [[name, 'Would a goodnight cuddle be okay?'], ['Aiko', 'Yes. Just a little longer.']], () => { add(id, 4); life.remember(id, 'home-goodnight'); })]);
+    }
+    if ((offers.can(id))) opts.push(['Companion bookings', () => offers.bookings(id, n, () => menu(id, n))]);
     if (offers.hasHistory(id)) opts.push(['Paid-date history', () => offers.history(id)]);
     if (free && own(id) && x.quests.has(id)) opts.push([x.quests.label(id), () => x.quests.run(id, n)]);
     if (id !== 'pia') opts.push(['Spar ⚔', () => party.enter('spar', { rival: id })]);

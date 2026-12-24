@@ -65,7 +65,7 @@ G['ludo']=function(st,api){
   /* player 0 starts bottom, then left, top, right */
   var lane=[function(i){return [7,13-i]},function(i){return [1+i,7]},function(i){return [7,1+i]},function(i){return [13-i,7]}];
   var yard=[[1,10],[1,1],[10,1],[10,10]];
-  var info=h('p','g-info'),cv=h('canvas','g-canvas'),roll=btn('g-btn','Roll dice',function(){if(turn===0&&!die&&!done)doRoll()}),x=cv.getContext('2d'),S=24;cv.width=cv.height=S*15;
+  var info=h('p','g-info'),cv=h('canvas','g-canvas'),roll=btn('g-btn','Roll dice',function(){if(turn===0&&!die&&!done)doRoll()}),x=cv.getContext('2d'),S=24,Q=Math.min(3,Math.max(1,window.devicePixelRatio||1)*1.2);cv.width=cv.height=Math.round(S*15*Q);x.scale(cv.width/360,cv.height/360);
   st.append(info,cv,roll);
   function cell(p,t,n){var s=pos[p][t];if(s<0){return [yard[p][0]+1+(t%2)*2,yard[p][1]+1+(t>1?2:0)]}if(s<=50)return path[(start[p]+s)%52];if(s<56)return lane[p](s-51);return [7+(p===1?-.6:p===3?.6:0),7+(p===0?.6:p===2?-.6:0)]}
   function can(p){return [0,1,2,3].filter(function(t){var s=pos[p][t];return s<0?die===6:s<56&&s+die<=56})}

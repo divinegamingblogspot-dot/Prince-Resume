@@ -2,9 +2,8 @@
 (function(){"use strict";
 var cfg=window.MARKETERR_SUPABASE||{},me=document.currentScript,V=(me.src.split('?v=')[1]||'1');
 var FILES={'nova-run':'arcade','space-shooter':'arcade','neon-racer':'arcade','tower-defence':'arcade','bubble-pop':'arcade','block-stack':'arcade','typing-blaster':'arcade','reflex-tap':'classic','memory-match':'classic','code-breaker':'classic','tic-tac-toe':'classic','ludo':'classic','aikos-quest':'world3d','dungeon-raider':'world3d','survival-island':'world3d','city-drive':'world3d','arena-battle':'world3d','marketerr-city':'world3d'};
-var HELP='Phone: left pad moves, drag the screen to look, buttons to act. Keyboard: WASD move, J attack, K skill, Q element, L dodge, E use, Space jump.';
 var ICON={'nova-run':'🏃‍♀️','space-shooter':'🚀','neon-racer':'🏎️','tower-defence':'🏰','bubble-pop':'🫧','block-stack':'🧱','typing-blaster':'⌨️','reflex-tap':'🎯','memory-match':'🃏','code-breaker':'🔐','tic-tac-toe':'❌','ludo':'🎲','aikos-quest':'🗡️','arena-battle':'⚔️','marketerr-city':'🏙️','dungeon-raider':'🐉','survival-island':'🏝️','city-drive':'🚗'};
-var root=document.getElementById('arcade'),games=[],stop=null,current=null,loaded={},run=0;
+var root=document.getElementById('arcade'),PAGE=root.getAttribute('data-game')||'',games=[],stop=null,current=null,loaded={},run=0;
 function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function api(path,opt){opt=opt||{};opt.headers={apikey:cfg.anonKey,'Content-Type':'application/json'};return fetch(cfg.url+'/rest/v1/'+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()})}
 function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -20,12 +19,16 @@ function playable(g){return !g.coming_soon&&!!FILES[g.slug]}
 function thumb(g,eager){var w=h('span','g-thumb',ICON[g.slug]||'🎮'),i=h('img');i.src='/images/games/'+g.slug+'.webp?v='+V;i.alt='';i.width=640;i.height=400;if(!eager)i.loading='lazy';i.onerror=function(){i.remove()};w.appendChild(i);return w}
 /* 3D games install like app games: download once with a progress bar, then play. Files are kept in this browser. */
 /* which build this page belongs to; games/build.json always names the newest one */
-var BUILD=/*BUILD*/'2238bc97'/*BUILDEND*/;
-var PACK=/*PACK*/{"engine":[1002321,"2d8087b0"],"models":{"active":[7767808,"0d108c18"],"bathrobe":[6791612,"20904065"],"biker":[7496540,"ebfa4b57"],"bikini":[7009180,"e1f69a2e"],"boss":[7409300,"263349f4"],"casual":[6818824,"beb7d100"],"dress":[6751228,"29102e4d"],"executive":[7322136,"26d1e2cd"],"gown":[6845624,"865216bb"],"jumpsuit":[7726032,"b5f6abf6"],"kimono":[7129204,"2780f17f"],"kurti":[7318024,"0985836b"],"lehenga":[7003816,"89c0bd78"],"office":[7084732,"51b37f98"],"party":[6770920,"cb731738"],"saree":[7038784,"25cab9c1"],"sassy":[6775208,"4f789142"],"sportswim":[7430116,"75f956fb"],"succubus":[8559892,"cb1653bc"],"surf":[7681048,"7ffa4b9a"],"swimsuit":[7388660,"60056df7"],"tracksuit":[7889616,"54d9b6a6"]}}/*END*/,STORE='mk-games';
-function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}if(!(PACK.models||{})[o])o='casual';out.push(['/models/aiko/'+o+'.glb',(PACK.models||{})[o]])}return out}
+var BUILD=/*BUILD*/'02f13974'/*BUILDEND*/;
+var PACK=/*PACK*/{"engine":[1033006,"604a4b3e"],"models":{"active":[7767808,"0d108c18",4693778,"76545674"],"bathrobe":[6791612,"20904065",3952876,"2d980581"],"biker":[7496540,"ebfa4b57",4460473,"d8f121c8"],"bikini":[7009180,"e1f69a2e",4172841,"fcdbd3ff"],"boss":[7409300,"263349f4",4368769,"605fd645"],"casual":[6818824,"beb7d100",4007566,"09600159"],"dress":[6751228,"29102e4d",3942995,"9bd227a9"],"executive":[7322136,"26d1e2cd",4321432,"3f94dd77"],"gown":[6845624,"865216bb",3979663,"23756bbe"],"jumpsuit":[7726032,"b5f6abf6",4666673,"0e2f8c37"],"kimono":[7129204,"2780f17f",4144313,"254ec7ff"],"kurti":[7318024,"0985836b",4296568,"f3de5d94"],"lehenga":[7003816,"89c0bd78",4088596,"ff6de4fd"],"office":[7084732,"51b37f98",4195937,"b1b187a5"],"party":[6770920,"cb731738",3946814,"59e1701d"],"saree":[7038784,"25cab9c1",4108932,"1e68f822"],"sassy":[6775208,"4f789142",3938863,"6c2ca6d5"],"sportswim":[7430116,"75f956fb",4473217,"4210b86f"],"succubus":[8559892,"cb1653bc",5250980,"26832f50"],"surf":[7681048,"7ffa4b9a",4637508,"85d5c426"],"swimsuit":[7388660,"60056df7",4442367,"acf197e0"],"tracksuit":[7889616,"54d9b6a6",4774502,"639d463b"]}}/*END*/,STORE='mk-games';
+function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}if(!(PACK.models||{})[o])o='casual';var m=(PACK.models||{})[o]||[],u='/models/aiko/'+o+'.glb';out.push(ZIP&&m[3]?[u+'z',[m[2],m[3]],[u,m]]:[u,m[1]?m:null])}return out}
+var ZIP=typeof DecompressionStream==='function';
+/* .glbz is the same model, gzipped */
+function unzip(b){return b.slice(0,2).arrayBuffer().then(function(a){a=new Uint8Array(a);return a[0]===31&&a[1]===139?new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob():b})}
+function cached(c,f){return c.match(keyOf(f)).then(function(hit){return hit||(f[2]?c.match(keyOf(f[2])):null)})}
 function mb(n){return (n/1048576).toFixed(1)+' MB'}
 function keyOf(f){return f[0]+'?pack='+(f[1]?f[1][1]:V)}
-function installed(g){if(!window.caches)return Promise.resolve(false);return caches.open(STORE).then(function(c){return Promise.all(packFiles(g).map(function(f){return c.match(keyOf(f))})).then(function(a){return a.every(Boolean)})}).catch(function(){return false})}
+function installed(g){if(!window.caches)return Promise.resolve(false);return caches.open(STORE).then(function(c){return Promise.all(packFiles(g).map(function(f){return cached(c,f)})).then(function(a){return a.every(Boolean)})}).catch(function(){return false})}
 function grab(f,step,fresh){
   return fetch(f[0]+'?v='+(f[1]?f[1][1]:V)+(fresh?'&t='+Date.now():''),fresh?{cache:'reload'}:{}).then(function(r){
     if(!r.ok)throw new Error(r.status);
@@ -37,7 +40,7 @@ function grab(f,step,fresh){
 function fetchFile(f,step){
   var key=keyOf(f);
   return (window.caches?caches.open(STORE):Promise.resolve(null)).catch(function(){return null}).then(function(c){
-    return (c?c.match(key):Promise.resolve(null)).then(function(hit){
+    return (c?cached(c,f):Promise.resolve(null)).then(function(hit){
       if(hit)return hit.blob().then(function(b){step(b.size);return b});
       return grab(f,step,false).then(function(b){return f[1]&&b.size!==f[1][0]?grab(f,function(){},true):b}).then(function(b){
         /* a copy of the wrong size is an older file from some cache: play it if we must, but never keep it */
@@ -48,12 +51,12 @@ function fetchFile(f,step){
 }
 function download(g,progress){
   var files=packFiles(g),total=files.reduce(function(n,f){return n+(f[1]?f[1][0]:0)},0)||1,got=0,urls={},i=0;
-  return (function next(){if(i>=files.length)return Promise.resolve(urls);var f=files[i++];return fetchFile(f,function(n){got+=n;progress(Math.min(1,got/total),got,total)}).then(function(b){urls[f[0]]=URL.createObjectURL(b);return next()})})();
+  return (function next(){if(i>=files.length)return Promise.resolve(urls);var f=files[i++];return fetchFile(f,function(n){got+=n;progress(Math.min(1,got/total),got,total)}).then(unzip).then(function(b){urls[f[0].replace(/\.glbz$/,'.glb')]=URL.createObjectURL(b);return next()})})();
 }
-function uninstall(g){return caches.open(STORE).then(function(c){return Promise.all(packFiles(g).slice(1).concat(packFiles(g).slice(0,1)).map(function(f){return c.delete(keyOf(f))}))})}
+function uninstall(g){return caches.open(STORE).then(function(c){return Promise.all(packFiles(g).slice(1).concat(packFiles(g).slice(0,1)).map(function(f){return Promise.all([c.delete(keyOf(f)),f[2]&&c.delete(keyOf(f[2]))])}))})}
 function runScript(f,url){return loaded[f]||(loaded[f]=new Promise(function(ok,no){var s=h('script');s.src=url;s.onload=ok;s.onerror=function(){delete loaded[f];s.remove();load(f).then(ok,no)};document.head.appendChild(s)}))}
 function card(g,hero){
-  var soon=!playable(g),a=h(soon?'div':'a',(hero?'g-hero':'g-tile')+(soon?' g-soon':''));if(!soon)a.href='#'+g.slug;
+  var soon=!playable(g),a=h(soon?'div':'a',(hero?'g-hero':'g-tile')+(soon?' g-soon':''));if(!soon)a.href='/play/'+g.slug;
   var best=get('mk:best:'+g.slug),body=h('span','g-body'),foot=h('span','g-foot');
   foot.append(h('span','g-badge',soon?'Coming soon':best?'Your best '+best:'Free'),h('span','g-cta',soon?'':hero?'▶ Play now':'▶ Play'));
   if(hero)body.append(h('span','g-kicker','Featured · '+NAME[cat(g)]));
@@ -66,7 +69,7 @@ function section(title,sub,items,cls,num){
   items.forEach(function(g){grid.appendChild(card(g))});sec.append(hd,grid);return sec;
 }
 function list(){
-  leave();root.replaceChildren();document.body.classList.remove('g-single');document.title='Free Online Games | marketerr Play';
+  leave();root.replaceChildren();document.body.classList.remove('g-single');if(!PAGE)document.title='Free Online Games | marketerr Play';
   var bar=h('div','g-bar'),chips=h('div','g-chips'),search=h('input','g-type g-search'),out=h('div'),pick='all';
   search.type='search';search.placeholder='Search games';search.setAttribute('aria-label','Search games');
   [['all','All games']].concat(CATS).forEach(function(c){var n=games.filter(function(g){return c[0]==='all'||cat(g)===c[0]}).length;if(!n)return;
@@ -76,7 +79,7 @@ function list(){
   var f=games.filter(function(g){return g.featured&&playable(g)})[0]||games.filter(playable)[0];
   root.append(out);
   function draw(){var q=search.value.toLowerCase(),any=false;out.replaceChildren();
-    if(pick==='all'&&!q){if(f)out.appendChild(card(f,true))}
+    if(pick==='all'&&!q){if(f)out.appendChild(card(f,true));if(window.MKPass)out.appendChild(MKPass.card(games))}
     out.appendChild(bar);
     if(pick==='all'&&!q){var mine=games.filter(function(g){return playable(g)&&get('mk:best:'+g.slug)}).slice(0,4);if(mine.length)out.appendChild(section('Continue playing','Beat your own score',mine,'g-list g-recent'))}
     var overview=pick==='all'&&!q,quick=h('div','g-duo');
@@ -90,7 +93,7 @@ function list(){
 }
 function controls(g){
   var f=FILES[g.slug];
-  if(f==='world3d')return g.slug==='city-drive'?[['Drive','Left pad, or W A S D / arrows'],['Look around','Drag the screen'],['Goal','Reach the glowing beacon in time']]:[['Move','Left pad, or W A S D'],['Look','Drag the screen'],['Attack and skill','⚔️ / 🔥, or J and K'],['Element','Element button, or Q'],['Dodge and jump','L and Space'],['Use','E']];
+  if(f==='world3d')return g.slug==='city-drive'?[['Drive','Left pad, or W A S D / arrows'],['Look around','Drag the screen'],['Goal','Reach the glowing beacon in time']]:[['Move','Left pad, or W A S D'],['Look','Drag the screen'],['Attack and skill','⚔️ / 🔥, or J and K'],['Element','Element button, or Q'],['Dodge and jump','L and Space'],['Lock on','🎯 or T'],['Use','E'],['Gamepad','Works; keys can be changed in Settings']];
   return [['Phone','Tap or drag on the game'],['Computer','Mouse or keyboard'],['Goal',g.tagline||'Set the highest score']];
 }
 function board(box,g,today){
@@ -103,11 +106,11 @@ function board(box,g,today){
 }
 
 function open(g){
-  leave();root.replaceChildren();document.body.classList.add('g-single');document.title=g.title+' | marketerr Play';
+  leave();root.replaceChildren();document.body.classList.add('g-single');if(!PAGE)document.title=g.title+' | marketerr Play';
   var is3d=FILES[g.slug]==='world3d',kind=cat(g);
-  var back=h('a','g-back','← All games');back.href='#';
+  var back=h('a','g-back','← All games');back.href='/play';
   var top=h('div','g-top'),titles=h('div'),stats=h('div','g-stats');
-  titles.append(h('span','g-kicker',NAME[kind]),h('h2','g-title',g.title),h('p','g-lead',g.tagline));
+  titles.append(h('span','g-kicker',NAME[kind]),h(PAGE?'h1':'h2','g-title',g.title),h('p','g-lead',g.tagline));
   var score=h('b','','0'),bestEl=h('b','',get('mk:best:'+g.slug)||'0'),s1=h('div','g-stat'),s2=h('div','g-stat');
   s1.append(h('span','','Score'),score);s2.append(h('span','','Your best'),bestEl);stats.append(s1,s2);top.append(titles,stats);
   var stage=h('div','g-stage'),panel=h('div','g-panel'),tabs=h('div','g-tabs'),lb=h('div'),info=h('div','g-info2'),how=h('section','g-box'),ranks=h('section','g-box');
@@ -151,19 +154,20 @@ function open(g){
     };
   }
   function finish(n){
-    best=Number(get('mk:best:'+g.slug))||0;if(n>best){put('mk:best:'+g.slug,n);best=n}bestEl.textContent=best;
+    best=Number(get('mk:best:'+g.slug))||0;var isBest=n>best&&best>0;if(n>best){put('mk:best:'+g.slug,n);best=n}bestEl.textContent=best;
     var f=h('form','g-row'),name=h('input','g-type'),save=h('button','g-btn','Save score'),msg=h('p','g-info','Game over. Score '+n+', your best '+best+'.');msg.setAttribute('role','status');
     name.maxLength=16;name.placeholder='Your nickname';name.value=get('mk:player');name.setAttribute('aria-label','Your nickname');
     f.onsubmit=function(e){e.preventDefault();var v=name.value.trim();if(!/^[A-Za-z0-9 _.-]{2,16}$/.test(v)){msg.textContent='Use 2 to 16 letters or numbers.';return}
       save.disabled=true;api('rpc/submit_score',{method:'POST',body:JSON.stringify({p_game:g.slug,p_name:v,p_score:n})}).then(function(ok){if(!ok){msg.textContent='That score could not be saved. Try another nickname.';save.disabled=false;return}put('mk:player',v);msg.textContent='Saved!';f.remove();board(lb,g,false)}).catch(function(){msg.textContent='Could not save. Check your connection.';save.disabled=false})};
     var again=h('button','g-btn','Play again');again.type='button';again.onclick=start;
-    var share=h('a','g-btn g-alt','Share on WhatsApp');share.target='_blank';share.rel='noopener';share.href='https://wa.me/?text='+encodeURIComponent('I scored '+n+' in '+g.title+'. Can you beat me? '+location.origin+'/play#'+g.slug);
+    if(window.MKPass){var got=MKPass.finish(g,n,isBest,games),pl=h('ul','g-gains');got.lines.forEach(function(t){pl.appendChild(h('li','',t))});var lk=h('a','','Your level and today\'s challenges');lk.href='/play';if(got.lines.length){var li=h('li');li.appendChild(lk);pl.appendChild(li)}}
+    var share=h('a','g-btn g-alt','Share on WhatsApp');share.target='_blank';share.rel='noopener';share.href='https://wa.me/?text='+encodeURIComponent('I scored '+n+' in '+g.title+'. Can you beat me? '+location.origin+'/play/'+g.slug);
     var cta=h('p','g-info','Like this? '),l=h('a','','I can build one for your brand.');l.href='/start-a-project';cta.appendChild(l);
-    var row=h('div','g-row');row.append(again,share);f.append(name,save);panel.replaceChildren(msg);if(n>0)panel.appendChild(f);panel.append(row,cta);
+    var row=h('div','g-row');row.append(again,share);f.append(name,save);panel.replaceChildren(msg);if(n>0)panel.appendChild(f);if(pl)panel.appendChild(pl);panel.append(row,cta);
   }
   start();
 }
-function route(){var s=location.hash.slice(1);if(MERGED[s]&&!games.some(function(x){return x.slug===s}))s='aikos-quest';var g=games.filter(function(x){return x.slug===s&&FILES[s]&&!x.coming_soon})[0];if(g){open(g);root.scrollIntoView()}else list()}
+function route(){var s=location.hash.slice(1)||PAGE;if(MERGED[s]&&!games.some(function(x){return x.slug===s}))s='aikos-quest';var g=games.filter(function(x){return x.slug===s&&FILES[s]&&!x.coming_soon})[0];if(g){open(g);if(!PAGE)root.scrollIntoView()}else{list();if(PAGE)root.prepend(h('p','g-info','This game is taking a short break. Try one of the others.'))}}
 /* Dungeon Raider and Arena Battle now live inside Aiko's Quest (Party & Wishes, endgame). Their code and scores are kept. */
 var MERGED={'dungeon-raider':1,'arena-battle':1};
 function fallback(){return Object.keys(FILES).filter(function(s){return !MERGED[s]}).map(function(s){return {slug:s,title:s.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()}),tagline:'',speed:1,max_score:100000}})}
@@ -187,7 +191,7 @@ function checkBuild(){
 }
 checkBuild();setInterval(checkBuild,120000);document.addEventListener('visibilitychange',checkBuild);addEventListener('focus',checkBuild);
 /* the stylesheet carries the build it was made for; fetch it again if an older one came out of a cache */
-(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'b86e87ed'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
+(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'c15be685'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
   if(want&&got!==want&&l){var n=l.cloneNode();n.href='/games/games.css?v='+want+'&t='+Date.now();n.onload=function(){l.remove()};l.after(n)}})();
 addEventListener('hashchange',route);
 api('games?select=*&enabled=eq.true&order=sort.asc').then(function(r){games=r}).catch(function(){games=fallback()}).then(route);

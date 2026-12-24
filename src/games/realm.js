@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { toon } from './gfx.js';
 import { CONF } from './conf.js';
+import { event } from './events.js';
 
 /* the game day turns over at 4 in the morning, the week on Monday */
 export const dayKey = (now = new Date()) => new Date(now - CONF.resetHour * 36e5).toDateString();
@@ -118,7 +119,7 @@ export function createRealm(x) {
   }
   function kill(f) {
     note('kills');
-    if (f === boss) { boss = null; d.beat[f.zone] = 1; party.data.dust += CONF.bossDust; party.data.books += 12; party.data.sigils += 6; party.data.essence += 80; const got = CONF.trophyDrop * (1 + Math.floor((save.level || 1) / 15)); party.data.trophies = (party.data.trophies || 0) + got; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+' + CONF.bossDust + ' Stardust · 🏵️ ' + got + ' · materials'); keep(); }
+    if (f === boss) { boss = null; d.beat[f.zone] = 1; const dust = Math.round(CONF.bossDust * event().dust); party.data.dust += dust; party.data.books += 12; party.data.sigils += 6; party.data.essence += 120; const got = CONF.trophyDrop * (1 + Math.floor((save.level || 1) / 15)); party.data.trophies = (party.data.trophies || 0) + got; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+' + dust + ' Stardust · 🏵️ ' + got + ' · materials'); keep(); }
   }
   function tick(dt) {
     roll();

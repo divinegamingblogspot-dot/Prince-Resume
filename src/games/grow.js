@@ -61,10 +61,52 @@ export function stats(d, id) {
   s.atk += (level(d, id) - 1) * .02; s.hp += (level(d, id) - 1) * .012;
   return s;
 }
-/* wear the best piece for every slot */
-export function autoEquip(d, id) {
-  const taken = new Set(Object.entries(d.equip).filter(([o]) => o !== id).flatMap(([, e]) => Object.values(e))), eq = {};
-  const worth = (a) => mainValue(a) / STATS[a.main][1] * 3 + Object.entries(a.subs).reduce((n, [k, v]) => n + v / STATS[k][2], 0);
-  for (let slot = 0; slot < 5; slot++) { const best = d.arts.filter((a) => a.slot === slot && !taken.has(a.id)).sort((a, b) => worth(b) - worth(a))[0]; if (best) eq[slot] = best.id; }
-  d.equip[id] = eq;
+/* ---------- keeping, recycling and choosing artifacts ---------- */
+export const topLevel = (a) => (a.rare === 5 ? 20 : 16);
+export const spent = (a) => { let n = 0; for (let l = 0; l < a.lv; l++) n += 20 + l * 8; return n; };
+export const scrap = (a) => (a.rare === 5 ? 30 : 20) + Math.round(spent(a) * CONF.refund / 100);
+export const wornBy = (d, a) => Object.keys(d.equip).find((o) => d.equip[o][a.slot] === a.id) || null;
+/* turn a piece into essence; worn and locked pieces are never touched */
+export function recycle(d, a) { if (a.lock || wornBy(d, a)) return 0; const i = d.arts.indexOf(a); if (i < 0) return 0; d.arts.splice(i, 1); const n = scrap(a); d.essence += n; return n; }
+/* the piece that would be missed least: not locked, not worn, lowest level, then rarity, then the oldest */
+const weakest = (d) => d.arts.filter((a) => !a.lock && !wornBy(d, a)).sort((a, b) => a.lv - b.lv || a.rare - b.rare)[0];
+export function addArtifact(d, a) {
+  let gone = null; if (d.arts.length >= CONF.bagMax) { const w = weakest(d); if (w) recycle(d, gone = w); else { d.essence += scrap(a); return a; } }
+  d.arts.push(a); return gone;
+}
+export function upgradeTo(d, a, lv) { let n = 0; while (a.lv < Math.min(lv, topLevel(a)) && upgradeArtifact(d, a)) n++; return n; }
+
+const KEYS = ['atk', 'hp', 'guard', 'crit', 'critd', 'skill', 'burst', 'cdr'];
+/* how strong a set of numbers is for someone who heals, shields, deals damage and so on */
+export function rate(s, role) {
+  const hit = (1 + s.atk) * (1 + Math.min(1, s.crit) * s.critd), force = hit * (1 + .4 * s.skill + .4 * s.burst), tough = (1 + s.hp) / (1 - Math.min(.7, s.guard));
+  if (role === 'heal') return (1 + s.hp) * (1 + .8 * s.cdr) * Math.pow(tough, .3) * Math.pow(force, .2);
+  if (role === 'shield') return tough * (1 + .6 * s.cdr) * Math.pow(force, .25);
+  if (role === 'buff') return Math.pow(force, .7) * (1 + .9 * s.cdr) * Math.pow(tough, .25);
+  if (role === 'freeze' || role === 'turret') return hit * (1 + .75 * s.skill + .2 * s.burst) * (1 + .5 * s.cdr) * Math.pow(tough, .12);
+  return force * (1 + .25 * s.cdr) * Math.pow(tough, .12);
+}
+/* numbers of one piece as a row, so many builds can be compared quickly */
+const row = (a) => { const v = KEYS.map((k) => a.subs[k] || 0); v[KEYS.indexOf(a.main)] += mainValue(a); return v; };
+const gain = (o) => KEYS.map((k) => o[k] || 0);
+const SETV = Object.fromEntries(Object.entries(SETS).map(([k, s]) => [k, [gain(s.two[1]), gain(s.four[1])]]));
+function total(base, list) {
+  const t = base.slice(), n = {}; for (const [a, v] of list) { for (let i = 0; i < 8; i++) t[i] += v[i]; n[a.set] = (n[a.set] || 0) + 1; }
+  for (const k in n) { if (!SETV[k]) continue; if (n[k] >= 2) for (let i = 0; i < 8; i++) t[i] += SETV[k][0][i]; if (n[k] >= 4) for (let i = 0; i < 8; i++) t[i] += SETV[k][1][i]; }
+  return t;
+}
+const named = (t) => Object.fromEntries(KEYS.map((k, i) => [k, t[i]]));
+/* base: the character's numbers without any artifacts. Returns the rating of a list of pieces. */
+export const rateGear = (base, arts, role) => rate(named(total(gain(base), arts.map((a) => [a, row(a)]))), role);
+/* the best five pieces for this role, counting set bonuses; pieces worn by friends stay with them */
+export function autoEquip(d, id, role = 'hit', base = { crit: .05, critd: .5 }) {
+  const taken = new Set(Object.entries(d.equip).filter(([o]) => o !== id).flatMap(([, e]) => Object.values(e))), b = gain(base), pools = [];
+  for (let slot = 0; slot < 5; slot++) {
+    const all = d.arts.filter((a) => a.slot === slot && !taken.has(a.id)).map((a) => [a, row(a), 0]); for (const p of all) p[2] = rate(named(total(b, [p])), role);
+    all.sort((x, y) => y[2] - x[2]); const keep = all.slice(0, 4), sets = new Set(keep.map((p) => p[0].set)); for (const p of all) if (!sets.has(p[0].set)) { sets.add(p[0].set); keep.push(p); }
+    pools.push(keep.length ? keep : [null]);
+  }
+  let best = -1, pick = []; const at = [];
+  (function go(slot) { if (slot === 5) { const list = at.filter(Boolean), r = rate(named(total(b, list)), role); if (r > best) { best = r; pick = list.slice(); } return; } for (const p of pools[slot]) { at[slot] = p; go(slot + 1); } })(0);
+  const eq = {}; for (const [a] of pick) eq[a.slot] = a.id; d.equip[id] = eq;
 }

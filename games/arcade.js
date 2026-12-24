@@ -2,8 +2,8 @@
 (function(G){"use strict";
 var W=360,H=540;
 function kit(stage,hint){
-  var c=document.createElement('canvas');c.width=W;c.height=H;c.className='g-canvas';c.tabIndex=0;c.setAttribute('aria-label',hint);stage.appendChild(c);
-  var x=c.getContext('2d'),keys={},p={x:W/2,y:H-60,down:false,tap:false},raf=0,last=0,dead=false;
+  var c=document.createElement('canvas'),R=Math.min(3,Math.max(1,window.devicePixelRatio||1)*1.1);c.width=Math.round(W*R);c.height=Math.round(H*R);c.className='g-canvas';c.tabIndex=0;c.setAttribute('aria-label',hint);stage.appendChild(c);
+  var x=c.getContext('2d');x.scale(c.width/W,c.height/H);var keys={},p={x:W/2,y:H-60,down:false,tap:false},raf=0,last=0,dead=false;
   function pos(e){var r=c.getBoundingClientRect();p.x=(e.clientX-r.left)*W/r.width;p.y=(e.clientY-r.top)*H/r.height}
   c.onpointerdown=function(e){pos(e);p.down=true;p.tap=true;c.focus();try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
   c.onpointermove=pos;c.onpointerup=c.onpointercancel=function(){p.down=false};

@@ -61,6 +61,8 @@ export function pose2(root, k, kind, role, other, closed) {
     else if (kind === 'cuddle') { if (inner) arm(s, dirOf(-.25, x * .85, -.2), dirOf(.35, x * .8, -.15)); else arm(s, dirOf(.35, x * .15, -.9), dirOf(.5, -x * .8, -.1)); }
     else if (kind === 'dance') { if ((role === 'hero') === (x > 0)) arm(s, dirOf(.5, x * .75, -.25), dirOf(.45, x * .15, .85)); else arm(s, dirOf(.85, x * .25, -.3), dirOf(.55, -x * .75, role === 'hero' ? .25 : -.2)); }
     else if (kind === 'whisper') { if (role === 'hero' && x === near) arm(s, dirOf(.35, x * .2, -.85), dirOf(.45, -x * .35, .8)); }
+    else if (kind === 'backhug') { if (role === 'hero') arm(s, dirOf(.85, x * .22, -.42), dirOf(.9, x * .18, .08)); else arm(s, dirOf(-.12, x * .18, -.9), dirOf(.1, x * .2, -.8)); }
+    else if (kind === 'shoulderlean') { if (role === 'hero' && inner) arm(s, dirOf(.3, x * .42, -.38), dirOf(.48, x * .5, -.18)); else if (role === 'partner' && inner) arm(s, dirOf(.12, x * .78, -.08), dirOf(.25, x * .85, .12)); }
     else if (kind === 'hand') { if (role === 'partner' && x > 0) arm(s, dirOf(.75, x * .1, -.62), dirOf(1, -x * .2, .05)); if (role === 'hero' && x < 0) arm(s, dirOf(.8, x * .05, -.55), dirOf(.95, -x * .15, -.1)); }
     else if (role === 'hero') arm(s, dirOf(.6, x * .35, -.7), dirOf(.55, -x * .6, -.1));
   }
@@ -68,6 +70,8 @@ export function pose2(root, k, kind, role, other, closed) {
   else if (kind === 'sit') head(.04, near * .12);
   else if (kind === 'hands') head(.02, near * .14);
   else if (kind === 'whisper') head(role === 'hero' ? .42 : .08, near * (role === 'hero' ? .42 : .22));
+  else if (kind === 'backhug') head(role === 'hero' ? -.08 : .06, near * (role === 'hero' ? .08 : -.04));
+  else if (kind === 'shoulderlean') head(role === 'hero' ? .1 : .04, near * (role === 'hero' ? .62 : .08));
   else if (kind === 'forehead') head(role === 'hero' ? .32 : .14, 0);
   else if (kind === 'cheek') head(role === 'hero' ? .34 : .05, role === 'hero' ? .34 : -.14);
   else if (kind === 'hand') head(role === 'hero' ? .75 : .05, 0);
@@ -212,7 +216,7 @@ export function createSaga(x) {
   const bench = (() => { const g = new THREE.Group(), wood = toon({ color: '#8a5a32' }), box = new THREE.BoxGeometry(1, 1, 1);
     for (const [w, h, d, px, py, pz] of [[1.5, .08, .5, 0, .44, -.06], [1.5, .5, .07, 0, .76, -.33], [.08, .44, .45, -.68, .22, -.06], [.08, .44, .45, .68, .22, -.06]]) { const m = new THREE.Mesh(box, wood); m.scale.set(w, h, d); m.position.set(px, py, pz); g.add(m); }
     g.visible = false; scene.add(g); return g; })();
-  const GAP = { kiss: .36, hug: .46, cheek: .4, forehead: .32, hand: .72, whisper: .34, dance: .52, hands: .56, sit: .52, cuddle: .4 }, BESIDE = { hands: 1, sit: 1, cuddle: 1 }, CLOSE = { kiss: 1, cheek: 1, forehead: 1, whisper: 1 };
+  const GAP = { kiss: .36, hug: .46, cheek: .4, forehead: .32, hand: .72, whisper: .34, dance: .52, hands: .56, sit: .52, cuddle: .4, backhug: .42, shoulderlean: .5 }, BESIDE = { hands: 1, sit: 1, cuddle: 1, shoulderlean: 1 }, CLOSE = { kiss: 1, cheek: 1, forehead: 1, whisper: 1, backhug: 1, shoulderlean: 1 };
   let ending = null, stance = [];
   /* the animation mixer only rewrites bones that move, so remember the standing pose and put it back afterwards */
   /* the ink line on skin draws stray strokes across faces seen close, so it is lifted for the length of a scene */
@@ -231,6 +235,7 @@ export function createSaga(x) {
     dir.set(best.dx, 0, best.dz);
     hero.position.set(p.x + dir.x * gap, 0, p.z + dir.z * gap); P.vx = P.vz = 0; P.vy = 0;
     hero.rotation.y = P.face = Math.atan2(-dir.x, -dir.z); n.g.rotation.y = Math.atan2(dir.x, dir.z);
+    if (kind === 'backhug') { hero.rotation.y = P.face = n.g.rotation.y = Math.atan2(-dir.x, -dir.z); }
     if (BESIDE[kind]) { const fx = -dir.z * best.k, fz = dir.x * best.k, mx = (p.x + hero.position.x) / 2, mz = (p.z + hero.position.z) / 2;
       hero.position.set(mx + dir.x * gap / 2, 0, mz + dir.z * gap / 2); p.set(mx - dir.x * gap / 2, 0, mz - dir.z * gap / 2); hero.rotation.y = P.face = n.g.rotation.y = Math.atan2(fx, fz);
       if (kind !== 'hands') { bench.position.set(mx, 0, mz); bench.rotation.y = Math.atan2(fx, fz); bench.visible = true; hero.position.y = p.y = -.4; } }
@@ -428,6 +433,8 @@ export function createSaga(x) {
     if (!scene_) return;
     const k = Math.min(1, scnT * 1.6), kind = scene_.kind, n = scene_.n;
     if (kind === 'kiss' || kind === 'hug') { embrace(hero, k, kind === 'kiss', scnT > .9); if (n.m) embrace(n.g, k, kind === 'kiss', scnT > .9); if (kind === 'kiss' && n.m) meet(n); if (kind === 'kiss' && x.rig && scnT > 2.6) { const r = x.rig(), u = Math.min(1, (scnT - 2.6) / .7); if (r) r.play('tiptoe', u); } return; }
+    if (kind === 'backhug') { const al = scene_.along, m = scene_.mid, sway = Math.sin(scnT * 1.8) * .012; hero.position.set(m.x + al.x * .24, sway, m.z + al.z * .24); n.g.position.set(m.x - al.x * .24, 0, m.z - al.z * .24); hero.rotation.y = P.face = n.g.rotation.y = Math.atan2(-al.x, -al.z); }
+
     if (kind === 'dance') { const al = scene_.along, a = Math.atan2(al.z, al.x) + Math.sin(scnT * .8) * .55, m = scene_.mid, sway = Math.abs(Math.sin(scnT * 3.2)) * .03;
       hero.position.set(m.x + Math.cos(a) * .26, sway, m.z + Math.sin(a) * .26); n.g.position.set(m.x - Math.cos(a) * .26, sway, m.z - Math.sin(a) * .26);
       hero.rotation.y = P.face = Math.atan2(-Math.cos(a), -Math.sin(a)); n.g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); }

@@ -31,7 +31,13 @@ export const ACTS = {
   kiss: ['Kiss', '💋', 50, 20, 'kiss', [6, 2, 1, 5], 'For a moment the whole island stands still.'],
   backhug: ['Back hug', '🫂', 45, 25, 'backhug', [5, 4, 1, 3], 'They ask first, then wrap their arms around you in a gentle embrace.'],
   shoulderlean: ['Shoulder lean', '🌙', 30, 15, 'shoulderlean', [3, 3, 2, 1], 'You rest together, close enough to share the quiet.'],
-  sidehug: ['Side embrace', '🤗', 25, 10, 'hug', [4, 3, 1, 2], 'A warm side embrace makes the walk feel shorter.']
+  sidehug: ['Side embrace', '🤗', 25, 10, 'hug', [4, 3, 1, 2], 'A warm side embrace makes the walk feel shorter.'],
+  squeezehug: ['Long embrace', '🫂', 35, 15, 'hug', [5, 4, 1, 2], 'You hold each other a little closer, then slowly let go.'],
+  noseboop: ['Nose touch', '😊', 25, 10, 'cheek', [3, 2, 1, 2], 'Your noses brush. You both laugh before either can look away.'],
+  templekiss: ['Temple kiss', '🌷', 35, 15, 'forehead', [4, 3, 1, 2], 'A tender kiss at the temple, followed by a quiet smile.'],
+  softkiss: ['Soft kiss', '💗', 50, 25, 'kiss', [5, 3, 1, 3], 'A gentle kiss, unhurried and full of affection.'],
+  longkiss: ['Lingering kiss', '💋', 65, 35, 'kiss', [7, 3, 1, 4], 'You share a longer kiss, pausing only to smile at each other.'],
+  slowdance: ['Slow dance', '🎶', 35, 15, 'dance', [4, 2, 2, 3], 'You move slowly together, finding a rhythm that belongs to you both.']
 };
 export const stage = (love, trust) => (love >= 90 && trust >= 50 ? 'Partner' : love >= 70 && trust >= 30 ? 'Sweetheart' : love >= 45 ? 'Growing closer' : love >= 20 ? 'Friend' : 'Acquaintance');
 const STAGES = ['Acquaintance', 'Friend', 'Growing closer', 'Sweetheart', 'Partner'];
@@ -71,10 +77,10 @@ export function createBonds(x) {
     const mine = of(id).history.filter((h) => h.act === act && h.day === ((save.life || {}).day || 1) && h.result === 'done').length;
     if (mine >= 3) { record(id, act, 'declined'); keep(); return story.play([[name, pick(voice.no)]]); }
     const n = figure(id); if (!n) return;
-    const own = a[4] === 'kiss' && LOVERS[id];   // each companion's own kiss lines
+    const own = ['kiss', 'softkiss', 'longkiss'].includes(act) && LOVERS[id];   // each companion's own kiss lines
     const lines = own ? [[name, own[3]], ['Narrator', a[6]], [name, own[4]]] : [[name, pick(voice.yes)], ['Narrator', a[6]]];
     saga.romance(a[4], n, lines, () => {
-      gain(id, act); record(id, act, 'done'); life.remember(id, a[4] === 'kiss' ? 'kiss' : a[4] === 'hug' ? 'hug' : 'talk'); if (a[4] === 'kiss' || a[4] === 'hug') life.witnessed(id, a[4], figure);
+      gain(id, act); record(id, act, 'done'); life.remember(id, ['kiss', 'softkiss', 'longkiss'].includes(act) ? 'kiss' : ['hug', 'squeezehug'].includes(act) ? 'hug' : act); if (['kiss', 'softkiss', 'longkiss'].includes(act)) life.witnessed(id, 'kiss', figure); else if (['hug', 'squeezehug'].includes(act)) life.witnessed(id, 'hug', figure);
       milestone(id); audio.sfx('love'); if (done) done();
     }, () => { record(id, act, 'stopped'); keep(); say('You stopped. ' + name + ': "That is completely fine."', 3); });
   }

@@ -58,6 +58,14 @@ export function createHome(x) {
   const nearest = () => mine.map((m) => [m, Math.hypot(hero.position.x - HOUSE.x - m.it.x, hero.position.z - HOUSE.z - m.it.z)]).sort((a, b) => a[1] - b[1]).find((a) => a[1] < 2.4);
   const spotAhead = () => ({ x: Math.max(-12, Math.min(12, Math.round((hero.position.x - HOUSE.x + Math.sin(hero.rotation.y) * 2) * 4) / 4)), z: Math.max(-6, Math.min(14, Math.round((hero.position.z - HOUSE.z + Math.cos(hero.rotation.y) * 2) * 4) / 4)) });
 
+  /* staging points for companion scenes in the actual rooms */
+  const sceneSpot = (room) => ({
+    kitchen: [HOUSE.x, HOUSE.z + .8],
+    living: [HOUSE.x, HOUSE.z - 2.5],
+    bedroom: [HOUSE.x - 8, HOUSE.z - 2],
+    balcony: [HOUSE.x + 6, HOUSE.z + 11]
+  })[room] || [HOUSE.x + 2.5, HOUSE.z + .5];
+
   function enter() { build(); inside = true; look(); }
   function leave() { inside = false; if (lamp) lamp.intensity = 0; }
 
@@ -101,5 +109,5 @@ export function createHome(x) {
     row('Invite over', ...x.friends().map((id) => btn(guest === id ? 'on' : '', ROSTER[id].name, () => { guest = guest === id ? null : id; if (guest) { life.remember(id, 'home'); say(ROSTER[id].name + ' is on the sofa side of the living room.', 3); } close(); })));
     body.append(shop);
   }
-  return { enter, leave, use, panel, inside: () => inside, guest: () => guest, guestSpot: () => [HOUSE.x + 2.5, HOUSE.z + .5] };
+  return { enter, leave, use, panel, inside: () => inside, guest: () => guest, guestSpot: () => [HOUSE.x + 2.5, HOUSE.z + .5], sceneSpot };
 }

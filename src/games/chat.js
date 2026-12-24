@@ -58,6 +58,16 @@ export function createChat(x) {
       'overnight-stopped': 'We can take things at your pace. I am glad you told me.',
       'morning-after': 'I woke up remembering how peaceful that morning felt.',
       kiss: 'I still remember that kiss. It made me smile all over again.',
+      backhug: 'I remember that back hug. It made me feel safe.',
+      shoulderlean: 'I liked leaning on your shoulder. It was comfortable.',
+      cuddle: 'I remember how peaceful that cuddle felt.',
+      dance: 'I keep thinking about the song we danced to.',
+      slowdance: 'I keep thinking about the slow dance we shared.',
+      noseboop: 'I still laugh when I remember our little nose touch.',
+      templekiss: 'That gentle kiss at my temple stayed with me.',
+      softkiss: 'I remember that soft kiss. It made me smile.',
+      longkiss: 'I have not forgotten that lingering kiss.',
+      squeezehug: 'I could use another of those long hugs.',
       saw: 'People have been talking, but I would rather hear your side of the story.'
     };
     const reply = (await ask(who, history)) || (memoryReply[recent[0]]

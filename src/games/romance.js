@@ -111,15 +111,15 @@ export function createRomance(x) {
     if (free && dates.on(id)) { opts.splice(3, 0, ['Go on a date', () => dates.ask(id, n)]); if (dates.partner() === id || (!dates.partner() && (love[id] || 0) >= 60)) opts.splice(4, 0, [dates.label(id) || 'Be together ♥', () => dates.us(id, n)]); }
     if (free && offers.can(id)) opts.splice(3, 0, ['Kiss and date offers ✦', () => offers.browse(id, n, () => menu(id, n))]);
     if (x.home.inside() && x.home.guest() === id && free) {
-      const homeScene = (kind, key, lines, gain = 3) => saga.romance(kind, n, lines, () => { add(id, gain); life.remember(id, key); });
-      opts.push(['Make tea together · kitchen', () => homeScene('sit', 'home-tea', [[name, 'I made your favourite tea. Want to sit with me?'], ['Aiko', 'Definitely. Tell me how your day went.']])]);
-      opts.push(['Cook dinner together · kitchen', () => homeScene('hands', 'home-cooking', [[name, 'I will chop the vegetables if you handle the seasoning.'], ['Aiko', 'Deal. But you are doing the washing up.']])]);
-      opts.push(['Read together · living room', () => homeScene('shoulderlean', 'home-reading', [['Narrator', 'You settle side by side with a book, trading pages and quiet smiles.'], [name, 'This is a lovely way to spend an evening.']])]);
-      opts.push(['Slow dance · living room', () => homeScene('dance', 'home-dance', [[name, 'No audience, no performance. Just one dance?'], ['Aiko', 'Just one? We will see.']], 4)]);
-      opts.push(['Stargaze · balcony', () => homeScene('cuddle', 'home-stargazing', [['Narrator', 'You step onto the balcony and watch the stars emerge above the village.'], [name, 'I could stay here listening to you all night.'], ['Aiko', 'Then let us enjoy the quiet.']], 4)]);
-      opts.push(['Talk on the bed · bedroom', () => homeScene('sit', 'home-bedroom-talk', [[name, 'Can we put the day behind us for a while?'], ['Aiko', 'Of course. We can talk, or just sit quietly.']])]);
-      opts.push(['Goodnight embrace · bedroom', () => homeScene('cuddle', 'home-goodnight', [[name, 'Would a goodnight cuddle be okay?'], ['Aiko', 'Yes. Just a little longer.']], 4)]);
-      opts.push(['Morning coffee · kitchen', () => homeScene('hands', 'home-morning-coffee', [[name, 'I started the coffee. There is a cup waiting for you.'], ['Aiko', 'You are making it difficult to leave home.']], 3)]);
+      const homeScene = (kind, key, lines, gain = 3, room = 'living') => { const spot = x.home.sceneSpot(room); n.g.position.set(spot[0], 0, spot[1]); saga.romance(kind, n, lines, () => { add(id, gain); life.remember(id, key); }); };
+      opts.push(['Make tea together · kitchen', () => homeScene('sit', 'home-tea', [[name, 'I made your favourite tea. Want to sit with me?'], ['Aiko', 'Definitely. Tell me how your day went.']], 3, 'kitchen')]);
+      opts.push(['Cook dinner together · kitchen', () => homeScene('hands', 'home-cooking', [[name, 'I will chop the vegetables if you handle the seasoning.'], ['Aiko', 'Deal. But you are doing the washing up.']], 3, 'kitchen')]);
+      opts.push(['Read together · living room', () => homeScene('shoulderlean', 'home-reading', [['Narrator', 'You settle side by side with a book, trading pages and quiet smiles.'], [name, 'This is a lovely way to spend an evening.']], 3, 'living')]);
+      opts.push(['Slow dance · living room', () => homeScene('dance', 'home-dance', [[name, 'No audience, no performance. Just one dance?'], ['Aiko', 'Just one? We will see.']], 4, 'living')]);
+      opts.push(['Stargaze · balcony', () => homeScene('cuddle', 'home-stargazing', [['Narrator', 'You step onto the balcony and watch the stars emerge above the village.'], [name, 'I could stay here listening to you all night.'], ['Aiko', 'Then let us enjoy the quiet.']], 4, 'balcony')]);
+      opts.push(['Talk on the bed · bedroom', () => homeScene('sit', 'home-bedroom-talk', [[name, 'Can we put the day behind us for a while?'], ['Aiko', 'Of course. We can talk, or just sit quietly.']], 3, 'bedroom')]);
+      opts.push(['Goodnight embrace · bedroom', () => homeScene('cuddle', 'home-goodnight', [[name, 'Would a goodnight cuddle be okay?'], ['Aiko', 'Yes. Just a little longer.']], 4, 'bedroom')]);
+      opts.push(['Morning coffee · kitchen', () => homeScene('hands', 'home-morning-coffee', [[name, 'I started the coffee. There is a cup waiting for you.'], ['Aiko', 'You are making it difficult to leave home.']], 3, 'kitchen')]);
     }
     if ((offers.can(id))) opts.push(['Companion bookings', () => offers.bookings(id, n, () => menu(id, n))]);
     if (offers.hasHistory(id)) opts.push(['Paid-date history', () => offers.history(id)]);

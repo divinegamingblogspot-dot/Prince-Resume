@@ -120,13 +120,17 @@ export function createBonds(x) {
   function small(id, trust, familiar, spark) { const b = of(id); b.trust = cap(b.trust + trust); b.familiar = cap(b.familiar + familiar); b.spark = cap(b.spark + spark); milestone(id); }
   /* the Friends page: a picture, five hearts and four small meters for everyone you have grown close to */
   function panel(body, ids, btn) {
-    const grid = el('div', 'q-friends'), list = ids.filter(allowed), here = x.folk ? x.folk() : null, near = here ? here.list().map((f) => f.id) : [];
+    const grid = el('div', 'q-friends'), list = ids.filter(allowed), here = x.folk ? x.folk() : null, near = here ? here.list().map((f) => f.id) : [], journals = new Map((life.journal(ids) || []).map((j) => [j.name, j]));
     if (!list.length) return body.append(el('p', '', 'Talk to someone in the village first.'));
     for (const id of list) {
       const b = of(id), v = love()[id] || 0, e = el('div', 'q-friend'), info = el('div', 'q-finfo'), hearts = Math.round(v / 20), pic = el('div', 'q-fpic'); pic.append(img(full(id), 'q-full', person(id).name));
       info.append(el('strong', '', person(id).name), el('small', '', stage(v, b.trust) + ' · ' + TEMPER[id]), el('b', 'q-hearts', '♥'.repeat(hearts) + '♡'.repeat(5 - hearts)));
       for (const [n, k] of [['Affection', v], ['Trust', b.trust], ['Familiarity', b.familiar], ['Interest', b.spark]]) { const r = el('div', 'q-mini-line'), m = el('div', 'q-meter'), f = el('i'); f.style.width = k + '%'; m.append(f); r.append(el('span', '', n), m, el('b', '', String(k))); info.append(r); }
       info.append(el('span', 'fine', b.history.slice(0, 3).map((h) => 'Day ' + h.day + ': ' + (h.act === 'milestone' ? 'became ' + h.result : (ACTS[h.act] ? ACTS[h.act][0] : h.act) + (h.result === 'done' ? '' : ' (' + h.result + ')'))).join(' · ') || 'No history yet.'));
+      const journal = journals.get(person(id).name);
+      const agreement = (save.relationshipAgreements || {})[id] || 'not discussed';
+      info.append(el('span', 'fine', 'Agreement: ' + agreement.replace('-', ' ')));
+      if (journal && journal.memories.length) info.append(el('span', 'fine', 'Remembered: ' + journal.memories.slice(0, 4).join(' · ')));
       if (near.includes(id)) info.append(btn('pull', 'Visit', () => { x.closeMenu(); here.go(id); })); e.append(pic, info); grid.append(e);
     }
     body.append(grid);

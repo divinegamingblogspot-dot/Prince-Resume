@@ -102,7 +102,9 @@ export function createRomance(x) {
           return story.play([[name, 'Of course. I am happy just being here with you.']]);
         }
         life.remember(id, 'overnight-together');
-        story.play([[name, 'Are you sure? We can stop or change our minds at any time.'], ['Aiko', 'Yes. Let us leave the rest private.'], ['Narrator', 'The room grows quiet. The scene fades out, leaving the details private.'], ['Narrator', 'Morning light slips through the curtains. You wake rested, close, and smiling.'], [name, 'Good morning. I was hoping you would still be here.'], ['Aiko', 'I would not have wanted to be anywhere else.']], { scene: true, done: () => { add(id, 5); life.remember(id, 'morning-after'); life.witnessed(id, 'morning-after', figure); } });
+        saga.romance('cuddle', n, [[name, 'Are you sure? We can stop or change our minds at any time.'], ['Aiko', 'Yes. Let us leave the rest private.']], () => {
+          story.play([['Narrator', 'The room grows quiet. The scene fades out, leaving the details private.'], ['Narrator', 'Morning light slips through the curtains. You wake rested, close, and smiling.'], [name, 'Good morning. I was hoping you would still be here.'], ['Aiko', 'I would not have wanted to be anywhere else.']], { scene: true, done: () => { add(id, 5); life.remember(id, 'morning-after'); life.witnessed(id, 'morning-after', figure); } });
+        }, () => { life.remember(id, 'overnight-stopped'); say('Scene stopped. Nothing is lost, and no explanation is needed.', 2.5); });
       }
     )]);
     if (!free) opts.splice(1, 1); else opts.splice(2, 0, ['Interact ♥', () => x.bonds.wheel(id, figure)]);

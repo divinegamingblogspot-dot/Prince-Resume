@@ -48,7 +48,7 @@ export function createRomance(x) {
   /* everyone you have recruited waits around the village */
   const offers = createOffers({ save, story, say, saga, party, keep, add, temper: (id) => x.bonds.temper(id), zone: () => x.realm().zone(), day: () => Number(life.clock().split(' ')[1]) || 1, journal: () => party.show('life'), stage: (id) => x.bonds.stage(id), note: (id, kind) => life.remember(id, kind) });
   const dates = createDates({ save, story, say, saga, hero, life, keep, add, bonds: x.bonds, box: x.box, figure: (id) => figure(id), zone: () => x.realm().zone(), arrive: x.arrive, fireworks: x.fireworks });
-  const intimacy = createIntimacy({ save, story, saga, life, keep, say });
+  const intimacy = createIntimacy({ save, story, saga, life, keep, say, wearing: x.wearing, wear: x.wear, figure });
   const near = (id) => { const n = has(id) && figure(id); return !!n && n.g.position.distanceTo(hero.position) < 6; };
   function tick(dt, t) {
     if (x.peace()) { offers.tick(dt, near); if (!party.active()) { dates.tick(dt, near); if (x.realm().zone() === 'home' && life.hour() > 19 && dates.partner() && near(dates.partner())) dates.lanternNight(); } }

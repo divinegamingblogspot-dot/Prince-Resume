@@ -5,7 +5,7 @@
     <application android:label="Aiko's Quest" android:icon="@mipmap/ic_launcher" android:allowBackup="true"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" android:hardwareAccelerated="true"
         android:enableOnBackInvokedCallback="false">
-        <activity android:name=".MainActivity" android:exported="true"
+        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

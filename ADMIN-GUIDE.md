@@ -104,3 +104,10 @@ The normal build is for direct installs only. For the Play Store:
 - Styles: `bash scripts/build-home-css.sh` and `python3 scripts/build_css_bundles.py` (both also run `scripts/trim_css.mjs`, which removes rules nothing uses).
 - Scripts: `python3 scripts/minify_js.py`. Files without a readable copy in `src/js` are edited directly.
 - Game: `sh scripts/build_world3d.sh` (also packs the 3D models). Always finish with `python3 scripts/bust_cache.py`.
+
+## New in this version (24 December 2026)
+
+- **Phones play in landscape.** Players can switch it off in the game under Settings, "Always landscape".
+- **3D Photo Studio** at `/photo-studio`: model, outfit, fabric, set, light, pose, photo and short clip. The page is built by `scripts/build_photo_studio.py`; the studio itself is `src/games/studio.js`.
+- **Characters** are shaped and painted in `src/games/look.js`, movement is `src/games/stride.js`, the village is `src/games/scenery.js`. Run `scripts/build_world3d.sh` after changing any of them.
+- **Admin menu** groups can be folded by clicking their name. The page title and its buttons stay at the top while you scroll.

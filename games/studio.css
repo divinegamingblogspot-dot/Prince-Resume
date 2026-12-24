@@ -1,5 +1,5 @@
 /* photo studio: picture on the left, controls on the right; on phones the picture sits above a sheet of controls */
-:is(.ps){padding-top:104px!important}
+html body .ps{padding-top:104px!important}
 .ps{--ink:#17131c;--sub:#5d5665;--line:rgba(23,19,28,.13);--card:#fffdfa;--acc:#8a2342;max-width:1320px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px;color:var(--ink)}
 .ps-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 28px;margin:4px 0 18px}.ps-top h1{margin:0;font-size:clamp(30px,4.4vw,50px);line-height:1.04;letter-spacing:-.02em;color:var(--ink)}.ps-top p{margin:8px 0 0;max-width:58ch;color:var(--sub);font-size:16px;line-height:1.55}.ps-links{display:flex;gap:18px;font-weight:600}.ps-links a{color:var(--acc)}
 .st{display:grid;grid-template-columns:minmax(0,1fr) 372px;height:min(78vh,760px);min-height:540px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:0 24px 60px -30px rgba(40,18,30,.45)}
@@ -17,3 +17,6 @@
 @media(max-height:480px) and (orientation:landscape){.st{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto;height:100dvh;min-height:0;border-radius:0}.st-panel{border-left:1px solid var(--line);border-top:0}}
 @media(prefers-reduced-motion:reduce){.st-flash::after{display:none}}
 html[data-prince-theme]:not([data-prince-theme=cream]):not([data-prince-theme=pearl]) .ps{--ink:#f2edf3;--sub:#b9b0bd;--line:rgba(255,255,255,.16);--card:#17131b;--acc:#ff7a9e}html[data-prince-theme]:not([data-prince-theme=cream]):not([data-prince-theme=pearl]) .st-chips button.on{color:#17131b}
+/* nothing floats over the studio controls; the menu still has contact, theme and Nova */
+html body[data-page=photo-studio] :is(.mobile-action-bar,.mk-calm-btn,.mk-top,.page-bot,.mk-subwrap,.mk-sub){display:none!important}
+@media(max-width:860px){html body[data-page=photo-studio] .theme-dock{display:none!important}html body .ps{padding-top:88px!important}.ps-top{margin-bottom:12px}.st{height:calc(100dvh - 84px);min-height:560px}.st-bar button:nth-child(4){display:none}}

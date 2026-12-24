@@ -13,13 +13,13 @@ export function createPhoto(x) {
   let filter = 'none';
   function enter() {
     if (on) return; on = true; v = { yaw: x.yaw() , pitch: .18, far: 4.2, height: 1.2, fov: 45 }; exposure = renderer.toneMappingExposure; hour = life.hour(); filter = 'none';
-    const shut = el('button', '', '● Save photo'), out = el('button', '', 'Close'), clean = el('button', '', 'Hide controls'); shut.type = out.type = clean.type = 'button';
+    const shut = el('button', '', '● Save photo'), out = el('button', '', 'Close'), clean = el('button', '', 'Hide controls'); const more = el('a', '', 'Full photo studio ↗'); more.href = '/photo-studio'; more.target = '_blank'; more.rel = 'noopener'; shut.type = out.type = clean.type = 'button';
     shut.onclick = save; out.onclick = exit; clean.onclick = () => { bar.hidden = true; };
     bar.hidden = false; bar.replaceChildren(
       slider('Zoom', 1.4, 14, .1, v.far, (n) => { v.far = n; }), slider('Height', .2, 3, .05, v.height, (n) => { v.height = n; }), slider('Lens', 20, 80, 1, v.fov, (n) => { v.fov = n; }),
       slider('Exposure', .5, 1.8, .02, exposure, (n) => { renderer.toneMappingExposure = n; }), slider('Time of day', 0, 23.9, .1, hour, (n) => { life.setHour(n); }),
       select('Filter', FILTERS.map((f) => f[0]), (i) => { filter = FILTERS[i][1]; renderer.domElement.style.filter = filter === 'none' ? '' : filter; }),
-      select('Pose', POSES, (i) => x.pose(POSES[i])), clean, shut, out);
+      select('Pose', POSES, (i) => x.pose(POSES[i])), clean, shut, more, out);
     layer.hidden = false; box.classList.add('w3-shooting');
   }
   function exit() {

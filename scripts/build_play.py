@@ -16,7 +16,7 @@ s = s.replace('workers.dev/contact"', 'workers.dev/play"').replace('data-page="c
 s = s.replace('</head>', '<link rel="stylesheet" href="games/games.css"></head>')
 s = re.sub(r'<style>\.ct-actions.*?</style>', '', s, flags=re.S)
 main = ('<main class="inner-page portfolio-system"><div class="portfolio-breadcrumb"><a href="/">marketerr.OS</a><b>/</b><span>Play</span></div>'
-        '<h1>Free games</h1><p>Pick a game, set a score and climb the leaderboard. No download or sign-up.</p>'
+        '<h1>Free games</h1><p>Pick a game, set a score and climb the leaderboard. No download or sign-up. Or dress and pose the characters in the <a href="/photo-studio">3D Photo Studio</a>.</p>'
         '<div id="arcade"><p>Loading games…</p></div><noscript><p>The games need JavaScript.</p></noscript></main>')
 s = re.sub(r'<main.*</main>', lambda m: main, s, flags=re.S)
 s = s.replace(' class="active" aria-current="page"', '')

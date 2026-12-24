@@ -15,7 +15,9 @@ const KINDS = {
   slowDance: { need: 35, base: 140, name: 'a private slow dance', pose: 'dance' },
   privateDinner: { need: 40, base: 180, name: 'a quiet dinner together', pose: 'sit' },
   serenade: { need: 45, base: 160, name: 'a whispered serenade', pose: 'whisper' },
-  stargazing: { need: 55, base: 200, name: 'a stargazing cuddle', pose: 'cuddle' }
+  stargazing: { need: 55, base: 200, name: 'a stargazing cuddle', pose: 'cuddle' },
+  backhug: { need: 60, base: 220, name: 'a quiet back-hug beneath the lanterns', pose: 'backhug' },
+  shoulderlean: { need: 45, base: 170, name: 'a shoulder-lean on the garden bench', pose: 'shoulderlean' }
 };
 /* id: [how generous, their offer, {kind}= what they ask for] */
 const WHO = {
@@ -31,8 +33,8 @@ const WHO = {
   ...FOLK_OFFERS
 };
 /* affection needed when you ask through the menu: a word or two is enough */
-const ASK = { dance: 0, hug: 5, date: 10, cuddle: 15, kiss: 15, lanternWalk: 10, slowDance: 20, privateDinner: 25, serenade: 30, stargazing: 35 },
-  ICON = { dance: '💃', hug: '🤗', date: '🚶', cuddle: '🫂', kiss: '💋', lanternWalk: '🏮', slowDance: '🎶', privateDinner: '🍽️', serenade: '🎵', stargazing: '🌌' };
+const ASK = { dance: 0, hug: 5, date: 10, cuddle: 15, kiss: 15, lanternWalk: 10, slowDance: 20, privateDinner: 25, serenade: 30, stargazing: 35, backhug: 40, shoulderlean: 25 },
+  ICON = { dance: '💃', hug: '🤗', date: '🚶', cuddle: '🫂', kiss: '💋', lanternWalk: '🏮', slowDance: '🎶', privateDinner: '🍽️', serenade: '🎵', stargazing: '🌌', backhug: '🫂', shoulderlean: '🌙' };
 const DANCE = [['Narrator', 'Someone starts to play. You sway together under the lanterns.'], ['Aiko', 'You are better at this than you said.']];
 const LINES = {
   dance: (n) => DANCE.concat([[n, 'Only because you are leading.']]),
@@ -44,7 +46,9 @@ const LINES = {
   slowDance: (n) => [['Narrator', 'The music softens. You find the rhythm together beneath the lanterns.'], [n, 'I was hoping you would say yes to this.'], ['Aiko', 'I would not miss it.']],
   privateDinner: (n) => [['Narrator', 'A small table is set for two, away from the noise of the village.'], [n, 'I saved the quietest corner for us.'], ['Aiko', 'And I am glad you did.']],
   serenade: (n) => [[n, 'I wrote something, but I only want to say it close enough for you to hear.'], ['Narrator', 'They lean close and speak softly. The rest of the world can wait.'], ['Aiko', 'I will remember every word.']],
-  stargazing: (n) => [['Narrator', 'You settle together beneath a sky full of stars.'], [n, 'I could stay here until morning.'], ['Aiko', 'Then let us not rush tonight.']]
+  stargazing: (n) => [['Narrator', 'You settle together beneath a sky full of stars.'], [n, 'I could stay here until morning.'], ['Aiko', 'Then let us not rush tonight.']],
+  backhug: (n) => [['Narrator', 'They step close behind Aiko and gently wrap their arms around her.'], [n, 'I wanted one quiet moment with you.'], ['Aiko', 'Then stay a little longer.']],
+  shoulderlean: (n) => [['Narrator', 'Aiko rests her head against their shoulder as the garden grows quiet.'], [n, 'You do not have to say anything.'], ['Aiko', 'I know. That is why I like this.']]
 };
 
 export function createOffers(x) {

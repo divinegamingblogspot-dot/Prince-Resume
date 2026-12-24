@@ -13,7 +13,9 @@ float mkF(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * 
 /* adds world position to a material and lets `code` change diffuseColor (and roughness on PBR) */
 /* 0 to 1: how much snow lies on the meadow. Paths and hollows stay thinner. */
 export const snowfall = { value: 0 };
-function worldShade(m, key, code, rough) {
+/* the painted plan of the village land (roads, cobbles, field); off everywhere else */
+export const plan = { map: { value: null }, on: { value: 0 } };
+export function worldShade(m, key, code, rough) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = 'varying vec3 mkW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 mkP = vec4(transformed, 1.);\n #ifdef USE_INSTANCING\n mkP = instanceMatrix * mkP;\n #endif\n mkW = (modelMatrix * mkP).xyz;');
     s.fragmentShader = 'varying vec3 mkW;\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
@@ -27,8 +29,12 @@ const GROUND = {
   meadow: `vec2 p = mkW.xz;
     float big = mkF(p * .045), mid = mkF(p * .28 + 9.), fine = mkN(p * 9.) * .5 + mkN(p * 23.) * .5;
     diffuseColor.rgb *= mix(vec3(.72,.92,.72), vec3(1.16,1.08,.82), smoothstep(.3,.7,big));
-    float path = smoothstep(.075, .0, abs(mkF(p * .035 + 3.) - .5));
+    float path = smoothstep(.075, .0, abs(mkF(p * .035 + 3.) - .5)) * (1. - mkOn);
+    vec3 pl = texture2D(mkPlan, p / 160. + .5 + (vec2(mkN(p * 1.7), mkN(p * 1.7 + 40.)) - .5) * .006).rgb * mkOn; path = max(path, smoothstep(.12, .75, pl.r));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42,.3,.16) * (.85 + fine * .35), path * .8);
+    float peb = mkN(p * 14.); diffuseColor.rgb *= 1. + path * mkOn * (step(.78, peb) * .5 - step(peb, .16) * .25);
+    float cob = smoothstep(.3, .62, pl.g); if (cob > .01) { float ra = length(p); vec2 q = ra < 9. ? vec2(atan(p.y, p.x) * (floor(ra / .62) * .62 + .4) * 1.35, ra / .62) : p * 1.5; q.x += step(1., mod(q.y, 2.)) * .5; vec2 cc = floor(q), cf = fract(q) - .5; float ed = max(abs(cf.x) * .92, abs(cf.y)) + (mkN(p * 9.) - .5) * .09; vec3 st = mix(vec3(.5,.45,.4), vec3(.72,.67,.6), mkH(cc)) * (.86 + fine * .28); if (ra < 9.) st *= mix(vec3(1.), vec3(1.08,.9,.72), step(.5, fract(ra * .27))); st *= mix(.52, 1., smoothstep(.5, .4, ed)) * (1. + smoothstep(.42, .3, ed) * .08); diffuseColor.rgb = mix(diffuseColor.rgb, st, cob); }
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3,.19,.11) * (.7 + .5 * smoothstep(-.5, .8, sin((p.y * .98 + p.x * .2) * 5.24))) * (.85 + fine * .3), smoothstep(.3, .7, pl.b));
     diffuseColor.rgb *= .86 + mid * .2 + (fine - .5) * .22;
     float lie = mkSnow * smoothstep(0., .34, mkSnow * 1.15 - (1. - mid) * .55 - path * .3);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5,.67,1.04) * (.8 + fine * .14 + mid * .26), clamp(lie, 0., .95));`,
@@ -49,7 +55,7 @@ export function groundMaterial(color, kind) {
   const pbr = kind === 'arena' || kind === 'night';
   const m = pbr ? new THREE.MeshStandardMaterial({ color, roughness: kind === 'arena' ? .32 : .55, metalness: kind === 'arena' ? .55 : .2 }) : toon({ color }, false, .03);
   worldShade(m, kind, GROUND[kind], kind === 'night' ? 'roughnessFactor = mix(.16, .85, smoothstep(.34, .58, mkF(mkW.xz * .11)));' : null);
-  if (kind === 'meadow') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkSnow = snowfall; s.fragmentShader = 'uniform float mkSnow;\n' + s.fragmentShader; }; }
+  if (kind === 'meadow') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkSnow = snowfall; s.uniforms.mkPlan = plan.map; s.uniforms.mkOn = plan.on; s.fragmentShader = 'uniform float mkSnow, mkOn; uniform sampler2D mkPlan;\n' + s.fragmentShader; }; }
   if (kind === 'arena') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.fragmentShader = 'uniform float mkT;\n' + s.fragmentShader; }; }
   return m;
 }
@@ -68,7 +74,7 @@ function bladeGeometry() {
 }
 
 export const heroPos = { value: new THREE.Vector3(999, 0, 999) };
-export function makeGrass(radius, clumps, inner = 3) {
+export function makeGrass(radius, clumps, inner = 3, skip = null) {
   const m = toon({ color: '#8fd45a', vertexColors: true, side: THREE.DoubleSide }, false, .04);
   m.onBeforeCompile = (s) => {
     s.uniforms.time = time; s.uniforms.heroPos = heroPos;
@@ -86,7 +92,7 @@ export function makeGrass(radius, clumps, inner = 3) {
   const per = 5, mesh = new THREE.InstancedMesh(bladeGeometry(), m, clumps * per), o = new THREE.Object3D(), c = new THREE.Color();
   let n = 0;
   for (let i = 0; i < clumps; i++) {
-    const a = rnd(0, 6.283), d = Math.sqrt(rnd(inner * inner, radius * radius)), x = Math.cos(a) * d, z = Math.sin(a) * d, patch = Math.sin(x * .13) * Math.cos(z * .11);
+    let x, z, tries = 0; do { const a = rnd(0, 6.283), d = Math.sqrt(rnd(inner * inner, radius * radius)); x = Math.cos(a) * d; z = Math.sin(a) * d; } while (skip && skip(x, z) && ++tries < 9); const patch = Math.sin(x * .13) * Math.cos(z * .11);
     for (let j = 0; j < per; j++) {
       o.position.set(x + rnd(-.22, .22), 0, z + rnd(-.22, .22)); o.rotation.set(rnd(-.18, .18), rnd(0, 6.28), rnd(-.18, .18)); o.scale.set(1, rnd(.45, 1) + patch * .3, 1); o.updateMatrix();
       mesh.setMatrixAt(n, o.matrix); c.setHSL(.25 + patch * .05 + rnd(-.015, .015), .1, .5 + rnd(-.05, .08)); c.offsetHSL(0, 0, .42); mesh.setColorAt(n++, c);

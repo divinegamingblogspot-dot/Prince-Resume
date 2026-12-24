@@ -14,6 +14,7 @@ import { face } from './art.js';
 import { createFx, album } from './fx.js';
 import { makeRig, moveLength } from './moves.js';
 import { createLandscape } from './land.js';
+import { makePlan, taken, buildScenery } from './scenery.js';
 import { makeStride, stage as moving3d } from './stride.js';
 import { createParty, addCustom } from './party.js';
 import { setConfig, CONF, AGE } from './conf.js';
@@ -70,7 +71,7 @@ function start(mode, stage, api) {
   const sky = { quest: '#9fd3ff', survival: '#9fd3ff', dungeon: '#17132b', drive: '#141a35', arena: '#2a1b3d', city: '#bfe3ff' }[mode];
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 50, 170);
   const LOOK = {
-    quest: { high: '#2a63e0', sun: '#ffe2a8', night: 0, shafts: .8, bloom: .42, threshold: .92, sat: 1.24, tint: '#fff3e6' },
+    quest: { high: '#2a63e0', sun: '#ffe2a8', night: 0, shafts: .5, bloom: .36, threshold: .92, sat: 1.24, tint: '#fff3e6' },
     survival: { high: '#2a63e0', sun: '#ffe2a8', night: 0, shafts: .8, bloom: .45, threshold: .92, sat: 1.2, tint: '#fff3e6' },
     dungeon: { high: '#05030c', sun: '#8b6cff', night: .4, bloom: .85, threshold: .72, sat: 1.18, tint: '#f1e6ff' },
     drive: { high: '#03040d', sun: '#c9d6ff', night: 1, bloom: .3, threshold: .92, sat: 1.25, tint: '#e8f0ff' },
@@ -85,7 +86,7 @@ function start(mode, stage, api) {
   function instances(geo, color, n, place, material) { const im = new THREE.InstancedMesh(typeof geo === 'string' ? G[geo] : geo, material || mat(color), n), o = new THREE.Object3D(); for (let i = 0; i < n; i++) { place(o, i); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.receiveShadow = true; scene.add(im); return im; }
   const ring = (min, max) => { const a = rnd(0, 6.283), d = Math.sqrt(rnd(min * min, max * max)); return [Math.cos(a) * d, Math.sin(a) * d]; };
   function meadow(r) {
-    scene.add(makeGrass(r, pipe.level === 'lite' ? 1800 : touch ? 3600 : 11000, 3));
+    scene.add(makeGrass(r, pipe.level === 'lite' ? 1800 : touch ? 4600 : 13000, 3, mode === 'quest' ? taken : null));
     for (const c of ['#ffe066', '#ff8fb1', '#ffffff']) instances('ball', c, 70, (o) => { const [x, z] = ring(5, r); o.position.set(x, .22, z); o.scale.setScalar(rnd(.16, .26)); o.rotation.set(0, 0, 0); });
     makeRidges(scene);
   }
@@ -135,7 +136,7 @@ function start(mode, stage, api) {
   }
   function tree(x, z) { const t = makeTree(mode === 'quest' && Math.random() < .18); t.scale.setScalar(rnd(.85, 1.3)); t.rotation.y = rnd(0, 6); t.position.set(x, 0, z); scene.add(t); const s = { x, z, r: .5, obj: t, kind: 'wood', hp: 3 }; solids.push(s); return s; }
   function rock(x, z) { const t = makeRock(); t.scale.set(rnd(1.2, 2.2), rnd(1, 1.6), rnd(1.2, 2.2)); t.rotation.y = rnd(0, 6); t.position.set(x, .3, z); scene.add(t); const s = { x, z, r: .8, obj: t, kind: 'stone', hp: 3 }; solids.push(s); return s; }
-  function scatter(n, fn, min, max) { for (let i = 0; i < n; i++) { const a = rnd(0, 7), d = rnd(min, max); fn(Math.cos(a) * d, Math.sin(a) * d); } }
+  function scatter(n, fn, min, max) { let tries = 0; for (let i = 0; i < n; i++) { const a = rnd(0, 7), d = rnd(min, max); const x = Math.cos(a) * d, z = Math.sin(a) * d; if (mode === 'quest' && taken(x, z, 2)) { if (tries++ < 400) i--; continue; } fn(x, z); } }
   function drop(s) { scene.remove(s.obj); const i = solids.indexOf(s); if (i > -1) solids.splice(i, 1); }
   function collide(p, r) { for (const s of solids) { const dx = p.x - s.x, dz = p.z - s.z, d = Math.hypot(dx, dz), m = r + s.r; if (d < m && d > .001 && p.y < (s.h || 2.5)) { p.x = s.x + dx / d * m; p.z = s.z + dz / d * m; } } }
 
@@ -158,6 +159,8 @@ function start(mode, stage, api) {
   const wave = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 64), fxMat('#ff6b35', 0)); wave.rotation.x = -Math.PI / 2; let waveT = 1;
   if (mode !== 'drive') hero.add(aura, slash); scene.add(wave);
   const shadowBlob = contactShadow(1.5); if (mode !== 'drive') hero.add(shadowBlob);
+  /* the glider: two ribbed cloth wings that unfold when the jump button is held in the air */
+  const glider = new THREE.Group(); if (mode === 'quest') { for (const s of [-1, 1]) { const w = new THREE.PlaneGeometry(1.9, 1.05, 12, 5), p = w.attributes.position, col = [], c1 = new THREE.Color('#ff7a9e'), c2 = new THREE.Color('#fff1d6'), c = new THREE.Color(); for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 1.9 + .5, v = p.getY(i) / 1.05 + .5; p.setXYZ(i, s * u * 1.95, .34 * Math.sin(u * 2.5) - v * v * .1 + Math.abs(Math.sin(u * 9.4)) * .035, (v - .55) * (1.15 - u * .62) - u * .34 - (1 - v) * Math.abs(Math.sin(u * 9.4)) * .22); c.copy(c2).lerp(c1, Math.min(1, u * 1.1 + (v > .86 ? .5 : 0))); col.push(c.r, c.g, c.b); } w.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); w.computeVertexNormals(); const m = new THREE.Mesh(w, toon({ vertexColors: true, side: THREE.DoubleSide, color: '#ffffff' }, false, .2)); m.castShadow = true; glider.add(m); for (let k = 0; k < 4; k++) { const rib = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, 1 - k * .16, 5), mat('#7a4a2c')); rib.rotation.x = Math.PI / 2; rib.position.set(s * (.06 + k * .56), .34 * Math.sin((.03 + k * .29) * 2.5) + .01, -.04 - k * .15); glider.add(rib); } } const bar = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .62, 6), mat('#7a4a2c')); bar.rotation.z = Math.PI / 2; bar.position.y = -.12; glider.add(bar); glider.position.set(0, 2.14, .1); glider.visible = false; hero.add(glider); }
   const trail = makeTrail(); scene.add(trail.mesh); const numbers = makeNumbers(scene);
   let motion = null, shake = 0, hitStop = 0, heroRig = null, heroMove = null, heroGait = null;
   const fallbackBody = new THREE.Group(); mesh('cyl', '#7c6cff', .6, .9, .6, 0, .75, 0, fallbackBody); mesh('ball', '#ffd9c4', .55, .55, .55, 0, 1.45, 0, fallbackBody); mesh('ball', '#3b2a66', .6, .4, .6, 0, 1.65, -.04, fallbackBody); hero.add(fallbackBody);
@@ -232,9 +235,8 @@ function start(mode, stage, api) {
 
   let fights = null, fx2 = null, zen = 0, slowT = 0, hall = null, gates = null, campfire = null, saga = null, questStart = null, party = null, romance = null, realm = null, quests = null, ultT = 0, ultRings = [];
   if (mode === 'quest') {
-    limit = 70; canGlide = true; ground('#86d86a', 74); const sea = makeWater(240, '#1666c4', '#43d6d0'); sea.position.y = -.4; scene.add(sea); meadow(70);
+    limit = 70; canGlide = true; makePlan(); ground('#86d86a', 74); const sea = makeWater(240, '#1666c4', '#43d6d0'); sea.position.y = -.4; scene.add(sea); meadow(70);
     const beach = new THREE.Mesh(new THREE.RingGeometry(72, 78, 64), mat('#ffe3a3')); beach.rotation.x = -Math.PI / 2; beach.position.y = -.15; scene.add(beach);
-    for (const [x, z] of [[9, 9], [-9, 7], [7, -14]]) { mesh('cyl', '#6b5a4a', .2, 2.4, .2, x, 1.2, z, scene); mesh('box', '#ffd166', .5, .6, .5, x, 2.6, z, scene).material = glow('#ffc44d', 1.6); }
     scatter(60, tree, 10, 68); scatter(30, rock, 8, 68);
     const tower = mesh('cyl', '#c9b8a0', 5, 9, 5, -24, 4.5, -20); scene.add(tower); solids.push({ x: -24, z: -20, r: 2.6, h: 9 }); mesh('cyl', '#b39c7d', 6, .6, 6, -24, 9.2, -20, scene);
     save.level = save.level || 1; save.quest = save.quest || 0; save.n = save.n || 0; save.chests = save.chests || [];
@@ -423,7 +425,7 @@ function start(mode, stage, api) {
     if (dead) return; raf = requestAnimationFrame(frame);
     const raw = (now - last) / 1000; let dt = clamp(raw, 0, .05); last = now; if (hitStop > 0) { hitStop -= dt; dt *= .15; } if (mixer || mode === 'drive') tune(raw); clock.value += dt;
     const pad_ = ctl.poll(raw > 0 ? Math.min(raw, .1) : 0); padMove.x = pad_.x; padMove.y = pad_.y; padMove.jump = pad_.jump; if (pad_.lx || pad_.ly) { yaw -= pad_.lx * dt * 2.9; pitch = clamp(pitch + pad_.ly * dt * 1.7, .1, 1.1); lookedAt = now; }
-    story.step(dt); world.step(dt, clock.value); holdLock(dt, now);
+    story.step(dt); if (!realm || realm.zone() === 'home') world.step(dt, clock.value, { night: life ? 1 - daylight(life.hour()) : 0, hero: hero.position }); holdLock(dt, now);
     const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance(); if (saga) saga.tick(dt, clock.value); if (party) party.tick(dt, clock.value, cine || over); if (romance) romance.tick(dt, clock.value); if (quests) quests.animate(dt); if (fights) { if (zen > 0) zen -= dt; if (slowT > 0) slowT -= dt; fights.tick(slowT > 0 ? dt * .28 : dt, cine || !!(party && party.open())); hall.tick(dt, clock.value); gates.tick(dt, clock.value); if (campfire.visible) { campfire.flame.scale.set(.7 + Math.sin(clock.value * 13) * .08, 1.3 + Math.sin(clock.value * 17) * .2, .7); } }
     soundT -= dt; if (soundT <= 0) { soundT = .6; const near = foes.some((f) => f.g.position.distanceTo(hero.position) < 14); audio.place(near ? 'fight' : realm && realm.zone() !== 'home' ? realm.zone() : PLACE[mode]); }
     const still = (chat && chat.isOpen()) || (photo && photo.on()) || ctl.paused();
@@ -518,7 +520,7 @@ function start(mode, stage, api) {
     collide(hero.position, .45);
     const zc = P.zone || { x: 0, z: 0, r: limit }, ox = hero.position.x - zc.x, oz = hero.position.z - zc.z, r = Math.hypot(ox, oz); if (r > zc.r) { hero.position.x = zc.x + ox * zc.r / r; hero.position.z = zc.z + oz * zc.r / r; }
     if (acts.jump && hero.position.y <= 0) audio.sfx('jump'); if (acts.jump && hero.position.y <= 0) P.vy = canGlide ? 9 : 7;
-    P.vy -= 18 * dt; const gliding = canGlide && P.vy < 0 && hero.position.y > .3 && (jumpHeld || keys.Space || padMove.jump); if (gliding) P.vy = P.plunge ? P.vy : Math.max(P.vy, -1.6); moving3d.glide = gliding && !P.plunge; P.wing = (P.wing || 0) + ((moving3d.glide ? 1 : 0) - (P.wing || 0)) * (1 - Math.exp(-dt * 10));
+    P.vy -= 18 * dt; const gliding = canGlide && P.vy < 0 && hero.position.y > .3 && (jumpHeld || keys.Space || padMove.jump); if (gliding) P.vy = P.plunge ? P.vy : Math.max(P.vy, -1.6); moving3d.glide = gliding && !P.plunge; P.wing = (P.wing || 0) + ((moving3d.glide ? 1 : 0) - (P.wing || 0)) * (1 - Math.exp(-dt * 10)); glider.visible = P.wing > .04; if (glider.visible) { glider.scale.set(P.wing, .35 + P.wing * .65, P.wing); glider.rotation.set(-.1 + Math.sin(clock.value * 3) * .025, 0, -clamp(P.bank || 0, -.4, .4)); }
     hero.position.y = Math.max(0, hero.position.y + P.vy * dt); if (hero.position.y === 0) P.vy = 0;
     hero.rotation.y += Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)) * (1 - Math.exp(-dt * 16));
     hero.rotation.order = 'YXZ'; const turnBy = Math.atan2(Math.sin(P.face - hero.rotation.y), Math.cos(P.face - hero.rotation.y)), pace = Math.min(1, Math.hypot(P.vx || 0, P.vz || 0)), ease = 1 - Math.exp(-dt * 9);

@@ -386,4 +386,4 @@ body:has(.w3) :is(.mk-calm-btn,.theme-dock){display:none!important}
 .w3,#w3{container:w3 / size}
 .w3.w3-turn{position:fixed!important;inset:0 auto auto 0!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)!important;--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px)}
 .w3-land{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--glass:rgba(14,17,40,.5);--line:rgba(255,255,255,.24)}.w3-dots{display:none;position:absolute;color:#fff;cursor:pointer;z-index:5}
-:root{--mk-games:"ce876ab5"}
+:root{--mk-games:"543e673b"}

@@ -28,7 +28,7 @@ export function createIntimacy(x) {
       ['Morning-after conversation', () => talk(id,[['Narrator','Morning light reaches the room. You share a quiet conversation about the night before.'],[name,'How are you feeling about everything?'],['Aiko','Good. And I am glad we can talk openly.']],'morning-after-talk')],
       ['Apologise & reconcile', () => story.choose('How will you try to repair the relationship?', ['Offer a sincere apology','Listen without defending yourself','Agree on clearer boundaries'], i => { const d=drama(); d[id]=d[id]||{}; d[id].reconciliation=['apology','listening','boundaries'][i]; talk(id,[['Aiko',['I am sorry. I should have been more thoughtful.','I want to hear how this affected you.','Let us agree on boundaries we both understand.'][i]],[name,['Thank you for saying that.','That is what I needed most.','We can work on this together.'][i]]],'reconciliation'); })],
       ['Let them plan a surprise', () => talk(id,[[name,'I planned a little surprise for us. No pressure: just a quiet dance and a favourite drink.'],['Aiko','You thought of this yourself? That is lovely.']],'npc-initiated-romance')],
-      ['Show affection in public', () => { if (life && life.witnessed) life.witnessed(id,'kiss',()=>n); talk(id,[['Aiko','Would you mind if I held your hand here?'],[name,'Not at all. I am happy to be seen with you.'],['Narrator','Nearby friends notice the affectionate moment and exchange knowing smiles.']],'public-affection'); }]
+      ['Show affection in public', () => { talk(id,[['Aiko','Would you mind if I held your hand here?'],[name,'Not at all. I am happy to be seen with you.'],['Narrator','Nearby friends notice the affectionate moment and exchange knowing smiles.']],'public-affection'); }]
     ];
   }
   return { options };

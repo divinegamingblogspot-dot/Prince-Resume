@@ -133,8 +133,8 @@ export function createOffers(x) {
       if (i === rows.length) {
         const upcoming = active();
         if (!upcoming.length) return story.play([[name, 'You have no upcoming bookings.']]);
-        return story.choose('Upcoming appointments', upcoming.map((b) => b.service + ' · ' + b.slot + ' · cancel'), (j) => {
-          const entry = upcoming[j]; if (!entry) return;
+        return story.choose('Upcoming appointments', [...upcoming.map((b) => b.service + ' · ' + b.slot + ' · cancel'), 'Back'], (j) => {
+          const entry = upcoming[j]; if (!entry) return bookings(id, n, talk);
           entry.status = 'cancelled'; entry.cancelledAt = Date.now(); keep();
           story.play([[name, 'Appointment cancelled. We can arrange another time whenever you like.']]);
         });

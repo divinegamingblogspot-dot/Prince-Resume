@@ -83,6 +83,7 @@ export function createRomance(x) {
     if (!free) opts.splice(1, 1); else opts.splice(2, 0, ['Interact ♥', () => x.bonds.wheel(id, figure)]);
     if (free && dates.on(id)) { opts.splice(3, 0, ['Go on a date', () => dates.ask(id, n)]); if (dates.partner() === id || (!dates.partner() && (love[id] || 0) >= 60)) opts.splice(4, 0, [dates.label(id) || 'Be together ♥', () => dates.us(id, n)]); }
     if (free && offers.can(id)) opts.splice(3, 0, ['Kiss and date offers ✦', () => offers.browse(id, n, () => menu(id, n))]);
+    if (offers.hasHistory(id)) opts.push(['Paid-date history', () => offers.history(id)]);
     if (free && own(id) && x.quests.has(id)) opts.push([x.quests.label(id), () => x.quests.run(id, n)]);
     if (id !== 'pia') opts.push(['Spar ⚔', () => party.enter('spar', { rival: id })]);
     if (own(id)) opts.push(['Chat', () => x.chat.open(id)]);

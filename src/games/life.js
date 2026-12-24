@@ -11,7 +11,7 @@ const CHAT = {
   close: ['I would trust you with the lighthouse key.', 'You knew I was having a day, did you not?', 'Tell me the thing you are not saying.']
 };
 const SEEN = { kiss: 'kissing', hug: 'holding', gift: 'giving a present to' };
-const KNOWS = { talk: ['Yesterday we talked. I kept thinking about it.', 'You listen properly. I noticed.'], gift: ['I still have what you gave me.', 'Your present is on my shelf.'], hug: ['I have been wanting another of those hugs.'], kiss: ['I cannot look at you without remembering that kiss.'],
+const KNOWS = { talk: ['Yesterday we talked. I kept thinking about it.', 'You listen properly. I noticed.'], gift: ['I still have what you gave me.', 'Your present is on my shelf.'], hug: ['I have been wanting another of those hugs.'], kiss: ['I cannot look at you without remembering that kiss.'], backhug: ['I remember how safe that back hug felt.'], shoulderlean: ['I liked leaning on your shoulder. We should do that again.'], cuddle: ['I remember how peaceful that cuddle was.'], dance: ['I keep humming the tune we danced to.'], slowdance: ['I keep humming the tune we danced to.'], noseboop: ['I still laugh when I remember our little nose touch.'], templekiss: ['That gentle kiss at my temple stayed with me.'], softkiss: ['I remember that soft kiss. It made me smile.'], longkiss: ['I have not forgotten that lingering kiss.'], squeezehug: ['I could use another of those long hugs.'],
   offer: ['That was coin well spent.'], refused: ['No hard feelings about the other day.'], date: ['I keep going back to our walk.'], story: ['After everything we said, mornings feel different.'], home: ['Your home is warmer than mine.'] };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 

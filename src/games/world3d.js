@@ -14,6 +14,7 @@ import { face } from './art.js';
 import { createFx, album } from './fx.js';
 import { makeRig, moveLength } from './moves.js';
 import { createLandscape } from './land.js';
+import { createStudio } from './studio.js';
 import { makePlan, taken, buildScenery } from './scenery.js';
 import { makeStride, stage as moving3d } from './stride.js';
 import { createParty, addCustom } from './party.js';
@@ -87,19 +88,19 @@ function start(mode, stage, api) {
   const ring = (min, max) => { const a = rnd(0, 6.283), d = Math.sqrt(rnd(min * min, max * max)); return [Math.cos(a) * d, Math.sin(a) * d]; };
   function meadow(r) {
     scene.add(makeGrass(r, pipe.level === 'lite' ? 1800 : touch ? 4600 : 13000, 3, mode === 'quest' ? taken : null));
-    for (const c of ['#ffe066', '#ff8fb1', '#ffffff']) instances('ball', c, 70, (o) => { const [x, z] = ring(5, r); o.position.set(x, .22, z); o.scale.setScalar(rnd(.16, .26)); o.rotation.set(0, 0, 0); });
+    if (mode !== 'quest') for (const c of ['#ffe066', '#ff8fb1', '#ffffff']) instances(new THREE.SphereGeometry(.5, 10, 7), c, 70, (o) => { const [x, z] = ring(5, r); o.position.set(x, .22, z); o.scale.setScalar(rnd(.16, .26)); o.rotation.set(0, 0, 0); });
     makeRidges(scene);
   }
       const pipe = makePipeline(renderer, scene, cam, sun, LOOK);
   const chosen = store.get('mk:w3:gfx'), touch = matchMedia('(pointer:coarse)').matches;
   let auto = !LEVELS.includes(chosen);
   const size = () => { const w = box.clientWidth || 360, h = box.clientHeight || 480; pipe.size(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  const ro = new ResizeObserver(size); ro.observe(box); size(); pipe.set(auto ? (LEVELS[CONF.gfx - 1] || (touch ? 'high' : 'max')) : chosen);
+  const ro = new ResizeObserver(size); ro.observe(box); size(); pipe.set(auto ? (LEVELS[CONF.gfx - 1] || (touch ? (navigator.deviceMemory >= 8 && navigator.hardwareConcurrency >= 8 ? 'ultra' : 'high') : 'max')) : chosen);
   const gfx = el('button', 'w3-gfx'); gfx.type = 'button'; const gfxLabel = () => { gfx.textContent = 'Graphics: ' + pipe.level[0].toUpperCase() + pipe.level.slice(1); };
   gfx.onclick = () => { auto = false; pipe.set(LEVELS[(LEVELS.indexOf(pipe.level) + 1) % LEVELS.length]); store.set('mk:w3:gfx', pipe.level); gfxLabel(); }; gfxLabel(); box.appendChild(gfx);
   /* step down once or twice if the device cannot keep up */
-  let frames = 0, spent = 0;
-  const tune = (raw) => { if (!auto || pipe.level === 'lite' || document.hidden) return; if (raw > .5) return; frames++; spent += raw; if (spent < 3) return; if (frames / spent < 34) { pipe.set(LEVELS[LEVELS.indexOf(pipe.level) + 1]); gfxLabel(); } frames = spent = 0; };
+  let frames = 0, spent = 0, easy = 0;
+  const tune = (raw) => { if (!auto || pipe.level === 'lite' || document.hidden) return; if (raw > .5) return; frames++; spent += raw; if (spent < 3) return; const fps = frames / spent; if (fps < 40 && pipe.fine > .72) { pipe.sharpness(pipe.fine - .14); easy = 0; } else if (fps < 34) { pipe.set(LEVELS[LEVELS.indexOf(pipe.level) + 1]); pipe.sharpness(1); gfxLabel(); easy = -9; } else if (fps > 57 && pipe.fine < 1 && ++easy > 5) { pipe.sharpness(pipe.fine + .07); easy = -4; } frames = spent = 0; };
 
   /* ---------- input ---------- */
   let wardrobe = null;
@@ -420,7 +421,7 @@ function start(mode, stage, api) {
   }
 
   /* ---------- loop ---------- */
-  let raf = 0, last = performance.now(), hudT = 0, camYaw = yaw, camPitch = pitch; const aim = V(0, 1.3, 0);
+  let raf = 0, last = performance.now(), hudT = 0, camYaw = yaw, camPitch = pitch, camFar = 6; const aim = V(0, 1.3, 0);
   function frame(now) {
     if (dead) return; raf = requestAnimationFrame(frame);
     const raw = (now - last) / 1000; let dt = clamp(raw, 0, .05); last = now; if (hitStop > 0) { hitStop -= dt; dt *= .15; } if (mixer || mode === 'drive') tune(raw); clock.value += dt;
@@ -458,7 +459,7 @@ function start(mode, stage, api) {
     }
     for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.t -= dt; p.v.y -= 12 * dt; p.m.position.addScaledVector(p.v, dt); if (p.die) p.m.scale.setScalar(Math.max(.01, p.s * p.t / p.die)); if (p.t <= 0) { scene.remove(p.m); fx.splice(i, 1); } }
     if (heroRig) heroRig.restore(); if (motion) motion.restore(); if (mixer) mixer.update(dt); if (motion) motion.apply(dt, hero);
-    moving3d.eye.copy(cam.position); if (heroGait) { heroGait.step(dt, { clip: cur && cur.getClip().name, quiet: !!(saga && saga.staging()), hold: sword.visible, talk: !!(saga && saga.talking()) }); if (heroGait.landed && !P.thud) { P.thud = true; audio.sfx('step'); dust(hero.position.x + .3, hero.position.z); dust(hero.position.x - .3, hero.position.z); if (heroGait.landed > .75) shake = Math.max(shake, .1); } else if (!heroGait.landed) P.thud = false; }
+    moving3d.eye.copy(cam.position); moving3d.lite = pipe.level === 'lite'; if (heroGait) { heroGait.step(dt, { clip: cur && cur.getClip().name, quiet: !!(saga && saga.staging()), hold: sword.visible, talk: !!(saga && saga.talking()) }); if (heroGait.landed && !P.thud) { P.thud = true; audio.sfx('step'); dust(hero.position.x + .3, hero.position.z); dust(hero.position.x - .3, hero.position.z); if (heroGait.landed > .75) shake = Math.max(shake, .1); } else if (!heroGait.landed) P.thud = false; }
     /* Aiko's own attack, dodge and hit moves, layered over whatever clip is playing */
     if (heroMove) { heroMove.t += dt / heroMove.len; if (heroMove.t >= 1 || cine && !heroMove.keep) heroMove = null; else if (heroRig) heroRig.play(heroMove.name, heroMove.t); }
     if (heroRig && sword.visible) heroRig.hold(sword);
@@ -474,8 +475,10 @@ function start(mode, stage, api) {
     /* camera eases after the player, widens with speed and shakes on impact */
     const k = 1 - Math.exp(-dt * 11);
     camYaw += Math.atan2(Math.sin(yaw - camYaw), Math.cos(yaw - camYaw)) * k; camPitch += (pitch - camPitch) * k;
-    aim.lerp(V(hero.position.x, hero.position.y * .7 + 1.3, hero.position.z), 1 - Math.exp(-dt * 14));
-    const far = (mode === 'drive' ? 10 : 6.2) * ctl.o.zoom;
+    aim.lerp(V(hero.position.x, hero.position.y - Math.min(.9, hero.position.y * .3) + 1.3 + (P.wing || 0) * .5, hero.position.z), 1 - Math.exp(-dt * 14));
+    let far = (mode === 'drive' ? 10 : 6.2 + (P.wing || 0) * 1.6) * ctl.o.zoom;
+    /* walls never come between the camera and the player */
+    if (mode === 'quest') { const bx = -Math.sin(camYaw), bz = -Math.cos(camYaw), cs = Math.cos(camPitch); let free = far; for (const o of solids) { if (!(o.h > 2.4)) continue; const ox = o.x - aim.x, oz = o.z - aim.z, along = ox * bx + oz * bz; if (along < 0 || along > far + o.r) continue; const off2 = ox * ox + oz * oz - along * along, r2 = o.r * o.r; if (off2 >= r2 || ox * ox + oz * oz < r2 * 1.02) continue; const hit = (along - Math.sqrt(r2 - off2)) / cs - .25; if (aim.y + Math.sin(camPitch) * hit < o.h) free = Math.min(free, Math.max(1.5, hit)); } camFar += (free - camFar) * (free < camFar ? 1 - Math.exp(-dt * 18) : 1 - Math.exp(-dt * 3)); far = Math.min(far, camFar); }
     cam.position.set(aim.x - Math.sin(camYaw) * Math.cos(camPitch) * far, aim.y + Math.sin(camPitch) * far, aim.z - Math.cos(camYaw) * Math.cos(camPitch) * far); cam.lookAt(aim);
     /* opening scene: a slow crane shot that settles behind the player */
     if (cine && !(saga && saga.camera(cam)) && story.time() < 30) { const t = story.time(), a = yaw + 2.6 - t * .16, r = far + 13 - Math.min(9, t * .8); cam.position.set(aim.x - Math.sin(a) * r, aim.y + 7 - Math.min(5, t * .45), aim.z - Math.cos(a) * r); cam.lookAt(aim.x, aim.y + .6, aim.z); }
@@ -581,3 +584,4 @@ function start(mode, stage, api) {
 }
 window.MKGames = window.MKGames || {};
 for (const [slug, mode] of [['aikos-quest', 'quest'], ['dungeon-raider', 'dungeon'], ['survival-island', 'survival'], ['city-drive', 'drive'], ['arena-battle', 'arena'], ['marketerr-city', 'city']]) window.MKGames[slug] = (stage, api) => start(mode, stage, api);
+window.MKStudio = (el, opts) => createStudio(el, opts);

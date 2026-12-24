@@ -19,7 +19,7 @@ const LIMB = [[.153, 1.262, .02, .309, 1.094, .024, .9], [.309, 1.094, .024, .41
 const JAW = [1.385, .98, .96, .93, .87, .84, .82, .79, .78, .785, .81, .86, .93, 1]; // men: face width at every centimetre from the chin up
 const jaw = (y) => { const k = clamp((y - JAW[0]) * 100, 0, 11.99), i = Math.floor(k); return JAW[i + 1] + (JAW[i + 2] - JAW[i + 1]) * (k - i); };
 function shaper(male) {
-  return (p) => {
+  return (p, loose) => {
     const s = p.x < 0 ? -1 : 1; let x = Math.abs(p.x), y = p.y, z = p.z;
     if (y > 1.36) {
       /* open the eyes a little, keep the mouth and nose where they are */
@@ -28,7 +28,7 @@ function shaper(male) {
       if (male) x *= 1 - (1 - jaw(y)) * step(.012, .046, x) * step(1.375, 1.39, y), x *= 1 - (.125 - .085 * step(1.48, 1.54, y)) * step(.028, .066, x) * step(1.375, 1.4, y);
       else x *= 1 - .07 * step(1.385, 1.405, y) * (1 - step(1.42, 1.47, y)) * step(.012, .05, x);
       const k = (male ? .07 : .045) * step(1.36, 1.42, y); x *= 1 - k; y = 1.4 + (y - 1.4) * (1 - k); z = .03 + (z - .03) * (1 - k);
-    } else for (const [ax, ay, az, bx, by, bz, f] of LIMB) {
+    } else for (const [ax, ay, az, bx, by, bz, f] of loose ? LIMB.slice(0, 2) : LIMB) {
       const vx = bx - ax, vy = by - ay, vz = bz - az, t = ((x - ax) * vx + (y - ay) * vy + (z - az) * vz) / (vx * vx + vy * vy + vz * vz); if (t < 0 || t > 1) continue;
       const cx = ax + vx * t, cy = ay + vy * t, cz = az + vz * t, d = Math.hypot(x - cx, y - cy, z - cz); if (d > .14) continue;
       const w = (1 - f) * step(0, .3, t) * step(1, .85, t) * (1 - step(.1, .14, d)); x += (cx - x) * w; y += (cy - y) * w; z += (cz - z) * w; break;
@@ -43,7 +43,7 @@ function toeCap(p, n) {
   const ex = Math.sign(c) * Math.pow(Math.abs(c), .75) * W, ey = Math.sign(q) * Math.pow(Math.abs(q), .75) * up;
   p.x += (s * (cx + ex) - p.x) * k; p.y += (.018 + ey - p.y) * k; if (n) { n.x += (s * c - n.x) * k; n.y += (q - n.y) * k; n.z += (t * t * 1.2 - n.z) * k; n.normalize(); }
 }
-const bindOf = (o) => o.skeleton.bones[0].matrixWorld.clone().multiply(o.skeleton.boneInverses[0]);
+const bindOf = (o) => (o.isSkinnedMesh ? o.skeleton.bones[0].matrixWorld.clone().multiply(o.skeleton.boneInverses[0]) : o.matrixWorld.clone());
 function floats(geo, name) { const a = geo.attributes[name]; if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a; const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } const b = new THREE.BufferAttribute(f, 3); geo.setAttribute(name, b); return b; }
 
 /* shoes built around the resting foot and tied to its bones, so they bend at the ball: [shaft height, colour, sole, how pointed] */
@@ -68,8 +68,8 @@ function addShoes(body, [shaft, color, sole, point]) {
 }
 /* the men's hair was seventy separate balls; now it is one mesh of swept, tapered locks */
 const CROP = { kael: 'back', kazan: 'back', taro: 'short', bram: 'short', dorian: 'fringe', orin: 'fringe', ashen: 'fringe' };
-function locks(tufts, who) {
-  const first = tufts[0], M = bindOf(first), I = M.clone().invert(), parts = [], c = new THREE.Vector3(), mid = new THREE.Vector3(0, 1.5, .02), cut = CROP[who] || 'back', spots = [];
+function locks(tufts, who, body) {
+  const first = tufts[0], I = bindOf(body).invert(), parts = [], c = new THREE.Vector3(), mid = new THREE.Vector3(0, 1.5, .02), cut = CROP[who] || 'back', spots = [];
   const out = new THREE.Vector3(), flow = new THREE.Vector3(), v = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), at = new THREE.Vector3();
   for (const t of tufts) { t.geometry.computeBoundingBox(); t.geometry.boundingBox.getCenter(c).applyMatrix4(bindOf(t)); spots.push([c.clone(), 0]); spots.push([c.clone().add(at.set(Math.sin(spots.length * 7.7) * .012, .004, Math.cos(spots.length * 5.1) * .012)), 0]); }
   for (let i = 0; i < 26; i++) { const a = (i / 25 - .5) * 2; spots.push([new THREE.Vector3(.083 * Math.sin(a * 1.42), 1.587 - .062 * a * a, .117 - .062 * a * a), 1]); }
@@ -84,22 +84,22 @@ function locks(tufts, who) {
     for (let a = 0; a < seg; a++) for (let b = 0; b < ring; b++) { const q = a * (ring + 1) + b, d = q + ring + 1; idx.push(q, q + 1, d, q + 1, d + 1, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); parts.push(g);
   });
-  const G = mergeGeometries(parts), n = G.attributes.position.count, head = first.skeleton.bones.findIndex((b) => b.name === 'head'), J = new Uint16Array(n * 4), W = new Float32Array(n * 4); for (let i = 0; i < n; i++) { J[i * 4] = Math.max(0, head); W[i * 4] = 1; }
+  const G = mergeGeometries(parts), n = G.attributes.position.count, head = body.skeleton.bones.findIndex((b) => b.name === 'head'), J = new Uint16Array(n * 4), W = new Float32Array(n * 4); for (let i = 0; i < n; i++) { J[i * 4] = Math.max(0, head); W[i * 4] = 1; }
   G.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4));
-  const m = new THREE.SkinnedMesh(G, first.material); m.name = 'HAIR_locks'; m.bind(first.skeleton, first.bindMatrix); first.parent.add(m); for (const t of tufts) t.removeFromParent(); return m;
+  const m = new THREE.SkinnedMesh(G, first.material); m.name = 'HAIR_locks'; m.bind(body.skeleton, body.bindMatrix); body.parent.add(m); for (const t of tufts) t.removeFromParent(); return m;
 }
 /* runs once per downloaded body, before it is copied for the people who share it */
 export function sculpt(model) {
-  model.updateMatrixWorld(true); const skinned = []; model.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
-  const tufts = skinned.filter((o) => /tuft/.test(o.name)), male = tufts.length > 0, shape = shaper(male), p = new THREE.Vector3(), q = new THREE.Vector3(), n = new THREE.Vector3(), done = new Set();
+  model.updateMatrixWorld(true); const skinned = [], tufts = []; model.traverse((o) => { if (o.isMesh && /tuft/.test(o.name)) tufts.push(o); else if (o.isSkinnedMesh) skinned.push(o); });
+  const male = tufts.length > 0, shape = shaper(male), p = new THREE.Vector3(), q = new THREE.Vector3(), n = new THREE.Vector3(), done = new Set();
   const body = skinned.find((o) => o.name === 'Body'), top = skinned.find((o) => /^OUTFIT_/.test(o.name)), outfit = top ? (/^OUTFIT_npc_([a-z]+)/.exec(top.name) || /^OUTFIT_([a-z]+)/.exec(top.name) || [])[1] : '';
   model.userData.person = male || /npc_/.test(top ? top.name : '') ? outfit : 'aiko'; model.userData.outfit = outfit; model.userData.male = male;
-  if (tufts.length) skinned.push(locks(tufts, outfit));
+  if (tufts.length) skinned.push(locks(tufts, outfit, body));
   for (const o of skinned) {
     if (/tuft|HAIR_(bob|pony|twin)/.test(o.name) && !o.visible || done.has(o.geometry) || /tuft/.test(o.name)) continue; done.add(o.geometry);
-    const M = bindOf(o), I = M.clone().invert(), g = o.geometry, boots = /Boots/.test(o.name), pos = floats(g, 'position'), nor = boots ? floats(g, 'normal') : null, morph = (g.morphAttributes.position || []).filter(() => /Body|Lashes/.test(o.name)), S = new THREE.Vector3().setFromMatrixScale(M).x;
+    const M = bindOf(o), I = M.clone().invert(), g = o.geometry, boots = /Boots/.test(o.name), loose = /^OUTFIT_/.test(o.name) && !/Legs|trousers|Pants|Leggings|shorts|Boots|biker|jumpsuit|Stock/i.test(o.name), pos = floats(g, 'position'), nor = boots ? floats(g, 'normal') : null, morph = (g.morphAttributes.position || []).filter(() => /Body|Lashes/.test(o.name)), S = new THREE.Vector3().setFromMatrixScale(M).x;
     for (let i = 0; i < pos.count; i++) {
-      p.fromBufferAttribute(pos, i).applyMatrix4(M); q.copy(p); shape(p);
+      p.fromBufferAttribute(pos, i).applyMatrix4(M); q.copy(p); shape(p, loose);
       if (boots) { n.fromBufferAttribute(nor, i); toeCap(p, n); nor.setXYZ(i, n.x, n.y, n.z); const cuff = step(.35, .385, p.y); if (cuff) { const cx = (p.x < 0 ? -1 : 1) * .134, cz = .041, k = 1 + .13 * cuff; p.x = cx + (p.x - cx) * k; p.z = cz + (p.z - cz) * k; } if (p.y < .002) p.y -= .008; }
       if (/Flower/.test(o.name)) { p.x -= .009; p.z -= .012; }
       const near = morph.length && q.y > 1.46 && q.y < 1.53 ? 1 + (male ? .05 : .13) * (1 - step(.03, .05, Math.hypot(Math.abs(q.x) - .0349, q.y - 1.4945))) : 1; p.applyMatrix4(I); pos.setXYZ(i, p.x, p.y, p.z);
@@ -107,6 +107,8 @@ export function sculpt(model) {
     }
     pos.needsUpdate = true; void S;
   }
+  /* skin that is always under a full costume is never drawn: half the work, and nothing pokes through */
+  if (body && model.userData.person !== 'aiko' && body.geometry.index) { const g = body.geometry, a = g.attributes.position, M = bindOf(body), hid = new Uint8Array(a.count), idx = g.index, out = []; for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(M); hid[i] = p.y < 1.235 && Math.abs(p.x) < .372 ? 1 : 0; } for (let i = 0; i < idx.count; i += 3) { const x = idx.getX(i), y = idx.getX(i + 1), z = idx.getX(i + 2); if (!(hid[x] && hid[y] && hid[z])) out.push(x, y, z); } g.setIndex(out); }
   if (body && SHOES[outfit] && !male && model.userData.person === 'aiko') addShoes(body, SHOES[outfit]);
   return model;
 }
@@ -196,7 +198,7 @@ const CAPE_V = `float cpT = clamp((1.36 - vBind.y) / .75, 0., 1.); float cpA = s
 
 /* give one mesh its new material. `old` is the material that came with the model. */
 export function lookFor(o, old, ramps, ctx) {
-  const name = old.name || '', bind = { value: o.isSkinnedMesh ? bindOf(o) : new THREE.Matrix4() }, who = ctx.person || 'aiko', make = (p, g) => new THREE.MeshToonMaterial(Object.assign({ name, gradientMap: g, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest }, p));
+  const name = old.name || '', bind = { value: bindOf(o) }, who = ctx.person || 'aiko', make = (p, g) => new THREE.MeshToonMaterial(Object.assign({ name, gradientMap: g, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest }, p));
   if (/^Skin/.test(name)) { const m = make({ color: old.color.clone(), map: old.map, normalMap: old.normalMap, normalScale: new THREE.Vector2(.12, .12) }, ramps.skin); if (m.map) m.map.anisotropy = 8; m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = .13;
     return shade(m, 'skin', SKIN_IN, SKIN_OUT, { uBind: bind, uMake: { value: ctx.male ? .12 : who === 'aiko' ? 1 : .7 }, uLip: { value: new THREE.Color(ctx.male ? '#b9786c' : who === 'aiko' ? '#b8404f' : '#cf6a68') }, uLipOn: { value: ctx.male ? .45 : .9 } }); }
   if (/^Eyes/.test(name)) { const m = make({ map: eyeMap(who) }, ramps.skin); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = .5; return m; }

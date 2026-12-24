@@ -220,19 +220,19 @@ class LensPass extends Pass {
 export const LEVELS = ['max', 'ultra', 'high', 'lite'];
 /* renders the scene at one of four quality levels and can switch between them */
 export function makePipeline(renderer, scene, camera, sun, look) {
-  let composer = null, shafts = null, gradePass = null, lens = null, bloom = null, extra = 0, focus = [0, 0], level = 'lite', w = 360, h = 480, hd = false;
+  let composer = null, shafts = null, gradePass = null, lens = null, bloom = null, extra = 0, focus = [0, 0], level = 'lite', w = 360, h = 480, hd = false, fine = 1; const soft = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   const sunAt = new THREE.Vector3(), ahead = new THREE.Vector3();
   const drop = () => { if (!composer) return; composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose(); composer = null; };
   function set(next) {
     level = next; drop();
-    const ratio = hd ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'max' ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? 1.5 : 1);
+    const ratio = (hd ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'max' ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? (soft ? 2 : 1.5) : 1)) * fine;
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
     const shadows = level !== 'lite', res = level === 'max' || level === 'ultra' ? 4096 : 2048;
     sun.castShadow = shadows;
     if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     scene.traverse((o) => { if (o.userData.outline) o.visible = shadows; });
     if (level === 'lite') return;
-    const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: level === 'ultra' || level === 'max' ? 4 : 0 });
+    const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: level === 'ultra' || level === 'max' || soft ? 4 : 0 });
     composer = new EffectComposer(renderer, target); composer.setPixelRatio(ratio); composer.setSize(w, h);
     composer.addPass(new RenderPass(scene, camera)); lens = null;
     if (level === 'max' || hd) { for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.depthTexture = new THREE.DepthTexture(t.width, t.height); t.depthTexture.type = THREE.UnsignedIntType; } lens = new LensPass(camera); lens.material.uniforms.ao.value = level === 'max' ? .62 : .4; composer.addPass(lens); }
@@ -245,6 +245,8 @@ export function makePipeline(renderer, scene, camera, sun, look) {
     set,
     cine(on) { if (hd !== !!on) { hd = !!on; set(level); } },
     get level() { return level; },
+    /* render resolution within a level: 1 is full, lowered in small steps before anything else is switched off */
+    get fine() { return fine; }, sharpness(k) { fine = Math.max(.6, Math.min(1, k)); set(level); },
     /* a stronger glow for tender moments, and the lens focus: distance and strength */
     glow(k) { extra = k; if (bloom) bloom.strength = look.bloom * (1 + k); }, focus(at, k) { focus = [at, k]; },
     size(nw, nh) { w = nw; h = nh; renderer.setSize(w, h, false); if (composer) { composer.setSize(w, h); const r = renderer.getPixelRatio(); gradePass.uniforms.px.value.set(1 / (w * r), 1 / (h * r)); } },

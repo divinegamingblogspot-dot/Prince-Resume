@@ -13,7 +13,7 @@ def inner(s, base):
     def fix(m):
         v = h(os.path.join(base, m.group(2))); return f'{m.group(1)}{m.group(2)}?v={v}{m.group(1)}' if v else m.group(0)
     return re.sub(r'(["\'])((?:\.\.?/)*(?:[\w-]+/)*[\w-]+\.(?:js|css))\?v=\w+\1', fix, s)
-for f in [root + '/site-look.js']:
+for f in [root + '/home-box.js', root + '/site-look.js']:
     s = open(f, encoding='utf-8').read(); s2 = inner(s, root)
     if s2 != s: open(f, 'w', encoding='utf-8').write(s2)
 n = 0

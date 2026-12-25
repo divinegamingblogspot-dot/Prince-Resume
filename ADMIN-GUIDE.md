@@ -202,3 +202,12 @@ The normal build is for direct installs only. For the Play Store:
 ### Hindi and Hinglish in Aiko's Quest
 Players choose the language in Menu > Settings, or on the "?" card. The story, quests, tasks, menus and messages are translated. Still in English: small talk with villagers, the house, the evenings with companions, texts changed in Admin, and AI chat replies.
 To change a translation, edit `scripts/quest-lang/*.txt`, run `python3 scripts/build_quest_lang.py`, then rebuild the game. Any English text without a translation is simply shown in English.
+
+## New on 25 December 2026
+
+- **Site design > Click and edit:** click anything in the preview and change its words, colour, size, picture, link, or hide it. Words are saved in "Page text", so History works for them too. Words that come from Site content, Case studies or Blog are changed there.
+- **Site design > Looks by date:** the site changes between two days and changes back (Indian time). Holi and Diwali move every year, so set those dates again each year.
+- **Site design > Show boxes:** pick a page first. Home, Services, Work, Blog, About, Contact and more can each have their own box. "My own 3D" takes a `.glb` file, an `.svg` logo or a word.
+- **Page maker:** pages made of blocks. Drafts are private (`admin_prefs`), published pages are at `/page?p=name` (`site_settings` key `pages`).
+- **Shop:** `/shop`. Paste a payment link for each product (Razorpay Payment Page or another). Without one, the button opens WhatsApp. No money or card details touch the site.
+- **Client site watch:** up to 40 websites, checked once a day after 8 in the morning by the function `site-watch`, started by the hourly GitHub job. An email comes only when a site is down or works again. The list is private.

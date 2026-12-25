@@ -90,7 +90,7 @@ const siteRoot='https://marketerr.divinegamingblogspot.workers.dev/';
   const noindex=/noindex/i.test(robots);
   const path=location.pathname;
   const canonicalPath=path.replace(/\/index\.html$/i,'/');
-  const canonical=siteRoot.replace(/\/$/,'')+(canonicalPath.startsWith('/Prince-Resume')?canonicalPath:'/'+canonicalPath.replace(/^\//,''));
+  const canonical=siteRoot.replace(/[/]+$/,'')+'/'+canonicalPath.replace(/^[/]+/,'');
   const pageTitle=(document.querySelector('h1')?.textContent||document.title||'marketerr Portfolio').replace(/\\s+/g,' ').trim();
   const existingDesc=document.querySelector('meta[name="description"]')?.content?.trim();
   /* reading the whole page's text is slow, so it only happens when the page has no usable description */
@@ -396,7 +396,7 @@ mobileMenus.forEach(menu=>{
 /* ---------- 12 + 13 / SEO + accessibility hardening ---------- */
 const noindex=/noindex/i.test(qs('meta[name="robots"]')?.content||'');
 if(!noindex){
-  const canonical=siteRoot+path.replace(/^\/Prince-Resume\/?/,'').replace(/^index\.html$/,'').replace(/^$/,'');
+  const canonical=siteRoot.replace(/[/]+$/,'')+'/'+path.replace(/^\/Prince-Resume\/?/,'').replace(/^[/]+/,'').replace(/^index\.html$/,'');
   let c=qs('link[rel="canonical"]');if(!c){c=document.createElement('link');c.rel='canonical';document.head.appendChild(c)}
   c.href=canonical.endsWith('/')?canonical:canonical;
 }

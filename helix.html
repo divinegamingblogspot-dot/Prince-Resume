@@ -195,7 +195,7 @@ var ui={
   $('stBonds').textContent=bonds;var q=$('hxQ'),say=function(){q.textContent='RENDER · '+a.tier().toUpperCase()};say();setTimeout(say,9000);q.setAttribute('aria-label','Drawing quality: '+a.tier()+'. Press to change.');q.onclick=function(){var t=a.tiers,i=t.indexOf(a.tier().split(' ')[0]);a.setTier(t[(i+1)%t.length])}}
 };
 $('hxClose').addEventListener('click',function(){api&&api.reset()});
-if(!ok)fail();else import('./vendor/helix.js?v=81bff361').then(function(m){if(!m.init(stage,ui))fail()}).catch(fail);
+if(!ok)fail();else import('./vendor/helix.js?v=47991413').then(function(m){if(!m.init(stage,ui))fail()}).catch(fail);
 function modeBtn(id,m){$(id).addEventListener('click',function(){if(!api)return;api.setMode(m);['mAuto','mOpen','mClosed'].forEach(function(x){$(x).setAttribute('aria-pressed',x===id)})})}
 modeBtn('mAuto','auto');modeBtn('mOpen','open');modeBtn('mClosed','closed');
 function tour(){if(!api)return;api.tour()}function pal(){if(!api)return;var n=api.nextPalette();$('palName').textContent=n;var k=n.toLowerCase(),c=UIC[k];document.documentElement.style.setProperty('--hx-a',c[0]);document.documentElement.style.setProperty('--hx-b',c[1])}

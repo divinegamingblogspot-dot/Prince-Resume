@@ -1,5 +1,5 @@
 /* marketerr service worker: makes visited pages open offline. Bump VERSION to clear old caches (mk-v2: Dec 21 2026 release - Helix, merged pages, Nova). */
-var VERSION='mk-v62', RUNTIME = VERSION + '-run', PRE = VERSION + '-pre', MAX = 90;
+var VERSION='mk-v63', RUNTIME = VERSION + '-run', PRE = VERSION + '-pre', MAX = 90;
 var PRECACHE = ['/offline.html', '/favicon.svg', '/images/icons/icon-192.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(PRE).then(function (c) { return c.addAll(PRECACHE); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
@@ -7,6 +7,9 @@ self.addEventListener('activate', function (e) {
   if (self.registration.navigationPreload) e.waitUntil(self.registration.navigationPreload.enable().catch(function () {}));
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== 'mk-games' && k.indexOf(VERSION) !== 0; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
+/* phone alerts for the owner (Admin > Account). The push itself carries no text. */
+self.addEventListener('push', function (e) { e.waitUntil(self.registration.showNotification('New enquiry', { body: 'Someone wrote to you. Tap to open your leads.', icon: '/images/icons/icon-192.png', badge: '/images/icons/icon-192.png', tag: 'lead', renotify: true, data: '/admin' })); });
+self.addEventListener('notificationclick', function (e) { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) { for (var i = 0; i < l.length; i++) if (/\/admin/.test(l[i].url)) return l[i].focus(); return self.clients.openWindow('/admin'); })); });
 function trim(cache) { return cache.keys().then(function (ks) { if (ks.length > MAX) return cache.delete(ks[0]).then(function () { return trim(cache); }); }); }
 function skip(u) { return u.origin !== location.origin || /^\/(admin|portal|sw\.js|games\/build\.json)/.test(u.pathname) || u.search.indexOf('t=') > -1 && /portal/.test(u.pathname); }
 self.addEventListener('fetch', function (e) {

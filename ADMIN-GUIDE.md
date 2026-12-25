@@ -180,3 +180,8 @@ The normal build is for direct installs only. For the Play Store:
 - **Nova by voice:** the microphone button in her chat. She answers aloud when spoken to.
 - **Intro video** on Home: `scripts/video/intro.html` and `intro.py`.
 - **Database:** `supabase/site-tools.sql` is already applied.
+- **Phone alerts** (Account): turn on once per phone or computer. Server function `push-alert`; it makes its own signing key.
+- **AI writer** (Leads, Blog, Headline test): server function `admin-ai`, 150 drafts a day, uses the same Gemini key as Nova.
+- **Hot, warm, cold** (Leads): rules in `T.score` in `admin-tools.js`; the reasons are shown in each lead. **Import** reads Excel and CSV.
+- **Blog:** SEO score while you write, and "Show it later" to schedule a post. The Blog page shows it on time; its fixed page follows within an hour.
+- **Page text > History:** go back to any earlier wording. **Headline test** and **Page speed** are new tabs.

@@ -17,7 +17,7 @@ def fetch():
         if key.startswith('eyJ'): h['Authorization'] = 'Bearer ' + key
         return json.load(urllib.request.urlopen(urllib.request.Request(url + '/rest/v1/' + p, headers=h), timeout=30))
     s = get('site_settings?select=value&key=eq.page_text')
-    return {'posts': get('posts?published=eq.true&select=*&order=published_on.desc&limit=500'), 'page_text': (s[0]['value'] if s else {}) or {}}
+    return {'posts': get('posts?published=eq.true&select=*&order=published_on.desc&limit=500'), 'page_text': (s[0]['value'] if s else {}) or {}, 'headline': ((get('site_settings?select=value&key=eq.headline_test') or [{}])[0].get('value') or {})}
 
 # ---------- articles ----------
 def link(u): u = u.strip(); return u if re.match(r'(https?://|mailto:|/[^/]|[a-z0-9-]+(\.html)?($|[#?]))', u, re.I) and not re.search(r'[\s"<>]', u) else ''
@@ -98,6 +98,13 @@ def swap(s, table):
     for i in range(0, len(parts), 2): parts[i] = re.sub(r'>([^<]+)<', one, parts[i])
     s = ''.join(parts)
     return re.sub(r'(<meta (?:name|property)="(?:og:|twitter:)?(?:title|description)" content=")([^"]*)"', lambda m: m.group(1) + (e(table[norm(m.group(2))]) if norm(m.group(2)) in table else m.group(2)) + '"', s)
+def headline(t, state):   # the heading that won a test in Admin > Headline test
+    old = state.get('headline') or {}; page = t.get('page') or 'index'; new = {'page': page, 'text': norm(t['b'])[:160]} if t.get('keep') == 'b' and t.get('b') and re.fullmatch(r'[a-z0-9-]+', page) and os.path.exists(page + '.html') else {}
+    if new.get('page') == old.get('page') and new.get('text') == old.get('text'): return
+    pat = re.compile(r'(<main\b.*?<h1\b[^>]*>)(.*?)(</h1>)', re.S)
+    if old: f = old['page'] + '.html'; h = open(f, encoding='utf-8').read(); open(f, 'w', encoding='utf-8').write(pat.sub(lambda m: m.group(1) + old['was'] + m.group(3), h, count=1))
+    if new: f = page + '.html'; h = open(f, encoding='utf-8').read(); m = pat.search(h); new['was'] = m.group(2); open(f, 'w', encoding='utf-8').write(pat.sub(lambda m: m.group(1) + e(new['text']) + m.group(3), h, count=1))
+    state['headline'] = new
 def page_text(T, state):
     old = state.get('page_text', {}); T = {k: {norm(a): norm(b) for a, b in v.items() if norm(b)} for k, v in (T or {}).items() if re.fullmatch(r'[a-z0-9-]+', k) and isinstance(v, dict) and os.path.exists(k + '.html')}
     for k in sorted(set(old) | set(T)):
@@ -107,5 +114,5 @@ def page_text(T, state):
         if s != s0: open(k + '.html', 'w', encoding='utf-8').write(s); print('text updated:', k)
     state['page_text'] = T
 if __name__ == '__main__':
-    state = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {}; data = fetch(); posts(data['posts'], state); page_text(data['page_text'], state)
+    state = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {}; data = fetch(); posts(data['posts'], state); page_text(data['page_text'], state); headline(data.get('headline') or {}, state)
     json.dump(state, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True); print(len(state['posts']), 'admin posts;', sum(map(len, state['page_text'].values())), 'changed texts')

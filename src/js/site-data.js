@@ -219,6 +219,7 @@
   /* ---------- headline test (Website > Headline test in admin): half the visitors see wording B; views and clicks are counted, not people ---------- */
   var abDone = false;
   function headline(t) {
+    if (!abDone && t && t.keep === 'b' && t.b && document.documentElement.lang !== 'hi' && pageKey() === (t.page || 'index')) { var hk = document.querySelector('main h1'); abDone = true; if (hk && hk.textContent.replace(/\s+/g, ' ').trim() !== t.b) hk.textContent = String(t.b).slice(0, 160); return; }
     if (abDone || !t || !t.on || !t.b || document.documentElement.lang === 'hi' || pageKey() !== (t.page || 'index')) return;
     var h = document.querySelector('main h1'), who = ''; if (!h) return; abDone = true;
     try { who = localStorage.getItem('mk:ab:' + t.id) || (Math.random() < .5 ? 'a' : 'b'); localStorage.setItem('mk:ab:' + t.id, who); } catch (_) { return; }

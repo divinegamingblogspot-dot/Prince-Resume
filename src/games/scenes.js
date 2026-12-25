@@ -137,7 +137,12 @@ export function createScenes(c) {
     turns.hero.set(Math.sin(hero.rotation.y), 0, Math.cos(hero.rotation.y)); turns.partner.set(Math.sin(s.n.g.rotation.y), 0, Math.cos(s.n.g.rotation.y)); s.view = director.focus;
     /* a kiss is filmed in three planned steps before the camera is free again: it moves in to the two faces, a little over the partner's shoulder so hair does not hide them */
     const deep = s.kind === 'deepkiss', long = deep || s.kind === 'longkiss'; s.near = false;
-    if ((s.kind === 'kiss' || long) && t > .05 && (deep || t < (long ? 11 : 8))) {
+    const clubDance = s.kind === 'clubSequence' || s.kind === 'partnerSpin';
+    if (clubDance && t < 8) {
+      const orbit=Math.sin(t*.72)*.42, fx=-s.side.z, fz=s.side.x, dx=s.side.x*Math.cos(orbit)+fx*Math.sin(orbit), dz=s.side.z*Math.cos(orbit)+fz*Math.sin(orbit);
+      cam.position.set(m.x+dx*3.15,1.72+Math.sin(t*1.35)*.07,m.z+dz*3.15);
+      cam.lookAt(pts.faces.x,pts.faces.y-.08,pts.faces.z); setLens(cam,38); s.view=pts.faces; s.led=true; s.near=false;
+    } else if ((s.kind === 'kiss' || long) && t > .05 && (deep || t < (long ? 11 : 8))) {
       const cycle = deep ? wave(t) : t, face = pts.faces.y, shot = cycle < 2 ? 0 : cycle < 4 ? 1 : cycle < 9.3 ? 2 : deep ? 3 : 1, u = clamp((cycle - [0, 2, 4, 9.3][shot === 1 && cycle > 9 ? 3 : shot]) / [2, 2, 5.2, 3.7][shot === 1 && cycle > 9 ? 3 : shot]), v = u * u * (3 - 2 * u), tall = [2.3, 1.05, .4 - .09 * v, .74 - .1 * v][shot], wide = [1.5, .85, .4 - .05 * v, .62][shot], sd = s.side, fx = -sd.z, fz = sd.x, lens = [40, 34, 30 - 2 * v, 32][shot] - (t > 2.4 ? Math.pow(Math.max(0, Math.sin(t * 6.2)), 8) * .35 : 0);   // the frame breathes with the heartbeat
       const r = Math.max(tall, wide / cam.aspect) / (2 * Math.tan(lens * Math.PI / 360)), y = [1.95 - .25 * v, face + .05, face + .03 - .03 * v, face + .02][shot], look = [1.15, face - .1, face - .03, face - .075][shot], sw = s.k * [-.35 + .25 * v, .95 - .22 * v, .08 + .16 * v, .5 - .12 * v][shot], dx = sd.x * Math.cos(sw) + fx * Math.sin(sw), dz = sd.z * Math.cos(sw) + fz * Math.sin(sw), l = shot === 2 && s.lips;
       if (l) { cam.position.set(l.x + dx * r, l.y - .06 + .08 * v, l.z + dz * r); cam.lookAt(l.x, l.y - r * .05, l.z); }   /* side-on, a little from below: no hairstyle hides the lips from there */ else { cam.position.set(m.x + dx * r, y, m.z + dz * r); cam.lookAt(m.x, look, m.z); } setLens(cam, lens); s.view = l || pts.faces; s.led = true; s.near = shot === 3 || shot === 2 && !!l;

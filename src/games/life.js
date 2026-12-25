@@ -11,7 +11,7 @@ const CHAT = {
   friends: ['Same time tomorrow?', 'You still owe me a rematch.', 'I saved you a seat.', 'Did you eat? Be honest.'],
   close: ['I would trust you with the lighthouse key.', 'You knew I was having a day, did you not?', 'Tell me the thing you are not saying.']
 };
-const SEEN = { kiss: 'kissing', hug: 'holding', gift: 'giving a present to', hands: 'holding hands with', closedance: 'dancing very close with', cuddle: 'curled up with', blanket: 'sharing a blanket with' };
+const SEEN = { kiss: 'kissing', hug: 'holding', gift: 'giving a present to', hands: 'holding hands with', publicAffection: 'showing affection to', closedance: 'dancing very close with', closeDance: 'dancing very close with', cuddle: 'curled up with', blanket: 'sharing a blanket with' };
 const KNOWS = { talk: ['Yesterday we talked. I kept thinking about it.', 'You listen properly. I noticed.'], gift: ['I still have what you gave me.', 'Your present is on my shelf.'], hug: ['I have been wanting another of those hugs.'], kiss: ['I cannot look at you without remembering that kiss.'],
   lanternWalk: ['I kept one of the lanterns from our walk. It still lights.'], slowDance: ['I still hum the song from our dance. Off key.'], privateDinner: ['I washed up after our dinner and caught myself smiling at a spoon.'], serenade: ['That song will not leave my head. Neither will you.'],
   stargazing: ['I found our star again last night.'], backhug: ['It was cold this morning. I thought of you.'], shoulderlean: ['I walked past our bench today. It looked lonely.'],

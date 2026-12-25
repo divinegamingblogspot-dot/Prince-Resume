@@ -86,7 +86,7 @@ export const EVENINGS = {
     open: ['Low Tide runs its own generator, so even the Static cannot turn the music off. The floor lights up under your shoes.', 'Low Tide, the oldest club in Neon Harbor. The floor lights up under your shoes, and the bass gets into your ribs.'],
     say: { shy: 'I do not know what to do with my arms. Is this right? What are you doing with yours?', reserved: 'I am only moving because the floor is. ...All right. This is quite good.', warm: 'Look at you! No, keep going, do that again!', playful: 'Watch this one. I invented it. Just now. I regret it already.', bold: 'Now this is my kind of battlefield. Keep up, Aiko!' },
     aiko: ['This one is slower. Come closer. Is this all right?', 'Slow song. Finally. Come here, I can hardly hear you.'], close: 'Somewhere above you the disco ball throws a hundred small moons across the room.' },
-  clubStranger: { set: 'clubNight', pose: 'groove', hour: 23.4, mood: 'club', lot: 1, title: 'Low Tide', open: ['', ''], say: {}, aiko: [], close: '' },
+  clubStranger: { set: 'clubNight', pose: 'clubSequence', hour: 23.4, mood: 'club', lot: 1, title: 'Low Tide', open: ['', ''], say: {}, aiko: [], close: '' },
   clubKiss: { set: 'clubNight', pose: 'peck', hour: 23.6, mood: 'club', lot: 1, title: 'Low Tide', open: ['', ''], say: {}, aiko: [], close: '' },
   rooftop: { pose: 'toast', item: 'glass', acts: [[2, 'view'], [3, 'sidehug']], hour: 21.4, mood: 'lantern', lot: 2, big: 1.1, title: 'Rooftop party', icon: '🌆',
     open: ['Half the city is dark, so somebody carried the party up to the roof, where the stars could join in.', 'The whole harbour is lit, eighteen floors down, and somebody has put you in charge of the oranges.'],

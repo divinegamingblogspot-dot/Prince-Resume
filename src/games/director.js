@@ -15,16 +15,16 @@ const SHOTS = {
 };
 /* what the narrator's lines are filmed with, scene by scene, and what a long moment settles on */
 const PLAN = {
-  lapSit: ['full', 'two', 'near'], closeDance: ['full', 'orbit', 'two'], partnerSpin: ['full', 'full', 'orbit'], playDance: ['full', 'low', 'full'], clubSequence: ['full', 'low', 'orbit'],
+  onLap: ['full', 'two', 'near'], lapSit: ['full', 'two', 'near'], closeDance: ['full', 'orbit', 'two'], partnerSpin: ['full', 'full', 'orbit'], playDance: ['full', 'low', 'full'], clubSequence: ['full', 'low', 'orbit'],
   hug: ['push', 'orbit', 'near'], longhug: ['full', 'orbit', 'two'], sidehug: ['push', 'near'], cheek: ['push', 'near'], forehead: ['push', 'near'], temple: ['push', 'near'], hand: ['full', 'hands', 'two'], nose: ['two', 'near'], neck: ['push', 'near'], blanket: ['full', 'near', 'two'], deepkiss: ['push', 'near', 'orbit'], whisper: ['two', 'near'], hands: ['full', 'hands', 'two'], sit: ['full', 'two'], cuddle: ['full', 'two', 'near'], dance: ['full', 'orbit', 'two'],
   waist: ['full', 'orbit', 'two'], groove: ['full', 'low', 'orbit'], stroll: ['open', 'hands', 'two', 'crane'], waltz: ['open', 'orbit', 'two', 'crane'], dinner: ['open', 'hands', 'two', 'crane'], serenade: ['open', 'low', 'two', 'crane'], stargaze: ['sky', 'two', 'sky'], backhug: ['open', 'hands', 'near', 'orbit'], shoulderlean: ['open', 'hands', 'near', 'crane'],
   tea: ['open', 'two', 'wide'], cook: ['open', 'two', 'wide'], coffee: ['open', 'two', 'near'], couch: ['open', 'near', 'crane'], bedtalk: ['open', 'two', 'near'], wave: ['full', 'two'], highfive: ['full', 'two'], shake: ['full', 'hands', 'two'], selfie: ['phone', 'phone'], joke: ['two', 'full'], snack: ['two', 'full'], toast: ['full', 'hands', 'two'], game: ['full', 'hands', 'two'], view: ['full', 'behind', 'two'], read: ['two', 'work', 'near'], craft: ['table', 'work', 'two'], teach: ['full', 'low', 'full'],
   peck: ['two', 'near', 'orbit'], kiss: ['push', 'near', 'orbit', 'pull'], longkiss: ['push', 'near', 'orbit', 'pull']
 };
 /* something happens here that must be seen whole: the first shot is kept this long before anybody gets a close-up */
-const HOLD = { partnerSpin: 6.2, playDance: 9, closeDance: 3.4, clubSequence: 4, lapSit: 2.6, highfive: 3.6, shake: 3.4, toast: 3.6, game: 4.2, wave: 2.6, craft: 3.4, cook: 3.4, snack: 3, teach: 4, groove: 3, waltz: 3.5, waist: 3, longhug: 5, hug: 2.4, read: 2.6, tea: 2.6, coffee: 2.6 };
+const HOLD = { onLap: 3.2, partnerSpin: 6.2, playDance: 9, closeDance: 3.4, clubSequence: 4, lapSit: 2.6, highfive: 3.6, shake: 3.4, toast: 3.6, game: 4.2, wave: 2.6, craft: 3.4, cook: 3.4, snack: 3, teach: 4, groove: 3, waltz: 3.5, waist: 3, longhug: 5, hug: 2.4, read: 2.6, tea: 2.6, coffee: 2.6 };
 /* whole bodies are the point here, so a speaker is filmed together with the other one, not alone */
-const BODY = { partnerSpin: 'full', playDance: 'full', closeDance: 'two', clubSequence: 'two', lapSit: 'two', groove: 'two', teach: 'full', waltz: 'two', waist: 'two', view: 'two', longhug: 'two', craft: 'table', read: 'two', hands: 'two', sit: 'two', bedtalk: 'two', cook: 'two', stroll: 'two' };
+const BODY = { onLap: 'two', partnerSpin: 'full', playDance: 'full', closeDance: 'two', clubSequence: 'two', lapSit: 'two', groove: 'two', teach: 'full', waltz: 'two', waist: 'two', view: 'two', longhug: 'two', craft: 'table', read: 'two', hands: 'two', sit: 'two', bedtalk: 'two', cook: 'two', stroll: 'two' };
 /* the camera has to stay in front of a wall, or at the table's own height, in some rooms */
 export function createDirector() {
   let shot = null, name = '', since = 0, next = 0, plan = PLAN.hug, said = false, held = 0, now = '', flip = 1, wide = 1, walls = false; const spot = V(), smooth = V(), look = V(), dir = V(), focus = V();

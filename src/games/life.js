@@ -11,7 +11,7 @@ const CHAT = {
   friends: ['Same time tomorrow?', 'You still owe me a rematch.', 'I saved you a seat.', 'Did you eat? Be honest.'],
   close: ['I would trust you with the lighthouse key.', 'You knew I was having a day, did you not?', 'Tell me the thing you are not saying.']
 };
-const SEEN = { kiss: 'kissing', hug: 'holding', gift: 'giving a present to', hands: 'holding hands with', publicAffection: 'showing affection to', closedance: 'dancing very close with', cuddle: 'curled up with', blanket: 'sharing a blanket with' };
+const SEEN = { kiss: 'kissing', hug: 'holding', gift: 'giving a present to', hands: 'holding hands with', publicAffection: 'showing affection to', closedance: 'dancing very close with', cuddle: 'curled up with', lapsit: 'sitting on the lap of', blanket: 'sharing a blanket with' };
 const KNOWS = { talk: ['Yesterday we talked. I kept thinking about it.', 'You listen properly. I noticed.'], gift: ['I still have what you gave me.', 'Your present is on my shelf.'], hug: ['I have been wanting another of those hugs.'], kiss: ['I cannot look at you without remembering that kiss.'],
   lanternWalk: ['I kept one of the lanterns from our walk. It still lights.'], slowDance: ['I still hum the song from our dance. Off key.'], privateDinner: ['I washed up after our dinner and caught myself smiling at a spoon.'], serenade: ['That song will not leave my head. Neither will you.'],
   stargazing: ['I found our star again last night.'], backhug: ['It was cold this morning. I thought of you.'], shoulderlean: ['I walked past our bench today. It looked lonely.'],
@@ -24,6 +24,7 @@ Object.assign(KNOWS, {
   'affair-story-0': ['I remember how we handled that first difficult conversation.'],
   'affair-story-1': ['I am glad we chose honesty when things became complicated.'],
   'affair-story-2': ['I remember the relationship decision we made together.'],
+  lapsit: ['My knees went to sleep the last time you sat there. I did not say a word.', 'That bench has been very ordinary without you on my lap.'],
   'rumour-privacy': ['You did not ask, and you did not pass it on. I noticed both.'],
   'rumour-betrayal': ['I am still a little careful about what I tell you. I would like not to be.'],
   'past-work-supported': ['I told you the truth and you stayed for supper. I think about that.'],
@@ -33,7 +34,7 @@ Object.assign(KNOWS, {
   'partner-spin': ['I still remember practising that turn together.']
 });
 /* kinds that belong to romance: kept from players under 18 even if an older save holds them */
-const PRIVATE = /^(blanket.*|neck.?kiss|deepkiss|admitted|reconciliation|.*-.*|kiss|softkiss|longkiss|cheek|handkiss|templekiss|forehead|noseboop|hands|whisper|dance|closedance|cuddle|backhug|shoulderlean|date|offer|refused|lanternWalk|slowDance|privateDinner|serenade|stargazing|home[A-Z]\w*|morning|clubNight|rooftop|pact|mended|hurt|saw)$/;
+const PRIVATE = /^(blanket.*|neck.?kiss|deepkiss|admitted|reconciliation|lapsit|.*-.*|kiss|softkiss|longkiss|cheek|handkiss|templekiss|forehead|noseboop|hands|whisper|dance|closedance|cuddle|backhug|shoulderlean|date|offer|refused|lanternWalk|slowDance|privateDinner|serenade|stargazing|home[A-Z]\w*|morning|clubNight|rooftop|pact|mended|hurt|saw)$/;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 const LABEL = { 'lap-sitting-romance': 'we sat close together', 'playful-dance': 'the silly dance', 'secret-message': 'we talked about privacy', 'romantic-preferences': 'we shared our preferences', 'outfit-compliment': 'you complimented my outfit', 'expressive-romance': 'we shared a tender moment', 'romance-interruption': 'our moment was interrupted', 'morning-after-talk': 'we talked the next morning', reconciliation: 'we tried to make things right', 'npc-initiated-romance': 'I invited you to spend time together', 'public-affection': 'we held hands in public', 'club-circle-dance': 'we danced in a circle', homeSlow: 'a slow dance by candlelight', blanket: 'one blanket, two people', neckkiss: 'a kiss on the neck', deepkiss: 'that kiss', admitted: 'you told me the truth', 'neck-kiss': 'a kiss on the neck', 'blanket-cuddle': 'one blanket, two people', 'close-dance': 'we danced close', talk: 'we talked', gift: 'you gave me a present', hug: 'we hugged', kiss: 'we kissed', offer: 'you took my offer', lanternWalk: 'we walked by lantern light', slowDance: 'we danced under the lanterns', privateDinner: 'we had dinner for two', serenade: 'I played you a song', stargazing: 'we watched the stars', backhug: 'I held you under the lanterns', shoulderlean: 'you leaned on my shoulder', refused: 'you turned down my offer', date: 'our walk', story: 'our story', home: 'I visited your home', saw: 'I saw or heard something', hands: 'we held hands', sit: 'we sat together', whisper: 'you whispered something', dance: 'we danced', closedance: 'we danced close', cuddle: 'we cuddled up', sidehug: 'a side hug', squeezehug: 'a spinning hug', noseboop: 'our noses met', cheek: 'a kiss on the cheek', handkiss: 'a kiss on the hand', templekiss: 'a kiss by the eye', forehead: 'a kiss on the forehead', softkiss: 'a quick kiss', longkiss: 'a long kiss', wave: 'we waved', highfive: 'a high five', shake: 'we shook hands', selfie: 'we took a picture', joke: 'we told jokes', snack: 'we shared a snack', toast: 'we raised a cup', game: 'rock, paper, scissors', view: 'we looked at the view', groove: 'a very silly dance', special: 'our own thing', homeTea: 'tea at your home', homeCook: 'we cooked', homeRead: 'we read on the sofa', homeDance: 'we danced in your living room', homeStars: 'stars from your balcony', homeTalk: 'a late talk', homeGoodnight: 'a long goodnight', homeCoffee: 'morning coffee', morning: 'a slow morning', clubNight: 'a night at Low Tide', rooftop: 'the rooftop party', pact: 'we talked about us', mattered: 'we talked about what matters', mended: 'we made up', hurt: 'you hurt me', letter: 'you brought me a letter', tale: 'you heard my story' };
@@ -42,6 +43,7 @@ Object.assign(LABEL, {
   'affair-story-0': 'we talked about an unexpected flirtation',
   'affair-story-1': 'we talked honestly about a secret',
   'affair-story-2': 'we decided what our relationship should be',
+  lapsit: 'you sat on my lap',
   'rumour-privacy': 'you stood by me over a rumour',
   'rumour-betrayal': 'you passed on a rumour about me',
   'past-work-supported': 'you listened when I told you about my past',

@@ -58,6 +58,8 @@ export function createScenes(c) {
   /* where both stand for a pose: Aiko on the +along side of the middle */
   function marks(s) {
     const g = (GAP[s.kind] || .46) / 2, al = s.along, sd = s.side, m = s.mid, y = DROP[s.kind] || 0, H = V(m.x + al.x * g, y, m.z + al.z * g), N = V(m.x - al.x * g, y, m.z - al.z * g);
+    /* across the knees: the one who sits below faces forward, she faces along the bench */
+    if (s.kind === 'onLap') { const f = Math.atan2(sd.x, sd.z), tall = clamp((headOf(s.n.g, V(0, 0, 0)).y - (s.n.g.position.y || 0)) / 1.72, .86, 1.12); return { H: V(m.x + sd.x * .25 + al.x * .15, y + .1 + (tall - 1) * .5, m.z + sd.z * .25 + al.z * .15), N: V(m.x, y, m.z), hr: Math.atan2(-al.x + sd.x * .62, -al.z + sd.z * .62), nr: f }; }
     if (BESIDE[s.kind]) { const f = Math.atan2(sd.x, sd.z); return { H, N, hr: f, nr: f }; }
     const [a, b] = OPEN[s.kind] || [0, 0]; return { H, N, hr: Math.atan2(-al.x + sd.x * a, -al.z + sd.z * a), nr: Math.atan2(al.x + sd.x * b, al.z + sd.z * b) };
   }
@@ -170,6 +172,7 @@ export function createScenes(c) {
     if (kind === 'groove') { const hit = Math.abs(Math.sin(tt * 6.283)), slip = Math.sin(tt * 1.57) * .1; H.set(s.mid.x + al.x * (GAP.groove / 2) + sd.x * slip, -.03 * hit - .012, s.mid.z + al.z * (GAP.groove / 2) + sd.z * slip); N.set(s.mid.x - al.x * (GAP.groove / 2) - sd.x * slip, -.03 * Math.abs(Math.sin(tt * 6.283 + .35)) - .012, s.mid.z - al.z * (GAP.groove / 2) - sd.z * slip); hr += Math.sin(tt * 1.57) * .3; nr -= Math.sin(tt * 1.57 + .4) * .3; }
     /* the turn under a raised hand, twice in each loop */
     if (kind === 'partnerSpin') { const u = tt % 3.1, up = smooth((u - .35) / .6) * (1 - smooth((u - 2.05) / .55)); hr += smooth((u - .75) / 1.35) * Math.PI * 2; s.hold = mid(1.1 * scale).lerp(V(H.x + (N.x - H.x) * .3, 1.8 * scale, H.z + (N.z - H.z) * .3), up); }
+    if (kind === 'onLap') s.hold = V(H.x - al.x * .2 + sd.x * .17, .82, H.z - al.z * .2 + sd.z * .17);
     const spot = { shoulderlean: [.67, .3], couch: [.75, .33], bedtalk: [.7, .27], dinner: [.86, -.13], tea: [.86, 0], highfive: [1.2 * scale, 0], shake: [1.09 * scale, 0], toast: [1.24 * scale, 0], coffee: [1.24, 0], game: [1.16 * scale, 0], read: [1.12 * scale, .36], craft: [.86, .42], cook: [.96, .46], hands: [.8, .06], stroll: [.8, .06] }[kind]; if (spot && !s.hold) s.hold = mid(...spot); o.hold = q.hold = s.hold;
     /* walk to the marks first, looking where they go, then turn to each other */
     const u = s.over ? smooth(t / s.over) : 1; s.walking = u < .97 && s.over > .25; n.walk = s.walking || kind === 'stroll';

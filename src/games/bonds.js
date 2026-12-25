@@ -31,6 +31,7 @@ export const ACTS = {
   closedance: ['Close dance', '🎶', 45, 20, 'waist', [5, 2, 2, 4], 'Hands at the waist, arms around the neck, and a rhythm that needs no music.', 'close'],
   cuddle: ['Cuddle', '🫂', 55, 30, 'cuddle', [5, 4, 2, 3], 'Shoulder to shoulder under one blanket of evening air.', 'close'],
   blanket: ['Under a blanket', '🧶', 40, 20, 'blanket', [5, 4, 3, 3], 'One blanket, two people, and it is suddenly the warmest bench on the island.', 'close'],
+  lapsit: ['Lap sit', '🥰', 50, 25, 'onLap', [5, 4, 3, 3], 'She sits across their knees with one arm around their shoulders, and neither of them is in a hurry to get up.', 'close'],
   noseboop: ['Nose touch', '😊', 25, 10, 'nose', [3, 2, 1, 2], 'Noses brush, once each way. Somebody laughs first. It is hard to say who.', 'kiss'],
   cheek: ['Cheek kiss', '😚', 35, 15, 'cheek', [4, 2, 1, 3], 'A quick kiss on the cheek, and two warm faces.', 'kiss'],
   handkiss: ['Hand kiss', '🌹', 35, 15, 'hand', [3, 3, 1, 3], 'A bow, and a kiss on the hand, only half joking.', 'kiss'],
@@ -85,7 +86,7 @@ export function createBonds(x) {
     const own = KISS.includes(act) && LOVERS[id];   // each companion's own kiss lines
     const lines = own ? [[name, own[3]], ['Narrator', a[6]], ...(act === 'longkiss' ? [['Aiko', 'Stay close. I am not in a hurry.']] : act === 'deepkiss' ? [['Aiko', 'Do not stop there.'], ['Narrator', 'They break apart just long enough to breathe, and to smile, and then neither of them can say who leaned in first.']] : []), [name, own[4]]] : [[name, pick(voice.yes)], ['Narrator', a[6]]];
     saga.romance(a[4], n, lines, () => {
-      gain(id, act); record(id, act, 'done'); life.remember(id, act); if (KISS.includes(act)) life.witnessed(id, 'kiss', figure); else if (HUG.includes(act)) life.witnessed(id, 'hug', figure); else if (act === 'hands' || act === 'closedance' || act === 'cuddle' || act === 'blanket') life.witnessed(id, act, figure);
+      gain(id, act); record(id, act, 'done'); life.remember(id, act); if (KISS.includes(act)) life.witnessed(id, 'kiss', figure); else if (HUG.includes(act)) life.witnessed(id, 'hug', figure); else if (act === 'hands' || act === 'closedance' || act === 'cuddle' || act === 'blanket' || act === 'lapsit') life.witnessed(id, act, figure);
       milestone(id); audio.sfx('love'); if (done) done();
     }, () => { record(id, act, 'stopped'); keep(); say('You stopped. ' + name + ': "That is completely fine."', 3); });
   }

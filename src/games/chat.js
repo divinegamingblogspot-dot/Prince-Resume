@@ -6,7 +6,7 @@ import { CONF } from './conf.js';
 
 const FALLBACK = ['Say that again when the wind drops. I want to hear it properly.', 'I am thinking about it. Walk with me a while.', 'Hm. Ask me over tea, I answer better then.', 'I like that you asked.', 'Not sure what to say. That is new for me.'];
 /* the chat server knows ten kinds of shared moment; the newer ones are sent as the closest of those */
-const NEAREST = [[/kiss|forehead|cheek|noseboop/, 'kiss'], [/hug$|cuddle|shoulderlean/, 'hug'], [/^home[A-Z]|^morning$/, 'home'], [/^(tale|letter|mattered|pact|mended)$/, 'story'], [/^(gift|offer|refused|saw|talk|story|home|date|hug|kiss)$/, ''], [/Walk$|Dance$|Dinner$|^serenade$|^stargazing$|^clubNight$|^rooftop$|^dance$|^closedance$|^view$/, 'date']];
+const NEAREST = [[/kiss|forehead|cheek|noseboop/, 'kiss'], [/hug$|cuddle|lapsit|shoulderlean/, 'hug'], [/^home[A-Z]|^morning$/, 'home'], [/^(tale|letter|mattered|pact|mended)$/, 'story'], [/^(gift|offer|refused|saw|talk|story|home|date|hug|kiss)$/, ''], [/Walk$|Dance$|Dinner$|^serenade$|^stargazing$|^clubNight$|^rooftop$|^dance$|^closedance$|^view$/, 'date']];
 const kindFor = (k) => { const m = NEAREST.find((q) => q[0].test(k)); return m ? m[1] || k : 'talk'; };
 export function createChat(x) {
   const { box, save, audio, life } = x;

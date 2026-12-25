@@ -4,17 +4,17 @@
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, bump = (t, a, b, c, d) => ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)));
 
 /* which poses sink into a seat, need the bench, stand side by side, or are close enough for the camera to go in */
-export const GAP = { lapSit: .42, playDance: 1.05, closeDance: .4, clubSequence: .58, partnerSpin: .7, deepkiss: .34, neck: .33, blanket: .4, kiss: .36, longkiss: .36, peck: .4, nose: .37, temple: .34, hug: .46, longhug: .42, sidehug: .4, cheek: .4, forehead: .32, hand: .72, whisper: .34, dance: .52, waltz: .52, waist: .4, groove: 1.15, hands: .56, stroll: .56, sit: .52, cuddle: .4, backhug: .2, shoulderlean: .4, stargaze: .46, dinner: 1.5, tea: 1.5, serenade: 1.04,
+export const GAP = { onLap: .3, lapSit: .42, playDance: 1.05, closeDance: .4, clubSequence: .58, partnerSpin: .7, deepkiss: .34, neck: .33, blanket: .4, kiss: .36, longkiss: .36, peck: .4, nose: .37, temple: .34, hug: .46, longhug: .42, sidehug: .4, cheek: .4, forehead: .32, hand: .72, whisper: .34, dance: .52, waltz: .52, waist: .4, groove: 1.15, hands: .56, stroll: .56, sit: .52, cuddle: .4, backhug: .2, shoulderlean: .4, stargaze: .46, dinner: 1.5, tea: 1.5, serenade: 1.04,
   wave: 1.35, highfive: .98, shake: .98, selfie: .4, joke: 1.05, snack: .95, toast: .98, game: 1.1, view: .62, read: .44, craft: .62, teach: 1.5, cook: .86, coffee: .95, couch: .4, bedtalk: .46 };
-export const BESIDE = { lapSit: 1, blanket: 1, hands: 1, stroll: 1, sit: 1, cuddle: 1, shoulderlean: 1, stargaze: 1, backhug: 1, sidehug: 1, selfie: 1, view: 1, read: 1, craft: 1, teach: 1, cook: 1, couch: 1, bedtalk: 1 };
-export const DROP = { lapSit: -.42, blanket: -.4, sit: -.4, cuddle: -.4, shoulderlean: -.4, dinner: -.4, tea: -.4, couch: -.42, bedtalk: -.38, stargaze: -.83 };
-export const BENCH = { lapSit: 1, blanket: 1, sit: 1, cuddle: 1, shoulderlean: 1 };
+export const BESIDE = { onLap: 1, lapSit: 1, blanket: 1, hands: 1, stroll: 1, sit: 1, cuddle: 1, shoulderlean: 1, stargaze: 1, backhug: 1, sidehug: 1, selfie: 1, view: 1, read: 1, craft: 1, teach: 1, cook: 1, couch: 1, bedtalk: 1 };
+export const DROP = { onLap: -.4, lapSit: -.42, blanket: -.4, sit: -.4, cuddle: -.4, shoulderlean: -.4, dinner: -.4, tea: -.4, couch: -.42, bedtalk: -.38, stargaze: -.83 };
+export const BENCH = { onLap: 1, lapSit: 1, blanket: 1, sit: 1, cuddle: 1, shoulderlean: 1 };
 /* turned a little towards the camera while facing each other: [Aiko, the other] */
 export const OPEN = { serenade: [.5, 1.15], clubSequence: [.4, .4], partnerSpin: [.3, .3], playDance: [.5, .5], dinner: [.16, .16], tea: [.16, .16], groove: [.55, .55], wave: [.3, .3], highfive: [.25, .25], shake: [.3, .3], joke: [.45, .45], snack: [.5, .5], toast: [.35, .35], game: [.25, .25], coffee: [.5, .5] };
 export const KISSES = { deepkiss: 1, kiss: 1, longkiss: 1, peck: 1 };
 /* nothing here needs romance, so everyone may do it: any player, any character */
 export const FRIENDLY = { wave: 1, highfive: 1, shake: 1, selfie: 1, joke: 1, snack: 1, toast: 1, game: 1, view: 1, read: 1, craft: 1, teach: 1, groove: 1 };
-export const MOOD = { lapSit: 'tender', playDance: 'laugh', closeDance: 'tender', clubSequence: 'happy', partnerSpin: 'happy', highfive: 'happy', selfie: 'happy', joke: 'laugh', snack: 'happy', toast: 'happy', game: 'happy', groove: 'happy', wave: 'happy', shake: 'smile', view: 'smile', read: 'think', craft: 'focus', teach: 'focus', cook: 'happy', coffee: 'tender', tea: 'smile', couch: 'tender', bedtalk: 'tender', sidehug: 'happy', longhug: 'happy', nose: 'tender', temple: 'tender', waist: 'tender', waltz: 'tender', dance: 'tender', hands: 'tender', stroll: 'happy', cuddle: 'tender', backhug: 'tender', shoulderlean: 'tender', serenade: 'tender', dinner: 'happy', stargaze: 'smile' };
+export const MOOD = { onLap: 'tender', lapSit: 'tender', playDance: 'laugh', closeDance: 'tender', clubSequence: 'happy', partnerSpin: 'happy', highfive: 'happy', selfie: 'happy', joke: 'laugh', snack: 'happy', toast: 'happy', game: 'happy', groove: 'happy', wave: 'happy', shake: 'smile', view: 'smile', read: 'think', craft: 'focus', teach: 'focus', cook: 'happy', coffee: 'tender', tea: 'smile', couch: 'tender', bedtalk: 'tender', sidehug: 'happy', longhug: 'happy', nose: 'tender', temple: 'tender', waist: 'tender', waltz: 'tender', dance: 'tender', hands: 'tender', stroll: 'happy', cuddle: 'tender', backhug: 'tender', shoulderlean: 'tender', serenade: 'tender', dinner: 'happy', stargaze: 'smile' };
 /* how far a light kiss has leaned in: up, a moment, and back to smile about it */
 /* a long kiss comes in waves: they kiss, part for a breath with their foreheads together, and lean in again */
 export const wave = (t) => (t < 13 ? t : 4 + (t - 13) % 9);
@@ -30,6 +30,20 @@ export function posePair(p, kind, role, t) {
   const slow = Math.sin(t * .9 + (hero ? 0 : 1.3)), breathe = Math.sin(t * 1.6 + (hero ? 0 : .8)) * .01, by = (fw, side, up) => hold.clone().add(dirOf(fw, side, up)), at = (v, fw, side, up) => v.clone().add(dirOf(fw, side, up)), rest = (s, x) => arm(s, dirOf(.06, x * .24, -.97), dirOf(.22, x * .02, -.97));
   if (LOOP[kind]) t %= LOOP[kind];
   switch (kind) {
+    case 'onLap': {
+      /* she sits across their knees like on a chair with arms: one arm around the shoulders, the other hand held. Scenes.js puts her there */
+      if (hero) {
+        p.sit(.97, .06, .3, -.95, .03); spine(-.06 + breathe, near * .16);
+        both((s, x) => { if (x === near) reach(s, at(their('neck_01'), -.02, x * .16, -.05), dirOf(-.5, x * .3, .5)); else reach(s, by(0, 0, .03), dirOf(-.1, x * .8, -.5)); });
+        head(.1, near * (.2 + slow * .04));
+      } else {
+        p.sit(1, -.04, .04, -1, .06); spine(-.12 + breathe, 0);
+        const back = at(their('spine_03'), -.02, 0, -.05), front = hold.clone(), behind = Math.sign(back.clone().sub(own('pelvis')).dot(dirOf(0, 1, 0)) - front.clone().sub(own('pelvis')).dot(dirOf(0, 1, 0))) || 1;
+        both((s, x) => (x === behind ? reach(s, at(back, .02, x * .12, 0), dirOf(-.2, x, -.4)) : reach(s, front, dirOf(-.2, x * .9, -.5))));
+        head(.02, -behind * .13 + slow * .03);
+      }
+      return true;
+    }
     case 'lapSit': {
       /* Close seated embrace with bent knees and relaxed, non-explicit posture. */
       sit(.72, .42, .46, -.78); spine(-.12 + breathe, near * .12);

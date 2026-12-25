@@ -165,6 +165,7 @@ The normal build is for direct installs only. For the Play Store:
 
 ### Romance update (from pull request #7, tidied and connected, 18 and over)
 - **More intimate moments** (`src/games/intimacy.js`) in a companion's menu: close moments, dances and surprises, talks, little everyday scenes, a rumour about their past, and **The hidden letters**, a three-part story whose ending changes the real agreement between the two. Each line shows a lock and what it needs until the companion is ready.
+- **Lap sit** (`onLap` in `poses.js`, `lapsit` in `bonds.js`): in the Interact wheel under Close, in Close moments, and after a slow dance.
 - Answers depend on the companion's character (shy, reserved, warm, playful, bold), and four stories from the past are told differently by each kind.
 - **Relationship profile:** what the player says they like changes the surprises and invitations that follow.
 - **Neon Harbor** (`together.js`): the dance circle, people who remember you, contacts you can meet again, and a reputation with a one-time Stardust reward at 5, 15 and 40.

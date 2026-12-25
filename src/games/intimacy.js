@@ -100,7 +100,7 @@ export function createIntimacy(x) {
           talk(id,lines,'affair-story-'+stage);
         });
       }],
-      ['Pillow-talk & tomorrow plans', () => talk(id,[['Narrator','You settle against the pillows, the room quiet around you.'],['Aiko','What is one thing you want us to do tomorrow?'],[name,'Something ordinary, together. We do not need to make every moment extraordinary.']],'pillow-talk')],
+      ['Pillow-talk & tomorrow plans', () => play(id,n,'bedtalk',[['Narrator','You settle against the pillows, the room quiet around you.'],['Aiko','What is one thing you want us to do tomorrow?'],[name,'Something ordinary, together. We do not need to make every moment extraordinary.']],'pillow-talk')],
       ['Show affection in public', () => talk(id,[['Aiko','Would you mind if I held your hand here?'],[name,'Not at all. I am happy to be seen with you.'],['Narrator','Nearby friends notice the affectionate moment and exchange knowing smiles.']],'public-affection')]
     ];
   }

@@ -125,3 +125,22 @@ The normal build is for direct installs only. For the Play Store:
 - **Romance content rule:** every romance character is a stated adult, players under 18 see none of it, scenes stay at kissing and holding, and either person can stop at any time.
 - **Menu pictures** are retaken with `scripts/quest-art` after the characters change.
 - **Admin menu** groups can be folded by clicking their name. The page title and its buttons stay at the top while you scroll.
+
+## New on 25 December 2026
+
+- **Overview > Visitor funnel:** page views, actions (WhatsApp, calls, downloads, free tools), enquiries and clients, by source. Tick "Do not count visits from this browser" on your own devices.
+- **Overview > Google search:** in Search Console open Performance, press Export, Download CSV, unzip, and add `Queries.csv` and `Pages.csv` here. It shows what is close to page one, what is seen but not clicked, and pages Google has not shown.
+- **Inbox > Money:** income, expenses, repeat invoices (a draft is made on the day, nothing is sent by itself) and a CSV export.
+- **Website > Page text:** change the words of any main page. Visitors see it within 5 minutes. An hourly GitHub job (**Build admin content**) also writes it into the page for Google.
+- **Website > Google profile:** steps and text for a Google Business Profile. The Maps and review links you save show in the footer.
+- **System > Site health** (owner): follow-up email at 8:30 am when something is due, weekly backup (last 8 kept) and weekly broken-link check. Each has an on/off switch and Run now.
+- **Blog:** unsaved text is kept on your device. Published posts get a fixed page at `/blog/address` within an hour.
+- **Hindi:** pages in `hi/` are built from the English pages and `i18n/hi.json`. After changing a page: `python3 scripts/build_hi.py && python3 scripts/bust_cache.py`. The script lists text that still needs a translation.
+- **Page builders:** `scripts/build_extra_pages.py` (playbook, calculator, templates), `scripts/build_templates.py` (the sheets), `scripts/build_resume_pdf.py` (resume PDF, run after editing the resume).
+- Database: `supabase/growth.sql`. Scheduled jobs: `supabase/functions/daily-jobs`.
+
+### Search Console connection (optional)
+1. In Google Cloud create a project, turn on the **Search Console API**, create a **service account** and download its JSON key.
+2. In Search Console, Settings > Users and permissions, add the service account email as a **Restricted** user.
+3. In Supabase, Edge Functions > Secrets, add `GSC_SERVICE_ACCOUNT` with the whole JSON as its value. Never put it in the repository or in a chat.
+4. The Google search page then fills itself every morning.

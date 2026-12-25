@@ -1,0 +1,47 @@
+name: Build admin content
+
+# Every hour: published blog posts and changed page text from the admin panel become fixed pages (see scripts/build_content.py).
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: content-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/models/
+          sparse-checkout-cone-mode: false
+      - name: Build
+        run: |
+          python3 scripts/build_content.py
+          if [ -n "$(git status --porcelain)" ]; then
+            pip install --quiet beautifulsoup4
+            python3 scripts/build_hi.py
+            python3 scripts/build_nav_index.py
+            python3 scripts/build_nova_kb.py
+            python3 scripts/build_llms_full.py
+            python3 scripts/bust_cache.py
+            python3 scripts/validate_site.py
+          fi
+      - name: Save
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "marketerr content"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Content from the admin panel"
+            git pull --rebase origin main
+            git push
+          fi

@@ -82,11 +82,11 @@
     var label = (b.label || 'Book a call').slice(0, 30);
     var hero = document.querySelector('.hero-actions');
     if (hero) { var a = el('a', 'btn ghost', label + ' ↗'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; hero.append(a); }
-    var nav = document.querySelector('.site-footer nav[aria-label="Connect"]');
+    var nav = document.querySelector('.site-footer nav[aria-label="Connect"], .site-footer nav[aria-label="जुड़ें"]');
     if (nav) { var f = el('a', null, label); f.href = url; f.target = '_blank'; f.rel = 'noopener'; nav.append(f); }
   }
   function socials(s) {
-    var nav = document.querySelector('.site-footer nav[aria-label="Connect"]'); if (!nav || !s) return;
+    var nav = document.querySelector('.site-footer nav[aria-label="Connect"], .site-footer nav[aria-label="जुड़ें"]'); if (!nav || !s) return;
     var add = function (label, href) { if (!href) return; var a = el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'me noopener'; nav.append(a); };
     add('LinkedIn', safeUrl(s.linkedin)); add('Instagram', safeUrl(s.instagram)); add('X', safeUrl(s.x));
     var w = String(s.whatsapp || '').trim();
@@ -189,12 +189,41 @@
   function threeCached() { try { var c = JSON.parse(localStorage.getItem('mk:3d') || 'null'); if (c) three(c); } catch (_) {} }
   function threeFresh(v) { if (!v) return; try { localStorage.setItem('mk:3d', JSON.stringify(v)); } catch (_) {} three(v); }
 
+  /* ---------- counts what visitors do (kind, page, where the visit came from; nothing about the person) ---------- */
+  function goal(kind) {
+    try {
+      if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || localStorage.getItem('mk:noTrack') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /bot|crawl|spider|headless/i.test(navigator.userAgent)) return;
+      var path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/', key = 'mk:g:' + kind + path; if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1');
+      fetch(base + 'rpc/log_event', { method: 'POST', keepalive: true, headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ p_kind: kind, p_page: path.slice(0, 120), p_source: (sessionStorage.getItem('mk:src') || 'direct').slice(0, 60) }) }).catch(function () {});
+    } catch (_) {}
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href],[data-goal]'); if (!a) return; var h = a.getAttribute('href') || '';
+    if (/wa\.me|api\.whatsapp/.test(h)) goal('whatsapp'); else if (/^tel:/.test(h)) goal('call'); else if (/^mailto:/.test(h)) goal('email'); else if (/^https:\/\/github\.com/.test(h)) goal('github'); else if (a.hasAttribute('download') || /\.(pdf|xlsx|apk)$/.test(h)) goal('download');
+  }, true);
+  document.addEventListener('submit', function (e) { if (e.target && /^(estimatorForm|auditForm|projectBrief)$/.test(e.target.id)) goal('form'); else if (e.target && e.target.id === 'bkForm') goal('booking'); else if (e.target && e.target.id === 'demoForm') goal('tool'); }, true);
+  var prevTrack = window.MKTrack; window.MKTrack = function (n, d) { if (/used$|^demo/.test(n)) goal('tool'); if (/^book/.test(n)) goal('booking'); if (prevTrack) prevTrack(n, d); };
+
+  /* ---------- wording changed in admin (Website > Page text); also written into the page itself every hour ---------- */
+  function pageText(all) {
+    var k = pageKey(), t = all && all[k]; if (!t || !Object.keys(t).length || document.documentElement.lang === 'hi') return; var done = {}, norm = function (x) { return String(x).replace(/\s+/g, ' ').trim(); };
+    try { done = JSON.parse((document.getElementById('mk-baked') || {}).textContent || '{}'); } catch (_) {}
+    var map = {}; Object.keys(t).forEach(function (o) { map[o] = t[o]; if (done[o]) map[done[o]] = t[o]; });
+    if (map[norm(document.title)]) document.title = map[norm(document.title)];
+    var m = document.querySelector('main') || document.body, w = document.createTreeWalker(m, 4), n, hits = []; while ((n = w.nextNode())) if (!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) { var v = map[norm(n.data)]; if (v && v !== norm(n.data)) hits.push([n, v]); }
+    hits.forEach(function (x) { x[0].data = (/^\s/.test(x[0].data) ? ' ' : '') + x[1] + (/\s$/.test(x[0].data) ? ' ' : ''); });
+  }
+  function googleLinks(g) {
+    if (!g || g.show === false) return; var nav = document.querySelector('.site-footer nav[aria-label="Connect"], .site-footer nav[aria-label="जुड़ें"]'); if (!nav) return;
+    [['Google Maps', g.map], ['Review on Google', g.review]].forEach(function (x) { var h = safeUrl(x[1]); if (!/^https:/.test(h)) return; var a = el('a', null, x[0]); a.href = h; a.target = '_blank'; a.rel = 'noopener'; nav.append(a); });
+  }
+
   function run() {
     track(); threeCached(); if (k3p) { three({}); var pv = el('p', 'mk-prev', 'Preview only: nothing here is saved'); pv.style.cssText = 'position:fixed;left:12px;top:12px;z-index:99999;margin:0;padding:7px 14px;border-radius:999px;background:#111;color:#fff;font:600 13px system-ui,sans-serif'; document.body.append(pv); }
     get('site_settings?select=value&key=eq.three_d').then(function (r) { threeFresh(r && r[0] && r[0].value ? r[0].value : { v: 1, off: [], pages: {} }); }).catch(function () {});
     cached('settings', 'site_settings?select=key,value').then(function (rows) {
       var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
-      announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); try { if (s.analytics && typeof s.analytics === 'object') localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(s.analytics.ga_id || ''), enabled: s.analytics.enabled !== false })); } catch (_) {}
+      pageText(s.page_text); googleLinks(s.google_profile); announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); try { if (s.analytics && typeof s.analytics === 'object') localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(s.analytics.ga_id || ''), enabled: s.analytics.enabled !== false })); } catch (_) {}
     }).catch(function () {});
     if (document.querySelector('[data-mk-slot="testimonials"]')) cached('testimonials', 'testimonials?select=name,role,company,quote,image_url&published=eq.true&order=sort.asc,created_at.desc&limit=6').then(testimonials).catch(function () {});
     if (document.querySelector('[data-mk-slot="updates"]')) cached('updates', 'updates?select=title,body,link,happened_on&published=eq.true&order=pinned.desc,happened_on.desc&limit=5').then(updates).catch(function () {});

@@ -35,7 +35,10 @@ def ld(o, page):
 def alternates(name):
     en = B + '/' + ('' if name == 'index' else name); hi = B + '/hi/' + ('' if name == 'index' else name); return en, hi
 os.makedirs('hi', exist_ok=True)
+built = json.load(open('i18n/built-content.json', encoding='utf-8')).get('page_text', {}) if os.path.exists('i18n/built-content.json') else {}
 for name, desc in PAGES.items():
+    for old, new in built.get(name, {}).items():
+        if old in D: D.setdefault(norm(new), D[old])
     en, hi = alternates(name); src = open(name + '.html', encoding='utf-8').read()
     tags = f'<link rel="alternate" hreflang="en-IN" href="{en}"><link rel="alternate" hreflang="hi-IN" href="{hi}"><link rel="alternate" hreflang="x-default" href="{en}">'
     src = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]*"\s*/?>', '', src); src = re.sub(r'(<link rel="canonical"[^>]*>)', lambda m: m.group(1) + tags, src, count=1)

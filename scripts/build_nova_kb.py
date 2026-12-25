@@ -7,7 +7,7 @@ skip = {'404.html', 'thank-you.html', 'privacy.html', 'admin.html', 'nova.html',
 out = []
 for f in sorted(glob.glob(root + '/*.html') + glob.glob(root + '/*/*.html')):
     rel = os.path.relpath(f, root).replace(os.sep, '/')
-    if rel in skip or rel.startswith('googlefd'): continue
+    if rel in skip or rel.startswith(('googlefd', 'hi/')): continue
     t = open(f, encoding='utf-8').read()
     if 'noindex' in t[:6000]: continue
     ti = re.search(r'<meta property="og:title" content="([^"]*)"', t) or re.search(r'<title>([^<]*)', t)

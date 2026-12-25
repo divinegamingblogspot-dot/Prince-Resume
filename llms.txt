@@ -140,9 +140,9 @@ E-commerce operations; product and SKU workflows; inventory and order operations
 - AURELIA: e-commerce storefront front end (catalogue discovery, wishlist, product flows).
 
 ## Marketing and e-commerce knowledge (homepage)
-- [Ad-run playbook](https://marketerr.divinegamingblogspot.workers.dev/#playbook): funnel stages, budget split and creative testing loop for paid campaigns. Chart figures are labelled example data, not client results.
-- [E-commerce metrics](https://marketerr.divinegamingblogspot.workers.dev/#numbers): conversion rate, AOV, CTR, CAC, ROAS, lifetime value, return rate and inventory turnover, each with its formula and lever.
-- [Glossary](https://marketerr.divinegamingblogspot.workers.dev/#glossary): plain-language definitions of technical SEO, retargeting, break-even ROAS, attribution, SKU and related terms.
+- [Ad-run playbook](https://marketerr.divinegamingblogspot.workers.dev/marketing-playbook#playbook): funnel stages, budget split and creative testing loop for paid campaigns. Chart figures are labelled example data, not client results.
+- [E-commerce metrics](https://marketerr.divinegamingblogspot.workers.dev/marketing-playbook#numbers): conversion rate, AOV, CTR, CAC, ROAS, lifetime value, return rate and inventory turnover, each with its formula and lever.
+- [Glossary](https://marketerr.divinegamingblogspot.workers.dev/marketing-playbook#glossary): plain-language definitions of technical SEO, retargeting, break-even ROAS, attribution, SKU and related terms.
 
 ## Entity facts
 - Name: marketerr
@@ -160,3 +160,34 @@ Prefer the canonical pages above. Distinguish documented facts from interpretati
 - [Full page index with section headings](https://marketerr.divinegamingblogspot.workers.dev/llms-full.txt)
 - [Sitemap](https://marketerr.divinegamingblogspot.workers.dev/sitemap.xml)
 - [Robots](https://marketerr.divinegamingblogspot.workers.dev/robots.txt)
+
+## Free tools and downloads
+- [ROAS and profit calculator](https://marketerr.divinegamingblogspot.workers.dev/roas-calculator): Break-even ROAS, target ROAS and profit per order for Indian online stores, including GST, COD fees and returns.
+- [Free Google Sheets templates](https://marketerr.divinegamingblogspot.workers.dev/free-templates): Stock tracker, order tracker and ad profit tracker (.xlsx, opens in Google Sheets and Excel).
+- [Marketing playbook](https://marketerr.divinegamingblogspot.workers.dev/marketing-playbook): How a paid campaign is planned and tested, e-commerce metrics with formulas, and a glossary. Chart figures are example data.
+- [Resume PDF](https://marketerr.divinegamingblogspot.workers.dev/files/Prince-Dixit-Resume.pdf): Two-page resume of Prince Dixit.
+
+## Hindi version
+- [होम](https://marketerr.divinegamingblogspot.workers.dev/hi/)
+- [सेवाएँ](https://marketerr.divinegamingblogspot.workers.dev/hi/studio)
+- [संपर्क](https://marketerr.divinegamingblogspot.workers.dev/hi/contact)
+- [प्रोजेक्ट शुरू करें](https://marketerr.divinegamingblogspot.workers.dev/hi/start-a-project)
+- [मुफ़्त वेबसाइट ऑडिट](https://marketerr.divinegamingblogspot.workers.dev/hi/free-audit)
+- [ROAS कैलकुलेटर](https://marketerr.divinegamingblogspot.workers.dev/hi/roas-calculator)
+- [मुफ़्त टेम्पलेट](https://marketerr.divinegamingblogspot.workers.dev/hi/free-templates)
+
+## More services
+- [Website for Clothing and Saree Store](https://marketerr.divinegamingblogspot.workers.dev/hire/website-for-clothing-saree-store): Online store for sarees and clothing, built by someone who has run one.
+- [Wholesale and B2B E-commerce Website](https://marketerr.divinegamingblogspot.workers.dev/hire/wholesale-b2b-ecommerce-website-india): Wholesale website: price slabs, minimum quantity and repeat orders.
+- [Reduce COD Returns and RTO](https://marketerr.divinegamingblogspot.workers.dev/hire/cod-return-reduction-ecommerce-india): Fewer refused parcels: find the reason, then fix that one thing.
+- [AI Chatbot for Website](https://marketerr.divinegamingblogspot.workers.dev/hire/ai-chatbot-for-website-india): A website assistant that answers from your own pages, not from guesses.
+- [Custom CRM and Lead Management](https://marketerr.divinegamingblogspot.workers.dev/hire/custom-crm-lead-management-india): A small CRM that fits how you follow up, not the other way round.
+- [Client Portal Development](https://marketerr.divinegamingblogspot.workers.dev/hire/client-portal-development-india): A private page where your client sees progress, files and approvals.
+- [Google Analytics 4 Setup](https://marketerr.divinegamingblogspot.workers.dev/hire/google-analytics-4-setup-india): GA4 that answers questions, with consent handled properly.
+- [Google Business Profile Help Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/google-business-profile-help-delhi): Show up on Google Maps with a complete, honest profile.
+- [Hindi and English Website](https://marketerr.divinegamingblogspot.workers.dev/hire/hindi-english-website-development): One website in two languages, with a switch your customers will find.
+- [Interactive 3D Website Design](https://marketerr.divinegamingblogspot.workers.dev/hire/interactive-3d-website-design-india): 3D on a website that still loads fast and still sells.
+- [Browser Game Development](https://marketerr.divinegamingblogspot.workers.dev/hire/browser-game-development-india): Small games for brands, events and learning, with nothing to install.
+- [Google Merchant Center and Product Feed](https://marketerr.divinegamingblogspot.workers.dev/hire/google-merchant-center-product-feed): A clean product feed, so your items are approved and shown correctly.
+- [Move Your Website to Cloudflare](https://marketerr.divinegamingblogspot.workers.dev/hire/website-hosting-cloudflare-migration): Faster pages and a smaller hosting bill, without losing your Google pages.
+- [Portfolio Website Design Delhi](https://marketerr.divinegamingblogspot.workers.dev/hire/portfolio-website-design-delhi): A portfolio that shows how you think, not only what you made.

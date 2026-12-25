@@ -19,7 +19,7 @@ out = []
 for f in sorted(glob.glob('*.html') + glob.glob('*/*.html')):
     parts = f.split('/')
     stem = parts[-1][:-5]
-    if len(parts) == 1 and stem in SKIP: continue
+    if (len(parts) == 1 and stem in SKIP) or parts[0] == 'hi': continue
     h = open(f, errors='ignore').read()
     if re.search(r'<meta[^>]+name="robots"[^>]+noindex', h, re.I): continue
     m = re.search(r'<title>(.*?)</title>', h, re.S)

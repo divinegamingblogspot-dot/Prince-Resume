@@ -123,7 +123,7 @@
         track('lead_submitted', { form: p.service });
         status.textContent = okMsg;
         form.reset(); if (form.querySelector('[data-est-out]')) form.dispatchEvent(new Event('change'));
-        if (form.hasAttribute('data-redirect')) setTimeout(function () { location.href = 'thank-you.html'; }, 900);
+        if (form.hasAttribute('data-redirect')) setTimeout(function () { location.href = '/thank-you'; }, 900);
       }).catch(function (err) {
         if (err && err.message === 'wait') { status.textContent = 'Please wait a few seconds before sending again.'; return; }
         status.textContent = 'Could not send right now. Opening your email app instead.';
@@ -165,6 +165,23 @@
           message: clamp('Free website audit request\nWebsite: ' + url + '\nMain concern: ' + (f.get('focus') || 'General') + '\n\n' + (f.get('notes') || ''), 4000)
         };
       }, 'Thank you. Your audit request is in. You will get a reply by email.');
+    }
+    /* free templates: the download links appear as soon as the form is sent (and still appear if sending fails, so nobody is stuck) */
+    var tp = document.getElementById('templatesForm');
+    if (tp) {
+      tp.addEventListener('submit', function (e) {
+        e.preventDefault(); if (tp.elements.website && tp.elements.website.value) return;
+        var f = new FormData(tp), picks = f.getAll('pick').filter(function (x) { return /^[a-z-]+\.xlsx$/.test(x); }), st = tp.querySelector('[data-status]'), box = tp.querySelector('[data-files]'), btn = tp.querySelector('button[type=submit]');
+        if (!picks.length) { st.textContent = 'Tick at least one sheet.'; return; }
+        var show = function (msg) {
+          st.textContent = ''; box.hidden = false; box.textContent = ''; var b = document.createElement('b'); b.textContent = msg; box.appendChild(b); box.appendChild(document.createElement('br'));
+          picks.forEach(function (x) { var a = document.createElement('a'); a.className = 'btn primary'; a.href = '/files/' + x; a.setAttribute('download', x); a.textContent = 'Download ' + x.replace('-marketerr.xlsx', '').replace(/-/g, ' ') + ' ↓'; a.onclick = function () { track('template_download', { file: x }); }; box.appendChild(a); });
+          btn.disabled = false; box.scrollIntoView({ block: 'nearest' });
+        };
+        btn.disabled = true; st.textContent = 'Sending…';
+        (live ? send({ name: clamp(f.get('name'), 120), email: clamp(f.get('email'), 200), service: 'Free templates', timing: 'Flexible', budget: 'Not decided', message: 'Free templates: ' + picks.join(', ') + '\nNew guides by email: ' + (f.get('news') === 'yes' ? 'YES' : 'no') }) : Promise.resolve())
+          .then(function () { track('lead_submitted', { form: 'Free templates' }); show('Thank you. Your sheets are ready:'); }, function () { show('Your sheets are ready:'); });
+      });
     }
     document.querySelectorAll('form[data-newsletter]').forEach(function (nf) {
       bind(nf, function (f) {

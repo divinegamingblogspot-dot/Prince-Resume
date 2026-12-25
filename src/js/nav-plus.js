@@ -24,6 +24,9 @@
       ['landing-pages/meta-ads-ecommerce.html', 'Paid ads', 'Meta and Google Ads'],
       ['landing-pages/automation.html', 'Automation', 'Google Sheets and Apps Script'],
       ['free-audit.html', 'Free website audit', 'A short written review'],
+      ['roas-calculator.html', 'ROAS calculator', 'Break-even and profit per order'],
+      ['free-templates.html', 'Free Google Sheets', 'Stock, orders and ad profit'],
+      ['marketing-playbook.html', 'Ad playbook', 'Method, metrics and glossary'],
       ['hire/', 'All services', 'Everything in one list']
     ] },
     { id: 'work', label: 'Work', items: [
@@ -309,4 +312,54 @@
   }
   document.addEventListener('pointerover', warm, { passive: true });
   document.addEventListener('touchstart', warm, { passive: true });
+})();
+
+/* English / Hindi switch. Main pages have a real Hindi version under /hi/ (built by scripts/build_hi.py); on other pages the
+   menu, footer and buttons change language and the article stays in English. The choice is remembered on this device. */
+(function () {
+  if (window.__mkLang) return; window.__mkLang = 1;
+  var TWINS = ['/', '/studio', '/contact', '/start-a-project', '/free-audit', '/roas-calculator', '/free-templates'];
+  var KEY = 'mk:lang', path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+  var onHi = /^\/hi(\/|$)/.test(path), en = onHi ? (path.replace(/^\/hi/, '') || '/') : path, twin = TWINS.indexOf(en) > -1;
+  if (/^\/(admin|portal)/.test(path)) return;
+  var get = function () { try { return localStorage.getItem(KEY); } catch (_) { return null; } }, set = function (v) { try { localStorage.setItem(KEY, v); } catch (_) {} };
+  if (!onHi && twin && get() === 'hi') { location.replace('/hi' + (en === '/' ? '/' : en) + location.search + location.hash); return; }
+  var css = document.createElement('style');
+  css.textContent = '.mk-lang{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:40px;padding:0 12px;margin-left:6px;border:1px solid var(--theme-line,#e4dccf);border-radius:999px;background:none;color:var(--theme-text,#17130f);font:600 13.5px/1 Inter,"Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif;cursor:pointer;white-space:nowrap}.mk-lang:hover{border-color:var(--theme-accent,#9b4a22)}' +
+    '@media(max-width:900px){.mk-lang.desk{display:none!important}.mk-mhead .mk-lang{width:100%;min-height:48px;margin:10px 0 0;font-size:15px}}@media(min-width:901px){.mk-mhead .mk-lang{display:none!important}}' +
+    '.mk-langnote{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:4000;max-width:min(420px,90vw);padding:12px 18px;border-radius:14px;background:#17130f;color:#fff;font:500 14px/1.5 Inter,"Noto Sans Devanagari",system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.3)}' +
+    'html[lang=hi] body,html[lang=hi] body :is(h1,h2,h3,h4,p,a,button,li,span,b,strong,em,small,label,legend,summary,input,textarea,select,th,td,dt,dd,figcaption){letter-spacing:0!important}' +
+    'html[lang=hi] body{font-family:Inter,"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",Mangal,sans-serif}html[lang=hi] main :is(h1,h2){line-height:1.25!important;font-family:Fraunces,"Noto Serif Devanagari","Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",serif!important}html[lang=hi] main h1{font-size:clamp(32px,5vw,58px)!important}';
+  document.head.appendChild(css);
+
+  function go() { set(onHi || document.documentElement.lang === 'hi' ? 'en' : 'hi');
+    if (onHi) location.href = en + location.search + location.hash; else if (twin) location.href = '/hi' + (en === '/' ? '/' : en); else if (get() === 'hi') apply(true); else location.reload(); }
+  function button(cls) { var hi = onHi || get() === 'hi', b = document.createElement('button'); b.type = 'button'; b.className = 'mk-lang ' + cls; b.textContent = hi ? 'English' : 'हिन्दी'; b.lang = hi ? 'en' : 'hi'; b.setAttribute('aria-label', hi ? 'Switch to English' : 'हिन्दी में देखें (view in Hindi)'); b.onclick = go; return b; }
+  function place() {
+    var nav = document.querySelector('nav.mk-nav'); if (!nav || nav.querySelector('.mk-lang')) return;
+    var cta = nav.querySelector('.nav-cta'), head = nav.querySelector('.mk-mhead'); nav.insertBefore(button('desk'), cta && cta.parentNode === nav ? cta : null); if (head) head.appendChild(button('mob'));
+  }
+
+  var D = null, PAT = [[/^Pay up to (.+) per order$/, 'एक ऑर्डर पर $1 तक खर्च कर सकते हैं'], [/^([\d.-]+)% of the selling price$/, 'बिक्री कीमत का $1%'], [/^Profit: $/, 'मुनाफ़ा: '], [/^Loss: $/, 'घाटा: '], [/^Not possible$/, 'संभव नहीं']];
+  function tr(t) { var k = t.replace(/\s+/g, ' ').trim(); if (k.length < 2 || !/[A-Za-z]{2}/.test(k)) return null; var h = D[k]; if (!h) for (var i = 0; i < PAT.length; i++) if (PAT[i][0].test(k)) { h = k.replace(PAT[i][0], PAT[i][1]); break; } return h ? (/^\s/.test(t) ? ' ' : '') + h + (/\s$/.test(t) ? ' ' : '') : null; }
+  function walk(root) {
+    if (root.nodeType === 3) { var h0 = root.parentNode && !/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(root.parentNode.nodeName) && tr(root.data); if (h0) one(root, h0); return; }
+    if (root.nodeType !== 1 || root.closest('[data-no-tr],.mk-lang')) return;
+    var w = document.createTreeWalker(root, 4), n, list = []; while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (n) { if (/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(n.parentNode.nodeName)) return; var h = tr(n.data); if (h) one(n, h); });
+    [root].concat(Array.prototype.slice.call(root.querySelectorAll('[placeholder],[aria-label]'))).forEach(function (e) { ['placeholder', 'aria-label'].forEach(function (a) { var v = e.getAttribute && e.getAttribute(a), h = v && tr(v); if (h) e.setAttribute(a, h); }); });
+  }
+  function one(n, h) { if (n.parentNode.nodeName === 'OPTION' && !n.parentNode.hasAttribute('value')) n.parentNode.setAttribute('value', n.data.trim()); n.data = h; }
+  function apply(note) {
+    var roots = function () { return onHi ? [document.body] : Array.prototype.slice.call(document.querySelectorAll('body > header,.site-footer,.cta-band,#pageBot,.mk-sub')); };
+    fetch('/i18n/hi.json').then(function (r) { return r.json(); }).then(function (d) {
+      D = d; roots().forEach(walk); if (!onHi) document.querySelectorAll('.mk-lang').forEach(function (b) { b.textContent = 'English'; b.lang = 'en'; b.setAttribute('aria-label', 'Switch to English'); });
+      new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') { if (onHi || inRoot(m.target)) walk(m.target); } else m.addedNodes.forEach(function (n) { if (onHi || inRoot(n)) walk(n); }); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+      if (note) { var t = document.createElement('div'); t.className = 'mk-langnote'; t.setAttribute('role', 'status'); t.textContent = 'मेन्यू हिन्दी में है। यह लेख अभी अंग्रेज़ी में है।'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4500); }
+    }).catch(function () {});
+    function inRoot(n) { var e = n.nodeType === 1 ? n : n.parentNode; return !!(e && e.closest && e.closest('body > header,.site-footer,.cta-band,#pageBot,.mk-sub')); }
+  }
+  function start() { place(); if (onHi || get() === 'hi') apply(false); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  setTimeout(place, 600);
 })();

@@ -17,6 +17,10 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/about
 About marketerr (Prince Dixit): Delhi-based e-commerce operations, SEO and automation specialist.
 Sections: Observe; Break down; Automate; Validate → improve; marketerr; Economics + Digital; Four roles, one thread: making operations structured; Multybyte Marketing India; marketerr Digital Systems; Crafts Banaras
 
+### Aiko's Quest | Install and play on your phone
+URL: https://marketerr.divinegamingblogspot.workers.dev/aiko
+Aiko's Quest is a free 3D anime adventure you can install on your phone and play full screen.
+
 ### Blog: SEO, Automation & E-commerce Systems
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog
 Practical articles on technical SEO, Google Sheets automation, e-commerce data, performance and reliable systems, plus short field notes from real projects.
@@ -46,45 +50,124 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/free-audit
 Request a free written website and SEO audit from marketerr Digital Systems, Delhi. Find out what is holding your site back and what to fix first.
 Sections: What the free audit looks at; Search visibility; Speed and mobile; Enquiries and structure; Shop and listing data; What I need and what to expect; What to send; What you will not get; After the audit
 
+### Free Google Sheets Templates: Stock, Orders, Ads
+URL: https://marketerr.divinegamingblogspot.workers.dev/free-templates
+Free Google Sheets templates for Indian online sellers: stock tracker, order tracker with return rate, and an ad profit tracker. Works in Excel too.
+Sections: Ready in five minutes; 1. Import; 2. Clear the examples; 3. Fill the yellow cells; Common questions; When a sheet is not enough; Automation; Stock systems; Know your numbers
+
 ### Helix: Interactive 3D DNA Model
 URL: https://marketerr.divinegamingblogspot.workers.dev/helix
 Helix is a real-time 3D DNA double helix you can orbit, zoom, unzip and fly through. Built with WebGL by marketerr, Delhi.
 Sections: Helix needs WebGL
 
-### How a project works
-URL: https://marketerr.divinegamingblogspot.workers.dev/studio
-How a marketerr project works: understand, scope, build in stages, verify and hand over. Plain steps, a written quote and no invented results.
-Sections: Six steps from hello to handover.; Say hello; Understand; Scope and written quote; Build in stages; Verify and hand over; After launch; What I need, what you get.; About the process; Ready when you are.
-
 ### marketerr | E-commerce, SEO, Meta Ads & Automation, Delhi
 URL: https://marketerr.divinegamingblogspot.workers.dev/
 Delhi-based e-commerce operations, SEO, Meta Ads and automation specialist. Ad-run playbook, e-commerce metrics, Google Sheets and Apps Script systems, and websites.
-Sections: E-commerce operations, SEO and automation; Start with something free; Ask Nova, my AI assistant; At a glance; Services and free tools; Proof over promises.; How a paid campaign is planned, run and read.; The e-commerce metrics I read first.; Conversion rate; Average order value
+Sections: E-commerce operations, SEO and automation; Start with something free; Ask Nova, my AI assistant; At a glance; New here? Start with what you need; Services and free tools; Proof over promises.; Work it out before you spend; marketerr — E-commerce Operations, SEO, Digital Marketing & Automation
+
+### Ad Playbook, E-commerce Metrics and Glossary
+URL: https://marketerr.divinegamingblogspot.workers.dev/marketing-playbook
+How a paid campaign is planned and tested, the e-commerce metrics to read first with formulas, and a plain-language marketing glossary.
+Sections: How a paid campaign is planned, run and read.; The e-commerce metrics I read first.; Conversion rate; Average order value; CTR; CAC; ROAS; Lifetime value; Return rate; Inventory turnover
+
+### 3D Photo Studio: Pose and Style Aiko and Friends
+URL: https://marketerr.divinegamingblogspot.workers.dev/photo-studio
+Free 3D fashion photo studio in your browser. Choose a model, outfit, fabric, set, light and pose, then save a photo or a short clip.
+
+### Free Online Games
+URL: https://marketerr.divinegamingblogspot.workers.dev/play
+Play free browser games on marketerr: runner, shooter, racer, tower defence, Ludo, puzzles and more, with leaderboards. No download or sign-up.
+Sections: 3D worlds; Arcade and action; Puzzle and board
+
+### Aiko's Quest - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/aikos-quest
+Play Aiko's Quest free in your browser: a 3D anime action adventure with a story, six elements, friends to meet, bosses, an abyss and daily quests.
+Sections: About Aiko's Quest; How to play; Tips for a better score; Questions
+
+### Block Stack - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/block-stack
+Block Stack is a free timing game: drop each block on the tower, keep the overhang small and build as high as you can.
+Sections: About Block Stack; How to play; Tips for a better score; Questions
+
+### Bubble Pop - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/bubble-pop
+Bubble Pop is a free bubble shooter: match three or more of one colour, drop whole groups and keep the field from filling up.
+Sections: About Bubble Pop; How to play; Tips for a better score; Questions
+
+### Open City Drive - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/city-drive
+Drive a sports car through a neon city at night, reach the glowing beacons and beat the clock. Free 3D driving game in the browser.
+Sections: About Open City Drive; How to play; Tips for a better score; Questions
+
+### Code Breaker - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/code-breaker
+Code Breaker is a free logic game: find the secret four digit code in ten tries, using hints after every guess.
+Sections: About Code Breaker; How to play; Tips for a better score; Questions
+
+### Ludo - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/ludo
+Play Ludo online for free against three computer players. No sign-up and no download, on a phone or a computer.
+Sections: About Ludo; How to play; Tips for a better score; Questions
+
+### Memory Match - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/memory-match
+Free memory card game: find all eight pairs with as few moves and as little time as possible.
+Sections: About Memory Match; How to play; Tips for a better score; Questions
+
+### Neon Racer - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/neon-racer
+Neon Racer is a free top-down racing game: weave through traffic on a three-lane neon road that keeps getting faster.
+Sections: About Neon Racer; How to play; Tips for a better score; Questions
+
+### Nova Run - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/nova-run
+Nova Run is a free one-button runner: jump over bugs, double jump for coins and see how far you get as the pace picks up.
+Sections: About Nova Run; How to play; Tips for a better score; Questions
+
+### Reflex Tap - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/reflex-tap
+Reflex Tap is a free 30 second reaction game: hit the target, find the next one and beat your best score.
+Sections: About Reflex Tap; How to play; Tips for a better score; Questions
+
+### Space Shooter - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/space-shooter
+Free browser space shooter: clear waves of enemies, dodge their fire and beat a boss every fourth wave. Three lives, no download.
+Sections: About Space Shooter; How to play; Tips for a better score; Questions
+
+### Tic-Tac-Toe vs Nova - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/tic-tac-toe
+Play Tic-Tac-Toe online against Nova for free. Build a win streak: every win adds 100 points until you lose.
+Sections: About Tic-Tac-Toe vs Nova; How to play; Tips for a better score; Questions
+
+### Tower Defence - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/tower-defence
+Free browser tower defence: place turrets along the path, upgrade them up to level 4 and hold off endless waves.
+Sections: About Tower Defence; How to play; Tips for a better score; Questions
+
+### Typing Blaster - Play Free Online
+URL: https://marketerr.divinegamingblogspot.workers.dev/play/typing-blaster
+Free typing game: type each falling word before it lands. Practise speed and accuracy in your browser, with a leaderboard.
+Sections: About Typing Blaster; How to play; Tips for a better score; Questions
 
 ### Privacy Policy
 URL: https://marketerr.divinegamingblogspot.workers.dev/privacy
 How marketerr handles enquiry details and anonymous page-view counts. No cookies, no ad tracking, no selling of data.
-Sections: What this site collects; How it is used; Analytics; Nova, the chat assistant; Calls and the cost estimator; Feedback form; Saved on your device; Other services the pages contact; Where it is stored; Your choices
+Sections: What this site collects; How it is used; Analytics; Nova, the chat assistant; Calls and the cost estimator; Feedback form; Saved on your device; Other services the pages contact; Game accounts (optional); Where it is stored
 
 ### Cost Estimator: Website, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/quote-estimator
 Get an instant estimated price range in INR for a website, technical SEO, automation or e-commerce data project from marketerr Digital Systems, Delhi.
 Sections: What changes the price of a website, SEO or automation project; Scope; Design and content; Features and database; SEO and upkeep; From a rough range to a written quote; Send the estimate; Share a brief; Questions first
 
-### Recruiter Profile
-URL: https://marketerr.divinegamingblogspot.workers.dev/resume
-Hiring summary: role fit, skills stack, education and experience for e-commerce operations, automation and SEO roles in Delhi NCR. Resume available.
-Sections: 4 roles; Operations + Automation; Economics; Practical systems; Current role?; What has marketerr automated?; Core skills?; E-commerce Operations × Digital Automation; Digital + Technical; BHU Economics
-
 ### Prince Dixit Resume | E-commerce, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/resume
 Resume for Prince Dixit covering e-commerce operations, digital marketing, SEO, Google Sheets, Apps Script, JavaScript, automation and education.
 Sections: PROFILE; HIGHLIGHTS; EXPERIENCE; Multybyte Marketing India — E-commerce Operations; marketerr Digital Systems — Independent Studio (Web, SEO and Automation); Crafts Banaras — E-commerce Manager; SELECTED PROJECTS; marketerr Studio Platform (this website); Multybyte Automation; AURELIA — Accessories E-commerce Storefront
 
-### Skills | SEO, Apps Script, JavaScript, E-commerce
-URL: https://marketerr.divinegamingblogspot.workers.dev/resume
-Skills map: e-commerce operations, Google Sheets and Apps Script, JavaScript, HTML/CSS, SEO, digital marketing, APIs and AI workflows, linked to real work.
-Sections: E-commerce → Sheets → Apps Script; SEO → Websites → Content → Ads; Capability constellation; Explore the network
+### ROAS Calculator India: Break-even ROAS and Profit
+URL: https://marketerr.divinegamingblogspot.workers.dev/roas-calculator
+Free ROAS calculator for Indian online stores. Includes GST, COD fees and returns. See your break-even ROAS and the most you can pay per order.
+Sections: Profit from every ₹1,000 of ads; Where the money goes; The sum behind it; Start with the real price; Take away the order costs; Spread the returns; Divide; Common questions; Go further; Track it every week
 
 ### Start a Project | Website, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/start-a-project
@@ -99,7 +182,7 @@ Sections: Four connected capabilities.; Websites & landing pages; Technical SEO 
 ### Work & Case Studies
 URL: https://marketerr.divinegamingblogspot.workers.dev/work
 Projects and case studies: Multybyte purchase automation, AURELIA storefront, Nova AI assistant and product data workflows, with the decisions behind each.
-Sections: The DNA double helix has its own page.; Multybyte Purchase System; Nova; EyeNav / Doc; marketerr.OS + Supabase Backend; AURELIA; The decisions behind the builds.; Multybyte Operations Automation; AURELIA Storefront; marketerr.OS
+Sections: Multybyte Purchase System; Nova; EyeNav / Doc; marketerr.OS + Supabase Backend; AURELIA; The decisions behind the builds.; Multybyte Operations Automation; AURELIA Storefront; marketerr.OS; Product Image Synchronisation
 
 ## Work and case studies
 
@@ -239,7 +322,12 @@ Sections: Website Accessibility Audit India: what to know; Keyboard; Contrast; L
 ### Admin Panel Development India | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/admin-panel-development-india
 An admin panel lets you manage content, leads and clients without touching code. The marketerr admin covers leads, calls, clients, invoices, blog, case…
-Sections: Admin Panel Development India: what to know; Content editing; Leads and clients; Invoices; Members; Backups; How a project with the studio runs; Frequently asked questions; Do I need coding skills?; Can staff have limited access?
+Sections: Admin Panel Development India: what to know; Content editing; Leads and clients; Invoices; Members; Backups; How it is done; 1. List the daily tasks; 2. Decide who sees what; 3. Build the few screens you need
+
+### AI Chatbot for Website | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/ai-chatbot-for-website-india
+Nova, the assistant on this site, is a working example. It answers from facts published here, points to the right page and hands over to a person. The…
+Sections: AI Chatbot for Website: what to know; Your facts only; Clear handover; Limits on cost; Privacy; Works without AI too; How a project with the studio runs; Frequently asked questions; Can I try one now?; Can it reply in Hindi?
 
 ### AI Workflow Specialist Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/ai-workflow-specialist-delhi
@@ -251,10 +339,30 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/hire/booking-system-webs
 The studio site has a booking page with IST time slots. The same approach can be built for another business.
 Sections: Booking System for Website India: what to know; Time slots; Taken slots; Cancellations; Admin view; Your hours; How a project with the studio runs; Frequently asked questions; Does it sync with Google Calendar?; Payments?
 
+### Browser Game Development | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/browser-game-development-india
+The free games on this site run in the browser, from tic-tac-toe to a 3D adventure called Aiko’s Quest. A short branded game can hold attention longer…
+Sections: Browser Game Development: what to know; Quick games; Leaderboard; Rewards; Works offline; Admin controls; How a project with the studio runs; Frequently asked questions; Can I play some first?; Can it collect leads?
+
 ### Business Automation Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/business-automation-delhi
 Automation here means removing repeated manual steps from processes a team already runs, starting with spreadsheets.
 Sections: Business Automation Delhi: what to know; Mapping; Sheets automation; Internal tools; Alerts; Hand-over; Where this experience comes from; Multybyte Marketing India; marketerr studio; Crafts Banaras
+
+### Client Portal Development | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/client-portal-development-india
+Clients ask for updates because they cannot see the work. A portal shows status, milestones, files and what is waiting for their approval, on one…
+Sections: Client Portal Development: what to know; Progress and milestones; Files; Approvals; Invoices; Private access; How a project with the studio runs; Frequently asked questions; Do clients need an account?; Can it use my branding?
+
+### Reduce COD Returns and RTO | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/cod-return-reduction-ecommerce-india
+Every refused COD parcel costs shipping both ways and blocks stock. The useful question is which orders come back: which pincode, product, courier or…
+Sections: Reduce COD Returns and RTO: what to know; Return reasons; Pincode and courier view; Order confirmation; Listing fixes; True cost; How a project with the studio runs; Frequently asked questions; What is a normal return rate?; Is there a free sheet for this?
+
+### Custom CRM and Lead Management | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/custom-crm-lead-management-india
+Most small teams need five things from a CRM: every enquiry in one place, a status, a next date, a note and a reminder. This site runs on exactly that,…
+Sections: Custom CRM and Lead Management: what to know; One inbox; Drag-and-drop stages; Follow-up dates; Reply templates; Permissions; How a project with the studio runs; Frequently asked questions; Can I start with Google Sheets?; Who owns the data?
 
 ### Digital Marketing Executive Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/digital-marketing-executive-delhi
@@ -294,22 +402,47 @@ Sections: Economics Graduate E-commerce Delhi: what to know; Analytical base; Re
 ### Free Demo Website Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/free-demo-website-delhi
 See a working sample for your business first. The sample is a concept, labelled as a sample, with no invented testimonials.
-Sections: Free Demo Website Delhi: what to know; Concept; Sections; Brand; Live link; Scope; How a project with the studio runs; Frequently asked questions; Truly free?; Can I keep it?
+Sections: Free Demo Website Delhi: what to know; Concept; Sections; Brand; Live link; Scope; How it is done; 1. Enter a name and industry; 2. Look at it on your phone; 3. Say what is missing
 
 ### Free Website Audit Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/free-website-audit-delhi
 A short written review of your site: search visibility, speed, structure and enquiry paths. No obligation; you get a priority list.
-Sections: Free Website Audit Delhi: what to know; Search; Speed; Structure; Actions; Next steps; How a project with the studio runs; Frequently asked questions; Cost?; What is needed?
+Sections: Free Website Audit Delhi: what to know; Search; Speed; Structure; Actions; Next steps; How it is done; 1. You send the address; 2. The site is checked; 3. You get a short list
+
+### Google Analytics 4 Setup | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/google-analytics-4-setup-india
+GA4 collects a lot and explains little. A useful set-up tracks the few actions that matter to you, such as a WhatsApp click, a form or an order, and…
+Sections: Google Analytics 4 Setup: what to know; Goals first; Consent; Events; Own visits removed; A one-page report; How a project with the studio runs; Frequently asked questions; Do I need Google Tag Manager?; Will GA4 match my order count?
+
+### Google Business Profile Help Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/google-business-profile-help-delhi
+For a local search, many people see your Google Business Profile before your website. Help covers the category, services, description, photos, hours…
+Sections: Google Business Profile Help Delhi: what to know; Right category; Services and description; Photos; Reviews; Website match; How a project with the studio runs; Frequently asked questions; Can you verify the profile for me?; I work from home. Can I hide my address?
+
+### Google Merchant Center and Product Feed
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/google-merchant-center-product-feed
+Shopping ads and free listings both depend on the feed. If the title, price, stock or image is wrong there, the best ad settings do not help. Prince…
+Sections: Google Merchant Center and Product Feed: what to know; Titles that match searches; Price and stock match; Images; Categories and identifiers; Scheduled update; How a project with the studio runs; Frequently asked questions; Can I run a feed from Google Sheets?; My account is suspended. Can you fix it?
 
 ### Google Sheets Automation India | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/google-sheets-automation-india
 Turn a manual spreadsheet routine into one that checks itself. Built on the same approach as the Multybyte workflow: validation, retries, caching,…
 Sections: Google Sheets Automation India: what to know; Validation; Triggers; Imports; Summaries; Backups; Menus; Mail and Drive; Web apps; How a project with the studio runs
 
+### Hindi and English Website | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/hindi-english-website-development
+This site has a real Hindi version of its main pages, not an automatic overlay. Each language has its own address, so Google can show the right one,…
+Sections: Hindi and English Website: what to know; Separate addresses; Language tags; Remembered choice; Fonts; One place to edit; How a project with the studio runs; Frequently asked questions; Do I need to translate everything?; Can you add other Indian languages?
+
 ### Hire Prince Dixit and Studio Services in Delhi
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/index
 Pages for recruiters and hiring managers (roles such as e-commerce executive, SEO executive and inventory executive) and for businesses that need a website
 Sections: Roles; E-commerce Executive in Delhi; E-commerce Operations Executive Delhi; E-commerce Manager Delhi; SEO Executive Delhi; Digital Marketing Executive Delhi; Inventory Executive Delhi; Product Data Executive Delhi; Website Developer Delhi; Business Automation Delhi
+
+### Interactive 3D Website Design | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/interactive-3d-website-design-india
+This portfolio has a 3D photo studio, a DNA scene, a library of 3D elements and a full 3D game, all in the browser. The same skills can show a product…
+Sections: Interactive 3D Website Design: what to know; Product viewer; Loads on demand; Phone first; Reduced motion; A fallback; How a project with the studio runs; Frequently asked questions; Where can I see examples?; Do I need a 3D model?
 
 ### Inventory Executive Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/inventory-executive-delhi
@@ -319,12 +452,12 @@ Sections: Inventory Executive Delhi: what to know; Stock movement; Product avail
 ### Inventory Management Sheet India | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/inventory-management-sheet-india
 You may not need software yet: a well-built sheet can run stock for a small shop. Prince has managed inventory and product availability in several…
-Sections: Inventory Management Sheet India: what to know; Item list; Movements; Alerts; Suppliers; Reports; How a project with the studio runs; Frequently asked questions; GST?; Barcodes?
+Sections: Inventory Management Sheet India: what to know; Item list; Movements; Alerts; Suppliers; Reports; How it is done; 1. List products once; 2. Record movements; 3. Let the sheet count
 
 ### Landing Page Design Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/landing-page-design-delhi
 A landing page has one job: help a visitor take one action, such as calling, booking or sending an enquiry.
-Sections: Landing Page Design Delhi: what to know; One goal; Message match; Mobile first; Forms; Tracking; How a project with the studio runs; Frequently asked questions; How fast can it be live?; Can it connect to Meta Ads?
+Sections: Landing Page Design Delhi: what to know; One goal; Message match; Mobile first; Forms; Tracking; How it is done; 1. One goal; 2. Match the ad; 3. Proof
 
 ### Lead Generation Website India | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/lead-generation-website-india
@@ -339,7 +472,7 @@ Sections: llms.txt and AI Search Optimization: what to know; llms.txt; Full inde
 ### Local SEO Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/local-seo-delhi
 Local SEO connects your business to people searching nearby. It combines consistent business details, a Google Business Profile and a website with…
-Sections: Local SEO Delhi: what to know; Profile; Consistency; Local pages; Reviews; Schema; How a project with the studio runs; Frequently asked questions; Which area?; Fake reviews?
+Sections: Local SEO Delhi: what to know; Profile; Consistency; Local pages; Reviews; Schema; How it is done; 1. Google Business Profile; 2. Area pages that say something; 3. Reviews from real customers
 
 ### Meta Ads Management Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/meta-ads-management-delhi
@@ -361,10 +494,15 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/hire/order-management-sh
 Before software, many small stores run orders from a sheet. A good one prevents missed orders and late dispatch.
 Sections: Order Management Sheet for E-commerce: what to know; Order log; Status; Stock link; Follow-ups; Daily view; How a project with the studio runs; Frequently asked questions; Can it import from my website?; When should I move to software?
 
+### Portfolio Website Design Delhi | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/portfolio-website-design-delhi
+For designers, developers, photographers and consultants. The site you are reading is a portfolio, with case studies, a resume in three formats, a blog…
+Sections: Portfolio Website Design Delhi: what to know; Three strong cases; A resume people can use; Fast contact; Your name on Google; Easy updates; How a project with the studio runs; Frequently asked questions; What if I have no client work yet?; Can you write the text?
+
 ### Product Data Cleanup E-commerce | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/product-data-cleanup-ecommerce
 Messy titles, duplicate SKUs and missing images cost sales. Cleaned data imports well and searches well.
-Sections: Product Data Cleanup E-commerce: what to know; Duplicates; Titles; Attributes; Images; Import file; How a project with the studio runs; Frequently asked questions; File type?; Size?
+Sections: Product Data Cleanup E-commerce: what to know; Duplicates; Titles; Attributes; Images; Import file; How it is done; 1. Export and copy; 2. Find the problems; 3. Agree on rules
 
 ### Product Data Executive Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/product-data-executive-delhi
@@ -399,7 +537,7 @@ Sections: SEO Executive Delhi: what to know; On-page fixes; Technical files; Str
 ### SEO Services for Small Business Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/seo-services-small-business-delhi
 Small-business SEO is mostly fundamentals: clear pages, honest titles and a quick site. Start with the free audit; it ends with a short list of fixes…
-Sections: SEO Services for Small Business Delhi: what to know; Audit; On-page; Local; Content; Tracking; How a project with the studio runs; Frequently asked questions; Guaranteed first page?; How soon will I see change?
+Sections: SEO Services for Small Business Delhi: what to know; Audit; On-page; Local; Content; Tracking; How it is done; 1. Fix what blocks you; 2. One page for each service; 3. Local signals
 
 ### Small Business Website Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/small-business-website-delhi
@@ -436,10 +574,20 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-developer-d
 Prince builds with HTML, CSS, JavaScript and APIs, and uses Supabase (PostgreSQL, authentication, storage, Row Level Security) with Cloudflare hosting.…
 Sections: Website Developer Delhi: what to know; Front end; Backend; Admin; Accessibility; Performance; Audit; Estimate; Sample; Where this experience comes from
 
+### Website for Clothing and Saree Store | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-for-clothing-saree-store
+Prince managed orders, stock and the website for saree businesses in Varanasi before moving to Delhi. That shows in the details: fabric, size, blouse…
+Sections: Website for Clothing and Saree Store: what to know; Product page that answers questions; Colour and size variants; WhatsApp button with details; Occasion and fabric filters; Return notes; How a project with the studio runs; Frequently asked questions; Can I start small?; Do I need a payment gateway on day one?
+
 ### Website for Service Business Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-for-service-business-delhi
 Service businesses win work through trust and clarity: what you do, where, how you work and how to reach you.
 Sections: Website for Service Business Delhi: what to know; Service pages; Process; FAQ; Contact; Local signals; How a project with the studio runs; Frequently asked questions; Can I show reviews?; Do you write the text?
+
+### Move Your Website to Cloudflare | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-hosting-cloudflare-migration
+This site moved to Cloudflare in December 2026. The work is less about copying files and more about keeping every address working: redirects, canonical…
+Sections: Move Your Website to Cloudflare: what to know; List every address; Redirects; Headers and caching; Forms and email; Search Console; How a project with the studio runs; Frequently asked questions; Will my rankings drop?; Is WordPress possible?
 
 ### Website Maintenance for Small Business | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-maintenance-small-business-india
@@ -449,12 +597,17 @@ Sections: Website Maintenance for Small Business: what to know; Content updates;
 ### Website Redesign Delhi | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-redesign-delhi
 A redesign should keep what already works and fix what does not. Old addresses are mapped to new ones so visitors and search engines are not lost.
-Sections: Website Redesign Delhi: what to know; Audit; URL map; Layout; Content; Launch check; How a project with the studio runs; Frequently asked questions; Will I lose rankings?; Same domain?
+Sections: Website Redesign Delhi: what to know; Audit; URL map; Layout; Content; Launch check; How it is done; 1. Keep what works; 2. Fix the path; 3. Build next to the old site
 
 ### Website Speed Optimization India | Prince Dixit, marketerr
 URL: https://marketerr.divinegamingblogspot.workers.dev/hire/website-speed-optimization-india
 Slow pages lose visitors, especially on mobile networks. This portfolio is the worked example: fonts subset, images sized, scripts deferred and results…
-Sections: Website Speed Optimization India: what to know; Images; Fonts; Scripts; Caching; Layout; How a project with the studio runs; Frequently asked questions; How fast?; Design change?
+Sections: Website Speed Optimization India: what to know; Images; Fonts; Scripts; Caching; Layout; How it is done; 1. Measure on a real phone; 2. Images first; 3. Cut unused code
+
+### Wholesale and B2B E-commerce Website | Prince Dixit, marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/hire/wholesale-b2b-ecommerce-website-india
+Wholesale buyers do not browse like retail customers. They want the rate for 50 pieces, the pack size, the GST invoice and the same order as last…
+Sections: Wholesale and B2B E-commerce Website: what to know; Quantity slabs; Minimum order and pack size; Trade accounts; Quick reorder; GST details; How a project with the studio runs; Frequently asked questions; Can prices stay hidden from the public?; Can it connect to my stock sheet?
 
 ## Blog articles
 

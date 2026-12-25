@@ -1,0 +1,43 @@
+/* Styles for the tools in site-tools.js. Colours follow the active theme. */
+.ia{max-width:900px;margin:0 0 44px;padding:clamp(20px,3vw,34px);border:1px solid var(--theme-line,#ddd3c2);border-radius:22px;background:var(--theme-surface,#fffefb)}
+.ia h2{margin:0 0 6px!important;font-size:clamp(24px,3vw,34px)!important}
+.ia>p{margin:0 0 18px;color:var(--theme-muted,#625a4c)}
+.ia-form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.ia-form label{grid-column:1/-1;font-weight:600;font-size:14px}
+.ia-form input{min-width:0;width:100%;min-height:52px;box-sizing:border-box;padding:0 16px;border:1px solid var(--theme-line,#ddd3c2);border-radius:12px;background:var(--theme-bg,#f6f1e8);color:var(--theme-text,#181510);font:500 16px/1.2 Inter,system-ui,sans-serif}
+.ia-form input:focus-visible{outline:2px solid var(--theme-accent,#9a4b24);outline-offset:2px}
+.ia-form .btn{min-height:52px;white-space:nowrap}
+.ia-form [data-msg]{grid-column:1/-1;margin:0;min-height:22px;font-size:14px;color:var(--theme-muted,#625a4c)}
+.ia-form.busy [data-msg]::before{content:'';display:inline-block;width:12px;height:12px;margin-right:9px;border:2px solid var(--theme-line,#ddd3c2);border-top-color:var(--theme-accent,#9a4b24);border-radius:50%;vertical-align:-1px;animation:ia-spin .8s linear infinite}
+@keyframes ia-spin{to{transform:rotate(1turn)}}
+.ia-top{display:flex;gap:24px;align-items:center;margin-top:14px;padding-top:22px;border-top:1px solid var(--theme-line,#ddd3c2)}
+.ia-top h3{margin:2px 0 4px;font-size:26px;outline:none}.ia-top p{margin:0;color:var(--theme-muted,#625a4c)}.ia-host{font-weight:600;overflow-wrap:anywhere}
+.ia-ring{--c:#1f7a4d;flex:0 0 auto;display:grid;place-content:center;text-align:center;width:124px;height:124px;border-radius:50%;background:radial-gradient(closest-side,var(--theme-surface,#fffefb) 80%,transparent 81%),conic-gradient(var(--c) calc(var(--p)*1%),var(--theme-line,#ddd3c2) 0)}
+.ia-ring[data-level=mid]{--c:#b26a00}.ia-ring[data-level=low]{--c:#b3261e}
+.ia-ring b{font:700 38px/1 Inter,system-ui,sans-serif}.ia-ring small{margin-top:4px;font-size:12px;color:var(--theme-muted,#625a4c)}
+.ia h4{margin:26px 0 10px;font-size:18px}
+.ia-fix{margin:0;padding:0;list-style:none;counter-reset:f;display:grid;gap:10px}
+.ia-fix li{counter-increment:f;position:relative;padding:14px 16px 14px 54px;border:1px solid var(--theme-line,#ddd3c2);border-radius:14px}
+.ia-fix li::before{content:counter(f);position:absolute;left:16px;top:14px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--theme-accent,#9a4b24);color:var(--theme-button-text,#fff);font:700 13px/1 Inter,system-ui,sans-serif}
+.ia-fix b,.ia-group li b{display:block}.ia-fix span,.ia-group li span{display:block;font-size:14px;color:var(--theme-muted,#625a4c);overflow-wrap:anywhere}.ia-fix p,.ia-group li p{margin:6px 0 0;font-size:15px}
+.ia-group{margin-top:10px;border:1px solid var(--theme-line,#ddd3c2);border-radius:14px}
+.ia-group summary{display:flex;justify-content:space-between;gap:12px;min-height:48px;box-sizing:border-box;padding:13px 16px;cursor:pointer}.ia-group summary span{color:var(--theme-muted,#625a4c);font-size:14px}
+.ia-group ul{margin:0;padding:0 16px 14px;list-style:none}.ia-group li{position:relative;padding:11px 0 11px 34px;border-top:1px solid var(--theme-line,#ddd3c2)}
+.ia-group li i{position:absolute;left:0;top:12px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 13px/1 Inter,system-ui,sans-serif;color:#fff;background:#b3261e}.ia-group li.ok i{background:#1f7a4d}.ia-group li.part i{background:#8a5200}
+.ia-act{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.sz-wrap{overflow-x:auto;margin-top:22px;border:1px solid var(--theme-line,#ddd3c2);border-radius:18px;background:var(--theme-surface,#fffefb)}
+.sz{width:100%;min-width:640px;border-collapse:collapse;font:400 15px/1.45 Inter,system-ui,sans-serif}
+.sz th,.sz td{padding:14px 18px;text-align:left;vertical-align:top;border-top:1px solid var(--theme-line,#ddd3c2)}.sz thead th{border-top:0;font-size:17px}.sz thead th small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:var(--theme-muted,#625a4c)}
+.sz tbody th{width:24%;font-weight:600}.sz td.y::before{content:'✓ ';color:#1f7a4d;font-weight:700}.sz td.n{color:var(--theme-muted,#625a4c)}.sz tr.pr td{font-weight:700;font-variant-numeric:tabular-nums}
+.sz-note{margin:12px 0 0;font-size:14px;color:var(--theme-muted,#625a4c)}
+.hq{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 40px;display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start}
+.hq-card{padding:26px;border:1px solid var(--theme-line,#ddd3c2);border-radius:20px;background:var(--theme-surface,#fffefb)}.hq-card h2{margin:0 0 14px!important;font-size:24px!important}
+.hq dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15.5px;line-height:1.5}.hq dt{color:var(--theme-muted,#625a4c)}.hq dd{margin:0;font-weight:600}
+.hq-act{display:grid;gap:10px}.hq-act .btn{justify-content:center;text-align:center}
+.hq-time{margin:0;padding:0;list-style:none}.hq-time li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--theme-line,#ddd3c2)}.hq-time time{color:var(--theme-muted,#625a4c);font-size:14px}.hq-time b{display:block}.hq-time p{margin:4px 0 0}
+.ck{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 30px;display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:start}
+.ck img{width:100%;height:auto;border:1px solid var(--theme-line,#ddd3c2);border-radius:14px;box-shadow:0 18px 40px -20px rgba(0,0,0,.4)}
+.ck form{display:grid;gap:14px;padding:26px;border:1px solid var(--theme-line,#ddd3c2);border-radius:20px;background:var(--theme-surface,#fffefb)}
+.ck form label{font-weight:600;font-size:14px}.ck form input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:0 14px;border:1px solid var(--theme-line,#ddd3c2);border-radius:12px;background:var(--theme-bg,#f6f1e8);color:var(--theme-text,#181510);font:500 16px/1.2 Inter,system-ui,sans-serif}.ck form .tick{font-weight:400}
+@media(max-width:760px){.hq,.ck{grid-template-columns:1fr}.hq-time li{grid-template-columns:1fr;gap:4px}.ia-form{grid-template-columns:1fr}.ia-top{gap:16px}.ia-ring{width:98px;height:98px}.ia-ring b{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.ia-form.busy [data-msg]::before{animation:none}}

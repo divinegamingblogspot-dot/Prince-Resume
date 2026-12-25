@@ -356,7 +356,7 @@ if(nova&&messages){
   suggestions.innerHTML='';
   cfg.slice(1).forEach(q=>{const b=document.createElement('button');b.type='button';b.dataset.botQ=q;b.textContent=q;suggestions.appendChild(b)});
   if(!qs('.nova-voice',messages)&&'speechSynthesis' in window){
-    const voice=document.createElement('button');voice.type='button';voice.className='nova-voice';voice.setAttribute('aria-label','Read Nova replies aloud');voice.textContent='VOICE';
+    const voice=document.createElement('button');voice.type='button';voice.className='nova-voice';voice.setAttribute('aria-label','Read Nova replies aloud');voice.textContent='READ ALOUD';
     voice.addEventListener('click',()=>{const last=[...qsa('.bot-msg.bot',messages)].pop();if(last)window.speechSynthesis.speak(new SpeechSynthesisUtterance(last.textContent))});
     suggestions.appendChild(voice);
   }

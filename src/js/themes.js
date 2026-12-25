@@ -6,7 +6,7 @@
   try{
     if(localStorage.getItem('mk:lang')==='hi'){
       var lp=location.pathname.replace(/\/index(\.html)?$/,'/').replace(/\.html$/,'').replace(/(.)\/$/,'$1');
-      if(/^\/(studio|contact|start-a-project|free-audit|roas-calculator|free-templates)?$/.test(lp)){document.documentElement.style.visibility='hidden';location.replace('/hi'+lp+location.search+location.hash);return}
+      if(/^\/(studio|contact|start-a-project|free-audit|roas-calculator|free-templates|book|quote-estimator|hiring|seo-checklist)?$/.test(lp)){document.documentElement.style.visibility='hidden';location.replace('/hi'+lp+location.search+location.hash);return}
       if(!/^\/(hi|admin|portal)(\/|$)/.test(lp))document.documentElement.classList.add('mk-hi-wait');
     }
   }catch(e){}

@@ -55,6 +55,10 @@ def page(p):
       f'{steps}{bg}'
       f'<section data-hire="1" class="inner-section" {wrap}><div class="inner-label">QUESTIONS</div><h2>Frequently asked questions</h2><div class="inner-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important">{faq}</div></section>'
       f'<section data-hire="1" class="inner-section" {wrap}><div class="inner-label">RELATED</div><h2>Related pages</h2><div class="inner-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important">{rel}</div><p class="landing-note">This page describes documented experience and services. It does not claim guaranteed rankings, sales or client results. <a href="index.html">All hire and service pages</a> · <a href="../about.html">About</a> · <a href="../resume.html">Resume</a>.</p></section>')
+    if p.get('also'):   # what the merged pages covered
+        also=''.join(f'<article class="inner-card"><h3 aria-level="3">{e(q["kw"])}</h3><p>{e(q["intro"])}</p><ul class="also">'+''.join(f'<li><b>{e(a)}:</b> {e(b)}</li>' for a,b in q['bul'][:4])+'</ul></article>' for q in p['also'])
+        block=f'<section data-hire="1" class="inner-section" {wrap}><div class="inner-label">ALSO COVERED</div><h2>{"Related experience" if role else "What else this includes"}</h2><div class="inner-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))!important">{also}</div></section>'
+        k=main.rindex('<section data-hire="1"'); k=main.rindex('<section data-hire="1"',0,k); main=main[:k]+block+main[k:]
     return h+main+tail
 def finish(h,crumb):   # breadcrumb and clean addresses, the same as on the other pages
     last=f'<li><span aria-current="page" title="{e(crumb)}">{e(crumb)}</span></li>'; mid='' if crumb=='Hire and services' else '<li><a href="/hire/">Hire and services</a></li>'
@@ -62,7 +66,21 @@ def finish(h,crumb):   # breadcrumb and clean addresses, the same as on the othe
     i,j=h.index('<main'),h.index('</main>'); m=h[i:j]
     m=re.sub(r'<a ([^>]*?)href="\.\./([a-z-]+)\.html"',r'<a \1href="/\2"',m); m=re.sub(r'<a ([^>]*?)href="index\.html"',r'<a \1href="/hire/"',m); m=re.sub(r'<a ([^>]*?)href="([a-z0-9-]+)\.html"',r'<a \1href="/hire/\2"',m)
     return h[:i]+m+h[j:]
+from hire_data import MERGE
 for p in P: open(f"hire/{p['slug']}.html",'w').write(finish(page(p),p['kw']))
+for old in MERGE:
+    if os.path.exists(f'hire/{old}.html'): os.remove(f'hire/{old}.html')
+# old addresses keep working
+r=open('_redirects').read().split('\n# merged hire pages, round two')[0].rstrip()+'\n\n# merged hire pages, round two (25 Dec 2026)\n'
+def at(x):
+    while x in MERGE: x=MERGE[x]
+    return x if x.startswith('/') else '/hire/'+x
+head_lines=[]
+for line in r.split('\n'):   # an older redirect must not point at a page that has now moved too
+    q=line.split()
+    if len(q)==3 and q[1].startswith('/hire/') and q[1][6:] in MERGE: line=f'{q[0]}  {at(q[1][6:])}  {q[2]}'
+    head_lines.append(line)
+open('_redirects','w').write('\n'.join(head_lines)+''.join(f'/hire/{o}  {at(o)}  301\n/hire/{o}.html  {at(o)}  301\n' for o in MERGE))
 # hub
 roles=[p for p in P if p['kind']=='role']; svcs=[p for p in P if p['kind']=='svc']
 def lst(L): return ''.join(f'<article class="inner-card"><h3 aria-level="2">{e(p["kw"])}</h3><p>{e(p["h1"])}</p><a class="inner-cta" href="{p["slug"]}.html">Open ↗</a></article>' for p in L)

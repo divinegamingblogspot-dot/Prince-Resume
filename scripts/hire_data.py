@@ -528,3 +528,50 @@ for p in P:
     st,fq=MORE.get(p['slug'],([],[]))
     p['steps']=st
     have={q[0].lower() for q in p['faq']}; p['faq']=list(p['faq'])+[q for q in fq if q[0].lower() not in have]
+
+# ---------- industry pages ----------
+add('website-for-gym-fitness-studio','svc','Website for Gym and Fitness Studio','A gym website that fills trial classes, not just a photo gallery.',
+ 'People looking for a gym compare three or four nearby options on their phone, usually in the evening. They want timings, fees, photos of the real floor and a quick way to book a trial.',
+ 'Most gym websites hide the two things visitors came for: the price range and the timetable. A page that answers both and puts a trial button beside them saves you the same phone call ten times a day. Your Google Business Profile matters just as much, because "gym near me" is answered by the map first.',
+ [('Timetable that you can edit','Batches, trainers and holidays changed from a simple admin page, without calling a developer.'),('Trial booking','A short form or WhatsApp button that sends name, goal and preferred time.'),('Plans and fees','Monthly, quarterly and yearly plans side by side, with what is included.'),('Real photos, fast','Your own floor and equipment, compressed so the page still opens quickly on mobile data.'),('Local search','Area name, opening hours and location set up properly for Google Search and Maps.')],
+ [('Can members pay online?','Yes, with your own payment provider account. It is planned and priced in the written scope.'),('Do I need separate pages for yoga, zumba and personal training?','If people search for them separately, yes. Each page needs its own timings, trainer and photos, otherwise one good page is better.'),('Can you see examples first?','The free demo builder makes a sample gym site in a minute, before you decide anything.')],
+ ['local-seo-delhi','booking-system-website-india','small-business-website-delhi'],'gym website design, fitness studio website, website for gym in Delhi')
+add('website-for-clinic-doctor','svc','Website for Clinic and Doctor','A clinic website that answers patients before they call.',
+ 'Patients check a doctor online before they visit: qualifications, timings, fees, location and whether they need an appointment. A clinic website should answer those five things on one screen.',
+ 'Health pages are held to a higher standard, by patients and by Google. That means naming the doctor, showing real qualifications and registration, avoiding promises of a cure, and handling patient details with care. The website should bring people to the clinic, not give a diagnosis.',
+ [('Doctor profile','Qualifications, registration number, experience and languages, supplied and checked by you.'),('Appointment requests','A form that asks only for name, phone and preferred time. Medical details stay for the visit.'),('Timings and location','Clinic hours, holidays, map and parking, easy to update.'),('Treatment pages','Plain explanations written with you, one page for each main treatment.'),('Privacy','A clear privacy page, limited access to requests, and no patient photos without written consent.')],
+ [('Can you publish patient reviews?','Only real ones, with permission. Rules on advertising by doctors also apply, so please check what your medical council allows.'),('Does the site store medical records?','No. That needs a dedicated system. The website only takes appointment requests.'),('Who writes the treatment text?','You give the medical facts and approve the final wording. The structure and plain language are handled for you.')],
+ ['booking-system-website-india','google-business-profile-help-delhi','small-business-website-delhi'],'clinic website design, doctor website, website for clinic in Delhi')
+add('website-for-coaching-institute','svc','Website for Coaching Institute','A coaching institute website that parents trust and students use.',
+ 'Parents want to know who teaches, how big the batches are and what it costs. Students want the timetable and the notes. One website can serve both without a complicated app.',
+ 'Admissions come in seasons, so the site has to be ready before the rush: new batch dates, a clear enquiry form and answers to the questions parents ask on the phone. Results are powerful, but only when they are real and you have the student\'s permission.',
+ [('Batch and course pages','Subjects, class, timing, fees and seats left, changed by your own staff.'),('Admission enquiries','Every form goes into one list with follow-up dates, so no parent is forgotten.'),('Notes and notices','Upload PDFs and notices for students in one place.'),('Results you can prove','Names and marks shown only with permission, with the year and exam stated.'),('Hindi and English','Main pages in both languages, so parents can read in the one they prefer.')],
+ [('Can you build an app too?','The website can be installed on a phone like an app. A Play Store app is a separate project.'),('Can we take fees online?','Yes, through your own payment provider account.'),('How soon before admissions should we start?','Give it six to eight weeks, so Google has time to find the new pages.')],
+ ['hindi-english-website-development','lead-generation-website-india','custom-crm-lead-management-india'],'coaching institute website, website for tuition classes, education website Delhi')
+
+# ---------- merged pages (25 December 2026) ----------
+# Short pages that said nearly the same as a stronger one. Their useful points move to that page ("Also covered") and the old address redirects.
+MERGE = {
+ 'on-page-seo-services-india':'seo-services-small-business-delhi', 'structured-data-schema-markup-service':'technical-seo-audit-india', 'llms-txt-ai-search-optimization':'technical-seo-audit-india',
+ 'accessibility-audit-website-india':'technical-seo-audit-india', 'lead-generation-website-india':'landing-page-design-delhi', 'website-for-service-business-delhi':'small-business-website-delhi',
+ 'website-maintenance-small-business-india':'small-business-website-delhi', 'booking-system-website-india':'custom-crm-lead-management-india', 'pwa-offline-website-development':'website-speed-optimization-india',
+ 'purchase-order-tracking-google-sheets':'inventory-management-sheet-india', 'order-management-sheet-ecommerce':'inventory-management-sheet-india', 'admin-panel-development-india':'supabase-backend-development-india',
+ 'business-automation-delhi':'google-sheets-automation-india', 'operations-analyst-google-sheets-delhi':'ecommerce-operations-executive-delhi', 'ai-workflow-specialist-delhi':'ecommerce-operations-executive-delhi',
+ 'product-data-executive-delhi':'ecommerce-executive-delhi', 'economics-graduate-ecommerce-delhi':'ecommerce-executive-delhi', 'sales-lead-follow-up-executive-delhi':'ecommerce-executive-delhi',
+ 'free-website-audit-delhi':'/free-audit', 'free-demo-website-delhi':'/demo-builder', 'website-cost-delhi-india':'/quote-estimator', 'ecommerce-seo-india':'/landing-pages/ecommerce-seo',
+ 'meta-ads-management-delhi':'/landing-pages/meta-ads-ecommerce', 'product-data-cleanup-ecommerce':'/landing-pages/product-listing-optimisation',
+}
+_all = {p['slug']: p for p in P}
+for _old, _new in MERGE.items():
+    if not _new.startswith('/'): _all[_new].setdefault('also', []).append(_all[_old])
+P[:] = [p for p in P if p['slug'] not in MERGE]
+_left = [p['slug'] for p in P]
+for p in P:
+    rel = []
+    for r in p['rel']:
+        r = MERGE.get(r, r)
+        if r in _left and r != p['slug'] and r not in rel: rel.append(r)
+    for r in [q['slug'] for q in P if q['kind'] == p['kind']]:
+        if len(rel) >= 3: break
+        if r != p['slug'] and r not in rel: rel.append(r)
+    p['rel'] = rel[:3]

@@ -175,7 +175,7 @@
    For visitors who chose Hindi, links to pages with a Hindi version go straight there instead of through the English page. */
 (function () {
   if (window.__mkClean) return; window.__mkClean = 1;
-  var TWINS = /^\/(studio|contact|start-a-project|free-audit|roas-calculator|free-templates)?$/, hi = false;
+  var TWINS = /^\/(studio|contact|start-a-project|free-audit|roas-calculator|free-templates|book|quote-estimator|hiring|seo-checklist)?$/, hi = false;
   try { hi = localStorage.getItem('mk:lang') === 'hi'; } catch (_) {}
   function clean(e) {
     var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || a.origin !== location.origin || a.hasAttribute('download')) return;
@@ -190,7 +190,7 @@
    menu, footer and buttons change language and the article stays in English. The choice is remembered on this device. */
 (function () {
   if (window.__mkLang) return; window.__mkLang = 1;
-  var TWINS = ['/', '/studio', '/contact', '/start-a-project', '/free-audit', '/roas-calculator', '/free-templates'];
+  var TWINS = ['/', '/studio', '/contact', '/start-a-project', '/free-audit', '/roas-calculator', '/free-templates', '/book', '/quote-estimator', '/hiring', '/seo-checklist'];
   var KEY = 'mk:lang', path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
   var onHi = /^\/hi(\/|$)/.test(path), en = onHi ? (path.replace(/^\/hi/, '') || '/') : path, twin = TWINS.indexOf(en) > -1;
   if (/^\/(admin|portal)/.test(path)) return;

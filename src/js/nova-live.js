@@ -143,7 +143,7 @@
     } catch (_) {}
   }
   function deliver(wait, q, text, br) {
-    wait.classList.remove('typing'); wait.textContent = text;
+    wait.classList.remove('typing'); wait.textContent = text; say(text);
     history.push({ role: 'assistant', text: text }); save();
     if (br) renderBrain(wait, br); else chips(wait, q);
   }
@@ -161,7 +161,7 @@
     history.push({ role: 'user', text: q });
     var br = null; try { if (curLang === 'en' && window.NovaBrain) br = window.NovaBrain.pre(q); } catch (_) {}
     if (br) {
-      var w0 = add(br.text, 'bot'); history.push({ role: 'assistant', text: br.text }); save(); renderBrain(w0, br);
+      var w0 = add(br.text, 'bot'); say(br.text); history.push({ role: 'assistant', text: br.text }); save(); renderBrain(w0, br);
       if (br.run) setTimeout(function () { try { br.run(); } catch (_) {} }, 250);
       busy = false; mood('speaking', 2600); box.scrollTop = box.scrollHeight; return;
     }
@@ -198,5 +198,30 @@
       window.NovaBrain.loadDeep();
     }, true);
   } catch (_) {}
+
+  /* ---------- talk to Nova: the browser turns speech into text. She answers aloud only when she was spoken to. ---------- */
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, synth = window.speechSynthesis, aloud = false, rec = null, VOICE = { hi: 'hi-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', gu: 'gu-IN', mr: 'mr-IN', kn: 'kn-IN', ml: 'ml-IN', pa: 'pa-IN', ur: 'ur-IN', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR', ru: 'ru-RU', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN', ar: 'ar-SA', id: 'id-ID' };
+  function hush() { try { if (synth) synth.cancel(); } catch (_) {} }
+  function say(text) {
+    if (!aloud || !synth) return; aloud = false; hush();
+    var lang = VOICE[detect(text)] || 'en-IN', parts = String(text).replace(/https?:\/\/\S+/g, '').replace(/[*_#`>]/g, '').match(/[^.!?।\n]+[.!?।]*/g) || [], list = synth.getVoices(), v = list.filter(function (x) { return x.lang.replace('_', '-') === lang; })[0] || list.filter(function (x) { return x.lang.slice(0, 2) === lang.slice(0, 2); })[0];
+    parts.slice(0, 12).forEach(function (p) { p = p.trim(); if (!p) return; var u = new SpeechSynthesisUtterance(p); u.lang = lang; if (v) u.voice = v; u.rate = 1.02; synth.speak(u); });
+  }
+  if (Rec) {
+    var st = document.createElement('style'); st.textContent = '.nova-mic{flex:0 0 auto;display:grid!important;place-items:center;min-width:42px;min-height:42px;padding:0!important;border-radius:12px;cursor:pointer}.nova-mic svg{width:19px;height:19px}.nova-mic.on{background:#b3261e!important;color:#fff!important;animation:nova-mic 1.2s ease-in-out infinite}@keyframes nova-mic{50%{box-shadow:0 0 0 7px rgba(179,38,30,.22)}}@media(prefers-reduced-motion:reduce){.nova-mic.on{animation:none}}'; document.head.appendChild(st);
+    var mic = document.createElement('button'), send = form.querySelector('button'), hint = input.getAttribute('placeholder'); mic.type = 'button'; mic.className = 'nova-mic'; mic.setAttribute('aria-label', 'Talk to Nova'); mic.title = 'Talk to Nova (English, Hindi or Hinglish)'; mic.setAttribute('aria-pressed', 'false');
+    mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'; form.insertBefore(mic, send);
+    var idle = function () { rec = null; mic.classList.remove('on'); mic.setAttribute('aria-pressed', 'false'); input.setAttribute('placeholder', hint); };
+    mic.addEventListener('click', function () {
+      hush(); if (rec) { rec.stop(); return; } if (busy) return;
+      try { rec = new Rec(); } catch (_) { return; }
+      var got = ''; rec.lang = document.documentElement.lang === 'hi' || curLang === 'hi' ? 'hi-IN' : 'en-IN'; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.onresult = function (e) { got = Array.prototype.map.call(e.results, function (r) { return r[0].transcript; }).join(' ').trim(); input.value = got; };
+      rec.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') add('I cannot hear you: the microphone is blocked. Allow it for this site in your browser, or type to me instead.', 'bot'); else if (e.error === 'no-speech') add('I did not hear anything. Tap the microphone and try again.', 'bot'); };
+      rec.onend = function () { idle(); if (got) { input.value = ''; aloud = true; ask(got); } };
+      mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); input.setAttribute('placeholder', 'Listening…'); try { rec.start(); } catch (_) { idle(); }
+    });
+    var shut = document.getElementById('botClose'); if (shut) shut.addEventListener('click', function () { hush(); if (rec) rec.abort(); }); addEventListener('pagehide', hush);
+  }
   window.NovaLive = { ask: ask };
 })();

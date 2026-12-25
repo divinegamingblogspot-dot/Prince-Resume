@@ -4,7 +4,7 @@ Also places nav-plus.css, uplift.css and nav-plus.js. Safe to run any number of 
 import glob, html, json, os, re
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 M = json.load(open('src/nav-menu.json', encoding='utf-8')); HI = json.load(open('i18n/hi.json', encoding='utf-8'))
-TWINS = {'/', '/studio', '/contact', '/start-a-project', '/free-audit', '/roas-calculator', '/free-templates'}   # pages with a /hi/ version
+TWINS = {'/', '/studio', '/contact', '/start-a-project', '/free-audit', '/roas-calculator', '/free-templates', '/book', '/quote-estimator', '/hiring', '/seo-checklist'}   # pages with a /hi/ version
 ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>'
 e = lambda t: html.escape(t, quote=True)
 

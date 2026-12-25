@@ -7,9 +7,10 @@
       ["/landing-pages/ecommerce-seo", "E-commerce SEO", "Category and product pages"],
       ["/landing-pages/meta-ads-ecommerce", "Paid ads", "Meta and Google Ads"],
       ["/landing-pages/automation", "Automation", "Google Sheets and Apps Script"],
-      ["/free-audit", "Free website audit", "A short written review"],
+      ["/free-audit", "Free website audit", "Instant score and written review"],
       ["/roas-calculator", "ROAS calculator", "Break-even and profit per order"],
       ["/free-templates", "Free Google Sheets", "Stock, orders and ad profit"],
+      ["/seo-checklist", "SEO checklist", "33 checks in one PDF"],
       ["/marketing-playbook", "Ad playbook", "Method, metrics and glossary"],
       ["/hire/", "All services", "Everything in one list"]
     ]],
@@ -17,6 +18,7 @@
       ["/work", "Projects and case studies", "What has been built"],
       ["/experience", "Career", "Roles and timeline"],
       ["/resume", "Resume and skills", "Read or download"],
+      ["/hiring", "For recruiters", "One-minute view"],
       ["/3d-elements", "3D lab", "Interactive 3D models"]
     ]],
     ["about", "About", [

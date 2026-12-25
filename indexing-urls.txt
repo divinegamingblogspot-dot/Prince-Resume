@@ -1,6 +1,18 @@
 # marketerr: URLs to request indexing for in Google Search Console (URL Inspection > Request indexing).
 # Google allows roughly 10 per day. Start with Day 1.
 
+## New on 25 December 2026
+https://marketerr.divinegamingblogspot.workers.dev/free-audit
+https://marketerr.divinegamingblogspot.workers.dev/seo-checklist
+https://marketerr.divinegamingblogspot.workers.dev/hiring
+https://marketerr.divinegamingblogspot.workers.dev/hire/website-for-gym-fitness-studio
+https://marketerr.divinegamingblogspot.workers.dev/hire/website-for-clinic-doctor
+https://marketerr.divinegamingblogspot.workers.dev/hire/website-for-coaching-institute
+https://marketerr.divinegamingblogspot.workers.dev/hi/hiring
+https://marketerr.divinegamingblogspot.workers.dev/hi/seo-checklist
+https://marketerr.divinegamingblogspot.workers.dev/hi/quote-estimator
+https://marketerr.divinegamingblogspot.workers.dev/hi/book
+
 ## Day 1
 https://marketerr.divinegamingblogspot.workers.dev/
 https://marketerr.divinegamingblogspot.workers.dev/about

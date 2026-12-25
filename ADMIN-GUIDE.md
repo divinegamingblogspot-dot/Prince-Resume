@@ -171,3 +171,12 @@ The normal build is for direct installs only. For the Play Store:
 - **Neon Harbor** (`together.js`): the dance circle, people who remember you, contacts you can meet again, and a reputation with a one-time Stardust reward at 5, 15 and 40.
 - **Invitations:** a companion with 70 affection or more (after the closeness setting) may ask first, at most every few minutes, never during fishing, riding, a panel or a fight, and never after "take things slowly". Turn them off with Balance > Romance > Companion invitations.
 - The content rule above still holds: no scene goes past kissing and holding, and players under 18 see none of it.
+
+## Website tools added on 25 December 2026 (evening)
+- **Instant website check** on `/free-audit`: the server function `instant-audit` opens one page and scores it (rules in `supabase/functions/instant-audit/check.ts`). Limits: 8 checks per visitor in 30 minutes, 400 a day.
+- **SEO checklist** `/seo-checklist` and **recruiter page** `/hiring`: text in `scripts/build_growth_pages.py`. Add `--pdf` to rebuild the PDF.
+- **Size table** on the Services page follows the cost estimator prices you set in Site content.
+- **Hire pages:** 24 weak pages were merged into stronger ones (`MERGE` in `scripts/hire_data.py`); old addresses redirect. New: gym, clinic and coaching.
+- **Nova by voice:** the microphone button in her chat. She answers aloud when spoken to.
+- **Intro video** on Home: `scripts/video/intro.html` and `intro.py`.
+- **Database:** `supabase/site-tools.sql` is already applied.

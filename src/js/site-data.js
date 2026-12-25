@@ -204,6 +204,29 @@
   document.addEventListener('submit', function (e) { if (e.target && /^(estimatorForm|auditForm|projectBrief)$/.test(e.target.id)) goal('form'); else if (e.target && e.target.id === 'bkForm') goal('booking'); else if (e.target && e.target.id === 'demoForm') goal('tool'); }, true);
   var prevTrack = window.MKTrack; window.MKTrack = function (n, d) { if (/used$|^demo/.test(n)) goal('tool'); if (/^book/.test(n)) goal('booking'); if (prevTrack) prevTrack(n, d); };
 
+  /* ---------- how fast pages feel for real visitors: loading, reaction and jumping. Only totals are stored, nothing about the person. ---------- */
+  function vitals() {
+    try {
+      if (!window.PerformanceObserver || navigator.doNotTrack === '1' || localStorage.getItem('mk:noTrack') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent)) return;
+      var lcp = 0, cls = 0, inp = 0, sent = false, seen = function (type, fn, more) { try { new PerformanceObserver(function (l) { l.getEntries().forEach(fn); }).observe(Object.assign({ type: type, buffered: true }, more || {})); } catch (_) {} };
+      seen('largest-contentful-paint', function (e) { lcp = e.startTime; }); seen('layout-shift', function (e) { if (!e.hadRecentInput) cls += e.value; }); seen('event', function (e) { if (e.interactionId) inp = Math.max(inp, e.duration); }, { durationThreshold: 16 });
+      var hid = document.visibilityState === 'hidden', path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/', dev = innerWidth < 900 ? 'mobile' : 'desktop';
+      var post = function (m, v) { fetch(base + 'rpc/log_vital', { method: 'POST', keepalive: true, headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ p_page: path.slice(0, 120), p_metric: m, p_value: v, p_device: dev }) }).catch(function () {}); };
+      addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' || sent || hid) return; sent = true; if (lcp) post('lcp', Math.round(lcp)); post('cls', Math.round(cls * 1000) / 1000); if (inp) post('inp', Math.round(inp)); });
+    } catch (_) {}
+  }
+
+  /* ---------- headline test (Website > Headline test in admin): half the visitors see wording B; views and clicks are counted, not people ---------- */
+  var abDone = false;
+  function headline(t) {
+    if (abDone || !t || !t.on || !t.b || document.documentElement.lang === 'hi' || pageKey() !== (t.page || 'index')) return;
+    var h = document.querySelector('main h1'), who = ''; if (!h) return; abDone = true;
+    try { who = localStorage.getItem('mk:ab:' + t.id) || (Math.random() < .5 ? 'a' : 'b'); localStorage.setItem('mk:ab:' + t.id, who); } catch (_) { return; }
+    if (who === 'b') h.textContent = String(t.b).slice(0, 160); goal('seen-' + who);
+    document.addEventListener('click', function (e) { var a = e.target && e.target.closest && e.target.closest('main a[href],main button'); if (a && (h.closest('section') || document.body).contains(a)) goal('click-' + who); }, true);
+  }
+  function headlineEarly() { try { headline(JSON.parse(localStorage.getItem('mk:abtest') || 'null')); } catch (_) {} }
+
   /* ---------- wording changed in admin (Website > Page text); also written into the page itself every hour ---------- */
   function pageText(all) {
     var k = pageKey(), t = all && all[k]; if (!t || !Object.keys(t).length || document.documentElement.lang === 'hi') return; var done = {}, norm = function (x) { return String(x).replace(/\s+/g, ' ').trim(); };
@@ -219,11 +242,11 @@
   }
 
   function run() {
-    track(); threeCached(); if (k3p) { three({}); var pv = el('p', 'mk-prev', 'Preview only: nothing here is saved'); pv.style.cssText = 'position:fixed;left:12px;top:12px;z-index:99999;margin:0;padding:7px 14px;border-radius:999px;background:#111;color:#fff;font:600 13px system-ui,sans-serif'; document.body.append(pv); }
+    track(); vitals(); headlineEarly(); threeCached(); if (k3p) { three({}); var pv = el('p', 'mk-prev', 'Preview only: nothing here is saved'); pv.style.cssText = 'position:fixed;left:12px;top:12px;z-index:99999;margin:0;padding:7px 14px;border-radius:999px;background:#111;color:#fff;font:600 13px system-ui,sans-serif'; document.body.append(pv); }
     get('site_settings?select=value&key=eq.three_d').then(function (r) { threeFresh(r && r[0] && r[0].value ? r[0].value : { v: 1, off: [], pages: {} }); }).catch(function () {});
     cached('settings', 'site_settings?select=key,value').then(function (rows) {
       var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
-      pageText(s.page_text); googleLinks(s.google_profile); announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); try { if (s.analytics && typeof s.analytics === 'object') localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(s.analytics.ga_id || ''), enabled: s.analytics.enabled !== false })); } catch (_) {}
+      try { localStorage.setItem('mk:abtest', JSON.stringify(s.headline_test || null)); } catch (_) {} /* first visit: only while the opening screen still covers the page, so nobody sees the heading change */ var ld = document.getElementById('loader'); if (ld && !document.documentElement.classList.contains('intro-seen') && getComputedStyle(ld).visibility !== 'hidden' && +getComputedStyle(ld).opacity > .9) headline(s.headline_test); pageText(s.page_text); googleLinks(s.google_profile); announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); try { if (s.analytics && typeof s.analytics === 'object') localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(s.analytics.ga_id || ''), enabled: s.analytics.enabled !== false })); } catch (_) {}
     }).catch(function () {});
     if (document.querySelector('[data-mk-slot="testimonials"]')) cached('testimonials', 'testimonials?select=name,role,company,quote,image_url&published=eq.true&order=sort.asc,created_at.desc&limit=6').then(testimonials).catch(function () {});
     if (document.querySelector('[data-mk-slot="updates"]')) cached('updates', 'updates?select=title,body,link,happened_on&published=eq.true&order=pinned.desc,happened_on.desc&limit=5').then(updates).catch(function () {});

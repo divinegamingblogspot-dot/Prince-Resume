@@ -24,7 +24,7 @@ export const lean = (kind, t) => (kind === 'peck' ? bump(t, .3, 1.5, 2.5, 3.5) :
 export const CUES = { highfive: [[.98, 'clap'], [3.02, 'clap']], toast: [[1.32, 'clink']], selfie: [[1.9, 'shutter']], game: [[.55, 'tick'], [1.05, 'tick'], [1.55, 'tick'], [2.05, 'pop']], longhug: [[1.2, 'love']], peck: [[1.55, 'chime']], teach: [[.6, 'attack'], [1.7, 'attack'], [2.8, 'attack'], [3.9, 'attack'], [5, 'attack']] };
 
 /* short gestures start again while a long line is still being read */
-const LOOP = { highfive: 7.4, shake: 6.6, toast: 8.4, wave: 6.4, view: 9 };
+const LOOP = { lapDance: 6.8, closeDance: 7.2, highfive: 7.4, shake: 6.6, toast: 8.4, wave: 6.4, view: 9 };
 export function posePair(p, kind, role, t) {
   const { dirOf, arm, sideOf, head, spine, sit, near, reach, hold, their, own } = p, hero = role === 'hero', L = 'l', R = 'r', both = (fn) => { for (const s of [L, R]) fn(s, sideOf(s)); };
   const slow = Math.sin(t * .9 + (hero ? 0 : 1.3)), breathe = Math.sin(t * 1.6 + (hero ? 0 : .8)) * .01, by = (fw, side, up) => hold.clone().add(dirOf(fw, side, up)), at = (v, fw, side, up) => v.clone().add(dirOf(fw, side, up)), rest = (s, x) => arm(s, dirOf(.06, x * .24, -.97), dirOf(.22, x * .02, -.97));

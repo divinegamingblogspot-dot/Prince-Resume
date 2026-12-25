@@ -24,7 +24,9 @@ Object.assign(KNOWS, {
   'affair-story-0': ['I remember how we handled that first difficult conversation.'],
   'affair-story-1': ['I am glad we chose honesty when things became complicated.'],
   'affair-story-2': ['I remember the relationship decision we made together.'],
-  'pillow-talk': ['I liked making tomorrow plans with you before we fell asleep.']
+  'pillow-talk': ['I liked making tomorrow plans with you before we fell asleep.'],
+  'lingering-kiss': ['I remember that long, unhurried kiss.'],
+  'partner-spin': ['I still remember practising that turn together.']
 });
 /* kinds that belong to romance: kept from players under 18 even if an older save holds them */
 const PRIVATE = /^(blanket.*|neck.?kiss|neckKiss|deepkiss|admitted|lap.*|lapSit|lapDance|closeDance|blanketCuddle|.*-.*|kiss|softkiss|longkiss|cheek|handkiss|templekiss|forehead|noseboop|hands|whisper|dance|closedance|cuddle|backhug|shoulderlean|date|offer|refused|lanternWalk|slowDance|privateDinner|serenade|stargazing|home[A-Z]\w*|morning|clubNight|rooftop|pact|mended|hurt|saw)$/;
@@ -36,7 +38,9 @@ Object.assign(LABEL, {
   'affair-story-0': 'we talked about an unexpected flirtation',
   'affair-story-1': 'we talked honestly about a secret',
   'affair-story-2': 'we decided what our relationship should be',
-  'pillow-talk': 'we made tomorrow plans together'
+  'pillow-talk': 'we made tomorrow plans together',
+  'lingering-kiss': 'we shared a lingering kiss',
+  'partner-spin': 'we practised a dance turn together'
 });
 
 

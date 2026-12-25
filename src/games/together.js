@@ -99,7 +99,7 @@ export function createTogether(x) {
     if (AGE.minor) return;
     const n = nightlife();
     n[kind] = Math.max(0, Number(n[kind]) || 0) + 1;
-    n.reputation = Math.max(0, Math.min(100, (Number(n.reputation) || 0) + (kind === 'kisses' ? 3 : kind === 'dances' ? 2 : 1)));
+    n.reputation = Math.max(0, Math.min(100, (Number(n.reputation) || 0) + (kind === 'kisses' ? 3 : kind === 'dances' ? 2 : 0)));
     if (who && !n.contacts.includes(who)) n.contacts.push(who);
     n.lastVisit = day(); keep();
   }

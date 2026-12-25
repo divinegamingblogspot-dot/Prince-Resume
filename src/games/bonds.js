@@ -146,5 +146,5 @@ export function createBonds(x) {
     }
     body.append(grid);
   }
-  return { temper: (id) => TEMPER[id] || 'warm', ready: (id, act) => allowed(id) && !!ACTS[act] && open(id, act), keep: milestone, small, tick, wheel: showWheel, perform, panel, stage: (id) => stage(love()[id] || 0, of(id).trust), allowed, of, closeWheel };
+  return { temper: (id) => TEMPER[id] || 'warm', ready: (id, act) => allowed(id) && !!ACTS[act] && open(id, act), keep: milestone, small, tick, wheel: showWheel, perform, panel, stage: (id) => stage(love()[id] || 0, of(id).trust), allowed, need, of, closeWheel };
 }

@@ -88,7 +88,9 @@ export const ROOMS = {
 };
 /* a handful of people who stay in one set and keep moving: list of [id, x, z, which way they face, stands on a step] */
 export function makeCrowd(g, list, kind, { load3d, lite, scene }) {
-  const all = (lite ? list.slice(0, 4) : list).map(([id, x, z, ry, up], i) => { const n = makePerson({ ...PLAIN, name: STRANGERS[id].name }); n.name = STRANGERS[id].name; n.id = id; n.spot = [x, up ? .25 : 0, z, ry]; n.pose = kind; n.off = i * .37; scene.add(n.g); n.g.visible = false; give3D(n, id, load3d); return n; }), v = new THREE.Vector3();
-  return { all, show(on) { for (const n of all) { n.g.visible = on; if (on) { n.pose = kind; v.set(n.spot[0], n.spot[1], n.spot[2]).applyMatrix4(g.matrixWorld); n.g.position.copy(v); n.g.rotation.y = n.spot[3] + g.rotation.y; } } },
+  const make = ([id, x, z, ry, up], i) => { const n = makePerson({ ...PLAIN, name: STRANGERS[id].name }); n.name = STRANGERS[id].name; n.id = id; n.spot = [x, up ? .25 : 0, z, ry]; n.pose = kind; n.off = i * .37; scene.add(n.g); n.g.visible = false; give3D(n, id, load3d); return n; }, all = (lite ? list.slice(0, 4) : list).map(make), v = new THREE.Vector3();
+  /* on a slow phone only four people come; anybody else is fetched when Aiko asks for them by name */
+  const add = (id) => { const i = list.findIndex((l) => l[0] === id); if (i < 0) return null; const n = make(list[i], i); all.push(n); return n; };
+  return { all, add, show(on) { for (const n of all) { n.g.visible = on; if (on) { n.pose = kind; v.set(n.spot[0], n.spot[1], n.spot[2]).applyMatrix4(g.matrixWorld); n.g.position.copy(v); n.g.rotation.y = n.spot[3] + g.rotation.y; } } },
     tick(t, dt) { for (const n of all) { if (!n.g.visible || !n.m || n.busy) continue; n.m.step(dt, 'Idle'); pose2(n.g, 1, kind, n.off * 10 % 2 > 1 ? 'hero' : 'partner', v.set(n.g.position.x + 1, 0, n.g.position.z), false, { t: t + n.off, k2: 1 }); } } };
 }

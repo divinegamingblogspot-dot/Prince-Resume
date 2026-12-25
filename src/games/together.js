@@ -84,8 +84,12 @@ export function createTogether(x) {
   /* ---------- a night out ---------- */
   function out(id, n, back) {
     const v = love(id), opts = Object.keys(CITY_NIGHTS).map((k) => [v >= at(CITY_NIGHTS[k]) ? title(k) : '🔒 ' + EVENINGS[k].title + ' at ♥' + at(CITY_NIGHTS[k]), () => { if (v < at(CITY_NIGHTS[k])) { say(name(id) + ' is not sure about crowds with you yet. Talk a little more first.', 3); return out(id, n, back); } spend(k, id, n, k === 'clubNight' ? () => stranger(id, n) : null); }]);
-    if (!AGE.minor && CONF.clubStrangers) opts.push(['🪩 Join a dance circle', () => danceCircle(id, n)]);
-    if (!AGE.minor) opts.push(['★ Neon Harbor reputation', nightlifeCard]);
+    if (!AGE.minor && CONF.clubStrangers) {
+      const need = at(CITY_NIGHTS.clubNight), friends = nightlife().contacts.filter((k) => STRANGERS[k] && ((save.strangerBonds || {})[k] || {}).contact);
+      opts.push([(v >= need ? '💫 ' : '🔒 ') + 'Join a dance circle' + (v >= need ? '' : ' at ♥' + need), () => (v >= need ? danceCircle(id, n) : (say(name(id) + ' is not sure about crowds with you yet. Talk a little more first.', 3), out(id, n, back)))]);
+      if (friends.length && v >= need) opts.push(['📱 Meet a familiar face', () => story.choose('Who is in town tonight?', [...friends.map((k) => STRANGERS[k].name + ' · ' + bondWord(k)), 'Back'], (i) => (friends[i] ? stranger(id, n, friends[i]) : out(id, n, back)))]);
+    }
+    if (!AGE.minor) opts.push(['★ Neon Harbor reputation', () => nightlifeCard(() => out(id, n, back))]);
     opts.push(['Back', back]); story.choose('The night boat to Neon Harbor leaves in ten minutes. Where to?', opts.map((o) => o[0]), (i) => opts[i][1]());
   }
   /* A persistent, non-explicit nightlife profile: reputation unlocks recognition, never intimacy. */
@@ -101,50 +105,44 @@ export function createTogether(x) {
     n[kind] = Math.max(0, Number(n[kind]) || 0) + 1;
     n.reputation = Math.max(0, Math.min(100, (Number(n.reputation) || 0) + (kind === 'kisses' ? 3 : kind === 'dances' ? 2 : 0)));
     if (who && !n.contacts.includes(who)) n.contacts.push(who);
-    n.lastVisit = day(); keep();
+    n.lastVisit = day(); keep(); risen();
   }
-  function nightlifeCard() {
-    const n = nightlife();
-    const tier = n.reputation >= 40 ? 'Neon regular' : n.reputation >= 15 ? 'Recognised face' : n.reputation >= 5 ? 'Getting noticed' : 'New to the harbour';
-    story.play([['Narrator', 'Neon Harbor · ' + tier + '. Reputation: ' + n.reputation + '/100.'], ['Narrator', 'Dances: ' + n.dances + ' · mutual kisses: ' + n.kisses + ' · people met: ' + n.contacts.length + ' · nights out: ' + n.visits + '.'], ['Aiko', n.reputation >= 40 ? 'People are starting to know me here. I should still be myself.' : 'A good night is about the people, not the score.']]);
+  const TIERS = [[40, 'Neon regular', 250, 'Low Tide has started keeping a glass with your name on it.'], [15, 'Recognised face', 120, 'The doorman no longer looks at the list. He looks at your shoes, and nods.'], [5, 'Getting noticed', 60, 'Somebody at the bar said "that is her" and meant you.'], [0, 'New to the harbour', 0, '']];
+  const tierOf = (r) => TIERS.find((k) => r >= k[0]), bondWord = (k) => { const v = ((save.strangerBonds || {})[k] || {}).affinity || 0; return v >= 30 ? 'a good friend' : v >= 12 ? 'a familiar face' : 'just met'; };
+  /* being known there is worth something once, the first time each name is earned */
+  function risen() { const n = nightlife(), k = tierOf(n.reputation); if (!k[2] || (n.tier || 0) >= k[0]) return; n.tier = k[0]; party.data.dust += k[2]; keep(); say('★ Neon Harbor: ' + k[1] + '. ' + k[3] + ' +✦' + k[2], 5); }
+  function nightlifeCard(back) {
+    const n = nightlife(), k = tierOf(n.reputation), up = TIERS[TIERS.indexOf(k) - 1], known = n.contacts.filter((c) => STRANGERS[c]).map((c) => STRANGERS[c].name + ' (' + bondWord(c) + ')');
+    story.play([['Narrator', 'Neon Harbor · ' + k[1] + '. Reputation ' + n.reputation + ' of 100' + (up ? ', "' + up[1] + '" at ' + up[0] : '') + '.'], ['Narrator', 'Nights out: ' + n.visits + ' · dances: ' + n.dances + ' · mutual kisses: ' + n.kisses + '.'], ...(known.length ? [['Narrator', 'People you know there: ' + known.join(', ') + '.']] : []), ['Aiko', n.reputation >= 40 ? 'People are starting to know me here. I should still be myself.' : 'A good night is about the people, not the score.']], { done: () => back && back() });
   }
   /* A dance circle is a sequence of individually accepted dances, not forced group contact. */
   function danceCircle(id, n) {
     if (AGE.minor || !CONF.clubStrangers) return;
-    const ids = Object.keys(STRANGERS).sort(() => Math.random() - .5).slice(0, 2);
-    if (!ids.length) return closing(id, n);
-    const state = { index: 0, danced: 0 };
+    const ids = Object.keys(STRANGERS).sort(() => Math.random() - .5).slice(0, 3); let index = 0, danced = 0;
+    const finish = () => { if (danced) reward(id, 'club-circle-dance', 2, 2); risen(); story.play([['Narrator', danced ? 'The circle breaks into applause. Everyone gets to choose their own next song.' : 'You enjoy the music from the edge of the floor.'], [name(id), danced ? pick(['You were good out there. I clapped so hard my hands hurt.', 'I held your coat. I looked very important.']) : 'I like it here at the edge, too.']], { done: () => closing(id, n) }); };
     const next = () => {
-      if (state.index >= ids.length) {
-        if (state.danced) { reward(id, 'club-circle-dance', 2, 2); life.remember(id, 'club-circle-dance'); }
-        story.play([['Narrator', state.danced ? 'The circle breaks into applause. Everyone gets to choose their own next song.' : 'You enjoy the music from the edge of the floor.']], { done: () => closing(id, n) });
-        return;
-      }
-      const who = ids[state.index++], s = saga.crowd(who);
-      if (!s) return next();
-      const them = STRANGERS[who].name;
-      story.choose(them + ' offers a hand for one song. Would you like to dance?', ['Yes, one song', 'No, thank you'], (choice) => {
-        if (choice) { trackNightlife('refusals'); story.play([['Aiko', 'No, thank you.'], [them, 'Of course. Enjoy the music.']], { done: next }); return; }
-        saga.evening('clubStranger', s, [[them, pick(['Let us see if we can find the beat together.', 'I am glad you said yes. Just follow the lights.'])], ['Aiko', pick(['One song, and no pressure to be good at it.', 'This is fun. The floor is doing most of the work.'])], [them, 'That was lovely. Thank you for the dance.']], () => {
-          state.danced++; trackNightlife('dances', who); met(who,'dance'); next();
-        }, () => next(), { card: 'Neon Harbor · Dance circle', title: them });
+      if (index >= ids.length) return finish(); const who = ids[index++], s = saga.crowd(who); if (!s) return next(); const them = STRANGERS[who].name, prior = (save.met || {})[who];
+      story.choose(prior ? them + ' knows you, and holds out a hand: "You again! One song?"' : them + ' offers a hand for one song. Would you like to dance?', ['Yes, one song', 'No, thank you', 'That is enough for tonight'], (choice) => {
+        if (choice === 2) return finish(); if (choice) { trackNightlife('refusals'); return story.play([['Aiko', 'Not this one, but thank you.'], [them, 'Of course. Enjoy the music.']], { done: next }); }
+        saga.evening('clubStranger', s, [[them, pick(['Let us see if we can find the beat together.', 'I am glad you said yes. Just follow the lights.'])], ['Aiko', pick(['One song, and no pressure to be good at it.', 'This is fun. The floor is doing most of the work.'])], [them, 'That was lovely. Thank you for the dance.']], () => { danced++; trackNightlife('dances', who); met(who, 'dance'); next(); }, finish, { card: 'Neon Harbor · Dance circle', title: them });
       });
     };
-    nightlife().visits = Math.max(0, Number(nightlife().visits) || 0) + 1; keep(); next();
+    /* everyone goes in together first; then the circle opens */
+    saga.evening('clubNight', n, [['Narrator', 'In the middle of the floor people have made a circle. One pair dances, everybody else keeps the beat.'], [name(id), pick(['Go on. I will hold your coat and shout.', 'You first. I want to see their faces.'])], ['Aiko', 'Watch my feet. If they get confused, wave.']], () => { trackNightlife('visits'); next(); }, () => {}, { card: 'A night out with ' + name(id), title: 'The dance circle' });
   }
   /* somebody else on the dance floor asks for a song; saying no is easy, and saying yes has consequences */
-  function stranger(id, n) {
-    if (!CONF.clubStrangers || AGE.minor || Math.random() > .5) return closing(id, n);
-    nightlife().visits = Math.max(0, Number(nightlife().visits) || 0) + 1; keep(); const who = pick(Object.keys(STRANGERS)), s = saga.crowd(who); if (!s) return; const them = STRANGERS[who].name, [ask, about] = STRANGER_LINES[who];
+  function stranger(id, n, chosen) {
+    if (!chosen) trackNightlife('visits'); if (!CONF.clubStrangers || AGE.minor || (!chosen && Math.random() > .5)) { risen(); return closing(id, n); }
+    const who = chosen || pick(Object.keys(STRANGERS)), s = saga.crowd(who); if (!s) return; const them = STRANGERS[who].name, [ask, about] = STRANGER_LINES[who];
     const prior=(save.met||{})[who]||0, bond=((save.strangerBonds||{})[who]||{}), known = prior ? (bond.affinity>=12 ? them + ' spots you immediately and smiles; you have become familiar faces. ' : them + ' recognises you from ' + prior + ' earlier meeting' + (prior===1?'':'s') + '. ') : (mine(id) ? name(id) + ' raises an eyebrow, and then a glass. ' : '');
-    story.choose(known + them + ', a stranger from the floor: "' + ask + '"', prior ? ['Catch up and dance','Dance with ' + name(id) + ' instead','No, thank you'] : ['One dance', 'Dance with ' + name(id) + ' instead', 'No, thank you'], (i) => {
+    story.choose(chosen ? them + ' is waiting under the big neon wave, waving with both arms. "You came! Dance?"' : known + them + (prior ? ' holds out a hand: "Once more, for old times?"' : ', a stranger from the floor: "' + ask + '"'), prior ? ['Catch up and dance','Dance with ' + name(id) + ' instead','No, thank you'] : ['One dance', 'Dance with ' + name(id) + ' instead', 'No, thank you'], (i) => {
       if (i === 2) return story.play([['Aiko', 'That is kind of you, but no.'], [them, 'Fair enough. Thank you for saying it nicely. Good night, you two.']]);
       if (i === 1) return saga.evening('clubNight', n, [[name(id), pick(['I was hoping you would say that.', 'Good. I had already told my feet.', 'I would have been very brave about it. But good.'])], ['Aiko', 'I came here with you.'], ['Narrator', 'The slow song lasts exactly long enough.']], () => { trackNightlife('dances'); bonds.small(id, 3, 2, 3); keep(); }, () => {}, { card: 'Low Tide', title: 'One more song' });
       saga.evening('clubStranger', s, [[them, prior ? 'I am glad we ran into each other again. Shall we pick up where the last song left off?' : about], ['Aiko', pick(['Then tonight you are only here to dance.', 'You are doing fine. Left. Your other left.'])], [them, 'I had forgotten that being out could feel like this.']], () => {
         story.choose(them + ' stops, a little out of breath. "I would like to kiss you. It is all right if the answer is no."', ['Kiss ' + them, 'Thank you for the dance', 'Exchange contact details'], (k) => {
           if (k === 1) { story.play([['Aiko', 'Thank you for the dance. That is all it was, and it was lovely.'], [them, 'It really was. Get home safe.']]); trackNightlife('dances', who); met(who,'dance'); if (mine(id)) bonds.small(id, 2, 1, 0); return; }
-          if (k === 2) { const all=save.strangerBonds||(save.strangerBonds={}), b=all[who]||(all[who]={affinity:0,meetings:0,contact:false,history:[]}); b.contact=true; story.play([['Aiko','Would you like to keep in touch?'],[them,'I would. Next time, we will not have to pretend we are strangers.']],{done:()=>{trackNightlife('dances',who);met(who,'contact');}}); return; }
-          saga.evening('clubKiss', s, [[them, 'Really? All right. Hello.'], ['Narrator', 'It is quick, and warm, and tastes of oranges. Then the song changes.'], [them, 'Good night, Aiko. That is my best Tuesday in years.']], () => { trackNightlife('kisses', who); met(who,'kiss'); seen(who, 'kiss', (o) => o === id, true); }, () => {}, { card: 'Low Tide', title: 'A stranger called ' + them });
+          if (k === 2) { const all=save.strangerBonds||(save.strangerBonds={}), b=all[who]||(all[who]={affinity:0,meetings:0,contact:false,history:[]}); b.contact=true; story.play([['Aiko', 'Would you like to keep in touch?'], [them, 'I would. Next time, we will not have to pretend we are strangers.']], { done: () => { trackNightlife('dances', who); met(who, 'contact'); say('📱 ' + them + ' is in your contacts: Together, A night out, Meet a familiar face.', 4); } }); return; }
+          saga.evening('clubKiss', s, [[them, 'Really? All right. Hello.'], ['Narrator', 'It is quick, and warm, and tastes of oranges. Then the song changes.'], [them, 'Good night, Aiko. That is my best Tuesday in years.']], () => { trackNightlife('kisses', who); met(who, 'kiss'); seen(who, 'kiss', (o) => o === id, true); }, () => {}, { card: 'Low Tide', title: 'A stranger called ' + them });
         });
       }, () => {}, { card: 'Low Tide', title: them });
     });
@@ -209,5 +207,7 @@ export function createTogether(x) {
     opts.push(['💬 Talk about us', () => talk(id, n)]); if (d.on(id) && (mine(id) || (!partner() && love(id) >= at(60)))) opts.push([mine(id) ? '♥ ' + d.label(id) : '♥ Be together', () => d.us(id, n)]);
     opts.push(['Back', back]); story.choose('You and ' + name(id) + (label(id) ? ': ' + label(id) : ''), opts.map((o) => o[0]), (i) => opts[i][1]());
   }
-  return { closing, menu, home, out, talk, mend, hurt, seen, told, deal: label, slow: (id) => !!(us[id] && us[id].slow) };
+  /* an ending from "the hidden letters" becomes the real agreement */
+  function settle(id, kind) { const o = of(id); if (kind === 'slow') { o.slow = true; keep(); return true; } if (!EASY.has(bonds.temper(id))) return false; if (mine(id)) save.partner = null; o.deal = 'open'; life.remember(id, 'pact'); keep(); return true; }
+  return { closing, menu, home, out, talk, mend, hurt, seen, told, settle, spend, line: (id, k) => voice(id)[k], deal: label, slow: (id) => !!(us[id] && us[id].slow) };
 }

@@ -162,3 +162,11 @@ The normal build is for direct installs only. For the Play Store:
 2. In Search Console, Settings > Users and permissions, add the service account email as a **Restricted** user.
 3. In Supabase, Edge Functions > Secrets, add `GSC_SERVICE_ACCOUNT` with the whole JSON as its value. Never put it in the repository or in a chat.
 4. The Google search page then fills itself every morning.
+
+### Romance update (from pull request #7, tidied and connected, 18 and over)
+- **More intimate moments** (`src/games/intimacy.js`) in a companion's menu: close moments, dances and surprises, talks, little everyday scenes, a rumour about their past, and **The hidden letters**, a three-part story whose ending changes the real agreement between the two. Each line shows a lock and what it needs until the companion is ready.
+- Answers depend on the companion's character (shy, reserved, warm, playful, bold), and four stories from the past are told differently by each kind.
+- **Relationship profile:** what the player says they like changes the surprises and invitations that follow.
+- **Neon Harbor** (`together.js`): the dance circle, people who remember you, contacts you can meet again, and a reputation with a one-time Stardust reward at 5, 15 and 40.
+- **Invitations:** a companion with 70 affection or more (after the closeness setting) may ask first, at most every few minutes, never during fishing, riding, a panel or a fight, and never after "take things slowly". Turn them off with Balance > Romance > Companion invitations.
+- The content rule above still holds: no scene goes past kissing and holding, and players under 18 see none of it.

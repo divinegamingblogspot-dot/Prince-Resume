@@ -4,27 +4,27 @@
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, bump = (t, a, b, c, d) => ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)));
 
 /* which poses sink into a seat, need the bench, stand side by side, or are close enough for the camera to go in */
-export const GAP = { lapSit: .42, neckKiss: .33, blanketCuddle: .4, lapDance: .42, closeDance: .4, clubSequence: .58, partnerSpin: .52, deepkiss: .34, neck: .33, blanket: .4, kiss: .36, longkiss: .36, peck: .4, nose: .37, temple: .34, hug: .46, longhug: .42, sidehug: .4, cheek: .4, forehead: .32, hand: .72, whisper: .34, dance: .52, waltz: .52, waist: .4, groove: 1.15, hands: .56, stroll: .56, sit: .52, cuddle: .4, backhug: .2, shoulderlean: .4, stargaze: .46, dinner: 1.5, tea: 1.5, serenade: 1.04,
+export const GAP = { lapSit: .42, playDance: 1.05, closeDance: .4, clubSequence: .58, partnerSpin: .7, deepkiss: .34, neck: .33, blanket: .4, kiss: .36, longkiss: .36, peck: .4, nose: .37, temple: .34, hug: .46, longhug: .42, sidehug: .4, cheek: .4, forehead: .32, hand: .72, whisper: .34, dance: .52, waltz: .52, waist: .4, groove: 1.15, hands: .56, stroll: .56, sit: .52, cuddle: .4, backhug: .2, shoulderlean: .4, stargaze: .46, dinner: 1.5, tea: 1.5, serenade: 1.04,
   wave: 1.35, highfive: .98, shake: .98, selfie: .4, joke: 1.05, snack: .95, toast: .98, game: 1.1, view: .62, read: .44, craft: .62, teach: 1.5, cook: .86, coffee: .95, couch: .4, bedtalk: .46 };
-export const BESIDE = { lapSit: 1, blanketCuddle: 1, blanket: 1, hands: 1, stroll: 1, sit: 1, cuddle: 1, shoulderlean: 1, stargaze: 1, backhug: 1, sidehug: 1, selfie: 1, view: 1, read: 1, craft: 1, teach: 1, cook: 1, couch: 1, bedtalk: 1 };
-export const DROP = { lapSit: -.42, blanketCuddle: -.4, blanket: -.4, sit: -.4, cuddle: -.4, shoulderlean: -.4, dinner: -.4, tea: -.4, couch: -.42, bedtalk: -.38, stargaze: -.83 };
-export const BENCH = { lapSit: 1, blanketCuddle: 1, blanket: 1, sit: 1, cuddle: 1, shoulderlean: 1 };
+export const BESIDE = { lapSit: 1, blanket: 1, hands: 1, stroll: 1, sit: 1, cuddle: 1, shoulderlean: 1, stargaze: 1, backhug: 1, sidehug: 1, selfie: 1, view: 1, read: 1, craft: 1, teach: 1, cook: 1, couch: 1, bedtalk: 1 };
+export const DROP = { lapSit: -.42, blanket: -.4, sit: -.4, cuddle: -.4, shoulderlean: -.4, dinner: -.4, tea: -.4, couch: -.42, bedtalk: -.38, stargaze: -.83 };
+export const BENCH = { lapSit: 1, blanket: 1, sit: 1, cuddle: 1, shoulderlean: 1 };
 /* turned a little towards the camera while facing each other: [Aiko, the other] */
-export const OPEN = { serenade: [.5, 1.15], clubSequence: [.4, .4], partnerSpin: [.3, .3], dinner: [.16, .16], tea: [.16, .16], groove: [.55, .55], wave: [.3, .3], highfive: [.25, .25], shake: [.3, .3], joke: [.45, .45], snack: [.5, .5], toast: [.35, .35], game: [.25, .25], coffee: [.5, .5] };
-export const KISSES = { neckKiss: 1, deepkiss: 1, kiss: 1, longkiss: 1, peck: 1 };
+export const OPEN = { serenade: [.5, 1.15], clubSequence: [.4, .4], partnerSpin: [.3, .3], playDance: [.5, .5], dinner: [.16, .16], tea: [.16, .16], groove: [.55, .55], wave: [.3, .3], highfive: [.25, .25], shake: [.3, .3], joke: [.45, .45], snack: [.5, .5], toast: [.35, .35], game: [.25, .25], coffee: [.5, .5] };
+export const KISSES = { deepkiss: 1, kiss: 1, longkiss: 1, peck: 1 };
 /* nothing here needs romance, so everyone may do it: any player, any character */
 export const FRIENDLY = { wave: 1, highfive: 1, shake: 1, selfie: 1, joke: 1, snack: 1, toast: 1, game: 1, view: 1, read: 1, craft: 1, teach: 1, groove: 1 };
-export const MOOD = { lapSit: 'tender', neckKiss: 'tender', blanketCuddle: 'tender', lapDance: 'happy', closeDance: 'tender', clubSequence: 'happy', partnerSpin: 'happy', highfive: 'happy', selfie: 'happy', joke: 'laugh', snack: 'happy', toast: 'happy', game: 'happy', groove: 'happy', wave: 'happy', shake: 'smile', view: 'smile', read: 'think', craft: 'focus', teach: 'focus', cook: 'happy', coffee: 'tender', tea: 'smile', couch: 'tender', bedtalk: 'tender', sidehug: 'happy', longhug: 'happy', nose: 'tender', temple: 'tender', waist: 'tender', waltz: 'tender', dance: 'tender', hands: 'tender', stroll: 'happy', cuddle: 'tender', backhug: 'tender', shoulderlean: 'tender', serenade: 'tender', dinner: 'happy', stargaze: 'smile' };
+export const MOOD = { lapSit: 'tender', playDance: 'laugh', closeDance: 'tender', clubSequence: 'happy', partnerSpin: 'happy', highfive: 'happy', selfie: 'happy', joke: 'laugh', snack: 'happy', toast: 'happy', game: 'happy', groove: 'happy', wave: 'happy', shake: 'smile', view: 'smile', read: 'think', craft: 'focus', teach: 'focus', cook: 'happy', coffee: 'tender', tea: 'smile', couch: 'tender', bedtalk: 'tender', sidehug: 'happy', longhug: 'happy', nose: 'tender', temple: 'tender', waist: 'tender', waltz: 'tender', dance: 'tender', hands: 'tender', stroll: 'happy', cuddle: 'tender', backhug: 'tender', shoulderlean: 'tender', serenade: 'tender', dinner: 'happy', stargaze: 'smile' };
 /* how far a light kiss has leaned in: up, a moment, and back to smile about it */
 /* a long kiss comes in waves: they kiss, part for a breath with their foreheads together, and lean in again */
 export const wave = (t) => (t < 13 ? t : 4 + (t - 13) % 9);
 export const rest = (kind, t) => (kind === 'deepkiss' ? bump(wave(t), 9.4, 10.1, 12, 12.8) : 0);
 export const lean = (kind, t) => (kind === 'peck' ? bump(t, .3, 1.5, 2.5, 3.5) : kind === 'nose' ? .55 + .45 * bump(t, .2, 1.3, 5.2, 6.4) : kind === 'deepkiss' ? ease((t - .1) / 1.5) * (1 - .78 * bump(wave(t), 9.2, 9.9, 12.1, 12.9)) : { cheek: 1, forehead: 1, temple: 1, neck: 1, hand: 1 }[kind] ? .3 + .7 * Math.max(bump(t, .2, 1.3, 2.9, 4.1), bump(t, 8.2, 9.2, 10.2, 11.2)) : 1);
 /* sounds that belong to a moment in a pose: [seconds, sound] */
-export const CUES = { clubSequence: [[.8, 'clap'], [2.6, 'clap'], [4.4, 'clap']], partnerSpin: [[1.2, 'love']], highfive: [[.98, 'clap'], [3.02, 'clap']], toast: [[1.32, 'clink']], selfie: [[1.9, 'shutter']], game: [[.55, 'tick'], [1.05, 'tick'], [1.55, 'tick'], [2.05, 'pop']], longhug: [[1.2, 'love']], peck: [[1.55, 'chime']], teach: [[.6, 'attack'], [1.7, 'attack'], [2.8, 'attack'], [3.9, 'attack'], [5, 'attack']] };
+export const CUES = { clubSequence: [[.8, 'clap'], [2.6, 'clap'], [4.4, 'clap']], partnerSpin: [[1.3, 'chime'], [4.4, 'chime']], playDance: [[.55, 'clap'], [1.6, 'clap'], [5.3, 'clap'], [8.4, 'love']], highfive: [[.98, 'clap'], [3.02, 'clap']], toast: [[1.32, 'clink']], selfie: [[1.9, 'shutter']], game: [[.55, 'tick'], [1.05, 'tick'], [1.55, 'tick'], [2.05, 'pop']], longhug: [[1.2, 'love']], peck: [[1.55, 'chime']], teach: [[.6, 'attack'], [1.7, 'attack'], [2.8, 'attack'], [3.9, 'attack'], [5, 'attack']] };
 
 /* short gestures start again while a long line is still being read */
-const LOOP = { lapDance: 6.8, closeDance: 7.2, clubSequence: 8.4, partnerSpin: 6.2, highfive: 7.4, shake: 6.6, toast: 8.4, wave: 6.4, view: 9 };
+const LOOP = { playDance: 9.6, closeDance: 7.2, clubSequence: 8.4, partnerSpin: 6.2, highfive: 7.4, shake: 6.6, toast: 8.4, wave: 6.4, view: 9 };
 export function posePair(p, kind, role, t) {
   const { dirOf, arm, sideOf, head, spine, sit, near, reach, hold, their, own } = p, hero = role === 'hero', L = 'l', R = 'r', both = (fn) => { for (const s of [L, R]) fn(s, sideOf(s)); };
   const slow = Math.sin(t * .9 + (hero ? 0 : 1.3)), breathe = Math.sin(t * 1.6 + (hero ? 0 : .8)) * .01, by = (fw, side, up) => hold.clone().add(dirOf(fw, side, up)), at = (v, fw, side, up) => v.clone().add(dirOf(fw, side, up)), rest = (s, x) => arm(s, dirOf(.06, x * .24, -.97), dirOf(.22, x * .02, -.97));
@@ -36,22 +36,17 @@ export function posePair(p, kind, role, t) {
       both((s, x) => { if (hero) reach(s, by(-.12, x * .16, .02), dirOf(-.3, x * .5, -.7)); else arm(s, dirOf(.12, x * .42, -.72), dirOf(.2, -x * .5, -.65)); });
       head(hero ? .22 : .12, near * (hero ? .28 : .18)); return true;
     }
-    case 'neckKiss': {
-      /* A brief, gentle neck-side kiss; the partner tips their head to make room. */
-      spine(hero ? .16 : -.04, near * .08);
-      both((s, x) => { if (hero) arm(s, dirOf(.42, x * .34, -.38), dirOf(.62, -x * .18, -.08)); else arm(s, dirOf(.08, x * .38, -.78), dirOf(.32, -x * .35, -.3)); });
-      head(hero ? .56 : -.04, hero ? near * .48 : -near * .12); return true;
-    }
-    case 'blanketCuddle': {
-      sit(.8, .36, .48, -.8); spine(-.18 + breathe, near * .18);
-      both((s, x) => { if (x === near) reach(s, by(-.12, -x * .06, .02), dirOf(-.5, x * .4, -.65)); else arm(s, dirOf(.18, x * .22, -.8), dirOf(.48, -x * .45, -.25)); });
-      head(-.08, near * (.48 + slow * .025)); return true;
-    }
-    case 'lapDance': {
-      const sway = Math.sin(t * 2.8), roll = Math.cos(t * 2.8);
-      spine(.08 + breathe, sway * .12); sit(.18 + Math.abs(sway) * .08, -.08, .12, -.92);
-      both((s, x) => arm(s, dirOf(.24 + roll * .08, x * .5, -.38), dirOf(.5, -x * .22, -.42)));
-      head(.12, sway * .12); return true;
+    case 'playDance': {
+      /* the silliest dance on the island, an arm's length apart: pointing, a shoulder shuffle, and reeling in a fish that is not there */
+      const b = t * Math.PI * 1.7 + (hero ? 0 : .5), hit = Math.abs(Math.sin(b)), sway = Math.sin(b / 2), u = t / 9.6 * 3, w = [0, 1, 2].map((i) => Math.max(0, 1 - Math.min(Math.abs(u - i - .5), 3 - Math.abs(u - i - .5)) * 1.3)), sum = w[0] + w[1] + w[2] || 1;
+      p.sit(.08 + hit * .18, -.98, -.1 - hit * .18, -.97, .16); spine(.03 + hit * .05, sway * .14 * (w[1] + .5));
+      both((s, x) => {
+        const lead = s === R, up = Math.sin(b / 2) * .5 + .5, reel = b + (x > 0 ? 0 : Math.PI);
+        const hi = (lead ? dirOf(.3, x * .55, .8).lerp(dirOf(.5, -x * .3, -.6), 1 - up) : dirOf(-.12, x * .72, -.68)).multiplyScalar(w[0]).add(dirOf(.3, x * (.5 + sway * x * .16), -.7).multiplyScalar(w[1])).add(dirOf(.55, x * .28, -.5).multiplyScalar(w[2])).multiplyScalar(1 / sum);
+        const lo = (lead ? dirOf(.25, x * .4, .9).lerp(dirOf(.6, -x * .5, -.6), 1 - up) : dirOf(.4, -x * .85, .05)).multiplyScalar(w[0]).add(dirOf(.75, -x * .3, .4).multiplyScalar(w[1])).add(dirOf(.7, -x * .35 + Math.cos(reel) * .25, .3 + Math.sin(reel) * .4).multiplyScalar(w[2])).multiplyScalar(1 / sum);
+        arm(s, hi, lo);
+      });
+      head(.02 + hit * .05, sway * .12); return true;
     }
     case 'closeDance': {
       const sway = Math.sin(t * 2.4), counter = Math.cos(t * 2.4);
@@ -111,13 +106,14 @@ export function posePair(p, kind, role, t) {
       head(.12+lift*.04,sway*.16*(hero?1:-1)); return true;
     }
     case 'partnerSpin': {
-      const turn=Math.sin(t*1.65), open=bump(t%6.2,.5,1.1,4.6,5.3);
-      spine(.04+breathe,turn*.12);
-      both((s,x)=>{
-        if(s===R) reach(s,by(.12,x*.2,.02),dirOf(-.2,x*.7,-.5));
-        else arm(s,dirOf(.45+open*.15,x*.35,-.25),dirOf(.62,-x*.4,.12));
+      /* one joined hand goes up, she turns once underneath it, and they meet again. scenes.js turns her and moves the joined hand */
+      const u = t % 3.1, lift = bump(u, .35, .95, 2.05, 2.6), step = Math.abs(Math.sin(t * Math.PI * 1.3));
+      p.sit(.04 + step * .06, -.99, -.06 - step * .06, -.98, .16); spine(-.02 + breathe, slow * .04);
+      both((s, x) => {
+        if (s === (hero ? R : L)) reach(s, by(0, 0, 0), dirOf(-.15, x * .8, -.4 + lift * .5));
+        else if (hero) arm(s, dirOf(.05, x * (.32 + lift * .3), -.9), dirOf(.25, x * (.1 + lift * .3), -.85)); else arm(s, dirOf(.25, x * .42, -.8), dirOf(.75, -x * .25, -.1 + lift * .2));
       });
-      head(.12,turn*.2); return true;
+      head(.04 - (hero ? 0 : lift * .06), slow * .05); return true;
     }
     case 'groove': { /* two beats a second; three patterns that melt into each other, and the two of them are never quite the same */
       const b = t * Math.PI * 2 + (hero ? 0 : .35), hit = Math.abs(Math.sin(b)), sway = Math.sin(b / 2), u = (t * .25 + (hero ? 0 : .33)) % 1 * 3, w = [0, 1, 2].map((i) => Math.max(0, 1 - Math.min(Math.abs(u - i - .5), 3 - Math.abs(u - i - .5)) * 1.25)), sum = w[0] + w[1] + w[2] || 1;

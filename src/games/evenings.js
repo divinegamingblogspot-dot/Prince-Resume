@@ -223,6 +223,6 @@ export function createSets(x) {
   }
   function hide() { clearing.wide.value = -9; if (lute && lute.parent) lute.parent.remove(lute); if (now) { now.g.visible = false; if (now.crowd) now.crowd.show(false); } now = null; }
   /* somebody from the crowd, to dance with: the figure stops dancing by itself while busy */
-  const crowd = (id) => { const s = build('clubNight'), n = s.crowd.all.find((p) => p.id === id) || null; for (const p of s.crowd.all) p.busy = p === n; return n; };
+  const crowd = (id) => { const s = build('clubNight'), n = s.crowd.all.find((p) => p.id === id) || s.crowd.add(id); for (const p of s.crowd.all) p.busy = p === n; return n; };
   return { crowd, show, hide, tick: (t) => { if (!now) return; now.tick(t, Math.max(0, Math.min(.06, t - last))); last = t; share().lamp.emissiveIntensity = 2 + Math.sin(t * 9) * .12 + Math.sin(t * 5.7) * .14; } };
 }

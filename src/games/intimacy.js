@@ -51,6 +51,49 @@ export function createIntimacy(x) {
         talk(id,[['Aiko',['I am sorry. I should have been more thoughtful.','I want to hear how this affected you.','Let us agree on boundaries we both understand.'][i]],[name,['Thank you for saying that.','That is what I needed most.','We can work on this together.'][i]]],'reconciliation');
       })],
       ['Let them plan a surprise', () => talk(id,[[name,'I planned a little surprise for us. No pressure: just a quiet dance and a favourite drink.'],['Aiko','You thought of this yourself? That is lovely.']],'npc-initiated-romance')],
+      ['Build our relationship profile', () => story.choose('What makes this relationship feel right to you?', ['Gentle and reassuring affection','Playful and spontaneous affection','Quiet and private dates','Lively and social dates','Always ask before a new kind of touch','Keep private moments private'], i => {
+        const all=save.romancePreferences||(save.romancePreferences={}), p=all[id]||(all[id]={});
+        const keys=['affection','affection','dates','dates','boundaries','boundaries'], vals=['gentle','playful','quiet','social','ask-first','privacy'];
+        p[keys[i]]=vals[i]; p.updated=Date.now(); keep();
+        const replies=['I like knowing you will be gentle and patient.','I like when we can laugh and surprise each other.','A quiet evening together is my favourite.','I love going out and meeting people with you.','I will always check in. Your comfort matters.','I will respect what we choose to keep between us.'];
+        talk(id,[['Aiko','I want us to understand what feels good and safe for both of us.'],[name,replies[i]]],'romantic-preferences');
+      })],
+      ['A story from their past', () => {
+        const all=save.companionHistories||(save.companionHistories={}), h=all[id]||(all[id]={chapter:0});
+        const chapters=[
+          [['Aiko','What was your first real crush like?'],[name,'I was young enough to mistake a grand gesture for kindness. I learned that being listened to matters more.']],
+          [['Aiko','Have you ever kept a relationship secret?'],[name,'Once. It made every ordinary day feel complicated. I would rather choose honesty now.']],
+          [['Aiko','What did you learn from your hardest goodbye?'],[name,'That missing someone does not mean the relationship was right. I try to remember both truths.']],
+          [['Aiko','What would you want our future to feel like?'],[name,'Safe enough to be honest, exciting enough to keep choosing each other.']]
+        ];
+        const lines=chapters[Math.min(h.chapter,chapters.length-1)]; h.chapter=Math.min(h.chapter+1,chapters.length-1); keep(); talk(id,lines,'companion-history');
+      }],
+      ['Secret-affair story arc', () => {
+        const all=save.affairStories||(save.affairStories={}), a=all[id]||(all[id]={stage:0});
+        const agreement=(save.relationshipAgreements||{})[id]||'undecided';
+        const stages=[
+          {q:'A familiar stranger sends a flirtatious invitation. What do you do?',opts:['Tell your partner','Reply with a clear boundary','Hide the message']},
+          {q:'Your partner notices the conversation continuing. How do you respond?',opts:['Show the messages','Explain honestly','Delete them and deny it']},
+          {q:'The truth is out. What happens next?',opts:['Reaffirm exclusivity','Agree on open boundaries','Take time apart']}
+        ];
+        const stage=Math.min(a.stage,2), s=stages[stage];
+        story.choose(s.q,s.opts,(choice)=>{
+          a.choices=a.choices||[]; a.choices.push(choice); a.stage=Math.min(3,a.stage+1);
+          const d=drama(); d[id]=d[id]||{trust:0,jealousy:0};
+          if(stage===0 && choice===2){d[id].trust=Math.max(0,(d[id].trust||0)-7);d[id].jealousy=Math.min(100,(d[id].jealousy||0)+6);}
+          else if(choice===0){d[id].trust=Math.min(100,(d[id].trust||0)+4);}
+          if(stage===2){save.relationshipAgreements=save.relationshipAgreements||{};save.relationshipAgreements[id]=['exclusive','open','undecided'][choice];a.ending=['exclusive-recommitment','open-agreement','time-apart'][choice];}
+          keep();
+          const lines=[
+            [['Aiko','Someone has been flirting with me. I wanted you to hear it from me.'],[name,'Thank you for trusting me with that. Let us decide together what is okay.']],
+            [['Aiko','I should have been clearer about this sooner.'],[name,'I need honesty more than a perfect answer. Tell me what happened.']],
+            [['Aiko','I do not want us to drift into an agreement we never made.'],[name,choice===0?'Then let us choose each other clearly.':choice===1?'Then let us agree on boundaries and keep communicating.':'I need time. We can talk again when we are ready.']]
+          ][stage];
+          if(choice===2 && stage<2) lines[1][1]='I am hurt by the secrecy. I need us to talk honestly.';
+          talk(id,lines,'affair-story-'+stage);
+        });
+      }],
+      ['Pillow-talk & tomorrow plans', () => talk(id,[['Narrator','You settle against the pillows, the room quiet around you.'],['Aiko','What is one thing you want us to do tomorrow?'],[name,'Something ordinary, together. We do not need to make every moment extraordinary.']],'pillow-talk')],
       ['Show affection in public', () => talk(id,[['Aiko','Would you mind if I held your hand here?'],[name,'Not at all. I am happy to be seen with you.'],['Narrator','Nearby friends notice the affectionate moment and exchange knowing smiles.']],'public-affection')]
     ];
   }

@@ -84,10 +84,17 @@ export function createTogether(x) {
   /* ---------- a night out ---------- */
   function out(id, n, back) {
     const v = love(id), opts = Object.keys(CITY_NIGHTS).map((k) => [v >= at(CITY_NIGHTS[k]) ? title(k) : '🔒 ' + EVENINGS[k].title + ' at ♥' + at(CITY_NIGHTS[k]), () => { if (v < at(CITY_NIGHTS[k])) { say(name(id) + ' is not sure about crowds with you yet. Talk a little more first.', 3); return out(id, n, back); } spend(k, id, n, k === 'clubNight' ? () => stranger(id, n) : null); }]);
-    if (!AGE.minor && CONF.clubStrangers) opts.push(['🪩 Join a dance circle', () => danceCircle(id, n)]);\n    if (!AGE.minor) opts.push(['★ Neon Harbor reputation', nightlifeCard]);\n    opts.push(['Back', back]); story.choose('The night boat to Neon Harbor leaves in ten minutes. Where to?', opts.map((o) => o[0]), (i) => opts[i][1]());
+    if (!AGE.minor && CONF.clubStrangers) opts.push(['🪩 Join a dance circle', () => danceCircle(id, n)]);
+    if (!AGE.minor) opts.push(['★ Neon Harbor reputation', nightlifeCard]);
+    opts.push(['Back', back]); story.choose('The night boat to Neon Harbor leaves in ten minutes. Where to?', opts.map((o) => o[0]), (i) => opts[i][1]());
   }
   /* A persistent, non-explicit nightlife profile: reputation unlocks recognition, never intimacy. */
-  const nightlife = () => save.nightlife || (save.nightlife = { reputation: 0, dances: 0, kisses: 0, refusals: 0, visits: 0, contacts: [] });
+  const nightlife = () => {
+    const n = save.nightlife || (save.nightlife = {});
+    for (const key of ['reputation', 'dances', 'kisses', 'refusals', 'visits']) if (!Number.isFinite(Number(n[key]))) n[key] = 0;
+    if (!Array.isArray(n.contacts)) n.contacts = [];
+    return n;
+  };
   function trackNightlife(kind, who) {
     if (AGE.minor) return;
     const n = nightlife();

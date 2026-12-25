@@ -6,6 +6,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import face from 'three/examples/fonts/helvetiker_bold.typeface.json';
 const LOOK = { metal: { metalness: 1, roughness: .22 }, gloss: { metalness: .1, roughness: .18, clearcoat: 1, clearcoatRoughness: .1 }, matte: { metalness: 0, roughness: .8 }, glass: { metalness: 0, roughness: .06, transmission: .92, thickness: 1.2, ior: 1.4 }, glow: { metalness: .2, roughness: .4 } };
@@ -17,7 +18,7 @@ export async function mount(stage, o) {
   const hold = new THREE.Group(), turn = new THREE.Group(); hold.add(turn); scene.add(hold); let mixer = null; const c1 = new THREE.Color(o.c1 || '#9a4b24'), c2 = new THREE.Color(o.c2 || '#2f5d50');
   const mat = (c) => { const m = new THREE.MeshPhysicalMaterial({ color: c, ...(LOOK[o.finish] || LOOK.gloss) }); if (o.finish === 'glow') { m.emissive = c.clone(); m.emissiveIntensity = .55; } return m; };
   if (o.kind === 'glb') {
-    const L = new GLTFLoader(); L.setDRACOLoader(new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')); const g = await L.loadAsync(o.url); turn.add(g.scene);
+    const L = new GLTFLoader(); L.setDRACOLoader(new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')); L.setMeshoptDecoder(MeshoptDecoder); const g = await L.loadAsync(o.url); turn.add(g.scene);
     if (g.animations.length) { mixer = new THREE.AnimationMixer(g.scene); mixer.clipAction(g.animations[0]).play(); }
   } else if (o.kind === 'svg') {
     const text = await fetch(o.url).then((x) => { if (!x.ok) throw new Error(x.status); return x.text(); }), d = new SVGLoader().parse(text), g = new THREE.Group(); let n = 0, box = new THREE.Box3();

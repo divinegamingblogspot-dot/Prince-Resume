@@ -97,7 +97,7 @@
     own3d: function (stage, s) {
       var stop = null, dead = false, kind = /^(glb|svg)$/.test(s.kind) ? s.kind : 'text', u = str(s.url, 500); stage.append(el('div', 'hb-wait')); var end = function () { var w = stage.querySelector('.hb-wait'); if (w) w.remove(); };
       if (kind !== 'text' && !/^(https:\/\/|\/)[^\s"'<>]+$/.test(u)) kind = 'text';
-      idle(function () { if (dead) return; import(ROOT + 'vendor/box3d.js?v=f8b3483e').then(function (m) { return m.mount(stage, { kind: kind, url: u, text: str(s.text, 24) || 'marketerr.', c1: s.c1, c2: s.c2, finish: s.finish, move: s.move, zoom: num(s.zoom, 40, 200, 100) / 100, recolour: !!s.recolour, alt: str(s.alt, 120) }); }).then(function (f) { end(); if (dead) f(); else stop = f; }).catch(function (e) { end(); if (dead) return; if (window.parent !== window) stage.append(el('p', 'hb-name', 'This 3D file could not be shown: ' + (e.message || e))); else SHOW.card(stage, {}); }); });
+      idle(function () { if (dead) return; import(ROOT + 'vendor/box3d.js?v=30f21f14').then(function (m) { return m.mount(stage, { kind: kind, url: u, text: str(s.text, 24) || 'marketerr.', c1: s.c1, c2: s.c2, finish: s.finish, move: s.move, zoom: num(s.zoom, 40, 200, 100) / 100, recolour: !!s.recolour, alt: str(s.alt, 120) }); }).then(function (f) { end(); if (dead) f(); else stop = f; }).catch(function (e) { end(); if (dead) return; if (window.parent !== window) stage.append(el('p', 'hb-name', 'This 3D file could not be shown: ' + (e.message || e))); else SHOW.card(stage, {}); }); });
       return function () { dead = true; if (stop) stop(); };
     },
     none: function () {}

@@ -41,7 +41,7 @@ export function createRomance(x) {
   const { scene, hero, save, story, say, keep, saga, party, life } = x;
   const love = save.lovers || (save.lovers = {});
   if (love.kael == null && save.quest >= 9) love.kael = 60;
-  const town = {}, last = {};
+  const town = {}, last = {}, inviteCooldown = {}; let inviteTimer = 36;
   const own = (id) => !!party.data.roster[id] && !FOLKS[id];             // someone who can live in the village and visit your home
   const has = (id) => own(id) || !!FOLKS[id] || !!storyNpc(id);
   const add = (id, n) => { if (n > 0) n = Math.round(n * CONF.romanceGain); love[id] = Math.max(0, Math.min(100, (love[id] || 0) + n)); keep(); say((x.bonds.allowed(id) ? '♥ ' : '★ ') + person(id).name + ' ' + love[id] + '/100' + (n > 0 ? ' (+' + n + ')' : ''), 2.2); };
@@ -79,7 +79,26 @@ export function createRomance(x) {
       if (n.m) n.m.step(dt, d < 3.5 && Math.sin(t * .7 + i) > .6 ? 'Wave_Hello' : 'Idle');
     });
     if (!party.active()) life.tick(dt, here, figure);
-    if (calm) { x.bonds.tick(dt, here.filter(has), figure); }
+    if (calm) {
+      x.bonds.tick(dt, here.filter(has), figure);
+      inviteTimer -= dt;
+      if (inviteTimer <= 0 && !party.active() && !story.busy()) {
+        inviteTimer = 38 + Math.random() * 34;
+        const candidates = here.filter((id) => x.bonds.allowed(id) && (love[id] || 0) >= 70 && near(id) && (inviteCooldown[id] || 0) < Date.now());
+        if (candidates.length) {
+          const id = pick(candidates), name = person(id).name, n = figure(id);
+          inviteCooldown[id] = Date.now() + 120000;
+          story.choose(name + ' catches your eye and asks, “Would you like a little time together?”', ['Yes, let us', 'Maybe later'], (choice) => {
+            if (choice) { story.play([[name, 'Of course. Another time, then.']], { scene: true }); return; }
+            story.choose('What would feel nice?', ['A quiet cuddle', 'A close slow dance', 'Just talk for a while'], (kind) => {
+              if (kind === 0) return saga.romance('cuddle', n, [[name, 'Come here, if you would like.'], ['Aiko', 'I would.']], () => { life.remember(id, 'npc-initiated-romance'); x.bonds.small(id, 2, 2, 1); keep(); }, () => {});
+              if (kind === 1) return saga.romance('waist', n, [[name, 'May I ask you for this dance?'], ['Aiko', 'Yes. Let us take it slowly.']], () => { life.remember(id, 'npc-initiated-romance'); x.bonds.small(id, 2, 1, 2); keep(); }, () => {});
+              story.play([[name, 'I wanted to hear how your day went.'], ['Aiko', 'Then sit with me. We have time.']], { scene: true, done: () => { life.remember(id, 'npc-initiated-romance'); keep(); } });
+            });
+          });
+        }
+      }
+    }
   }
 
   /* what you can do with somebody. At most eight things at a time: whatever cannot wait comes first, the rest is grouped */

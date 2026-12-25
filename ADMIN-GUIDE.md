@@ -192,3 +192,7 @@ The normal build is for direct installs only. For the Play Store:
 - **First start**: loads the small model of Aiko (about 2 MB) and changes to the full one in a quiet moment.
 - **Play together** uses Supabase Realtime. The free plan has a monthly message limit; two people playing for an hour use roughly 60,000 messages.
 - `supabase/aiko-deep.sql` switches on the weekly Gauntlet board and counts chapters above 24. `supabase/silent-import.sql` stops alert emails for imported leads.
+
+### Hindi and Hinglish in Aiko's Quest
+Players choose the language in Menu > Settings, or on the "?" card. The story, quests, tasks, menus and messages are translated. Still in English: small talk with villagers, the house, the evenings with companions, texts changed in Admin, and AI chat replies.
+To change a translation, edit `scripts/quest-lang/*.txt`, run `python3 scripts/build_quest_lang.py`, then rebuild the game. Any English text without a translation is simply shown in English.

@@ -11,6 +11,8 @@ if '--art' in sys.argv:   # before bundling, so the engine asks for the right pi
     v = md5(b''.join(open(p, 'rb').read() for p in sorted(glob.glob('images/quest/*.webp'))))
     p = open('src/games/plus/pages.js', encoding='utf-8').read()
     open('src/games/plus/pages.js', 'w', encoding='utf-8').write(re.sub(r"/\*STORY\*/.*?/\*STORYEND\*/", "/*STORY*/'" + md5(open('games/story.json', 'rb').read()) + "'/*STORYEND*/", p))
+    p = open('src/games/plus/lang.js', encoding='utf-8').read()
+    open('src/games/plus/lang.js', 'w', encoding='utf-8').write(re.sub(r"/\*LANG\*/.*?/\*LANGEND\*/", "/*LANG*/'" + md5(b''.join(open(q, 'rb').read() for q in sorted(glob.glob('games/lang/*.json')))) + "'/*LANGEND*/", p))
     s = open('src/games/art.js', encoding='utf-8').read()
     open('src/games/art.js', 'w', encoding='utf-8').write(re.sub(r"/\*ART\*/.*?/\*ARTEND\*/", "/*ART*/'" + v + "'/*ARTEND*/", s)); sys.exit()
 css = open('games/games.css', encoding='utf-8').read()

@@ -1,5 +1,6 @@
 /* Settings that make the game easier to read, see, run and win: text size, element shapes, difficulty, low data, calm effects.
    Also the card that offers to keep a player's progress, and the short list of first steps. */
+import { LANGS, READY, lang, setLang } from './lang.js';
 import { el, btn, box } from './kit.js';
 import { lowData, setLowData } from './light.js';
 
@@ -16,6 +17,7 @@ export function comfortPage(body, game, fights) {
   const choose = (k, names) => { const w = box('px-choice'), paint = () => w.replaceChildren(...names.map((n, i) => { const b = btn(o[k] === i ? 'pull' : '', n, () => { o[k] = i; keep(); dressBox(game); paint(); }); b.setAttribute('aria-pressed', String(o[k] === i)); return b; })); paint(); return w; };
   const data = btn('', '', () => { setLowData(!lowData()); paint(); }), paint = () => { const on = lowData(); data.textContent = on ? 'On' : 'Off'; data.className = on ? 'pull' : ''; data.setAttribute('aria-pressed', String(on)); }; data.setAttribute('aria-label', 'Low data mode'); paint();
   const card = el('div', 'q-card'); body.append(box('q-head', el('h4', '', 'Comfort'), el('p', '', 'Saved on this device.')), card);
+  if (fights && READY) card.append(row('Language', 'Story, tasks and menus. Names of people and places stay the same. Takes full effect at the next start.', (() => { const w = box('px-choice'), show = () => w.replaceChildren(...LANGS.map(([id, n]) => { const b = btn(lang() === id ? 'pull' : '', n, () => { setLang(id).then(show); }); b.setAttribute('aria-pressed', String(lang() === id)); return b; })); show(); return w; })()));
   if (fights) card.append(row('Difficulty', 'Easy: weaker enemies. Hard: tougher, with 30% more experience.', choose('hard', EASE.map((e) => e.name))));
   card.append(row('Text size', 'Talks, tasks, buttons and menus', choose('text', ['Normal', 'Large', 'Largest'])), row('Element names', 'Adds words and shapes to colours, for colour-blind players', flip('shapes', 'Element names')), row('Strong contrast', 'Solid dark boxes behind all text', flip('high', 'Strong contrast')), row('Calm effects', 'Less shaking and fewer flashes', flip('calm', 'Calm effects')), row('Low data mode', 'People load in smaller files, less than half the size. Works from the next start.', data));
 }

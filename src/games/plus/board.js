@@ -1,0 +1,14 @@
+/* The weekly board of the Boss Gauntlet. A run is saved as 3600 minus its seconds, so that the fastest one has the highest score. */
+import { el, btn, box } from './kit.js';
+import { rpc } from '../net.js';
+export const SLUG = 'aiko-gauntlet';
+export const clockText = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }, api = (q) => { const c = window.MARKETERR_SUPABASE; if (!c) return Promise.reject(new Error('off')); return fetch(c.url + '/rest/v1/' + q, { headers: { apikey: c.anonKey } }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+export function boardPanel(g, keep) {
+  const wrap = el('div', 'px-boardbox'), list = el('ol', 'px-board'), note = el('p', 'px-note', 'Loading…'); wrap.append(note, list);
+  const load = () => Promise.all([api('games?select=slug&slug=eq.' + SLUG), api('game_scores?select=name,score&game=eq.' + SLUG + '&created_at=gte.' + monday().toISOString() + '&order=score.desc,created_at.asc&limit=10')]).then(([on, r]) => {
+    list.replaceChildren(...r.map((o) => box('px-rank', el('span', '', o.name), el('b', '', clockText(3600 - o.score))))); if (!on.length) { note.textContent = 'The weekly board is not switched on yet. Your best time is kept here: ' + (g.best ? clockText(g.best) : 'none so far') + '.'; return; } note.textContent = r.length ? 'This week\'s fastest' : 'Nobody has finished the Gauntlet this week. The top spot is free.';
+    if (g.last && !g.sent) { const i = el('input', 'q-code px-name'), m = el('span', 'px-note', ''); try { i.value = localStorage.getItem('mk:player') || ''; } catch (e) { /* private mode */ } i.maxLength = 16; i.placeholder = 'Your nickname'; i.setAttribute('aria-label', 'Your nickname'); i.onkeydown = i.onkeyup = (e) => e.stopPropagation(); m.setAttribute('role', 'status'); wrap.append(box('px-row', i, btn('pull', 'Put ' + clockText(g.last) + ' on the board', (e) => { const n = i.value.trim(); if (!/^[A-Za-z0-9 _.-]{2,16}$/.test(n)) { m.textContent = 'Use 2 to 16 letters and numbers.'; return; } e.target.disabled = true; rpc('submit_score', { p_game: SLUG, p_name: n, p_score: Math.max(1, 3600 - Math.round(g.last)) }).then((ok) => { if (!ok) throw new Error('no'); g.sent = 1; try { localStorage.setItem('mk:player', n); } catch (x) { /* private mode */ } keep(); wrap.replaceChildren(note, list); load(); }).catch(() => { e.target.disabled = false; m.textContent = 'That did not work. Try another nickname.'; }); }), m)); }
+  }).catch(() => { note.textContent = 'The board cannot be reached right now.'; });
+  load(); return wrap;
+}

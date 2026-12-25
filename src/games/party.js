@@ -112,7 +112,7 @@ export function createParty(x) {
   function refresh() {
     cur = bonus(); const w = weaponId(), rank = d.weapons[w] || 1;
     const max = Math.round(baseMax() * (1 + sum('hp') + d.relic.hp * .05 + cur.hp)), full = P.hp >= P.max, frac = P.hp / P.max; P.max = max; P.hp = full ? max : Math.min(max, max * frac);
-    P.mul = (1 + sum('atk') + d.relic.atk * .05 + bless.atk + buff + cur.atk) * (1 + WEAPONS[w].atk + (rank - 1) * .03);
+    P.mul = (1 + sum('atk') + d.relic.atk * .05 + bless.atk + buff + cur.atk) * (1 + WEAPONS[w].atk + (rank - 1) * .03 + ((d.temper || {})[w] || 0) * .015);
     P.guard = Math.min(.7, sum('guard') + d.relic.guard * .03 + cur.guard); P.crit = Math.min(1, cur.crit); P.critd = cur.critd;
   }
 
@@ -182,6 +182,7 @@ export function createParty(x) {
     arena: { name: 'Arena Battle', need: 0, theme: 'arena', text: 'Duel one named fighter after another in front of a crowd. A boss every 5th round. New best rounds pay extra.' },
     spar: { name: 'Friendly spar', need: 0, theme: 'spar', text: 'A practice duel with someone you know.' },
     rush: { name: 'Boss Rush', need: CONF.rushNeed, theme: 'rush', text: 'The Violet Titan, the Static Queen, then the Hollow King. A big Stardust reward once a week.' },
+    gauntlet: { name: 'Boss Gauntlet', need: CONF.rushNeed, theme: 'rush', text: 'Every great beast of the island, one after another, against the clock. They grow with you, so skill decides. The fastest of the week are on the board.' },
     ...Object.fromEntries(Object.entries(G.SETS).map(([k, s]) => ['set_' + k, { name: 'Domain: ' + s.name, need: 2, set: k, theme: 'domain', text: 'Two waves, then claim artifacts with resin. 2pc ' + s.two[0] + ', 4pc ' + s.four[0] + '.' }])),
     books: { name: 'Domain: Library of Deeds', need: 2, theme: 'domain', text: 'Claim level-up books with resin.' },
     sigils: { name: 'Domain: Hall of Talents', need: 2, theme: 'domain', text: 'Claim talent sigils with resin.' },
@@ -215,7 +216,7 @@ export function createParty(x) {
     story.banner(id === 'abyss' ? MODES.abyss.name + ' · Floor ' + mode.floor : 'Endgame', id === 'abyss' ? FLOORS[mode.floor - 1].name : id === 'spar' ? 'Spar with ' + person(o.rival).name : MODES[id].name);
   }
   function exit(message) {
-    if (!mode) return; mode = null; clear(); F().clear(); F().dismiss(); F().pen(null); x.hall.hide(); x.skyTop(null); bless = { atk: 0, cd: 0 }; leave.style.display = 'none'; soon.style.display = ''; scene.background.copy(sky); scene.fog.color.copy(haze); P.zone = null; hero.position.set(0, 0, 3); P.hp = P.max; x.snap(); refresh(); keep(); if (message) say(message, 4);
+    if (!mode) return; if (mode.id === 'gauntlet' && mode.wave > 1 && foes.length) message = 'You reached beast ' + mode.wave + ' of ' + BEASTS.length + '.'; mode = null; clear(); F().clear(); F().dismiss(); F().pen(null); x.hall.hide(); x.skyTop(null); bless = { atk: 0, cd: 0 }; leave.style.display = 'none'; soon.style.display = ''; scene.background.copy(sky); scene.fog.color.copy(haze); P.zone = null; hero.position.set(0, 0, 3); P.hp = P.max; x.snap(); refresh(); keep(); if (message) say(message, 4);
   }
   const pay = (n) => { n = Math.round(n * event().dust); d.dust += n; say('+' + n + ' Stardust', 2); keep(); };
   const spawn = (kind, boost) => { const a = Math.PI + (Math.random() - .5) * 3.4; return foe(kind, HALL.x + Math.sin(a) * 11, HALL.z + Math.cos(a) * 11, boost); };
@@ -234,8 +235,10 @@ export function createParty(x) {
   }
   const clockText = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const RIVALS = ['taro', 'nila', 'dorian', 'mei', 'bram', 'vex', 'suri', 'kael', 'rhea', 'zia', 'ashen', 'sora', 'kazan', 'lumi', 'orin', 'marisol'];
+  const BEASTS = ['titan', 'sand', 'frost', 'queen', 'neon', 'cove', 'grove', 'ember', 'skyreach', 'moon', 'reef', 'king'].filter((k) => BOSS[k] || (x.zones[k] && x.zones[k].boss));
+  function gauntletDone(m) { const g = d.gauntlet || (d.gauntlet = {}), week = Math.floor((Date.now() - 4 * 864e5) / 6048e5), s = Math.round(m.clock), best = !g.best || s < g.best; g.best = best ? s : g.best; g.last = s; g.sent = 0; g.wins = (g.wins || 0) + 1; const first = g.week !== week; g.week = week; exit('All ' + BEASTS.length + ' great beasts in ' + clockText(s) + (best ? '. Your best time!' : '.')); pay(first ? CONF.rushReward : 120); if (first) d.trophies += 2; keep(); setTimeout(() => show('end', 'gauntlet'), 1600); }
   function run(dt) {
-    const m = mode; if (m.id === 'abyss' && (foes.length || m.room)) m.clock += dt;
+    const m = mode; if (m.id === 'gauntlet') { if (m.wave) m.clock += dt; if (foes.length || story.busy()) return; m.wait -= dt; if (m.wait > 0) return; m.wait = 1.4; if (m.wave >= BEASTS.length) return gauntletDone(m); if (m.wave) heal(.35); const id = BEASTS[m.wave++]; big(id, (id === 'king' ? .42 : id === 'queen' ? .55 : .5) * tough() * (1 + m.wave * .07)); return story.banner('Beast ' + m.wave + ' of ' + BEASTS.length, BOSS[id] || x.zones[id].boss[0]); } if (m.id === 'abyss' && (foes.length || m.room)) m.clock += dt;
     if (m.id === 'arena' && foes.length) { m.time -= dt; if (m.time <= 0) return exit('Time up at round ' + m.wave + '.'); }
     if (foes.length || story.busy()) return;
     m.wait -= dt; if (m.wait > 0) return; m.wait = 1.5;
@@ -270,13 +273,13 @@ export function createParty(x) {
   let tab = 'team';
   const close = () => { open = false; panel.style.display = 'none'; box.classList.remove('w3-menuopen'); keep(); };
   const pullPeople = (n) => { d.dust -= n * CONF.cost; const got = []; for (let i = 0; i < n; i++) { const w = wish(d); if (w.id) { if (!d.roster[w.id]) { d.roster[w.id] = 1; if (d.team.length < 3) d.team.push(w.id); w.fresh = true; } else if (d.roster[w.id] < 6) d.roster[w.id]++; else d.dust += w.rare === 5 ? 320 : 80; } else d.dust += 20; got.push(w); } refresh(); keep(); return got; };
-  const pullArms = (n) => { d.dust -= n * CONF.cost; const got = []; for (let i = 0; i < n; i++) { d.wpity = (d.wpity || 0) + 1; const roll = Math.random() * 100, rare = d.wpity >= CONF.wpity5 || roll < CONF.wrate5 ? 5 : roll < CONF.wrate5 + CONF.wrate4 ? 4 : 3; if (rare === 5) d.wpity = 0; const pool = Object.keys(WEAPONS).filter((k) => WEAPONS[k].rare === rare && k !== 'starter'), id = pool[Math.floor(Math.random() * pool.length)]; d.weapons[id] = Math.min(5, (d.weapons[id] || 0) + 1); got.push({ arm: id, rare }); } refresh(); keep(); return got; };
+  const pullArms = (n) => { d.dust -= n * CONF.cost; const got = []; for (let i = 0; i < n; i++) { d.wpity = (d.wpity || 0) + 1; const roll = Math.random() * 100, rare = d.wpity >= CONF.wpity5 || roll < CONF.wrate5 ? 5 : roll < CONF.wrate5 + CONF.wrate4 ? 4 : 3; if (rare === 5) d.wpity = 0; const pool = Object.keys(WEAPONS).filter((k) => WEAPONS[k].rare === rare && k !== 'starter' && !WEAPONS[k].forge), id = pool[Math.floor(Math.random() * pool.length)]; d.weapons[id] = Math.min(5, (d.weapons[id] || 0) + 1); got.push({ arm: id, rare }); } refresh(); keep(); return got; };
   const extras = createExtras({ d, save, el, btn, person, ROSTER, art, AGE, say, keep, stat, show: (...a) => show(...a) });
   for (const id in ROSTER) if (ROSTER[id].body) setBody(id, ROSTER[id].body);
   /* a character's numbers without the artifacts they wear, for comparing gear */
   const bare = (id) => { const eq = d.equip[id]; d.equip[id] = {}; const s = bonus(id); d.equip[id] = eq || {}; return s; };
   const roleOf = (id) => (id === 'aiko' ? AIKO : ROSTER[id]).role;
-  const pages = createTabs({ say, bare, roleOf, raidLeft, resinCost, starsOf, stat, TIER, d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P, refresh, keep, close, show: (...a) => show(...a), synergies, bonus, weaponId, featured, pullPeople, pullArms, enter: (...a) => enter(...a), MODES, domain, abyss,
+  const pages = createTabs({ say, bare, roleOf, raidLeft, resinCost, starsOf, stat, TIER, d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P, refresh, keep, close, show: (...a) => show(...a), synergies, bonus, weaponId, featured, pullPeople, pullArms, enter: (...a) => enter(...a), beasts: () => BEASTS.length, MODES, domain, abyss,
     four: () => FOUR.filter((k) => !CONF.off.includes(k)), holder: (w) => ['aiko', ...Object.keys(d.roster)].find((o) => d.wield[o] === w) || null, zones: x.zones, realm: () => x.realm(), folk: () => !mode && x.folk && x.folk(), busy: () => !!mode, SLOT_ICON: ['🌸', '🪶', '⏳', '🏆', '👑'] });
   const mail = createMail({ track: x.track, d, save, el, btn, say, keep, G, person, ROSTER, refresh, show: (...a) => show(...a) });
   pages.feats = (body) => { mail.page(body); extras.page(body); };

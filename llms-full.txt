@@ -26,15 +26,15 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-guide
 Beginner guide to Aiko's Quest, a free browser open-world game: elements and reactions, gliding, cooking recipes, controls and tips.
 Sections: Six things to know first; Follow the golden marker; Mix two elements; Hold the attack button; Dodge late; Press the eye; Call the stag; What to do between chapters; Sky motes; Element totems
 
-### Aiko's Quest Update: Moonwell Isles and Act Five
+### Aiko's Quest Update: Swim, Climb and Play Together
 URL: https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-news
-The Moonwell update for Aiko's Quest: a new region and boss, five story chapters, fishing, cooking, a rideable stag, glide trials and more.
-Sections: The Moonwell Isles; What was added; A new region; Act five; Festival stories; Watch again; The Moss Stag; Fishing; Cooking; Sky motes and the shrine
+The Deep update for Aiko's Quest: a region under the sea, act six, two-player mode, swimming, climbing, puzzle temples, a garden, a forge and cards.
+Sections: The Sunken Archive; What was added; Act six; Play together; Swim and dive; Climb; Puzzle temples; Boss Gauntlet; Ghost races; Garden, forge and cards
 
 ### Aiko's Quest Map: Regions, Bosses, Fish and Plants
 URL: https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-world
-The world of Aiko's Quest: nine regions, eight world bosses, all twenty fish with places and times, plants by region, and every enemy type.
-Sections: Regions and world bosses; Plants and fish by region; All twenty fish; Who you will meet; Slime, wisp, brute, hollow; Shieldback; Thornspit; Burrower; Mimic; Prism sprite
+The world of Aiko's Quest: ten regions, nine world bosses, all 22 fish with places and times, plants by region, and every enemy type.
+Sections: Regions and world bosses; Plants and fish by region; All twenty-two fish; Who you will meet; Slime, wisp, brute, hollow; Shieldback; Thornspit; Burrower; Mimic; Prism sprite
 
 ### Blog: SEO, Automation & E-commerce Systems
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog
@@ -172,7 +172,7 @@ Sections: About Typing Blaster; How to play; Tips for a better score; Questions
 ### Privacy Policy
 URL: https://marketerr.divinegamingblogspot.workers.dev/privacy
 How marketerr handles enquiry details and anonymous page-view counts. No cookies, no ad tracking, no selling of data.
-Sections: What this site collects; How it is used; Analytics; Nova, the chat assistant; Instant website check; Talking to Nova; How fast pages load; Calls and the cost estimator; Feedback form; Saved on your device
+Sections: What this site collects; How it is used; Analytics; Nova, the chat assistant; Instant website check; Playing together in Aiko's Quest; Talking to Nova; How fast pages load; Calls and the cost estimator; Feedback form
 
 ### Cost Estimator: Website, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/quote-estimator

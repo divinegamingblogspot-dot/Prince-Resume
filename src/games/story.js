@@ -37,33 +37,36 @@ export const STORIES = {
     end: 'The city is shining.' }
 };
 
+import { tr } from './plus/lang.js';
+const AUTO = [['Auto: on', 1], ['Auto: fast', .45], ['Auto: off', 0]]; let auto = 0; try { auto = Math.max(0, Math.min(2, Number(localStorage.getItem('mk:w3:auto')) || 0)); } catch (e) { /* private mode */ }
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
 export function createStory(mode, box, stat, onChapter) {
   const S = STORIES[mode];
-  const top = el('div', 'w3-bar-a'), bot = el('div', 'w3-bar-b'), talk = el('div', 'w3-talk'), who = el('b'), line = el('p'), next = el('button', 'w3-next', 'Next ▸'), skip = el('button', 'w3-skip', 'Skip story'), track = el('div', 'w3-track'), card = el('div', 'w3-card');
-  next.type = skip.type = 'button'; talk.append(who, line, next); box.append(top, bot, talk, skip, track, card);
+  const top = el('div', 'w3-bar-a'), bot = el('div', 'w3-bar-b'), talk = el('div', 'w3-talk'), who = el('b'), line = el('p'), next = el('button', 'w3-next', 'Next ▸'), skip = el('button', 'w3-skip', 'Skip story'), pace = el('button', 'w3-auto', AUTO[auto][0]), track = el('div', 'w3-track'), card = el('div', 'w3-card');
+  next.type = skip.type = pace.type = 'button'; pace.title = 'How the story moves on by itself'; pace.onclick = () => { auto = (auto + 1) % 3; pace.textContent = AUTO[auto][0]; hold = 0; try { localStorage.setItem('mk:w3:auto', String(auto)); } catch (e) { /* private mode */ } }; talk.append(who, line, next, pace); box.append(top, bot, talk, skip, track, card);
   const picks = el('div', 'w3-picks'); talk.insertBefore(picks, next);
   const shoutBox = el('div', 'w3-shout'); let shoutT = 0; box.append(shoutBox);
   /* one line spoken in the middle of a fight */
-  function shout(name, text) { shoutBox.replaceChildren(el('b', '', name), el('span', '', text)); shoutBox.classList.add('on'); shoutT = 2.8; box.dispatchEvent(new CustomEvent('w3shout', { detail: [name, text] })); }
+  function shout(name, text) { text = tr(text); shoutBox.replaceChildren(el('b', '', name), el('span', '', text)); shoutBox.classList.add('on'); shoutT = 2.8; box.dispatchEvent(new CustomEvent('w3shout', { detail: [name, text] })); }
   let cine = true, queue = S.open.slice(), shown = 0, words = [], spans = [], hold = 0, cardT = 0, ch = -1, t = 0, done = false, after = null, choosing = false;
   function setCine(v) { cine = v; box.classList.toggle('w3-cine', v); }
   function show() {
     picks.replaceChildren(); choosing = false;
-    const q = queue.shift();
+    let q = queue.shift();
     if (!q) {
       talk.style.display = 'none'; const fn = after; after = null;
       if (cine) { setCine(false); if (!fn) banner('Story', S.title); }
       if (fn) fn(); return;
     }
-    who.textContent = q[0]; talk.dataset.who = q[0]; box.dispatchEvent(new CustomEvent('w3line', { detail: q })); words = q[1].split(' '); shown = 0; hold = 0; next.style.display = ''; talk.style.display = '';
+    if (q[1] && tr(q[1]) !== q[1]) { q = q.slice(); q[1] = tr(q[1]); }
+    who.textContent = q[0]; talk.dataset.who = q[0]; box.dispatchEvent(new CustomEvent('w3line', { detail: q })); words = q[1].split(' '); shown = 0; hold = 0; next.style.display = ''; pace.style.display = cine ? '' : 'none'; talk.style.display = '';
     spans = words.map((w, i) => { const s = el('span', 'on', w + ' '); s.style.animationDelay = i * 55 + 'ms'; return s; }); shown = spans.length; line.replaceChildren(...spans);
   }
   /* lines: [[speaker, text]]; scene pauses the world with the cinematic bars */
   function play(lines, o = {}) { queue = lines.slice(); after = o.done || null; if (o.scene) setCine(true); show(); }
   function choose(question, options, cb) {
-    queue = []; after = null; setCine(true); choosing = true; who.textContent = 'Your choice'; talk.dataset.who = 'choice'; line.textContent = question; spans = []; next.style.display = 'none'; talk.style.display = '';
+    queue = []; after = null; setCine(true); choosing = true; who.textContent = 'Your choice'; talk.dataset.who = 'choice'; line.textContent = tr(question); spans = []; next.style.display = pace.style.display = 'none'; talk.style.display = '';
     picks.replaceChildren(...options.map((label, i) => { const b = el('button', 'w3-pick', label); b.type = 'button'; b.onclick = () => { choosing = false; picks.replaceChildren(); talk.style.display = 'none'; setCine(false); cb(i); }; return b; }));
   }
   function banner(small, big) { card.replaceChildren(el('small', '', small), el('strong', '', big)); card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); cardT = 3.2; }
@@ -81,7 +84,7 @@ export function createStory(mode, box, stat, onChapter) {
     step(dt) {
       t += dt; if (shoutT > 0) { shoutT -= dt; if (shoutT <= 0) shoutBox.classList.remove('on'); }
       if (talk.style.display !== 'none' && !choosing) {
-        hold += dt; if (hold > (cine ? 4.5 : 3.8) + spans.length * .055) show();
+        const k = cine ? AUTO[auto][1] : 1; hold += dt; if (k && hold > ((cine ? 4.5 : 3.8) + spans.length * .055) * k) show();
       }
       if (cardT > 0) { cardT -= dt; if (cardT <= 0) card.classList.remove('on'); }
       if (cine || done || !stat) return;

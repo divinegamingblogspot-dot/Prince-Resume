@@ -34,7 +34,7 @@ export function chaptersOf(file, pickFn) {
 }
 const saga = chaptersOf('saga.js'), head = saga.slice(0, -1);
 const files = fs.readFileSync(DIR + 'saga.js', 'utf8').match(/import \{ act\w+ \} from '\.\/[^']+'/g).map((l) => l.match(/'\.\/([^']+)'/)[1]);
-const order = ['actTwo', 'actThree', 'actFour', 'actFive'].map((name) => files.find((f) => read(f).includes('function ' + name)));
+const order = ['actTwo', 'actThree', 'actFour', 'actFive', 'actSix'].map((name) => files.find((f) => read(f).includes('function ' + name)));
 const chapters = head.concat(...order.map((f) => chaptersOf(f)));
 /* the first three chapters are played, not talked through: they get the opening and their short after-talk */
 const all = read('saga.js'), said = (start) => { const i = all.indexOf(start); if (i < 0) throw new Error('missing: ' + start); const from = all.lastIndexOf('[[', i); return Function('return ' + all.slice(from, all.indexOf(']]', i) + 2))(); };

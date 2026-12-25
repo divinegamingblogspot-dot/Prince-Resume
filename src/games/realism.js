@@ -37,7 +37,8 @@ const GROUND = {
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3,.19,.11) * (.7 + .5 * smoothstep(-.5, .8, sin((p.y * .98 + p.x * .2) * 5.24))) * (.85 + fine * .3), smoothstep(.3, .7, pl.b));
     diffuseColor.rgb *= .86 + mid * .2 + (fine - .5) * .22;
     float lie = mkSnow * smoothstep(0., .34, mkSnow * 1.15 - (1. - mid) * .55 - path * .3);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5,.67,1.04) * (.8 + fine * .14 + mid * .26), clamp(lie, 0., .95));`,
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5,.67,1.04) * (.8 + fine * .14 + mid * .26), clamp(lie, 0., .95));
+    diffuseColor.rgb *= 1. - .24 * smoothstep(.5, .66, mkF(p * .022 + mkT * vec2(.02, .012)));`,
   stone: `vec2 p = mkW.xz * .55; p.x += step(1., mod(p.y, 2.)) * .5;
     vec2 c = floor(p), f = fract(p); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)) + (mkN(p * 7.) - .5) * .06;
     diffuseColor.rgb *= (.75 + mkH(c) * .45) * (.8 + mkF(p * 4.) * .42);
@@ -55,7 +56,7 @@ export function groundMaterial(color, kind) {
   const pbr = kind === 'arena' || kind === 'night';
   const m = pbr ? new THREE.MeshStandardMaterial({ color, roughness: kind === 'arena' ? .32 : .55, metalness: kind === 'arena' ? .55 : .2 }) : toon({ color }, false, .03);
   worldShade(m, kind, GROUND[kind], kind === 'night' ? 'roughnessFactor = mix(.16, .85, smoothstep(.34, .58, mkF(mkW.xz * .11)));' : null);
-  if (kind === 'meadow') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkSnow = snowfall; s.uniforms.mkPlan = plan.map; s.uniforms.mkOn = plan.on; s.fragmentShader = 'uniform float mkSnow, mkOn; uniform sampler2D mkPlan;\n' + s.fragmentShader; }; }
+  if (kind === 'meadow') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.uniforms.mkSnow = snowfall; s.uniforms.mkPlan = plan.map; s.uniforms.mkOn = plan.on; s.fragmentShader = 'uniform float mkSnow, mkOn, mkT; uniform sampler2D mkPlan;\n' + s.fragmentShader; }; }
   if (kind === 'arena') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.fragmentShader = 'uniform float mkT;\n' + s.fragmentShader; }; }
   return m;
 }
@@ -80,8 +81,8 @@ export function makeGrass(radius, clumps, inner = 3, skip = null) {
   const m = toon({ color: '#8fd45a', vertexColors: true, side: THREE.DoubleSide }, false, .04);
   m.onBeforeCompile = (s) => {
     s.uniforms.time = time; s.uniforms.heroPos = heroPos; s.uniforms.clearLine = clearing.line; s.uniforms.clearWide = clearing.wide;
-    s.vertexShader = 'uniform float time, clearWide; uniform vec3 heroPos; uniform vec4 clearLine;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vec3 root = instanceMatrix[3].xyz; float h = position.y / .5, k = h * h;
+    s.vertexShader = 'uniform float time, clearWide; uniform vec3 heroPos; uniform vec4 clearLine;\n' + NOISE + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec3 root = instanceMatrix[3].xyz; float h = position.y / .5, k = h * h; vColor.rgb *= 1. - .24 * smoothstep(.5, .66, mkF(root.xz * .022 + time * vec2(.02, .012)));
       float gust = sin(time * 1.6 + root.x * .22 + root.z * .17) * .5 + sin(time * 3.3 + root.x * .9 + root.z * .7) * .18;
       transformed.x += gust * k * .28; transformed.z += cos(time * 1.2 + root.z * .3) * k * .1;
       vec2 away = root.xz - heroPos.xz; float d = length(away);
@@ -188,7 +189,7 @@ export function makeRidges(scene) {
       c.copy(base).offsetHSL(0, 0, (t - .5) * .12 + Math.sin(a * 47 + t * 9) * .025); if (y > height * snow) c.lerp(white, Math.min(1, (y - height * snow) / 6)); col.push(c.r, c.g, c.b);
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, transparent: false })));
+    const far = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, transparent: false })); far.name = 'ridge'; scene.add(far);
   }
 }
 

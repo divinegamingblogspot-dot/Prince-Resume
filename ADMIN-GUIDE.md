@@ -90,7 +90,7 @@ What you can change in Admin > Games > Aiko's Quest:
 - **World > Exploring**: world events on or off, seconds between them, pay for camps, events, trials and digging, what Tobin the trader spends per day, Voyage log rewards, and the health of camp enemies.
 - **World > World bosses**: the Tide Moth of the Moonwell Isles is in the list.
 - **Menu and art**: the two new pages, Voyage log and Field notes, can be renamed, moved or hidden.
-- **Player stats**: shows 34 chapters, wishes and the new activities.
+- **Player stats**: shows 39 chapters, wishes and the new activities.
 
 What players set for themselves (Menu > Settings > Comfort): Easy, Normal or Hard, text size, element names, strong contrast, calm effects, low data mode.
 
@@ -185,3 +185,10 @@ The normal build is for direct installs only. For the Play Store:
 - **Hot, warm, cold** (Leads): rules in `T.score` in `admin-tools.js`; the reasons are shown in each lead. **Import** reads Excel and CSV.
 - **Blog:** SEO score while you write, and "Show it later" to schedule a post. The Blog page shows it on time; its fixed page follows within an hour.
 - **Page text > History:** go back to any earlier wording. **Headline test** and **Page speed** are new tabs.
+
+## Aiko's Quest: the Deep update (December 2026)
+- New systems live in `src/games/plus/`: `body.js` and `deep.js` (swimming, diving, climbing), `temples.js` with the rules in `puzzles.js`, `garden.js`, `forge.js`, `cards.js`, `titles.js`, `ghosts.js`, `coop.js` (two players), `board.js` (Boss Gauntlet times), `reef.js` and `act6.js` (region and story), `rich.js` (grass, lights, footprints), `lang.js` (languages).
+- **Graphics levels**: Extreme, Max, Ultra, High, Lite. The game picks one and steps down by itself when a device is slow. Extreme is only chosen by hand, with the Graphics button.
+- **First start**: loads the small model of Aiko (about 2 MB) and changes to the full one in a quiet moment.
+- **Play together** uses Supabase Realtime. The free plan has a monthly message limit; two people playing for an hour use roughly 60,000 messages.
+- `supabase/aiko-deep.sql` switches on the weekly Gauntlet board and counts chapters above 24. `supabase/silent-import.sql` stops alert emails for imported leads.

@@ -13,11 +13,18 @@ export const WEAPONS = {
   dawn: W('Dawnbreaker', 'sword', 5, .25, 'The first light, sharpened.'),
   titan: W('Titan Fall', 'claymore', 5, .3, 'Forged from the Violet Titan.'),
   comet: W('Comet Lance', 'spear', 5, .24, 'Strikes before you see it move.'),
-  chorus: W('Island Chorus', 'catalyst', 5, .24, 'Sings in your element.')
+  chorus: W('Island Chorus', 'catalyst', 5, .24, 'Sings in your element.'),
+  /* only from the forge on the green, never from a wish */
+  skyglass: { ...W('Skyglass Edge', 'sword', 5, .27, 'So clear that you only see where it has been.'), forge: 1 },
+  emberjaw: { ...W('Emberjaw', 'claymore', 5, .33, 'Still warm. It has never quite cooled down.'), forge: 1 },
+  tidefork: { ...W('Tidefork', 'spear', 5, .27, 'The sea lent it out and forgot to ask for it back.'), forge: 1 },
+  mothwing: { ...W('Mothwing Bow', 'bow', 5, .3, 'Its arrows go to the brightest thing around.'), forge: 1 },
+  rootsong: { ...W('Rootsong', 'catalyst', 5, .28, 'The trees taught it one very low note.'), forge: 1 }
 };
 /* colours of each weapon: blade, metal trim, inner light, grip */
 const SKIN = { starter: ['#dbe4f2', '#b98b4e', '#9fd4ff', '#5a3d2a'], oakbow: ['#9a6a3c', '#6fae54', '#c9f29a', '#4a3220'], pike: ['#d5e6ee', '#3f9aa0', '#7fe9e0', '#2f4a58'], cleaver: ['#8d86a8', '#54487a', '#c58bff', '#33283f'], codex: ['#2d5fa8', '#e0c070', '#7fd0ff', '#f3ead2'], gale: ['#eef6f4', '#4fb8a4', '#8dffe0', '#2f5d58'],
-  dawn: ['#fff3d2', '#e8a93a', '#ffc94d', '#8c2f3a'], titan: ['#6b3fc0', '#e2b65a', '#c07bff', '#2b1848'], comet: ['#e6f2ff', '#4a7fe0', '#7fc4ff', '#1f3468'], chorus: ['#f7e3f0', '#e58ab8', '#ff9fd6', '#fff6fb'] };
+  dawn: ['#fff3d2', '#e8a93a', '#ffc94d', '#8c2f3a'], titan: ['#6b3fc0', '#e2b65a', '#c07bff', '#2b1848'], comet: ['#e6f2ff', '#4a7fe0', '#7fc4ff', '#1f3468'], chorus: ['#f7e3f0', '#e58ab8', '#ff9fd6', '#fff6fb'],
+  skyglass: ['#d9f1ff', '#9fb4ff', '#8fe0ff', '#3a4a8a'], emberjaw: ['#5a2a22', '#ff8a2a', '#ff5a1f', '#2a1614'], tidefork: ['#cfeef2', '#2f8f8a', '#6ff0e0', '#1f4a58'], mothwing: ['#c9d2ff', '#7f8cff', '#fff0b0', '#2f356e'], rootsong: ['#6fae54', '#c9a24a', '#b8ff8a', '#4a3220'] };
 /* a flat shape with bevelled edges; drawn as [across, along] and laid so that "along" is the blade direction (+z) */
 function plate(points, depth, m, bevel = .014) {
   const sh = new THREE.Shape(); points.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); sh.closePath();

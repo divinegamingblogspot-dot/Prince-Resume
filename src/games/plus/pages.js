@@ -17,7 +17,7 @@ const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d
 const left = () => { const e = monday(); e.setDate(e.getDate() + 7); e.setHours(CONF.resetHour); const h = Math.floor((e - Date.now()) / 36e5); return h > 47 ? Math.floor(h / 24) + ' days' : Math.max(1, h) + ' hours'; };
 
 /* the version of games/story.json, written by scripts/build_game_manifest.py */
-const BOOK = /*STORY*/'d85ad72d'/*STORYEND*/;
+const BOOK = /*STORY*/'7febf6c9'/*STORYEND*/;
 
 export function createPages(x) {
   const { d, root, party, say, keep, sfx, reward, save, places, story } = x;
@@ -93,5 +93,5 @@ export function createPages(x) {
     const list = box('px-chips px-scenes'), note = el('p', 'px-note', 'Loading…'); b.append(title('Watch again', 'Every chapter you have finished, told once more.'), note, list);
     loadBook().then((r) => { note.textContent = save.quest ? '' : 'Finish the first chapter and it will appear here.'; r.chapters.forEach((c, i) => { if (i >= save.quest || !c.lines.length) return; list.append(btn('', (i + 1) + ' · ' + c.title, () => { if (story.busy()) return; shut(); const lines = c.lines.filter((l) => l[2] !== (AGE.minor ? 1 : 2)).map((l) => [l[0], l[1]]); setTimeout(() => { story.banner('Chapter ' + (i + 1), c.title); story.play(lines, { scene: true, done: () => {} }); }, 200); })); }); }).catch(() => { note.textContent = 'The scenes could not be loaded. Check your connection.'; });
   }
-  return { open: (n) => open(...{ kitchen: ['Cooking pot', kitchen], shrine: ['Skylight shrine', shrine], trader: ['Tobin the trader', trader] }[n]), close, isOpen: () => !card.hidden, notes, voyage, theatre, useCode, week, waiting, share, notesWaiting: () => STEPS.filter(([at]) => share() >= at && !d.notes[at]).length };
+  return { card: open, again: () => { if (paint) paint(); }, open: (n) => open(...{ kitchen: ['Cooking pot', kitchen], shrine: ['Skylight shrine', shrine], trader: ['Tobin the trader', trader] }[n]), close, isOpen: () => !card.hidden, notes, voyage, theatre, useCode, week, waiting, share, notesWaiting: () => STEPS.filter(([at]) => share() >= at && !d.notes[at]).length };
 }

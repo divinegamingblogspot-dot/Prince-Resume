@@ -3,6 +3,7 @@
 import { art, full, face, img, icon } from './art.js';
 import { FLOORS } from './abyss.js';
 import { event, left as timeLeft, words as eventWords } from './events.js';
+import { boardPanel, clockText } from './plus/board.js';
 
 export function createTabs(c) {
   const { d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P } = c;
@@ -122,9 +123,10 @@ export function createTabs(c) {
     body.append(head('🌀 ' + M.abyss.name + '  ★ ' + total + '/' + FLOORS.length * 3, M.abyss.text), floors);
     const big = (id, pic, note) => { const m = M[id], ok = q >= m.need, b = btn(ok ? 'pull' : '', ok ? 'Enter' : 'Opens at chapter ' + (m.need + 1), () => c.enter(id)); b.disabled = !ok; return box('q-place', img(pic, 'q-pic', m.name), box('q-plate', el('strong', '', m.name), el('span', '', m.text), el('small', '', note), b)); };
     body.append(head('⚔️ Arena and challenges', 'Your first two party members fight beside you.'), box('q-places', big('arena', art('place-arena'), 'Best round ' + (d.arena || 0)), big('rush', art('boss-king'), 'Weekly reward ✦' + CONF.rushReward), big('raid', art('place-raid'), 'Best floor ' + (d.floor || 0) + ' · ' + (c.raidLeft() ? c.raidLeft() + ' floors left with full pay today' : 'full pay is back tomorrow, now ' + CONF.raidAfter + '%'))));
+    const g = d.gauntlet || {}; body.append(head('🏆 Boss Gauntlet', 'All ' + c.beasts() + ' great beasts in a row, against the clock.'), box('q-places', big('gauntlet', art('boss-queen'), g.best ? 'Your best time ' + clockText(g.best) : 'Not finished yet'), boardPanel(g, c.keep)));
     const R = c.realm(), beat = R.status().beat, bosses = box('q-places'); for (const [id, z] of Object.entries(c.zones)) if (z.boss) { const b = btn(beat[id] ? '' : 'pull', beat[id] ? 'Back tomorrow' : 'Fight', () => { c.close(); R.fight(id); }); b.disabled = !!beat[id]; bosses.append(box('q-place', img(art('boss-' + id), 'q-pic', z.boss[0]), box('q-plate', el('strong', '', z.boss[0]), el('span', '', z.name + ' · ' + z.boss[2] + ' HP'), el('small', '', beat[id] ? 'Defeated today' : 'Reward ✦' + CONF.bossDust), b))); }
     body.append(head('👹 World bosses', 'One in each region. They return every day.'), bosses, head('📖 Domains', 'Clear it, then claim the reward with resin (' + G.resin(d) + '/' + CONF.resinMax + '). Harder tiers add a guardian and pay more.'), box('q-tiers', ...[1, 2, 3, 4].map((t) => { const ok = (save.level || 1) >= c.TIER[t][1], b = btn(d.tier === t ? 'on' : '', ok ? 'Tier ' + 'I II III IV'.split(' ')[t - 1] + (t > 1 ? ' · ×' + CONF['tier' + t] : '') : '🔒 Level ' + c.TIER[t][1], () => { d.tier = t; c.keep(); c.show('end'); }); b.disabled = !ok; return b; })), box('q-places', ...Object.keys(M).filter(c.domain).map((id, i) => big(id, art('thumb-' + ['skyreach', 'cove', 'ember', 'grove', 'sand', 'neon'][i % 6]), 'Costs ' + c.resinCost() + ' resin'))));
-    const jump = { arena: 1, boss: 2 }[focus]; if (jump) setTimeout(() => { const h = body.querySelectorAll('.q-head')[jump]; if (h) body.scrollTop = h.offsetTop - body.offsetTop - 6; }, 0);
+    const jump = { arena: 1, gauntlet: 2, boss: 3 }[focus]; if (jump) setTimeout(() => { const h = body.querySelectorAll('.q-head')[jump]; if (h) body.scrollTop = h.offsetTop - body.offsetTop - 6; }, 0);
   }
 
   /* ---------- bag ---------- */

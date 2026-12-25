@@ -102,6 +102,13 @@ export const SIDES = {
     ['talk', 'Fly the kite with Finch', [['Finch', 'Look at it go. Hold the line with me a while.']]]
   ] }
 };
+QUESTS.reef = { title: 'The Unsigned Letter', giver: 'Coralie', body: 'nila', look: P('#c98d6b', '#ff8fab', '#2f8f8a', '#ffe9b0', '#24404c', { long: true }), reward: { dust: 1300, books: 28, sigils: 18 }, steps: [
+    ['talk', 'Speak with Coralie by the shelves', [['Coralie', 'I sort the letters by who wrote them. This one has no name, and it has been on my desk for nine years.'], ['Aiko', 'What does it say?'], ['Coralie', '"Yes." Only that. It is a very good "Yes". Somebody ought to have it.']]],
+    ['find', 'Find the three torn stamps', [['Coralie', 'The stamps came off in the current. If we have the stamps, we have the harbour.']], 3],
+    ['hunt', 'Keep the ink off the letter', [['Coralie', 'They can smell a good answer. Do not let them near it!']], 8],
+    ['duel', 'Stop the Eraser', [['The Eraser', 'It is kinder if nobody knows.'], ['Aiko', 'Kinder to whom?']]],
+    ['talk', 'Bring the stamps to Coralie', [['Coralie', 'Sandhaven. A stall by the well... The question must have been "Will you wait for me?"'], ['Aiko', 'Nine years. Do you think they are still waiting?'], ['Coralie', 'I looked it up. They have two children and a lemon tree. But it is nice to have it in writing.']]]
+  ] };
 SIDES.moon = { title: 'Sandwiches for the Ferry', giver: 'Barnaby', body: 'barnaby', reward: { dust: 550, books: 11, sigils: 7 }, steps: [
     ['talk', 'Speak with Barnaby the ferryman', [['Barnaby', 'No tide, no ferry. No ferry, no lunch: it is all in the hampers, and the hampers floated off.'], ['Aiko', 'How many hampers?'], ['Barnaby', 'Five. I am a big man, and it is a long crossing.']]],
     ['find', 'Fetch the hampers', [['Barnaby', 'Check the one with the blue ribbon first. That is the cheese.']], 5],

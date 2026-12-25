@@ -94,6 +94,8 @@ export function makeSky(low, high, sunColor, night) {
       vec3 cell = floor(n * 190.);
       float star = step(.9965, hash(cell)) * smoothstep(.02, .3, n.y);
       c += vec3(star * night * (1.2 + sin(time * 2. + hash(cell.zyx) * 30.)));
+      /* now and then a falling star */
+      if (night > .5) { float turn = floor(time / 5.), run = fract(time / 5.) * 3.4; vec3 a = normalize(vec3(sin(turn * 12.9), .75 + .3 * sin(turn * 7.3), cos(turn * 5.7))), b = normalize(cross(a, vec3(.3, 1., .2))); vec3 head = normalize(a + b * (run - .4) * .9 - vec3(0., run * .28, 0.)); vec3 back = normalize(b * .9 - vec3(0., .28, 0.)); vec3 rel = n - head; float along = dot(rel, -back), across = length(rel + back * along); c += vec3(1.6, 1.8, 2.2) * smoothstep(.0035, 0., across) * smoothstep(.17, 0., along) * step(0., along) * smoothstep(1., .7, run) * (night - .4); }
       /* northern lights on clear nights */
       if (night > .4 && n.y > .06) { float aw = n.x * 2.4 + fbm(n.xz * 2. + time * .03) * 1.6, ab = pow(max(0., sin(aw * 2.2 + time * .12)), 5.) * smoothstep(.06, .28, n.y) * smoothstep(.95, .4, n.y); c += mix(vec3(.1, .95, .6), vec3(.6, .3, 1.), smoothstep(.15, .6, n.y)) * ab * (.5 + .5 * fbm(vec2(n.x * 34., time * .5))) * (night - .4) * .8; }
       if (n.y > 0.) {
@@ -119,14 +121,19 @@ export function makeWater(radius, deep, shallow) {
     fragmentShader: `uniform vec3 deep, shallow; uniform float time, glint, shore; varying vec3 w;
     #include <fog_pars_fragment>
     vec2 slope(vec2 p, vec2 d, float f, float sp){ return d * cos(dot(p, d) * f + time * sp) * f; }
+    float wh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(wh(i), wh(i + vec2(1, 0)), f.x), mix(wh(i + vec2(0, 1)), wh(i + 1.), f.x), f.y); }
+    float wnet(vec2 p){ float t = time * .7; vec2 q = p + vec2(sin(p.y * 1.3 + t), cos(p.x * 1.1 - t * .8)) * .7; float a = sin(q.x * 1.7 + sin(q.y * 1.4 + t) * 1.2) + sin(q.y * 1.9 + sin(q.x * 1.2 - t) * 1.3); return pow(1. - min(1., abs(a)), 4.); }
     void main(){
       vec2 p = w.xz; vec2 g = slope(p, vec2(1.,.3), .35, 1.2) * .25 + slope(p, vec2(-.4,1.), .6, 1.7) * .16 + slope(p, vec2(.7,-.8), 1.5, 2.6) * .07 + slope(p, vec2(-.9,-.5), 2.9, 3.4) * .035;
+      float near = smoothstep(70., 8., length(cameraPosition - w)); g += (vec2(wn(p * 2.6 + time * .7), wn(p * 2.6 - time * .6 + 9.)) - .5) * .5 * near + (vec2(wn(p * 7. - time * 1.1), wn(p * 7. + time + 5.)) - .5) * .28 * near;
       vec3 n = normalize(vec3(-g.x, 1., -g.y)), v = normalize(cameraPosition - w), sunD = normalize(vec3(-.35, .28, .9));
       float fres = pow(1. - max(dot(n, v), 0.), 4.), dist = length(p);
       vec3 c = mix(shallow, deep, smoothstep(shore, shore + 45., dist));
       c = mix(c, vec3(.55, .75, 1.) * (.25 + .75 * glint), fres * .75);
+      c += vec3(.5, .8, .7) * wnet(p * .5) * smoothstep(shore + 30., shore, dist) * .55 * glint; float crest = smoothstep(.58, .8, wn(p * .55 + time * .22) * .6 + wn(p * 1.7 - time * .3) * .4); c = mix(c, vec3(.92, .98, 1.), crest * .26 * smoothstep(shore + 4., shore + 26., dist));
       c += vec3(3.2, 2.7, 2.) * pow(max(dot(reflect(-v, n), sunD), 0.), 140.) * glint;
-      float foam = smoothstep(2.6, 0., dist - shore + sin(atan(p.y, p.x) * 60. + time * 2.) * .5 + sin(time * 1.3) * .6);
+      float foam = smoothstep(2.6, 0., dist - shore + sin(atan(p.y, p.x) * 60. + time * 2.) * .5 + sin(time * 1.3) * .6); foam = max(foam, smoothstep(5.5, 0., abs(dist - shore - 5. - sin(time * .5) * 3.)) * smoothstep(.45, .7, wn(p * 1.9 + time * .25)) * .8);
       c = mix(c, vec3(1.), foam * .8);
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
@@ -217,25 +224,26 @@ class LensPass extends Pass {
   render(renderer, write, read) { const u = this.material.uniforms; u.tDiffuse.value = read.texture; u.tDepth.value = read.depthTexture; u.near.value = this.camera.near; u.far.value = this.camera.far; u.px.value.set(1 / read.width, 1 / read.height); renderer.setRenderTarget(this.renderToScreen ? null : write); this.quad.render(renderer); }
   dispose() { this.material.dispose(); this.quad.dispose(); }
 }
-export const LEVELS = ['max', 'ultra', 'high', 'lite'];
-/* renders the scene at one of four quality levels and can switch between them */
+/* the order in which a slow device steps down. "Extreme" is only ever chosen by hand */
+export const LEVELS = ['extreme', 'max', 'ultra', 'high', 'lite'];
+/* renders the scene at one of five quality levels and can switch between them */
 export function makePipeline(renderer, scene, camera, sun, look) {
   let composer = null, shafts = null, gradePass = null, lens = null, bloom = null, extra = 0, haze = 1, focus = [0, 0], level = 'lite', w = 360, h = 480, hd = false, fine = 1; const soft = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   const sunAt = new THREE.Vector3(), ahead = new THREE.Vector3();
   const drop = () => { if (!composer) return; composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose(); composer = null; };
   function set(next) {
-    level = next; drop();
-    const ratio = (hd ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'max' ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? (soft ? 2 : 1.5) : 1)) * fine;
+    level = next; drop(); const top = level === 'max' || level === 'extreme';
+    const ratio = (level === 'extreme' ? Math.min(Math.max((window.devicePixelRatio || 1) * 1.6, 2.4), 4) : hd ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'max' ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? (soft ? 2 : 1.5) : 1)) * fine;
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
-    const shadows = level !== 'lite', res = level === 'max' || level === 'ultra' ? 4096 : 2048;
+    const shadows = level !== 'lite', res = level === 'extreme' ? Math.min(8192, renderer.capabilities.maxTextureSize) : level === 'max' || level === 'ultra' ? 4096 : 2048;
     sun.castShadow = shadows;
     if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     scene.traverse((o) => { if (o.userData.outline) o.visible = shadows; });
     if (level === 'lite') return;
-    const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: level === 'ultra' || level === 'max' || soft ? 4 : 0 });
+    const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: level === 'extreme' ? Math.min(8, renderer.capabilities.maxSamples) : level === 'ultra' || top || soft ? 4 : 0 });
     composer = new EffectComposer(renderer, target); composer.setPixelRatio(ratio); composer.setSize(w, h);
     composer.addPass(new RenderPass(scene, camera)); lens = null;
-    if (level === 'max' || hd) { for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.depthTexture = new THREE.DepthTexture(t.width, t.height); t.depthTexture.type = THREE.UnsignedIntType; } lens = new LensPass(camera); lens.material.uniforms.ao.value = level === 'max' ? .62 : .4; composer.addPass(lens); }
+    if (top || hd) { for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.depthTexture = new THREE.DepthTexture(t.width, t.height); t.depthTexture.type = THREE.UnsignedIntType; } lens = new LensPass(camera); lens.material.uniforms.ao.value = top ? .62 : .4; composer.addPass(lens); }
     bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), look.bloom * (1 + extra), .55, look.threshold); composer.addPass(bloom);
     shafts = null; if (look.shafts) { shafts = new ShaderPass(Shafts); composer.addPass(shafts); }
     composer.addPass(new OutputPass());

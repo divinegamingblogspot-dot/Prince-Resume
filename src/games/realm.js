@@ -1,10 +1,12 @@
 /* Far-off regions reached by waypoint: cities and wilds with their own world bosses, which return every day;
    daily commissions and the reset clock. */
 import * as THREE from 'three';
-import { toon } from './gfx.js';
+import { toon, time } from './gfx.js';
+import { NOISE } from './realism.js';
 import { CONF } from './conf.js';
 import { event } from './events.js';
 import { buildMoon, shapeMoth } from './plus/isles.js';
+import { buildReef, shapeInk } from './plus/reef.js';
 
 /* the game day turns over at 4 in the morning, the week on Monday */
 export const dayKey = (now = new Date()) => new Date(now - CONF.resetHour * 36e5).toDateString();
@@ -20,10 +22,42 @@ export const ZONES = {
   grove: { name: 'Whisperwood Grove', x: -600, z: 600, ground: '#4f8a4a', sky: '#8fd3a8', boss: ['Thorn Matriarch', '#5a8f2f', 2600], text: 'An old forest of giant trees and lights. World boss: Thorn Matriarch.' },
   skyreach: { name: 'Skyreach Ruins', x: 600, z: -600, ground: '#cfd3e6', sky: '#7aa6ff', boss: ['Storm Regent', '#7c6cff', 3200], text: 'Broken temples above the clouds. World boss: Storm Regent.' },
   moon: { name: 'Moonwell Isles', x: -1200, z: 0, ground: '#8f9cd6', sky: '#2b3a86', boss: ['Tide Moth', '#8fb4ff', 3400], text: 'White houses, blue trees and a well that holds the moon. World boss: Tide Moth.' },
+  reef: { name: 'Sunken Archive', x: -1200, z: 600, ground: '#cdbf95', sky: '#1f7f93', boss: ['Inkwell Leviathan', '#4b3f9a', 3800], text: 'A town of shells under a dome of air, where every answer is read once. World boss: Inkwell Leviathan.' },
   house: { name: 'Your home', x: -600, z: -600, sky: '#9fd3ff', ground: '#b98a5a', text: 'Living room, bedroom and balcony. Decorate it and invite a friend.', boss: null, house: true }
 };
 const TASKS = [['kills', 'Defeat 12 enemies', 12], ['chests', 'Open 2 loot chests', 2], ['boss', 'Beat a world boss', 1], ['burst', 'Use a burst 2 times', 2], ['love', 'Spend time with a companion', 1]];
 
+/* one wall pattern for each town, painted in the shader: courses of brick, planks or panels, and windows with somebody at home */
+const WALL = {
+  sand: 'vec2 c = vec2(u * 1.1 + step(1., mod(v * 2.2, 2.)) * .5, v * 2.2); float g = min(min(fract(c.x), 1. - fract(c.x)), min(fract(c.y), 1. - fract(c.y))); diffuseColor.rgb *= (.88 + mkH(floor(c)) * .2) * mix(.74, 1., smoothstep(.0, .09, g)) * (.9 + mkF(vec2(u, v) * 3.) * .2);',
+  frost: 'float b = fract(v * 2.6); diffuseColor.rgb *= (.84 + mkH(vec2(floor(v * 2.6), 3.)) * .22) * mix(.62, 1., smoothstep(0., .1, b)) * (.86 + mkN(vec2(u * 1.4, v * 22.)) * .26); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .97, 1.), smoothstep(.55, .0, v + mkF(vec2(u * 1.6, 2.)) * .5 - .25) * .9);',
+  neon: 'vec2 c = vec2(u * .8, v * .8); float g = min(min(fract(c.x), 1. - fract(c.x)), min(fract(c.y), 1. - fract(c.y))); diffuseColor.rgb *= (.8 + mkH(floor(c)) * .5) * mix(.45, 1., smoothstep(.0, .05, g)); mkGlow += vec3(.1, .5, .7) * smoothstep(.03, 0., g) * .25;',
+  ember: 'float cr = abs(mkF(vec2(u, v) * .9) - .5); diffuseColor.rgb *= .7 + mkF(vec2(u, v) * 2.4) * .7; mkGlow += vec3(1.6, .42, .08) * smoothstep(.035, 0., cr) * (.55 + .35 * sin(mkT * 1.4 + u + v));',
+  grove: 'diffuseColor.rgb *= .62 + mkN(vec2(u * 7., v * .8 + mkN(vec2(u * 3., v)) * 2.)) * .7; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.28, .5, .22), smoothstep(.55, .7, mkF(vec2(u, v) * 1.1)) * .7);',
+  skyreach: 'vec2 c = vec2(u * .7 + step(1., mod(v * 1.4, 2.)) * .5, v * 1.4); float g = min(min(fract(c.x), 1. - fract(c.x)), min(fract(c.y), 1. - fract(c.y))); diffuseColor.rgb *= (.9 + mkH(floor(c)) * .14) * mix(.72, 1., smoothstep(.0, .05, g)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .55, .4), smoothstep(.56, .7, mkF(vec2(u, v) * .8)) * .5);'
+};
+const PANE = { sand: ['1.9', '1.7', 'vec3(1.5, .95, .4)', '.55'], frost: ['1.7', '1.7', 'vec3(1.7, 1.05, .45)', '.7'], neon: ['1.1', '1.15', 'vec3(.6, 1.5, 1.9)', '.6'], ember: ['2.1', '1.9', 'vec3(1.9, .7, .2)', '.45'] };
+/* the ground of each region, painted the same way */
+const FLOOR = {
+  sand: 'float n = mkF(p * .12), rip = sin((p.y + mkF(p * .35) * 5.) * 4.2 + p.x * .5); diffuseColor.rgb *= (.86 + n * .26) * (.95 + rip * .05 * smoothstep(.3, .6, n)) * (.94 + mkN(p * 24.) * .12); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.55, .4, .22), smoothstep(4.6, 3.2, abs(l.x)) * smoothstep(.42, .62, mkF(p * .8)) * .35);',
+  frost: 'float n = mkF(p * .09), m = mkF(p * .5); diffuseColor.rgb *= mix(vec3(.7, .82, .96), vec3(1.), smoothstep(.3, .62, n)) * (.93 + m * .12); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5, .62, .74), smoothstep(3.8, 2.4, abs(l.x) + m * 1.4) * .4); vec3 v3 = normalize(cameraPosition - mkW); mkGlow += vec3(.9, 1., 1.2) * step(.9965, mkH(floor(p * 9.) + floor(v3.xz * 7.))) * .9;',
+  neon: 'vec2 c = p * .7, f = fract(c); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)), wet = smoothstep(.46, .6, mkF(p * .16 + 3.)); diffuseColor.rgb *= (.75 + mkH(floor(c)) * .3) * mix(.55, 1., smoothstep(0., .04, e)) * mix(1., .6, wet); vec2 d = normalize(cameraPosition.xz - mkW.xz), s = vec2(dot(p, vec2(-d.y, d.x)), dot(p, d)); float st = mkN(vec2(s.x * 1.7, s.y * .16) + mkN(p * 3. + mkT * .4) * .25); mkGlow += wet * (vec3(1., .16, .55) * smoothstep(.62, .9, st) + vec3(.12, .8, 1.) * smoothstep(.38, .1, st)) * .36 * smoothstep(1., 9., length(cameraPosition - mkW));',
+  cove: 'float n = mkF(p * .14); diffuseColor.rgb *= (.88 + n * .22) * (.93 + mkN(p * 26.) * .14); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .5, .33), smoothstep(42., 48., length(l)) * .6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .94, .88), step(.988, mkH(floor(p * 3.4))) * .8);',
+  ember: 'float n = mkF(p * .3), cr = abs(mkF(p * .34 + 5.) - .5), hot = smoothstep(.022, 0., cr) * smoothstep(.4, .6, mkF(p * .05 + 2.)); diffuseColor.rgb *= .6 + n * .8 + mkN(p * 12.) * .14; mkGlow += vec3(2.2, .55, .08) * hot * (.65 + .35 * sin(mkT * 1.3 + p.x * .5 + p.y * .4)) + vec3(.7, .12, .02) * smoothstep(.07, 0., cr) * hot * .5;',
+  grove: 'float big = mkF(p * .07), mid = mkF(p * .4 + 9.); diffuseColor.rgb *= mix(vec3(.62, .86, .6), vec3(1.16, 1.08, .8), smoothstep(.3, .7, big)) * (.86 + mid * .26 + (mkN(p * 16.) - .5) * .18); float path = smoothstep(3.4, 1.8, abs(l.x + (mkF(vec2(p.y * .12, 1.)) - .5) * 5.)) * step(-14., l.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .31, .18) * (.8 + mid * .4), path * .75);',
+  skyreach: 'vec2 c = p * .42; c.x += step(1., mod(c.y, 2.)) * .5; vec2 f = fract(c); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)) + (mkN(p * 3.) - .5) * .03; diffuseColor.rgb *= (.84 + mkH(floor(c)) * .2) * (.92 + mkF(p * 1.6) * .16) * mix(.66, 1., smoothstep(.01, .05, e)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.4, .58, .38), smoothstep(.55, .72, mkF(p * .22)) * smoothstep(.2, .02, e) * .8); mkGlow += vec3(.35, .5, 1.) * smoothstep(.25, .0, abs(length(l) - 11.)) * .5;'
+};
+function townFloor(color, id, z) {
+  const m = toon({ color }, false, .03), base = m.onBeforeCompile; if (!FLOOR[id]) return m;
+  m.onBeforeCompile = (s) => { base(s); s.uniforms.mkT = time; s.uniforms.mkC = { value: new THREE.Vector2(z.x, z.z) }; s.vertexShader = 'varying vec3 mkW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mkW = (modelMatrix * vec4(transformed, 1.)).xyz;'); s.fragmentShader = 'uniform float mkT; uniform vec2 mkC; varying vec3 mkW; vec3 mkGlow = vec3(0.);\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 l = mkW.xz - mkC, p = l; ' + FLOOR[id] + ' }').replace('#include <opaque_fragment>', 'outgoingLight += mkGlow;\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 'floor' + id; return m;
+}
+function townWall(color, id) {
+  const m = toon({ color }), base = m.onBeforeCompile; if (!WALL[id]) return m; const p = PANE[id];
+  m.onBeforeCompile = (s) => { base(s); s.uniforms.mkT = time; s.vertexShader = 'varying vec3 mkW;\nvarying vec3 mkL;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mkW = (modelMatrix * vec4(transformed, 1.)).xyz; mkL = normalize(mat3(modelMatrix) * normal);');
+    s.fragmentShader = 'uniform float mkT; varying vec3 mkW; varying vec3 mkL; vec3 mkGlow = vec3(0.);\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (abs(mkL.y) < .6) { float u = abs(mkL.x) > abs(mkL.z) ? mkW.z : mkW.x, v = mkW.y; ' + WALL[id] + (p ? ` vec2 w = vec2(u / ${p[0]}, (v - .5) / ${p[1]}), wc = floor(w), wf = fract(w) - .5; if (v > 1.1 && mkH(wc + 7.) > .3) { float in_ = step(abs(wf.x), .2) * step(abs(wf.y), .27), rimW = step(abs(wf.x), .26) * step(abs(wf.y), .33) - in_; float who = step(${p[3]}, mkH(wc + floor(mkT / 40. + mkH(wc) * 9.))), bar = step(abs(wf.x), .018) + step(abs(wf.y), .02); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .5, rimW); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.1, .13, .2), in_); mkGlow += in_ * (1. - min(1., bar)) * (${p[2]} * who * (.75 + .25 * mkN(vec2(mkT * 2., wc.x))) + vec3(.06, .1, .16)); }` : '') + ' }').replace('#include <opaque_fragment>', 'outgoingLight += mkGlow;\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 'town' + id; return m;
+}
 export function createRealm(x) {
   const { scene, hero, foes, foe, P, save, story, say, keep, party, damage, burst, solids } = x;
   const d = save.realm || (save.realm = {});
@@ -40,17 +74,17 @@ export function createRealm(x) {
   function build(id) {
     if (built[id] || ZONES[id].house) return; const z = ZONES[id], g = built[id] = new THREE.Group(); g.position.set(z.x, 0, z.z); scene.add(g);
     let seed = id.length * 977; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(52, 64), mat(z.ground)); floor.rotation.x = -Math.PI / 2; floor.position.y = .01; floor.receiveShadow = true; g.add(floor);
-    const wall = (px, pz, rad) => solids.push({ x: z.x + px, z: z.z + pz, r: rad, h: 8 });
-    if (id === 'moon') { buildMoon(g, { wall }); return; }
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(52, 64), townFloor(z.ground, id, z)); floor.rotation.x = -Math.PI / 2; floor.position.y = .01; floor.receiveShadow = true; g.add(floor);
+    const made = {}, town = (c) => made[c] || (made[c] = townWall(c, id)), wall = (px, pz, rad) => solids.push({ x: z.x + px, z: z.z + pz, r: rad, h: 8 });
+    if (id === 'moon') { buildMoon(g, { wall }); return; } if (id === 'reef') { buildReef(g, { wall }); return; }
     /* two streets of buildings, leaving the boss court to the north clear */
     for (let i = 0; i < 26; i++) {
       const side = i % 2 ? 1 : -1, px = side * (9 + (i % 4 > 1 ? 9 : 0) + r() * 2), pz = 30 - Math.floor(i / 4) * 8 + r() * 2, w = 4 + r() * 2, h = 3 + r() * (id === 'neon' ? 12 : 4);
       if (id === 'cove') { const s2 = side * (12 + r() * 14); put(g, cone, mat('#8a5a32'), .5, 7, .5, s2, 3.5, pz); for (let k = 0; k < 6; k++) { const a = k * 1.047; put(g, box, mat('#3f9e4c'), 3.2, .12, .7, s2 + Math.cos(a) * 1.4, 6.8, pz - Math.sin(a) * 1.4, a).rotation.z = -.25; } if (i % 3 === 0) put(g, box, mat('#a5713f'), 1.2, 1, 1.2, side * 8, .5, pz, r()); wall(s2, pz, .6); continue; }
       const body = { sand: ['#d9a15b', '#c98b4a', '#eccb8e'], frost: ['#7a5a44', '#8d6a4f', '#5f7894'], neon: ['#1b2140', '#232a52', '#151a33'], ember: ['#2a1a18', '#40231d', '#1d1210'], grove: ['#6b4a2f', '#5a3f2a', '#7a5836'], skyreach: ['#e6e2f0', '#c9c4dc', '#f4f0ff'] }[id][i % 3];
-      if (id === 'grove') { put(g, box, mat(body), w * .3, h + 4, w * .3, px, (h + 4) / 2, pz); for (const [dy, k] of [[h + 4, 1.5], [h + 5.6, 1.1], [h + 6.8, .7]]) put(g, ball, mat(['#3f8f4a', '#2f7a3f', '#5aa84f'][i % 3]), w * k, w * k * .7, w * k, px, dy, pz); put(g, ball, mat('#ffe27a', 2), .25, .25, .25, px + side * -w * .5, 2 + r() * 2, pz); wall(px, pz, w * .25); continue; }
-      if (id === 'skyreach') { put(g, box, mat(body), w * .9, .5, w * .9, px, .25, pz); for (const s of [-1, 1]) { put(g, box, mat(body), .8, h + (i % 3 ? 2 : 0), .8, px + s * w * .32, (h + (i % 3 ? 2 : 0)) / 2, pz); } if (i % 3) put(g, box, mat(body), w, .6, 1.1, px, h + 2.2, pz); if (i % 4 === 0) put(g, rock, mat('#7c6cff', 1.4), .9, 1.4, .9, px, h + 4, pz); wall(px, pz, w * .5); continue; }
-      put(g, box, mat(body), w, h, w, px, h / 2, pz);
+      if (id === 'grove') { put(g, box, town(body), w * .3, h + 4, w * .3, px, (h + 4) / 2, pz); for (const [dy, k] of [[h + 4, 1.5], [h + 5.6, 1.1], [h + 6.8, .7]]) put(g, ball, mat(['#3f8f4a', '#2f7a3f', '#5aa84f'][i % 3]), w * k, w * k * .7, w * k, px, dy, pz); put(g, ball, mat('#ffe27a', 2), .25, .25, .25, px + side * -w * .5, 2 + r() * 2, pz); wall(px, pz, w * .25); continue; }
+      if (id === 'skyreach') { put(g, box, town(body), w * .9, .5, w * .9, px, .25, pz); for (const s of [-1, 1]) { put(g, box, town(body), .8, h + (i % 3 ? 2 : 0), .8, px + s * w * .32, (h + (i % 3 ? 2 : 0)) / 2, pz); } if (i % 3) put(g, box, town(body), w, .6, 1.1, px, h + 2.2, pz); if (i % 4 === 0) put(g, rock, mat('#7c6cff', 1.4), .9, 1.4, .9, px, h + 4, pz); wall(px, pz, w * .5); continue; }
+      put(g, box, town(body), w, h, w, px, h / 2, pz);
       if (id === 'sand') put(g, ball, mat(i % 3 ? '#2f9e8f' : '#ffd166'), w * .7, w * .6, w * .7, px, h, pz);
       if (id === 'frost') put(g, cone, mat('#f4faff'), w * 1.7, 2.4, w * 1.7, px, h + 1.2, pz, Math.PI / 6);
       if (id === 'neon') for (let k = 1; k < h; k += 1.6) put(g, box, mat(['#ff3d9a', '#4ff0ff', '#ffd166'][(i + (k | 0)) % 3], 1.8), w + .08, .18, w + .08, px, k, pz);
@@ -100,9 +134,9 @@ export function createRealm(x) {
 
   /* each world boss has its own shape */
   function shape(g, id, color) {
-    g.clear(); if (id === 'moon') shapeMoth(g); const skin = mat(color), eye = mat('#fff6a8', 2), horn = mat('#2a2030');
+    g.clear(); if (id === 'moon') shapeMoth(g); if (id === 'reef') shapeInk(g); const skin = mat(color), eye = mat('#fff6a8', 2), horn = mat('#2a2030');
     const add = (geo, m, sx, sy, sz, px, py, pz) => put(g, geo, m, sx, sy, sz, px, py, pz);
-    if (id === 'moon') { /* built above */ }
+    if (id === 'moon' || id === 'reef') { /* built above */ }
     else if (id === 'sand') { add(rock, skin, 3.6, 4, 2.8, 0, 3, 0); add(rock, skin, 1.8, 1.8, 1.8, 0, 5.6, .2); for (const s of [-1, 1]) { add(rock, skin, 1.7, 3, 1.7, s * 2.6, 2.4, .3); add(rock, horn, 1.3, 1.4, 1.8, s * .9, .7, 0); } }
     else if (id === 'frost') { for (let i = 0; i < 7; i++) { const k = 2.6 - i * .28; add(ball, skin, k, k, k, Math.sin(i * .8) * 1.4, 3.6 - i * .42, -i * 1.1); add(cone, mat('#dff6ff', .5), k * .25, k * .8, k * .25, Math.sin(i * .8) * 1.4, 3.6 - i * .42 + k * .6, -i * 1.1); } for (const s of [-1, 1]) add(cone, skin, 3.4, .2, 1.8, s * 2.6, 3.6, -.8); }
     else if (id === 'neon') { add(rock, mat('#1b1030'), 3, 3, 3, 0, 3.6, 0); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; add(box, mat(i % 2 ? '#ff3d9a' : '#4ff0ff', 2), .35, 1.6, .35, Math.sin(a) * 2.6, 3.6 + Math.cos(a) * 2.6, 0); } }
@@ -129,7 +163,7 @@ export function createRealm(x) {
     roll();
     if (zone === 'home') return;
     const z = ZONES[zone], m = built[zone] && built[zone].userData.motes;
-    if (zone === 'moon' && built.moon) built.moon.userData.water.uniforms.t.value += dt;
+    if (zone === 'moon' && built.moon) built.moon.userData.water.uniforms.t.value += dt; if (zone === 'reef' && built.reef) built.reef.userData.live(performance.now() / 1000);
     if (m) { m.rotation.y += dt * .02; m.position.y = zone === 'ember' ? (m.position.y + dt * .6) % 3 : zone === 'frost' ? 3 - ((performance.now() / 1400) % 3) : Math.sin(performance.now() / 1700) * .4; }
     if (!boss && z.boss && !d.beat[zone] && !story.busy() && hero.position.z - z.z < 2) summon();
     if (!boss) return;

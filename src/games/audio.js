@@ -1,8 +1,9 @@
 /* Sound: original music and effects made with WebAudio (no files), and voices from the browser's own speech engine. */
+import { lang } from './plus/lang.js';
 const KEY = 'mk:w3:audio';
 const NAMES = { master: 'Master', music: 'Music', sfx: 'Effects', voice: 'Voices' };
 /* root note and chord steps for each place */
-const PLACES = { moon: [247, [0, 7, 4, 9], 'sine'], grove: [233, [0, 3, 7, 5], 'sine'], skyreach: [294, [0, 7, 9, 4], 'sine'], home: [220, [0, 5, 7, 3], 'triangle'], house: [196, [0, 4, 5, 4], 'sine'], sand: [196, [0, 1, 5, 1], 'triangle'], frost: [262, [0, 7, 3, 5], 'sine'],
+const PLACES = { reef: [185, [0, 5, 9, 7], 'sine'], moon: [247, [0, 7, 4, 9], 'sine'], grove: [233, [0, 3, 7, 5], 'sine'], skyreach: [294, [0, 7, 9, 4], 'sine'], home: [220, [0, 5, 7, 3], 'triangle'], house: [196, [0, 4, 5, 4], 'sine'], sand: [196, [0, 1, 5, 1], 'triangle'], frost: [262, [0, 7, 3, 5], 'sine'],
   neon: [147, [0, 3, 8, 5], 'sawtooth'], cove: [233, [0, 5, 2, 7], 'triangle'], ember: [110, [0, 1, 6, 5], 'sawtooth'], fight: [131, [0, 3, 1, 5], 'square'] };
 const VOICE = { Aiko: [1.35, 1.02], Narrator: [.95, .95], Kael: [.75, .97], Rin: [1.25, 1.08], Vex: [1.05, .95], 'Elder Mira': [.85, .85], Taro: [.8, .92], Nila: [1.3, 1.12], Bram: [.6, .9], Sora: [1.1, .9], Ashen: [.9, 1.1], Lumi: [1.4, .98], Orin: [.65, .9], 'Captain Marisol': [1, 1.02], Kazan: [.55, .88], Rhea: [1.2, 1.15], Dorian: [.82, 1], Mei: [1.15, .92], Suri: [1.45, .9], Zia: [1.55, 1.18], 'Static Queen': [.5, .8] };
 const hz = (root, semis) => root * Math.pow(2, semis / 12);
@@ -43,7 +44,7 @@ export function createAudio(box) {
   };
   function say(who, text) {
     const s = window.speechSynthesis; if (!s || dead || !vol.voice || !vol.master) return; s.cancel();
-    const u = new SpeechSynthesisUtterance(String(text).replace(/[✦♥♡▸]/g, '')), v = VOICE[who] || [1, 1]; u.pitch = v[0]; u.rate = v[1]; u.volume = Math.min(1, vol.voice * vol.master); u.lang = 'en-IN';
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[✦♥♡▸]/g, '')), v = VOICE[who] || [1, 1]; u.pitch = v[0]; u.rate = v[1]; u.volume = Math.min(1, vol.voice * vol.master); u.lang = lang() === 'en' ? 'en-IN' : 'hi-IN';
     s.speak(u);
   }
   /* volume panel */

@@ -10,23 +10,23 @@ html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
 /* headings: heavier and always full-strength */
-main :is(h1,h2,h3,h4):not(.dna-stage *):not(.terminal *):not(.k3-box *),.inner-hero h1,.inner-hero h2,.brief-wrap h1{font-weight:800!important;letter-spacing:-.02em;color:var(--mk-ink)}
+main :is(h1,h2,h3,h4):not(.dna-stage *):not(.terminal *):not(.k3-box *):not(:where(.w3 *)),.inner-hero h1,.inner-hero h2,.brief-wrap h1{font-weight:800!important;letter-spacing:-.02em;color:var(--mk-ink)}
 main h1,.brief-wrap h1{letter-spacing:-.035em}
 main h3,main h4{font-weight:700!important}
 main h1 em,main h2 em,main h3 em{font-weight:800}
 
 /* body copy: bigger, darker, easier to read */
-main :is(p,li,dd,td,blockquote):not(.dna-stage *):not(.terminal *):not(.k3-box *),.inner-lead,.hero-copy,.brief-lead{color:var(--mk-body)!important;line-height:1.7}
+main :is(p,li,dd,td,blockquote):not(.dna-stage *):not(.terminal *):not(.k3-box *):not(:where(.w3 *)),.inner-lead,.hero-copy,.brief-lead{color:var(--mk-body)!important;line-height:1.7}
 main p,main li{font-size:max(1em,16px)}
 main .inner-lead,main .hero-copy,main .brief-lead,main .lead{font-size:clamp(18px,1.6vw,21px);font-weight:500;color:var(--mk-ink)!important}
-main :is(strong,b):not(.dna-stage *):not(.terminal *):not(.k3-box *){font-weight:700;color:var(--mk-ink)}
+main :is(strong,b):not(.dna-stage *):not(.terminal *):not(.k3-box *):not(:where(.w3 *)){font-weight:700;color:var(--mk-ink)}
 main li::marker{color:var(--theme-accent)}
 
 /* secondary text: still secondary, but clearly readable */
-main :is(small,figcaption,.sub,.muted,[class*="meta"],[class*="caption"],[class*="note"]):not(.dna-stage *):not(.terminal *):not(.k3-box *){color:var(--mk-soft)!important}
+main :is(small,figcaption,.sub,.muted,[class*="meta"],[class*="caption"],[class*="note"]):not(.dna-stage *):not(.terminal *):not(.k3-box *):not(:where(.w3 *)){color:var(--mk-soft)!important}
 
 /* small uppercase labels were 11-12px: lift them and make them bold */
-main :is(small,[class*="kicker"],[class*="label"],.eyebrow,.tag,.chips span,.tags span,.project-type,.case-kicker,[class*="-eyebrow"]):not(.dna-stage *):not(.terminal *):not(.k3-box *),.inner-kicker,.inner-label{
+main :is(small,[class*="kicker"],[class*="label"],.eyebrow,.tag,.chips span,.tags span,.project-type,.case-kicker,[class*="-eyebrow"]):not(.dna-stage *):not(.terminal *):not(.k3-box *):not(:where(.w3 *)),.inner-kicker,.inner-label{
   font-size:13px!important;font-weight:700!important;letter-spacing:.08em}
 main .chips span,main .tags span,main .tag,main .project-foot span{border-color:var(--mk-edge)!important;color:var(--mk-body)!important}
 

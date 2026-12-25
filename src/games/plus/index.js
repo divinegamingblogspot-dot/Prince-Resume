@@ -15,10 +15,23 @@ import { comfort, ease, dressBox, comfortPage, createReminder, createFirstSteps 
 import { AGE } from '../conf.js';
 import { daylight } from '../life.js';
 import { ROSTER } from '../party.js';
+import { ZONES } from '../realm.js';
 import { TALK } from '../saga.js';
+import { createBody } from './body.js';
+import { createGhosts } from './ghosts.js';
+import { createTemples } from './temples.js';
+import { createGarden } from './garden.js';
+import { createForge } from './forge.js';
+import { createCards } from './cards.js';
+import { createTitles } from './titles.js';
+import { createCoop } from './coop.js';
+import { createRich } from './rich.js';
+import { startLang, stopLang } from './lang.js';
+import { writhe } from './reef.js';
 
 export { NEW_KINDS, isNew, ease, comfort, comfortPage, dressBox };
-const LOOKS = { home: [1.24, '#fff3e6', 1.06], sand: [1.18, '#ffe6bd', 1.08], frost: [1.08, '#e6f1ff', 1.05], neon: [1.38, '#f3e4ff', 1.1], cove: [1.3, '#f4fbff', 1.05], ember: [1.2, '#ffd9c2', 1.12], grove: [1.26, '#f0ffe2', 1.05], skyreach: [1.14, '#eef2ff', 1.04], moon: [1.3, '#f2f4ff', 1.12], house: [1.16, '#ffeeda', 1.04] };
+const LOOKS = { home: [1.24, '#fff3e6', 1.06], sand: [1.18, '#ffe6bd', 1.08], frost: [1.08, '#e6f1ff', 1.05], neon: [1.38, '#f3e4ff', 1.1], cove: [1.3, '#f4fbff', 1.05], ember: [1.2, '#ffd9c2', 1.12], grove: [1.26, '#f0ffe2', 1.05], skyreach: [1.14, '#eef2ff', 1.04], moon: [1.3, '#f2f4ff', 1.12], house: [1.16, '#ffeeda', 1.04], reef: [1.3, '#e6fffb', 1.08] };
+const FAR = /^(moon|reef)$/;
 
 export function createPlus(x) {
   const { box, scene, cam, renderer, pipe, hero, P, foes, foe, hurt, burst, say, audio, ELEMENTS, quest, lite, save, touch } = x, sfx = (k) => audio.sfx(k), calm = () => comfort().calm;
@@ -29,7 +42,8 @@ export function createPlus(x) {
   /* ---------- what the save remembers ---------- */
   const d = quest ? save.plus || (save.plus = {}) : {}; for (const [k, v] of Object.entries({ items: {}, dishes: {}, cooked: {}, fish: {}, seen: {}, notes: {}, count: {} })) if (!d[k]) d[k] = v;
   const keep = () => quest && x.keep(), party = () => x.party();
-  let pages = null, places = null, steed = null, fishing = null, fest = null, remind = null, first = null, act5 = null, trader = null;
+  let pages = null, places = null, steed = null, fishing = null, fest = null, remind = null, first = null, act5 = null, trader = null, body = null, ghosts = null, temples = null, garden = null, forge = null, cards = null, titles = null, coop = null;
+  const away = () => !!party().active() || !!(temples && temples.on()), rich = createRich({ scene, hero, renderer, lite, quest, mode: x.mode, calm });
   function tally(k, n = 1) { d.count[k] = (d.count[k] || 0) + n; if (pages) { const w = pages.week(); w.n[k] = (w.n[k] || 0) + n; } if (x.track && /^(fish|dishes|trials|camps|worldevents|festivals)$/.test(k)) x.track({ fish: 'fish', dishes: 'cook', trials: 'glide', camps: 'camp', worldevents: 'event', festivals: 'fest' }[k]); }
   function reward(r, why) { const o = party().data; for (const k in r) o[k] = (o[k] || 0) + r[k]; sfx('coin'); say((why ? why + ': ' : '') + words(r), 3); keep(); }
   const power = () => Math.max(1, Math.min(14, P.atk * (P.mul || 1) / 13));
@@ -42,7 +56,7 @@ export function createPlus(x) {
   function account() { const c = window.MKCloud; if (!c || !c.overlay) return say('Accounts cannot be reached right now.', 3); const veil = el('div', 'px-panel px-account'), body = el('div', 'px-body'), shut = () => { back(); veil.remove(); keep(); }; const top = el('div', 'px-top'); top.append(el('b', 'px-title', 'Your account'), btn('px-x', '✕', shut)); veil.append(top, body); root.append(veil); const back = c.overlay(body); }
 
   if (quest) {
-    places = createPlaces({ scene, hero, P, foes, foe, solids: x.solids, save, d, say, story: x.story, keep, tally, reward, vfx, cloud, sfx, ELEMENTS, party, realm: x.realm, stage, power, collide: x.collide, damage: x.damage, move: x.move, away: () => !!party().active(), riding: () => steed.on(), pill: setPill, cook: () => pages.open('kitchen'), shrine: () => pages.open('shrine'), fish: (z, w) => { steed.mount(false); fishing.start(z, w); } });
+    startLang(box); places = createPlaces({ ore: (n) => forge && forge.ore(n), pace: (id, t) => ghosts && ghosts.finish(id, t), scene, hero, P, foes, foe, solids: x.solids, save, d, say, story: x.story, keep, tally, reward, vfx, cloud, sfx, ELEMENTS, party, realm: x.realm, stage, power, collide: x.collide, damage: x.damage, move: x.move, away, riding: () => steed.on() || !!(body && body.on()), pill: setPill, cook: () => pages.open('kitchen'), shrine: () => pages.open('shrine'), fish: (z, w) => { steed.mount(false); fishing.start(z, w); } });
     steed = createSteed({ hero, d, sfx, cloud, vfx });
     fishing = createFishing({ scene, hero, P, root, d, say, keep, sfx, tally, reward, vfx, cloud, story: x.story, life: x.life, buzz: x.buzz, kind: () => (ease().hp < 1 ? 1.25 : 1) * ((d.shrine || 0) >= 4 ? 1.15 : 1), framed: (on) => box.classList.toggle('w3-fishing', on) });
     fest = createFestivals({ scene, hero, save, d, story: x.story, say, sfx, vfx, cloud, reward, keep, tally, saga: x.saga, life: x.life, move: x.move, gone, fireworks: x.fireworks, wearing: x.wearing, nameOf: x.nameOf, away: () => !!party().active() || x.realm().zone() !== 'home' });
@@ -51,7 +65,17 @@ export function createPlus(x) {
     first = createFirstSteps({ d, save, root, box, hero, sfx, reward, keep, yaw: x.yaw });
     try { const f = new URLSearchParams(location.search).get('friend'); if (/^[A-Z0-9]{6,8}$/i.test(f || '')) localStorage.setItem('mk:friend', f.toUpperCase()); } catch (e) { /* private mode */ }
     d.seen['place-home'] = 1;
+    titles = createTitles({ save, d, hero, say, sfx, keep, story: x.story, reward });
+    body = createBody({ scene, hero, P, solids: x.solids, d, say, sfx, cloud, vfx, keep, reward, tally, places, root, story: x.story, dome: x.dome, life: x.life, lite, away, riding: () => steed.on(), dismount: () => steed.mount(false) });
+    ghosts = createGhosts({ scene, hero, places, cloud, say });
+    temples = createTemples({ scene, hero, P, solids: x.solids, d, say, sfx, keep, reward, tally, cloud, vfx, places, story: x.story, ELEMENTS, snap: x.snap, skyTop: x.skyTop, note: (s) => audio.note(s) });
+    garden = createGarden({ scene, hero, solids: x.solids, d, say, sfx, keep, reward, tally, cloud, vfx, places, move: x.move });
+    forge = createForge({ scene, hero, solids: x.solids, d, say, sfx, keep, tally, cloud, vfx, places, party, story: x.story, buzz: x.buzz, move: x.move });
+    cards = createCards({ scene, hero, solids: x.solids, d, say, sfx, keep, reward, tally, places, ELEMENTS, story: x.story, pages });
+    coop = createCoop({ scene, hero, P, d, save, say, keep, sfx, foes, hurt, load3d: x.load3d, tally, titles, vfx, zone: () => x.realm().zone(), travel: (id) => (id === 'home' ? (x.realm().home(), true) : x.realm().travel(id)), snap: x.snap, away, wearing: x.wearing, body: () => (body.swimming() ? 'swim' : body.climbing() ? 'climb' : ''), emote: (...a) => x.saga().emote(...a), banner: (a, b) => x.story.banner(a, b), moveNow: (m, s) => x.move(m, s, false, true) });
   }
+  /* things on the ground that open a page: the garden, the forge and the card tables */
+  const spots = () => [[garden, 'Look after the garden', () => { garden.open(); pages.card('Garden', (b) => garden.page(b, pages.again)); }], [forge, 'Work at the forge', () => pages.card('Garron\'s old forge', (b) => forge.page(b, pages.again))], [cards, 'Play cards with ' + cards.who(), () => { cards.stop(); pages.card('Lantern cards', (b) => cards.page(b, pages.again)); }]], spot = () => (away() ? null : spots().find(([o]) => o.near()));
   const busy = () => x.story.busy() || party().open() || !!party().active() || (fishing && fishing.on()) || (pages && pages.isOpen()) || !!root.querySelector('.px-account');
   function canRide() { return save.quest >= 3 || (d.shrine || 0) >= 1 || (save.level || 1) >= 8; }
 
@@ -62,7 +86,7 @@ export function createPlus(x) {
   let hold = 0, charged = 0;
   function chargeTick(dt, held, able) {
     if (held && able && !(steed && steed.on())) { hold += dt; if (hold > .3) { const k = Math.min(1, (hold - .3) / .75); if (!charged) x.move('windup', 30, true); charged = Math.max(.01, k); vfx.charging(k, ELEMENTS[own()].c, dt); if (k >= 1 && hold < 1.07 + dt) { sfx('zen'); vfx.ring(hero.position.x, .3, hero.position.z, ELEMENTS[own()].c, 1.8, .3); } } return; }
-    if (charged) { const k = charged, e = own(), c = ELEMENTS[e].c; charged = 0; vfx.charging(0); x.move(null); if (k > .35 && able) { x.move('whirl', .55); P.cd = .5; P.inv = Math.max(P.inv, .25); P.drawn = 1.4; sfx('slam'); x.buzz(80); if (!calm()) x.shake(.2 + k * .25); const reach = 3 + k * 1.4; vfx.release(c, reach); P.heavy = true; const n = foes.length; x.strike(reach, P.atk * (1.2 + k * 1.5), e, false); if (k >= .98) vfx.flying(c, 12, (px, pz) => { P.heavy = true; for (const f of foes.slice()) if (Math.hypot(f.g.position.x - px, f.g.position.z - pz) < 1.7 + f.r && f.cut !== hold0) { f.cut = hold0; hurt(f, P.atk * 1.3, e); } if (places) places.strike(1.6, e, { x: px, z: pz }); P.heavy = false; }); P.heavy = false; if (n) tally('charged'); hold0++; } }
+    if (charged) { const k = charged, e = own(), c = ELEMENTS[e].c; charged = 0; vfx.charging(0); x.move(null); if (k > .35 && able) { x.move('whirl', .55); P.cd = .5; P.inv = Math.max(P.inv, .25); P.drawn = 1.4; sfx('slam'); x.buzz(80); if (!calm()) x.shake(.2 + k * .25); const reach = 3 + k * 1.4; vfx.release(c, reach); P.heavy = true; const n = foes.length; x.strike(reach, P.atk * (1.2 + k * 1.5), e, false); if (k >= .98) vfx.flying(c, 12, (px, pz) => { P.heavy = true; for (const f of foes.slice()) if (Math.hypot(f.g.position.x - px, f.g.position.z - pz) < 1.7 + f.r && f.cut !== hold0) { f.cut = hold0; hurt(f, P.atk * 1.3, e); } if (places) hits(1.6, e, { x: px, z: pz }); P.heavy = false; }); P.heavy = false; if (n) tally('charged'); hold0++; } }
     hold = 0;
   }
   let hold0 = 1;
@@ -88,40 +112,46 @@ export function createPlus(x) {
     const lv = d.shrine || 0, b = d.buff && d.buff.until > Date.now() ? DISHES[d.buff.id][3] : null; if (d.buff && !b) { d.buff = null; say('The meal has worn off.', 2); }
     P.boon = lv * .03 + (b && b.atk || 0); P.ward = lv * .015 + (b && b.guard || 0); P.luck = b && b.crit || 0; mult = 1 + (lv >= 2 ? .06 : 0) + (b && b.speed || 0); if (b && b.regen && P.hp > 0 && P.hp < P.max) P.hp = Math.min(P.max, P.hp + P.max * b.regen * dt);
   }
+  const hits = (r, e, at) => { if (temples && temples.strike(r, e, at)) return; places.strike(r, e, at); };
   const HOLD = (f, dt) => { if (f.hold > 0) { f.hold -= dt; return true; } if (f.push) { f.push.t -= dt; f.g.position.x += f.push.x * dt; f.g.position.z += f.push.z * dt; x.collide(f.g.position, f.r); if (f.push.t <= 0) f.push = null; } return false; };
   return {
     d, vfx, places, pages, fest, cloud, steed, fishing, reward, tally, power, signedIn,
     /* enemies */
     dress(kind, g, f) { if (kind === 'prism') f.own = Math.floor(Math.random() * ELEMENTS.length); beings.shape(kind, g, f); },
-    think(f, dt, dx, dz, q, t) { if (f.zone === 'moon' && f.g.userData.wings) flap(f.g, t); if (HOLD(f, dt)) return true; return !!f.brain && f.brain(f, dt, dx, dz, q, t); },
+    think(f, dt, dx, dz, q, t) { if (f.zone === 'moon' && f.g.userData.wings) flap(f.g, t); if (f.g.userData.arms) writhe(f.g, t); if (HOLD(f, dt)) return true; return !!f.brain && f.brain(f, dt, dx, dz, q, t); },
     before, luck: () => P.luck || 0, react(name, f, el2) { vfx.react(name, f, el2 != null ? ELEMENTS[el2].c : null); if (quest) tally('reactions'); }, struck: (f, color, crit) => vfx.hit(f, color, crit),
-    swing: (combo, color, size) => vfx.arc(combo, color, size), strike: (r, e) => { if (places) places.strike(r, e); },
+    swing: (combo, color, size) => vfx.arc(combo, color, size), strike: (r, e) => { if (places) hits(r, e); },
     kill(f) { if (!quest) return; if (f.thief) return; tally('kills'); d.seen[f.kind] = (d.seen[f.kind] || 0) + 1; if (/^(boss|queen|king)$/.test(f.kind)) tally('bosses'); if (first) first.mark('kill'); if (act5) act5.kill(f); },
     /* moving */
     walk(dt, acts, held, able) { if (quest) { if (acts.ride) ride(); if (acts.sight) sight(); if ((acts.attack || acts.skill) && steed.on()) steed.mount(false); places.lift(dt, held.jump); for (const k of ['jump', 'attack', 'skill', 'swap', 'dodge']) if (acts[k]) first.mark(k); } chargeTick(dt, held.attack, able); },
-    speed: () => (steed && steed.on() ? 1.95 : charged ? .35 : 1) * mult, riding: () => !!steed && steed.on(), charging: () => charged > 0,
-    foot(zone, wet) { if (!(steed && steed.on())) vfx.step(zone, wet); },
-    pose(rig, pace) { if (steed) steed.pose(rig, pace); if (fishing) fishing.pose(rig); },
+    /* swimming, climbing and the ground that is not at height nought */
+    motion: (dt, i) => !!body && body.step(dt, i), floor: () => (body ? body.floor() : 0), limit: (n) => (body ? body.limit(n) : n), off: () => !!body && body.on(), inside: () => !!temples && temples.on(), camUnder: () => !!body && body.under(),
+    pre: (cam_) => { rich.pre(cam_); if (body) body.pre(cam_); }, post: () => { if (body) body.post(); },
+    speed: () => (steed && steed.on() ? 1.95 : charged ? .35 : 1) * mult, riding: () => !!steed && steed.on() || !!body && body.on(), charging: () => charged > 0,
+    foot(zone, wet) { if (steed && steed.on()) return; vfx.step(zone, wet); rich.foot(wet ? 'beach' : zone, wet ? -.13 : 0); },
+    pose(rig, pace) { if (steed) steed.pose(rig, pace); if (fishing) fishing.pose(rig); if (body) body.pose(rig); },
     /* every frame */
     tick(dt, t, o) {
-      cloud.tick(dt); stage.tick(dt); vfx.tick(dt); beings.tick(dt); if (!quest) return; const zone = x.realm().zone(), day = daylight(x.life().hour());
-      vfx.sky(dt, t, { zone, day: zone === 'moon' ? .55 : zone === 'neon' || zone === 'ember' ? .4 : day, state: x.weather(), inside: zone === 'house' || !!party().active() || o.inside }); if (sightT > 0) sightT -= dt;
-      places.tick(dt, t); steed.tick(dt, o.pace); fishing.tick(dt, t); boons(dt); if (!busy()) { fest.tick(dt, t); traderTick(); } if (act5 && zone === 'moon' && !x.story.busy()) act5.tick(dt); introTick(dt); if (!o.still) meet();
+      cloud.tick(dt); stage.tick(dt); vfx.tick(dt); beings.tick(dt); rich.set(x.pipe.level); rich.tick(dt, t, quest ? { x: ZONES[x.realm().zone()].x, z: ZONES[x.realm().zone()].z, zone: x.realm().zone(), day: daylight(x.life().hour()), state: x.weather(), inside: x.realm().zone() === 'house' || o.inside, hall: away(), under: body.under(), pace: o.pace } : { zone: x.mode, day: x.mode === 'survival' ? 1 : .3, pace: o.pace }); if (!quest) return; const zone = x.realm().zone(), day = daylight(x.life().hour());
+      vfx.sky(dt, t, { zone, day: zone === 'moon' || zone === 'reef' ? .55 : zone === 'neon' || zone === 'ember' ? .4 : day, state: x.weather(), inside: zone === 'house' || away() || body.swimming() || o.inside }); if (sightT > 0) sightT -= dt;
+      places.tick(dt, t); steed.tick(dt, o.pace); fishing.tick(dt, t); boons(dt); body.tick(dt, t); ghosts.tick(dt); temples.tick(dt, t); garden.tick(dt, zone); forge.tick(dt, t, zone); cards.tick(zone); titles.tick(dt, o.cine || busy()); coop.tick(dt); if (!busy()) { fest.tick(dt, t); traderTick(); } if (act5 && FAR.test(zone) && !x.story.busy() && !away()) act5.tick(dt); introTick(dt); if (!o.still) meet();
       if (steed.on() && (party().active() || zone === 'house' || x.story.cine())) steed.mount(false);
       root.classList.toggle('off', o.cine || party().open() || !!intro); first.tick(o.cine || busy()); remind.tick(dt);
       /* the light of each place */
-      const want = LOOKS[party().active() ? 'neon' : zone] || LOOKS.home, k = Math.min(1, dt * 2), sat = want[0] - (places.seeing() > 0 ? .75 : 0) - (1 - day) * .06; look[0] += (sat - look[0]) * k; look[1].lerp(new THREE.Color(want[1]), k); look[2] += (want[2] - look[2]) * k; if (pipe.grade) pipe.grade(look[0], look[1], look[2]);
+      const want = LOOKS[away() ? 'neon' : zone] || LOOKS.home, k = Math.min(1, dt * 2), sat = want[0] - (places.seeing() > 0 ? .75 : 0) - (1 - day) * .06; look[0] += (sat - look[0]) * k; look[1].lerp(new THREE.Color(want[1]), k); look[2] += (want[2] - look[2]) * k; if (pipe.grade) pipe.grade(look[0], look[1], look[2]);
       /* nobody stands like a statue */
-      idle = o.pace > .1 || o.cine || busy() || foes.some((f) => f.g.position.distanceTo(hero.position) < 16) || o.moving || hero.position.y > .1 || steed.on() ? 0 : idle + dt; if (idle > 9) { idle = -rnd(4, 10); const m = pick([['stretch', 2.6], ['dust', 2.2], ['lookout', 2.8]]); x.move(m[0], m[1], false, true); }
+      idle = o.pace > .1 || o.cine || busy() || foes.some((f) => f.g.position.distanceTo(hero.position) < 16) || o.moving || hero.position.y > .1 || body.on() || steed.on() ? 0 : idle + dt; if (idle > 9) { idle = -rnd(4, 10); const m = pick([['stretch', 2.6], ['dust', 2.2], ['lookout', 2.8]]); x.move(m[0], m[1], false, true); }
       if (!told && zone === 'home' && !busy() && save.quest > 0) { told = true; const s = Object.keys(FESTIVALS).find((id) => inSeason(id) && !fest.done(id)); if (s) setTimeout(() => { if (!gone()) say(FESTIVALS[s].icon + ' ' + FESTIVALS[s].of + ' story: open Menu, Voyage log.', 6); }, 16000); }
     },
     camera, paused: () => !!intro || (fishing && fishing.on()) || (pages && pages.isOpen()) || !!root.querySelector('.px-account'), quiet: () => !!intro || (fishing && fishing.on()),
     /* people and stories come before the talks of the older systems, things on the ground after them */
-    hint(last) { if (!quest || busy()) return null; if (last) return places.hint(); return (act5 && x.realm().zone() === 'moon' && act5.hint()) || fest.hint() || (nearTrader() ? 'Trade with Tobin' : null); },
-    use(last) { if (!quest || party().active()) return false; if (last) return places.use(); if (act5 && x.realm().zone() === 'moon' && act5.use()) return true; if (fest.use()) return true; if (nearTrader()) { pages.open('trader'); return true; } return false; },
-    mark() { if (!quest) return null; const m = places.mark(); if (m) return m; if (fest.on()) return fest.mark(); return act5 && x.realm().zone() === 'moon' ? act5.mark() : null; },
-    title() { return (places && places.title()) || (fest && fest.on() && fest.goal()) || (act5 && x.realm().zone() === 'moon' && act5.goal()) || ''; },
-    arrive(id) { if (!quest) return; steed.mount(false); beings.clear(); places.arrive(id); fishing.stop(); if (act5) act5.arrive(id); },
-    follow(a) { act5 = a; }, account, sight, ride, close: () => { if (pages) pages.close(); }, dispose() { if (fishing) fishing.dispose(); }
+    hint(last) { if (!quest || busy()) return null; if (last) { const s = spot(); return s ? s[1] : places.hint(); } const door = temples.hint(); if (door || temples.on()) return door; if (body.on()) return null; return (act5 && FAR.test(x.realm().zone()) && act5.hint()) || fest.hint() || (nearTrader() ? 'Trade with Tobin' : null); },
+    use(last) { if (!quest || party().active()) return false; if (last) { const s = spot(); if (s) { s[2](); return true; } return places.use(); } if (temples.hint() || temples.on()) return temples.use(); if (body.on()) return true; if (act5 && FAR.test(x.realm().zone()) && act5.use()) return true; if (fest.use()) return true; if (nearTrader()) { pages.open('trader'); return true; } return false; },
+    reach: () => (away() || body.on() ? 1e9 : spot() ? 2 : places.reach()),
+    marks: () => places.marks().concat([garden.mark(), forge.mark(), cards.mark(), temples.mark(), coop.mark()].filter(Boolean), body.marks()).filter((o) => o.name === 'Garden' || o.name === 'Forge' ? x.realm().zone() === 'home' : true),
+    mark() { if (!quest || temples.on()) return null; const m = places.mark(); if (m) return m; if (fest.on()) return fest.mark(); return act5 && FAR.test(x.realm().zone()) ? act5.mark() : null; },
+    title() { return (temples && temples.title()) || (places && places.title()) || (fest && fest.on() && fest.goal()) || (act5 && FAR.test(x.realm().zone()) && act5.goal()) || ''; },
+    arrive(id) { if (!quest) return; steed.mount(false); beings.clear(); temples.arrive(id); places.arrive(id); body.arrive(id); cards.arrive(id); fishing.stop(); if (id === 'home' && !garden.mark()) { garden.build(); forge.build(); } if (act5) act5.arrive(id); if (body) body.fresh(); },
+    follow(a) { act5 = a; }, account, sight, ride, close: () => { if (pages) pages.close(); }, titles, coop, garden, forge, cards, temples, body, ghosts, rich, dispose() { if (fishing) fishing.dispose(); if (coop) coop.dispose(); if (quest) stopLang(); }
   };
 }

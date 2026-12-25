@@ -154,7 +154,7 @@
   function take(raw) { base = raw; design = preview ? raw : dated(raw, istDay()); }
 
   /* the bigger stylesheet and the two extra scripts are only loaded when something in them is used */
-  function sheet() { if (document.querySelector('link[data-mk-plus]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-mk-plus', ''); l.setAttribute('blocking', 'render'); l.href = ROOT + 'look-plus.css?v=453d22a4'; document.head.appendChild(l); }
+  function sheet() { if (document.querySelector('link[data-mk-plus]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-mk-plus', ''); l.setAttribute('blocking', 'render'); l.href = ROOT + 'look-plus.css?v=2d2b6b70'; document.head.appendChild(l); }
   function need(file, ready) { var id = 'mk-' + file.replace(/\W.*$/, ''), e = document.getElementById(id); if (window[ready]) return Promise.resolve(window[ready]); return new Promise(function (ok, no) { if (!e) { e = document.createElement('script'); e.id = id; e.src = ROOT + file; document.head.appendChild(e); } e.addEventListener('load', function () { ok(window[ready]); }); e.addEventListener('error', no); }); }
   function isHome() { return /^\/(index(\.html)?|hi\/?(index\.html)?)?$/.test(location.pathname); }
   function pageKey() { return location.pathname.replace(/^\/|\/$|\.html$/g, '') || 'index'; }

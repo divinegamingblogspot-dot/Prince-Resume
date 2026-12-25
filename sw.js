@@ -1,5 +1,5 @@
 /* marketerr service worker: makes visited pages open offline. Bump VERSION to clear old caches (mk-v2: Dec 21 2026 release - Helix, merged pages, Nova). */
-var VERSION='mk-v70', RUNTIME = VERSION + '-run', PRE = VERSION + '-pre', MAX = 90;
+var VERSION='mk-v71', RUNTIME = VERSION + '-run', PRE = VERSION + '-pre', MAX = 90;
 var PRECACHE = ['/offline.html', '/favicon.svg', '/images/icons/icon-192.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(PRE).then(function (c) { return c.addAll(PRECACHE); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {

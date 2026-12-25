@@ -20,6 +20,8 @@ export function createIntimacy(x) {
     if (AGE.minor || !n) return [];
     const name = n.name || 'Your companion';
     return [
+      ['A lingering, unhurried kiss', () => play(id,n,'deepkiss',[['Aiko','May I kiss you for a little longer?'],[name,'Yes. We can take our time.'],['Narrator','You share a lingering kiss, pause to smile, and stay close.']],'lingering-kiss')],
+      ['Practice a partner spin', () => play(id,n,'partnerSpin',[['Aiko','Show me that turn again?'],[name,'Take my hand. I will guide the spin, and we can stop whenever you like.'],['Narrator','You practise a playful turn together, laughing when you lose the beat.']],'partner-spin')],
       ['Sit close together', () => play(id,n,'lapSit',[['Aiko','May I sit close?'],[name,'Of course. Take your time.'],['Narrator','You settle beside each other, sharing a quiet moment.']],'lap-sitting-romance')],
       ['Tender neck-side kiss', () => play(id,n,'neckKiss',[['Aiko','Would a kiss here be all right?'],[name,'Yes. A gentle one.'],['Narrator','A brief, affectionate kiss, then you pause and smile.']],'neck-kiss')],
       ['Cuddle under a blanket', () => play(id,n,'blanketCuddle',[['Aiko','There is room under the blanket. Want to share?'],[name,'Only if you are comfortable too.'],['Narrator','You cuddle beneath the blanket, warm and unhurried.']],'blanket-cuddle')],

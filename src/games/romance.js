@@ -11,6 +11,7 @@ import { createDates } from './dates.js';
 import { createSocial } from './social.js';
 import { createTogether } from './together.js';
 import { createTales } from './tales.js';
+import { createIntimacy } from './intimacy.js';
 
 /* id: [greetings, flirt line, their reply, kiss line, what they say after] */
 export const LOVERS = {
@@ -54,6 +55,7 @@ export function createRomance(x) {
   const dates = createDates({ save, story, say, saga, hero, life, keep, add, bonds: x.bonds, box: x.box, figure: (id) => figure(id), zone: () => x.realm().zone(), arrive: x.arrive, fireworks: x.fireworks });
   const shared = { save, story, say, saga, party, life, bonds: x.bonds, keep, add, audio: x.audio, gone: x.gone, heal: x.heal, temper: (id) => x.bonds.temper(id), small: (...a) => x.bonds.small(...a), sfx: (k) => x.audio.sfx(k) };
   shared.wear = x.wear; shared.wearing = x.wearing; const social = createSocial(shared), tales = createTales(shared), together = createTogether({ ...shared, dates: () => dates, offers: () => offers });
+  const intimacy = createIntimacy({ save, story, saga, life, keep, wearing: x.wearing, wear: x.wear, figure: (id) => figure(id) });
   const near = (id) => { const n = has(id) && figure(id); return !!n && n.g.position.distanceTo(hero.position) < 6; };
   function tick(dt, t) {
     const calm = x.peace() && !saga.staging();   // nobody interrupts a scene
@@ -90,6 +92,7 @@ export function createRomance(x) {
     if (free) opts.push(['Flirt', () => story.choose('How do you flirt with ' + name + '?', ['Bold', 'Sweet', 'Playful'], (i) => { const line = [flirt, 'I was hoping I would find you here.', 'Bet you cannot go a whole minute without smiling at me.'][i]; story.play([['Aiko', line], [name, i === 0 ? reply : i === 1 ? 'Then I am glad I stayed.' : 'Unfair. You know I will lose.']], { scene: true, done: () => {} }); if (!recent('f')) { add(id, 8); x.bonds.small(id, 1, 1, 3); } })]);
     opts.push(['Interact ' + (free ? '♥' : '★'), () => x.bonds.wheel(id, figure)]);
     if (free) opts.push(['Together ▸', () => together.menu(id, n, again)]);
+    if (free) opts.push(['More intimate moments ▸', () => { const choices = intimacy.options(id, n); story.choose('Choose a consensual, non-graphic romantic moment.', [...choices.map((o) => o[0]), 'Back'], (i) => { if (choices[i]) choices[i][1](); else again(); }); }]);
     if (tale) opts.push([tale, () => tales.run(id, n)]); if (free && own(id) && x.quests.has(id)) opts.push(['📖 ' + x.quests.label(id), () => x.quests.run(id, n)]);
     more.push(['Gift ✦50', () => { if (party.data.dust < 50) return say('You need 50 Stardust for a gift.', 2); party.data.dust -= 50; add(id, 12); life.remember(id, 'gift'); if (free) life.witnessed(id, 'gift', figure); x.bonds.small(id, 4, 2, 1); story.play([[name, pick(['For me? I will keep it close.', 'You did not have to. I am very glad you did.', 'I am going to put this where I can see it from bed.'])]]); }]);
     if (own(id)) more.push(['Chat', () => x.chat.open(id)]); if (id !== 'pia') more.push(['Spar ⚔', () => party.enter('spar', { rival: id })]); if (id === 'mira') opts.unshift(['Ask for advice', () => saga.ask()]);

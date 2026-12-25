@@ -24,7 +24,8 @@ jobs:
             !/models/
           sparse-checkout-cone-mode: false
       - name: Client site watch (checks once a day, after 8 in the morning in India)
-        run: curl -sS -m 140 -X POST -H 'Content-Type: application/json' -d '{}' https://rybdsoprmsxbbbytdhev.supabase.co/functions/v1/site-watch || true
+        run: |
+          curl -sS -m 140 -X POST -H 'Content-Type: application/json' -d '{}' https://rybdsoprmsxbbbytdhev.supabase.co/functions/v1/site-watch || true
       - name: Build
         run: |
           python3 scripts/build_content.py

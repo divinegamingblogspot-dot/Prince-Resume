@@ -78,7 +78,7 @@ for name, desc in PAGES.items():
             elif not v.startswith('/'): v = '../' + v
             e[a] = v
     out = str(s)
-    out = re.sub(r'"((?:nova-brain|nova-live|pwa|nav-plus)\.js\?v=)', r'"../\1', out).replace('.test(location.hash))location.replace("/marketing', '.test(location.hash))location.replace("/marketing')
+    out = re.sub(r'"((?:nova-brain|nova-live|pwa)\.js\?v=)', r'"../\1', out).replace('.test(location.hash))location.replace("/marketing', '.test(location.hash))location.replace("/marketing')
     out = out.replace('</head>', '<link rel="preload" href="/i18n/hi.json" as="fetch" crossorigin></head>', 1)
     open(f'hi/{name}.html', 'w', encoding='utf-8').write(out)
 sitemap(['hi/' + ('' if n == 'index' else n) for n in PAGES], '0.7')

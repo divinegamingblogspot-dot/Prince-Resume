@@ -249,7 +249,9 @@ const blogTitles=[
   ['building-a-portfolio-as-a-system.html','Building a portfolio as a system.'],
   ['reliability-is-a-feature.html','Reliability is a feature.']
 ];
-const slugFor=p=>p.split('/').pop();
+const slugFor=p=>p.split('/').pop().replace(/\.html$/,'');
+/* site address of a page: '/work', never 'work.html' (that is a 404 from inside a folder and a redirect elsewhere) */
+const pageHref=h=>'/'+h.replace(/^index\.html/,'').replace(/\.html(?=$|#)/,'');
 function addBlogMeta(card){
   if(card.querySelector('.pro-blog-meta'))return;
   const text=safeText(card.innerText);
@@ -325,8 +327,8 @@ if(isArticle){
     }
     const related=document.createElement('section');related.className='pro-blog-related';related.innerHTML='<h2>Keep reading</h2><div class="pro-blog-related-grid"></div>';
     const grid=qs('.pro-blog-related-grid',related),current=slugFor(path);
-    blogTitles.filter(x=>x[0]!==current).slice(0,3).forEach(([file,title])=>{
-      const a=document.createElement('article');a.innerHTML='<a href="'+file+'">'+title+'</a><small>marketerr.OS / Blog</small>';grid.appendChild(a);
+    blogTitles.filter(x=>slugFor(x[0])!==current).slice(0,3).forEach(([file,title])=>{
+      const a=document.createElement('article');a.innerHTML='<a href="'+pageHref('blog/'+file)+'">'+title+'</a><small>marketerr.OS / Blog</small>';grid.appendChild(a);
     });
     shell.parentElement.appendChild(related);
   }
@@ -432,7 +434,7 @@ if(page==='404'){
   const main=qs('main');
   if(main&&!qs('.pro-404-panel',main)){
     const panel=document.createElement('section');panel.className='pro-404-panel';
-    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / MARKETERR.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="index.html">HOME ↗</a><a href="work.html">WORK ↗</a><a href="experience.html">CAREER ↗</a><a href="resume.html">PROFILE ↗</a><a href="blog.html">BLOG ↗</a></div>';
+    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / MARKETERR.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="/">HOME ↗</a><a href="/work">WORK ↗</a><a href="/experience">CAREER ↗</a><a href="/resume">PROFILE ↗</a><a href="/blog">BLOG ↗</a></div>';
     main.appendChild(panel);
   }
 }
@@ -503,7 +505,7 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
   const sec=document.createElement('section');sec.className='pro-blog-related pro-connected-panel';
   sec.innerHTML='<h2>Continue through the system</h2><div class="pro-blog-related-grid"></div>';
   const g=qs('.pro-blog-related-grid',sec);
-  relatedByPage[page].forEach(href=>{const a=document.createElement('article');const name=href.replace('.html','').replace(/-/g,' ');a.innerHTML='<a href="'+href+'">'+name+'</a><small>Connected marketerr.OS route ↗</small>';g.appendChild(a)});
+  relatedByPage[page].forEach(href=>{const a=document.createElement('article');const name=href.replace('.html','').replace(/-/g,' ');a.innerHTML='<a href="'+pageHref(href)+'">'+name+'</a><small>Connected marketerr.OS route ↗</small>';g.appendChild(a)});
   upgradeMain.appendChild(sec);
 }
 
@@ -579,7 +581,7 @@ if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
     const label=safe(el.innerText).toLowerCase();const key=Object.keys(skillLinks).find(k=>label.includes(k));
     if(!key)return;el.dataset.skillLinksAdded='true';el.classList.add('pro-skill-linked');
     const box=document.createElement('div');box.className='pro-skill-connections';box.setAttribute('aria-label','Related portfolio pages');
-    skillLinks[key].forEach(href=>{const a=document.createElement('a');a.href=href;a.textContent=href.replace('.html','').replace(/-/g,' ');box.appendChild(a)});
+    skillLinks[key].forEach(href=>{const a=document.createElement('a');a.href='/'+href.replace('.html','');a.textContent=href.replace('.html','').replace(/-/g,' ');box.appendChild(a)});
     el.appendChild(box);
   });
 

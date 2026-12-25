@@ -46,3 +46,8 @@ The portfolio uses local SVG artwork plus relevant remote editorial/technology i
 - `sitemap.xml`, `robots.txt` and `llms.txt` rebuilt; `netlify.toml` gained safe headers.
 - Duplicate stub pages `experience/paraxion.html` and `experience/unique-threads.html` now canonicalise to their full pages.
 - See `CHANGES-SEO.md` for the full list and the off-page checklist.
+
+## Header menu
+- The menu lives in one file, `src/nav-menu.json`. `python3 scripts/bust_cache.py` writes it into every page, so the first header a visitor sees is the final one.
+- `nav-plus.js` only adds behaviour (dropdowns, search, language). It must not rebuild the header.
+- Link to `/page`, not `page.html`: the server redirects `.html` addresses, which loads the page twice.

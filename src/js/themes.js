@@ -2,6 +2,14 @@
    Loaded in <head> so the saved theme is applied before first paint (no flash). */
 (function(){
   if(window.PrinceTheme)return;
+  /* Visitors who chose Hindi: go to the Hindi version before anything is drawn, so they never see the English page load first. */
+  try{
+    if(localStorage.getItem('mk:lang')==='hi'){
+      var lp=location.pathname.replace(/\/index(\.html)?$/,'/').replace(/\.html$/,'').replace(/(.)\/$/,'$1');
+      if(/^\/(studio|contact|start-a-project|free-audit|roas-calculator|free-templates)?$/.test(lp)){document.documentElement.style.visibility='hidden';location.replace('/hi'+lp+location.search+location.hash);return}
+      if(!/^\/(hi|admin|portal)(\/|$)/.test(lp))document.documentElement.classList.add('mk-hi-wait');
+    }
+  }catch(e){}
   var LIST=[
     ['violet','Violet','#0E0B1F','#BEACEF',false],['midnight','Midnight','#070B16','#82ABE7',false],
     ['aurora','Aurora','#061314','#67CBB9',false],['cyber','Cyber','#06080F','#43BBCD',false],

@@ -1,0 +1,31 @@
+{
+  "_": "The site menu. Edit here, then run: python3 scripts/bust_cache.py (it writes the menu into every page).",
+  "left": [["/", "Home"]],
+  "groups": [
+    ["services", "Services", [
+      ["/studio", "Studio overview", "Websites, SEO, e-commerce and automation"],
+      ["/landing-pages/ecommerce-seo", "E-commerce SEO", "Category and product pages"],
+      ["/landing-pages/meta-ads-ecommerce", "Paid ads", "Meta and Google Ads"],
+      ["/landing-pages/automation", "Automation", "Google Sheets and Apps Script"],
+      ["/free-audit", "Free website audit", "A short written review"],
+      ["/roas-calculator", "ROAS calculator", "Break-even and profit per order"],
+      ["/free-templates", "Free Google Sheets", "Stock, orders and ad profit"],
+      ["/marketing-playbook", "Ad playbook", "Method, metrics and glossary"],
+      ["/hire/", "All services", "Everything in one list"]
+    ]],
+    ["work", "Work", [
+      ["/work", "Projects and case studies", "What has been built"],
+      ["/experience", "Career", "Roles and timeline"],
+      ["/resume", "Resume and skills", "Read or download"],
+      ["/3d-elements", "3D lab", "Interactive 3D models"]
+    ]],
+    ["about", "About", [
+      ["/about", "About", "Who is behind marketerr"],
+      ["/blog", "Blog", "Articles and guides"],
+      ["/nova", "Ask Nova", "The portfolio assistant"],
+      ["/helix", "Helix", "Interactive 3D DNA"]
+    ]]
+  ],
+  "right": [["/play", "Games"], ["/contact", "Contact"]],
+  "cta": ["/start-a-project", "Start a project"]
+}

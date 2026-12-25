@@ -134,7 +134,8 @@ export function createTogether(x) {
   }
   /* somebody else on the dance floor asks for a song; saying no is easy, and saying yes has consequences */
   function stranger(id, n) {
-    if (!CONF.clubStrangers || AGE.minor || Math.random() > .5) return closing(id, n);\n    nightlife().visits = Math.max(0, Number(nightlife().visits) || 0) + 1; keep(); const who = pick(Object.keys(STRANGERS)), s = saga.crowd(who); if (!s) return; const them = STRANGERS[who].name, [ask, about] = STRANGER_LINES[who];
+    if (!CONF.clubStrangers || AGE.minor || Math.random() > .5) return closing(id, n);
+    nightlife().visits = Math.max(0, Number(nightlife().visits) || 0) + 1; keep(); const who = pick(Object.keys(STRANGERS)), s = saga.crowd(who); if (!s) return; const them = STRANGERS[who].name, [ask, about] = STRANGER_LINES[who];
     const known = mine(id) ? name(id) + ' raises an eyebrow, and then a glass. ' : '';
     story.choose(known + them + ', a stranger from the floor: "' + ask + '"', ['One dance', 'Dance with ' + name(id) + ' instead', 'No, thank you'], (i) => {
       if (i === 2) return story.play([['Aiko', 'That is kind of you, but no.'], [them, 'Fair enough. Thank you for saying it nicely. Good night, you two.']]);

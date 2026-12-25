@@ -23,12 +23,15 @@ export function createIntimacy(x) {
       ['Sit close together', () => play(id,n,'lapSit',[['Aiko','May I sit close?'],[name,'Of course. Take your time.'],['Narrator','You settle beside each other, sharing a quiet moment.']],'lap-sitting-romance')],
       ['Tender neck-side kiss', () => play(id,n,'neckKiss',[['Aiko','Would a kiss here be all right?'],[name,'Yes. A gentle one.'],['Narrator','A brief, affectionate kiss, then you pause and smile.']],'neck-kiss')],
       ['Cuddle under a blanket', () => play(id,n,'blanketCuddle',[['Aiko','There is room under the blanket. Want to share?'],[name,'Only if you are comfortable too.'],['Narrator','You cuddle beneath the blanket, warm and unhurried.']],'blanket-cuddle')],
-      ['Choose sleepwear together', () => story.choose('Pick a comfortable evening look together.', ['Wear Midnight lounge set','Wear Rose robe set','Keep current outfits'], i => {
-        const outfit=['midnight','silkrobe',null][i], owned=outfit && ((save.outfits||{})[outfit]);
-        if(outfit && owned && wear) wear(outfit);
-        const line=outfit ? owned ? 'The '+OUTFITS[outfit][0]+' feels cosy. Let us get comfortable.' : 'I would like to try the '+OUTFITS[outfit][0]+'. I will unlock it in the wardrobe shop first.' : 'Let us stay as we are.';
-        talk(id,[['Aiko',line],[name,'Wear whatever makes you comfortable.']],'sleepwear-choice');
-      })],
+      ['Choose sleepwear together', () => {
+        const looks=[['Starry pyjamas','sleepwear'],['Midnight lounge suit','midnight'],['Silk robe','silkrobe'],['Satin jumpsuit','jumpsuit'],['Keep current outfits',null]];
+        story.choose('Pick a comfortable evening look together.',looks.map(v=>v[0]),i=>{
+          const outfit=looks[i][1], owned=outfit && ((save.outfits||{})[outfit]);
+          if(outfit && owned && wear) wear(outfit);
+          const line=outfit ? owned ? 'The '+OUTFITS[outfit][0]+' feels cosy. Let us get comfortable.' : 'I would like to try the '+OUTFITS[outfit][0]+'. I will unlock it in the wardrobe shop first.' : 'Let us stay as we are.';
+          talk(id,[['Aiko',line],[name,owned?'That look suits you. I like seeing you comfortable.':'Wear whatever makes you comfortable.']],'sleepwear-choice');
+        });
+      }],
       ['Playful lap-dance scene', () => play(id,n,'lapDance',[['Aiko','Would you enjoy a playful dance? You can say no.'],[name,'I would. Keep it fun.'],['Narrator','You share a playful, close dance; either of you can stop at any time.']],'lap-dance-scene')],
       ['Close rhythmic dance', () => play(id,n,'closeDance',[['Aiko','Shall we dance a little closer?'],[name,'Yes, as long as we both like the pace.'],['Narrator','You move together to the rhythm, checking in with each other.']],'close-dance')],
       ['Secret messages & hidden flirting', () => story.choose('A private message appears on the companion’s phone.', ['Read it together','Ask who sent it','Respect their privacy','Admit you hid a flirtatious message'], i => {
@@ -42,7 +45,11 @@ export function createIntimacy(x) {
           [name,i===3?(agreement==='exclusive'?'I am hurt that you hid it after we agreed to be exclusive.':agreement==='open'?'Thank you for being honest. Let us keep our agreement clear.':'Thank you for telling me. We should discuss what we both expect.') : ['Thank you for being open with me.','I will explain honestly.','I appreciate that.'][i]]],'secret-message');
       })],
       ['Talk about romantic preferences', () => story.choose('What would you like to discuss?', ['Favourite affectionate gestures','Romantic daydreams','Personal boundaries'], i => talk(id,[['Aiko',['What little gestures make you feel loved?','What would your perfect romantic evening look like?','What boundaries help you feel safe?'][i]],[name,['Thoughtful touches and unhurried time.','Somewhere quiet, with no pressure.','Honesty, patience and being able to say no.'][i]]],'romantic-preferences'))],
-      ['React to their outfit', () => { const outfit=wearing ? wearing() : null, label=outfit && OUTFITS[outfit] ? OUTFITS[outfit][0] : 'outfit'; talk(id,[['Aiko','That '+label+' really suits you. You look wonderful.'],[name,'You noticed. I chose it hoping you might.']],'outfit-compliment'); }],
+      ['React to their outfit', () => {
+        const outfit=wearing ? wearing() : null, label=outfit && OUTFITS[outfit] ? OUTFITS[outfit][0] : 'outfit';
+        const prefs=(save.romancePreferences||{})[id]||{}, reply=prefs.affection==='playful'?'You are trying to make me blush. It is working.':'You noticed. I chose it hoping you might.';
+        talk(id,[['Aiko','That '+label+' really suits you. You look wonderful.'],[name,reply]],'outfit-compliment');
+      }],
       ['A more expressive romantic moment', () => play(id,n,'kiss',[['Narrator','A warm smile, a soft breath and a lingering pause.'],['Aiko','I like being this close to you.'],[name,'Then let us stay here a little longer.']],'expressive-romance')],
       ['Unexpected interruption', () => talk(id,[['Narrator','A friend approaches and interrupts your quiet moment.'],[name,'We can continue later. I would rather not rush this.'],['Aiko','Of course. We will find another moment.']],'romance-interruption')],
       ['Morning-after conversation', () => talk(id,[['Narrator','Morning light reaches the room. You share a quiet conversation about the night before.'],[name,'How are you feeling about everything?'],['Aiko','Good. And I am glad we can talk openly.']],'morning-after-talk')],

@@ -10,7 +10,7 @@ export const BESIDE = { lapSit: 1, blanketCuddle: 1, blanket: 1, hands: 1, strol
 export const DROP = { lapSit: -.42, blanketCuddle: -.4, blanket: -.4, sit: -.4, cuddle: -.4, shoulderlean: -.4, dinner: -.4, tea: -.4, couch: -.42, bedtalk: -.38, stargaze: -.83 };
 export const BENCH = { lapSit: 1, blanketCuddle: 1, blanket: 1, sit: 1, cuddle: 1, shoulderlean: 1 };
 /* turned a little towards the camera while facing each other: [Aiko, the other] */
-export const OPEN = { serenade: [.5, 1.15], dinner: [.16, .16], tea: [.16, .16], groove: [.55, .55], wave: [.3, .3], highfive: [.25, .25], shake: [.3, .3], joke: [.45, .45], snack: [.5, .5], toast: [.35, .35], game: [.25, .25], coffee: [.5, .5] };
+export const OPEN = { serenade: [.5, 1.15], clubSequence: [.4, .4], partnerSpin: [.3, .3], dinner: [.16, .16], tea: [.16, .16], groove: [.55, .55], wave: [.3, .3], highfive: [.25, .25], shake: [.3, .3], joke: [.45, .45], snack: [.5, .5], toast: [.35, .35], game: [.25, .25], coffee: [.5, .5] };
 export const KISSES = { neckKiss: 1, deepkiss: 1, kiss: 1, longkiss: 1, peck: 1 };
 /* nothing here needs romance, so everyone may do it: any player, any character */
 export const FRIENDLY = { wave: 1, highfive: 1, shake: 1, selfie: 1, joke: 1, snack: 1, toast: 1, game: 1, view: 1, read: 1, craft: 1, teach: 1, groove: 1 };
@@ -21,7 +21,7 @@ export const wave = (t) => (t < 13 ? t : 4 + (t - 13) % 9);
 export const rest = (kind, t) => (kind === 'deepkiss' ? bump(wave(t), 9.4, 10.1, 12, 12.8) : 0);
 export const lean = (kind, t) => (kind === 'peck' ? bump(t, .3, 1.5, 2.5, 3.5) : kind === 'nose' ? .55 + .45 * bump(t, .2, 1.3, 5.2, 6.4) : kind === 'deepkiss' ? ease((t - .1) / 1.5) * (1 - .78 * bump(wave(t), 9.2, 9.9, 12.1, 12.9)) : { cheek: 1, forehead: 1, temple: 1, neck: 1, hand: 1 }[kind] ? .3 + .7 * Math.max(bump(t, .2, 1.3, 2.9, 4.1), bump(t, 8.2, 9.2, 10.2, 11.2)) : 1);
 /* sounds that belong to a moment in a pose: [seconds, sound] */
-export const CUES = { highfive: [[.98, 'clap'], [3.02, 'clap']], toast: [[1.32, 'clink']], selfie: [[1.9, 'shutter']], game: [[.55, 'tick'], [1.05, 'tick'], [1.55, 'tick'], [2.05, 'pop']], longhug: [[1.2, 'love']], peck: [[1.55, 'chime']], teach: [[.6, 'attack'], [1.7, 'attack'], [2.8, 'attack'], [3.9, 'attack'], [5, 'attack']] };
+export const CUES = { clubSequence: [[.8, 'clap'], [2.6, 'clap'], [4.4, 'clap']], partnerSpin: [[1.2, 'love']], highfive: [[.98, 'clap'], [3.02, 'clap']], toast: [[1.32, 'clink']], selfie: [[1.9, 'shutter']], game: [[.55, 'tick'], [1.05, 'tick'], [1.55, 'tick'], [2.05, 'pop']], longhug: [[1.2, 'love']], peck: [[1.55, 'chime']], teach: [[.6, 'attack'], [1.7, 'attack'], [2.8, 'attack'], [3.9, 'attack'], [5, 'attack']] };
 
 /* short gestures start again while a long line is still being read */
 const LOOP = { lapDance: 6.8, closeDance: 7.2, clubSequence: 8.4, partnerSpin: 6.2, highfive: 7.4, shake: 6.6, toast: 8.4, wave: 6.4, view: 9 };

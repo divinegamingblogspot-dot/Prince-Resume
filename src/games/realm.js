@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { toon } from './gfx.js';
 import { CONF } from './conf.js';
 import { event } from './events.js';
+import { buildMoon, shapeMoth } from './plus/isles.js';
 
 /* the game day turns over at 4 in the morning, the week on Monday */
 export const dayKey = (now = new Date()) => new Date(now - CONF.resetHour * 36e5).toDateString();
@@ -18,6 +19,7 @@ export const ZONES = {
   ember: { name: 'Ember Caldera', x: 0, z: -600, ground: '#3a2320', sky: '#57170f', boss: ['Cinder Tyrant', '#ff5a1f', 2800], text: 'Lava fields. The hardest world boss: Cinder Tyrant.' },
   grove: { name: 'Whisperwood Grove', x: -600, z: 600, ground: '#4f8a4a', sky: '#8fd3a8', boss: ['Thorn Matriarch', '#5a8f2f', 2600], text: 'An old forest of giant trees and lights. World boss: Thorn Matriarch.' },
   skyreach: { name: 'Skyreach Ruins', x: 600, z: -600, ground: '#cfd3e6', sky: '#7aa6ff', boss: ['Storm Regent', '#7c6cff', 3200], text: 'Broken temples above the clouds. World boss: Storm Regent.' },
+  moon: { name: 'Moonwell Isles', x: -1200, z: 0, ground: '#8f9cd6', sky: '#2b3a86', boss: ['Tide Moth', '#8fb4ff', 3400], text: 'White houses, blue trees and a well that holds the moon. World boss: Tide Moth.' },
   house: { name: 'Your home', x: -600, z: -600, sky: '#9fd3ff', ground: '#b98a5a', text: 'Living room, bedroom and balcony. Decorate it and invite a friend.', boss: null, house: true }
 };
 const TASKS = [['kills', 'Defeat 12 enemies', 12], ['chests', 'Open 2 loot chests', 2], ['boss', 'Beat a world boss', 1], ['burst', 'Use a burst 2 times', 2], ['love', 'Spend time with a companion', 1]];
@@ -40,6 +42,7 @@ export function createRealm(x) {
     let seed = id.length * 977; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(52, 64), mat(z.ground)); floor.rotation.x = -Math.PI / 2; floor.position.y = .01; floor.receiveShadow = true; g.add(floor);
     const wall = (px, pz, rad) => solids.push({ x: z.x + px, z: z.z + pz, r: rad, h: 8 });
+    if (id === 'moon') { buildMoon(g, { wall }); return; }
     /* two streets of buildings, leaving the boss court to the north clear */
     for (let i = 0; i < 26; i++) {
       const side = i % 2 ? 1 : -1, px = side * (9 + (i % 4 > 1 ? 9 : 0) + r() * 2), pz = 30 - Math.floor(i / 4) * 8 + r() * 2, w = 4 + r() * 2, h = 3 + r() * (id === 'neon' ? 12 : 4);
@@ -97,9 +100,10 @@ export function createRealm(x) {
 
   /* each world boss has its own shape */
   function shape(g, id, color) {
-    g.clear(); const skin = mat(color), eye = mat('#fff6a8', 2), horn = mat('#2a2030');
+    g.clear(); if (id === 'moon') shapeMoth(g); const skin = mat(color), eye = mat('#fff6a8', 2), horn = mat('#2a2030');
     const add = (geo, m, sx, sy, sz, px, py, pz) => put(g, geo, m, sx, sy, sz, px, py, pz);
-    if (id === 'sand') { add(rock, skin, 3.6, 4, 2.8, 0, 3, 0); add(rock, skin, 1.8, 1.8, 1.8, 0, 5.6, .2); for (const s of [-1, 1]) { add(rock, skin, 1.7, 3, 1.7, s * 2.6, 2.4, .3); add(rock, horn, 1.3, 1.4, 1.8, s * .9, .7, 0); } }
+    if (id === 'moon') { /* built above */ }
+    else if (id === 'sand') { add(rock, skin, 3.6, 4, 2.8, 0, 3, 0); add(rock, skin, 1.8, 1.8, 1.8, 0, 5.6, .2); for (const s of [-1, 1]) { add(rock, skin, 1.7, 3, 1.7, s * 2.6, 2.4, .3); add(rock, horn, 1.3, 1.4, 1.8, s * .9, .7, 0); } }
     else if (id === 'frost') { for (let i = 0; i < 7; i++) { const k = 2.6 - i * .28; add(ball, skin, k, k, k, Math.sin(i * .8) * 1.4, 3.6 - i * .42, -i * 1.1); add(cone, mat('#dff6ff', .5), k * .25, k * .8, k * .25, Math.sin(i * .8) * 1.4, 3.6 - i * .42 + k * .6, -i * 1.1); } for (const s of [-1, 1]) add(cone, skin, 3.4, .2, 1.8, s * 2.6, 3.6, -.8); }
     else if (id === 'neon') { add(rock, mat('#1b1030'), 3, 3, 3, 0, 3.6, 0); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; add(box, mat(i % 2 ? '#ff3d9a' : '#4ff0ff', 2), .35, 1.6, .35, Math.sin(a) * 2.6, 3.6 + Math.cos(a) * 2.6, 0); } }
     else if (id === 'cove') { add(box, skin, 2.6, 3.2, 1.6, 0, 3, 0); add(ball, mat('#b9e6d8'), 1.6, 1.6, 1.6, 0, 5.3, .2); add(box, horn, 3, .3, 2, 0, 6.1, .2); add(box, horn, 1.6, .9, 1.2, 0, 6.6, .2); for (const s of [-1, 1]) { add(box, skin, .8, 2.6, .8, s * 2, 3, 0); add(box, horn, .9, 1.6, 1, s * .7, .8, 0); } add(box, mat('#8ff0e0', 1.5), .25, 4, .5, 2.6, 3.4, 1); }
@@ -119,12 +123,13 @@ export function createRealm(x) {
   }
   function kill(f) {
     note('kills');
-    if (f === boss) { boss = null; d.beat[f.zone] = 1; const dust = Math.round(CONF.bossDust * event().dust); party.data.dust += dust; party.data.books += 12; party.data.sigils += 6; party.data.essence += 120; const got = CONF.trophyDrop * (1 + Math.floor((save.level || 1) / 15)); party.data.trophies = (party.data.trophies || 0) + got; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+' + dust + ' Stardust · 🏵️ ' + got + ' · materials'); keep(); }
+    if (f === boss) { boss = null; d.beat[f.zone] = 1; const dust = Math.round(CONF.bossDust * event().dust * (x.pay ? x.pay() : 1)); party.data.dust += dust; party.data.books += 12; party.data.sigils += 6; party.data.essence += 120; const got = CONF.trophyDrop * (1 + Math.floor((save.level || 1) / 15)); party.data.trophies = (party.data.trophies || 0) + got; note('boss'); if (warn) warn.visible = false; warnT = 0; story.banner('World Boss defeated', '+' + dust + ' Stardust · 🏵️ ' + got + ' · materials'); keep(); }
   }
   function tick(dt) {
     roll();
     if (zone === 'home') return;
     const z = ZONES[zone], m = built[zone] && built[zone].userData.motes;
+    if (zone === 'moon' && built.moon) built.moon.userData.water.uniforms.t.value += dt;
     if (m) { m.rotation.y += dt * .02; m.position.y = zone === 'ember' ? (m.position.y + dt * .6) % 3 : zone === 'frost' ? 3 - ((performance.now() / 1400) % 3) : Math.sin(performance.now() / 1700) * .4; }
     if (!boss && z.boss && !d.beat[zone] && !story.busy() && hero.position.z - z.z < 2) summon();
     if (!boss) return;

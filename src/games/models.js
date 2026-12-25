@@ -2,9 +2,11 @@
    same shapes and textures on the graphics card. The .glbz files are the same .glb files, gzipped (nothing is simplified). */
 import { styleAiko } from './gfx.js';
 import * as THREE from 'three';
+import { lowData } from './plus/light.js';
 
 const unzip = async (buf) => { const b = new Uint8Array(buf, 0, 2); if (b[0] !== 0x1f || b[1] !== 0x8b) return buf; return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
-async function fetchModel(url, version) {
+export async function fetchModel(url, version) {
+  if (typeof DecompressionStream === 'function' && lowData()) try { const r = await fetch(url.replace(/\.glb$/, '.lite.glbz') + '?v=' + version); if (r.ok) return await unzip(await r.arrayBuffer()); } catch (e) { /* the full file then */ }
   if (typeof DecompressionStream === 'function') try { const r = await fetch(url + 'z?v=' + version); if (r.ok) return await unzip(await r.arrayBuffer()); } catch (e) { /* fall through to the plain file */ }
   const r = await fetch(url + '?v=' + version); if (!r.ok) throw new Error(r.status); return r.arrayBuffer();
 }

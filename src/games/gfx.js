@@ -248,6 +248,7 @@ export function makePipeline(renderer, scene, camera, sun, look) {
     /* render resolution within a level: 1 is full, lowered in small steps before anything else is switched off */
     get fine() { return fine; }, sharpness(k) { fine = Math.max(.6, Math.min(1, k)); set(level); },
     /* a stronger glow for tender moments, and the lens focus: distance and strength */
+    grade(sat, tint, contrast) { if (!gradePass) return; const u = gradePass.uniforms; u.sat.value = sat; u.tint.value.copy(tint); u.contrast.value = contrast; },
     glow(k) { extra = k; if (bloom) bloom.strength = look.bloom * (1 + k); }, focus(at, k) { focus = [at, k]; }, haze(k) { haze = k; },
     size(nw, nh) { w = nw; h = nh; renderer.setSize(w, h, false); if (composer) { composer.setSize(w, h); const r = renderer.getPixelRatio(); gradePass.uniforms.px.value.set(1 / (w * r), 1 / (h * r)); } },
     render() {

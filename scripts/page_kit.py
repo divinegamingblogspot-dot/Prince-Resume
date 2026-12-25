@@ -6,7 +6,7 @@ e = lambda s: html.escape(str(s), quote=True)
 WRAP = 'style="max-width:1180px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)"'
 GRID = 'style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important"'
 TODAY = '2026-12-25'
-HERO = ('.landing-hero{max-width:1180px;margin:0 auto;padding:clamp(56px,9vw,112px) clamp(18px,4vw,40px) 36px}.mk-crumbs+.landing-hero{padding-top:132px}.landing-hero .eyebrow{font:700 12px/1.4 system-ui;letter-spacing:.12em;color:var(--theme-accent);text-transform:uppercase}.landing-hero h1{max-width:900px;font-size:clamp(36px,6vw,68px);line-height:1.04;letter-spacing:-.045em;margin:18px 0}'
+HERO = ('html body[data-prince-theme][data-prince-mode] main>section.inner-section.inner-section{padding-inline:clamp(18px,4vw,40px)!important}.landing-hero{max-width:1180px;margin:0 auto;padding:clamp(56px,9vw,112px) clamp(18px,4vw,40px) 36px}.mk-crumbs+.landing-hero{padding-top:132px}.landing-hero .eyebrow{font:700 12px/1.4 system-ui;letter-spacing:.12em;color:var(--theme-accent);text-transform:uppercase}.landing-hero h1{max-width:900px;font-size:clamp(36px,6vw,68px);line-height:1.04;letter-spacing:-.045em;margin:18px 0}'
         '.landing-hero p{max-width:760px;font-size:clamp(16px,2vw,20px);line-height:1.7;color:var(--theme-muted)}.landing-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.landing-note{max-width:1180px;margin:0 auto 60px;padding:0 clamp(18px,4vw,40px);color:var(--theme-muted);line-height:1.7}')
 
 def cards(items, tag='h3'):
@@ -43,6 +43,7 @@ def build(slug, title, desc, keys, crumb, main, ld=(), css='', scripts='', image
         return ''
     head = re.sub(r'<script type="application/ld\+json">.*?</script>', one, head, flags=re.S)
     head = head.replace('</head>', f'<style>{HERO}{css}</style></head>', 1)
+    head = re.sub(r'<link rel="alternate" hreflang="(?:hi|hi-IN)"[^>]*>', '', head)      # scripts/build_hi.py adds it back for the pages that have a Hindi twin
     head = head.replace('data-page="free-audit"', f'data-page="{slug.split("/")[-1]}"')
     mid = ('<li><a href="/studio">Services</a></li>' if slug.startswith('landing-pages/') else '')
     crumbs = f'<div class="mk-crumbs" role="navigation" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{mid}<li><span aria-current="page" title="{e(crumb)}">{e(crumb)}</span></li></ol></div>'

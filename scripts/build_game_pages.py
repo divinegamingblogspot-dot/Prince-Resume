@@ -11,8 +11,8 @@ CAT = {'3d': ('3D world', '3D worlds', 'Explore, fight and drive with Aiko'), 'a
 GAMES = {
  'aikos-quest': ("Aiko's Quest", '3d', '3D anime action adventure: quests, elements, gliding and a boss.',
   "Play Aiko's Quest free in your browser: a 3D anime action adventure with a story, six elements, friends to meet, bosses, an abyss and daily quests.",
-  "Aiko's Quest is a 3D action adventure that runs in the browser. You explore Marketerr Village and seven regions beyond it, follow a story in four acts, meet friends who fight beside you and take on world bosses that return every day.",
-  ['Walk with W A S D or the round stick, and look around by dragging.', 'Attack with J, use a skill with K and dodge with L. Enemies mark the ground before a heavy blow, so step out in time.', 'Change element with Q. Two different elements on one enemy cause a reaction that hits much harder.', 'Press T or tap the target button to keep one enemy in view.', 'Open the menu for your party, artifacts, wishes, the shop and the settings.'],
+  "Aiko's Quest is a 3D action adventure that runs in the browser. You explore Marketerr Village and eight regions beyond it, follow a story in five acts, meet friends who fight beside you and take on world bosses that return every day.",
+  ['Walk with W A S D or the round stick, and look around by dragging.', 'Attack with J, use a skill with K and dodge with L. Enemies mark the ground before a heavy blow, so step out in time.', 'Change element with Q. Two different elements on one enemy cause a reaction that hits much harder.', 'Hold J for a strong blow. Call the stag with H, and see hidden things with V.', 'Press T or tap the target button to keep one enemy in view.', 'Open the menu for your party, artifacts, wishes, the shop and the settings.'],
   ['Clear the daily commissions and one world boss first. They pay the most Stardust for the time.', 'The first 15 Dungeon Raider floors each day pay in full, so do those before anything repeatable.', 'Lock an artifact you like. Locked pieces are never recycled when the bag fills up.', 'Use Equip best after every domain. It picks for the role of each character and counts set bonuses.'],
   [("Is Aiko's Quest free?", 'Yes. There is nothing to buy. Stardust for wishes and the shop comes only from playing.'), ('Can I play on a phone?', 'Yes, in the browser or installed to the home screen. The graphics level adjusts to the phone.'), ('Does it work with a gamepad?', 'Yes. Connect a standard gamepad and press any button. Keys and camera speed can be changed in Settings.'), ('Is my progress saved?', 'It is saved in your browser. Sign in on the game page to keep it in the cloud and play on another device.')]),
  'city-drive': ('Open City Drive', '3d', 'Deliver across a neon city before time runs out.',
@@ -115,6 +115,8 @@ open('play.html', 'w', encoding='utf-8').write(src)
 
 # ---- one page per game
 os.makedirs('play', exist_ok=True)
+GUIDES = ('<h2>Guides</h2><p><a href="/aikos-quest-guide">Beginner guide</a>: elements, gliding, cooking and controls. <a href="/aikos-quest-world">Map, world bosses, fish and plants</a>. '
+          '<a href="/aikos-quest-news">What is new in the Moonwell update</a>.</p>')
 for slug, (title, cat, tag, desc, intro, how, tips, faq) in GAMES.items():
     s, url = src, f'{BASE}/play/{slug}'
     head = f'{title} - Play Free Online | marketerr Play'
@@ -130,7 +132,7 @@ for slug, (title, cat, tag, desc, intro, how, tips, faq) in GAMES.items():
     stage = (f'<a class="g-back" href="/play">← All games</a><div class="g-top"><div><span class="g-kicker">{CAT[cat][0]}</span><h1 class="g-title">{v(title)}</h1><p class="g-lead">{v(tag)}</p></div><div class="g-stats"><div class="g-stat"><span>Score</span><b>0</b></div><div class="g-stat"><span>Your best</span><b>0</b></div></div></div>'
              f'<div class="g-stage{wide}"><div class="g-cover"><span class="g-thumb"><img src="/images/games/{slug}.webp" alt="" width="640" height="400" fetchpriority="high"></span><div class="g-dl"><button class="g-btn g-start" type="button" disabled>▶ Play</button></div></div></div>')
     li = lambda items: ''.join(f'<li>{v(x)}</li>' for x in items)
-    about = (f'<section class="g-about"><h2>About {v(title)}</h2><p>{v(intro)}</p><h2>How to play</h2><ol>{li(how)}</ol><h2>Tips for a better score</h2><ul>{li(tips)}</ul><h2>Questions</h2>'
+    about = (f'<section class="g-about"><h2>About {v(title)}</h2><p>{v(intro)}</p><h2>How to play</h2><ol>{li(how)}</ol>{GUIDES if slug == 'aikos-quest' else ''}<h2>Tips for a better score</h2><ul>{li(tips)}</ul><h2>Questions</h2>'
              + ''.join(f'<details><summary>{v(q)}</summary><p>{v(x)}</p></details>' for q, x in faq) + '</section>')
     main = (f'<main class="inner-page portfolio-system g-page"><div class="portfolio-breadcrumb"><a href="/">marketerr.OS</a><b>/</b><a href="/play">Play</a><b>/</b><span>{v(title)}</span></div>'
             f'<div id="arcade" data-game="{slug}">{stage}</div><noscript><p>The games need JavaScript.</p></noscript>{about}</main>')

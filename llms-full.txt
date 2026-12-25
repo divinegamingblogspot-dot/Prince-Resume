@@ -21,6 +21,21 @@ Sections: Observe; Break down; Automate; Validate → improve; marketerr; Econom
 URL: https://marketerr.divinegamingblogspot.workers.dev/aiko
 Aiko's Quest is a free 3D anime adventure you can install on your phone and play full screen.
 
+### Aiko's Quest Guide: Elements, Gliding, Cooking, Tips
+URL: https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-guide
+Beginner guide to Aiko's Quest, a free browser open-world game: elements and reactions, gliding, cooking recipes, controls and tips.
+Sections: Six things to know first; Follow the golden marker; Mix two elements; Hold the attack button; Dodge late; Press the eye; Call the stag; What to do between chapters; Sky motes; Element totems
+
+### Aiko's Quest Update: Moonwell Isles and Act Five
+URL: https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-news
+The Moonwell update for Aiko's Quest: a new region and boss, five story chapters, fishing, cooking, a rideable stag, glide trials and more.
+Sections: The Moonwell Isles; What was added; A new region; Act five; Festival stories; Watch again; The Moss Stag; Fishing; Cooking; Sky motes and the shrine
+
+### Aiko's Quest Map: Regions, Bosses, Fish and Plants
+URL: https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-world
+The world of Aiko's Quest: nine regions, eight world bosses, all twenty fish with places and times, plants by region, and every enemy type.
+Sections: Regions and world bosses; Plants and fish by region; All twenty fish; Who you will meet; Slime, wisp, brute, hollow; Shieldback; Thornspit; Burrower; Mimic; Prism sprite
+
 ### Blog: SEO, Automation & E-commerce Systems
 URL: https://marketerr.divinegamingblogspot.workers.dev/blog
 Practical articles on technical SEO, Google Sheets automation, e-commerce data, performance and reliable systems, plus short field notes from real projects.
@@ -82,7 +97,7 @@ Sections: 3D worlds; Arcade and action; Puzzle and board
 ### Aiko's Quest - Play Free Online
 URL: https://marketerr.divinegamingblogspot.workers.dev/play/aikos-quest
 Play Aiko's Quest free in your browser: a 3D anime action adventure with a story, six elements, friends to meet, bosses, an abyss and daily quests.
-Sections: About Aiko's Quest; How to play; Tips for a better score; Questions
+Sections: About Aiko's Quest; How to play; Guides; Tips for a better score; Questions
 
 ### Block Stack - Play Free Online
 URL: https://marketerr.divinegamingblogspot.workers.dev/play/block-stack
@@ -189,32 +204,32 @@ Sections: Multybyte Purchase System; Nova; EyeNav / Doc; marketerr.OS + Supabase
 ### AI and Software Prototyping
 URL: https://marketerr.divinegamingblogspot.workers.dev/work/case-ai-prototype
 A case study of small AI, Android, voice and web experiments using an iterative build-test-improve approach, with clear limits on what is production-ready.
-Sections: At a glance; Project breakdown; Start with a user action; Build loop; Examples in the portfolio; Reliability and privacy; Outcome; Limits; Explore the work; Want to solve a similar problem?
+Sections: At a glance; Nova in 21 seconds; Project breakdown; Start with a user action; Build loop; Examples in the portfolio; Reliability and privacy; Outcome; Limits; Explore the work
 
 ### AURELIA E-commerce Storefront Case Study
 URL: https://marketerr.divinegamingblogspot.workers.dev/work/case-aurelia
 Case study of AURELIA, a responsive accessories storefront with product discovery, filters, wishlist, quick view and customer flows.
-Sections: At a glance; Project breakdown; Goal; Discovery and catalogue; Shopping support; Responsive and visual system; Checkout boundary; What this demonstrates; Explore the work; Want to solve a similar problem?
+Sections: At a glance; AURELIA in 22 seconds; Project breakdown; Goal; Discovery and catalogue; Shopping support; Responsive and visual system; Checkout boundary; What this demonstrates; Explore the work
 
 ### Product Image Synchronisation
 URL: https://marketerr.divinegamingblogspot.workers.dev/work/case-image-sync
 A detailed case study of an e-commerce image-sync workflow that derives image references from product links and writes only the intended spreadsheet output.
-Sections: At a glance; Project breakdown; The friction; Input and output contract; Discovery and validation; Run safety; Outcome; Measurement boundary; Explore the work; Want to solve a similar problem?
+Sections: At a glance; How one product image is found; Project breakdown; The friction; Input and output contract; Discovery and validation; Run safety; Outcome; Measurement boundary; Explore the work
 
 ### Multybyte Operations Automation Case Study
 URL: https://marketerr.divinegamingblogspot.workers.dev/work/case-multybyte
 Case study of product data, purchasing and image-sync workflow design, with explicit safeguards around existing spreadsheet data.
-Sections: At a glance; Project breakdown; Context; The problem to solve; Design decisions; Reliability and safeguards; What was built; Evidence and limits; Explore the work; Want to solve a similar problem?
+Sections: At a glance; The purchase sheet, step by step; Project breakdown; Context; The problem to solve; Design decisions; Reliability and safeguards; What was built; Evidence and limits; Explore the work
 
 ### marketerr.OS Portfolio System Case Study
 URL: https://marketerr.divinegamingblogspot.workers.dev/work/case-prince-os
 Case study of marketerr.OS: connected navigation, the Nova assistant, themes, structured metadata and automated static-site checks.
-Sections: At a glance; Project breakdown; The challenge; Information architecture; Interface and accessibility; Nova and contextual help; Search and maintainability; Verification boundary; Explore the work; Want to solve a similar problem?
+Sections: At a glance; marketerr.OS in 22 seconds; Project breakdown; The challenge; Information architecture; Interface and accessibility; Nova and contextual help; Search and maintainability; Verification boundary; Explore the work
 
 ### Product Data Workflow Design
 URL: https://marketerr.divinegamingblogspot.workers.dev/work/case-product-data
 A case study of protecting an existing e-commerce product-data workflow while adding validation and narrowly scoped automation.
-Sections: At a glance; Project breakdown; The problem; Data contract; Implementation approach; Operational controls; Result; Next measurement; Explore the work; Want to solve a similar problem?
+Sections: At a glance; How a product sheet is checked; Project breakdown; The problem; Data contract; Implementation approach; Operational controls; Result; Next measurement; Explore the work
 
 ## Systems
 

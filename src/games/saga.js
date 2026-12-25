@@ -11,6 +11,7 @@ import { actThree } from './act3.js';
 import { posePair } from './poses.js';
 import { createScenes } from './scenes.js';
 import { actFour } from './act4.js';
+import { actFive } from './plus/act5.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -24,7 +25,9 @@ const FOLK = { mira: ['mei', 1.62, '#d9d4e8', '#4a69bd', '#32406e'], nadim: ['br
   brisa: ['nila', 1.68, '#3a1d14', '#c0413a', '#2a1a14'], tamsin: ['mei', 1.6, '#b9b9c4', '#7a5a3a', '#3a2c20'], finch: ['sora', 1.74, '#e2763a', '#e9e4d6', '#35507a'],
   caspian: ['dorian', 1.83, '#6b4a34', '#3d5a4a', '#2a2620'], isolde: ['marisol', 1.82, '#dfe6ff', '#27406b', '#141d33'], nyx: ['vex', 1.77, '#241a33', '#4a1a6e', '#120a1a'], ren: ['orin', 1.88, '#ffd9a0', '#7a2436', '#2a1014'], neve: ['sora', 1.74, '#f4fbff', '#8fc8ea', '#33506e'],
   /* the crowd at Low Tide and on the roof, see rooms.js */
-  leon: ['dorian', 1.84, '#3a2416', '#20406a', '#14182a'], noor: ['mei', 1.68, '#171018', '#0f7f7a', '#1a1c34'], dax: ['bram', 1.88, '#e9e4f2', '#2a1740', '#120c1e'], ines: ['marisol', 1.74, '#7a2e1d', '#c2365c', '#2a1224'], theo: ['taro', 1.83, '#8a6a45', '#3c4a3a', '#23262e'], yara: ['nila', 1.7, '#141018', '#d98a2b', '#2b1f3a'] };
+  leon: ['dorian', 1.84, '#3a2416', '#20406a', '#14182a'], noor: ['mei', 1.68, '#171018', '#0f7f7a', '#1a1c34'], dax: ['bram', 1.88, '#e9e4f2', '#2a1740', '#120c1e'], ines: ['marisol', 1.74, '#7a2e1d', '#c2365c', '#2a1224'], theo: ['taro', 1.83, '#8a6a45', '#3c4a3a', '#23262e'], yara: ['nila', 1.7, '#141018', '#d98a2b', '#2b1f3a'],
+  /* the Moonwell Isles, and a trader who is only passing through */
+  selene: ['suri', 1.74, '#eef2ff', '#3a4f9c', '#1f2a55'], odile: ['zia', 1.69, '#5f4a9c', '#8c6ad0', '#2a2148'], barnaby: ['bram', 1.86, '#a9aeb9', '#3f6a7a', '#2a3038'], tobin: ['taro', 1.8, '#7a5a3a', '#3f8a6a', '#3a2c20'] };
 export function give3D(person, id, load, tint) {
   const folk = FOLK[id], body = folk ? folk[0] : id;
   if (!BODY3D[body] || !load || person.asked) return; person.asked = true;
@@ -178,6 +181,8 @@ export function makePerson(o) {
 }
 
 export const CAST = {
+  selene: { name: 'Selene', skin: '#e8c6b4', hair: '#eef2ff', top: '#3a4f9c', trim: '#ffe9a8', legs: '#1f2a55', boots: '#151c3a', long: true, cape: '#5a6fd0' },
+  tobin: { name: 'Tobin', skin: '#c99473', hair: '#7a5a3a', top: '#3f8a6a', trim: '#ffd166', legs: '#3a2c20', boots: '#2b1f16', wide: 1.08 },
   mira: { name: 'Elder Mira', skin: '#e8bb9a', hair: '#d9d4e8', top: '#4a69bd', trim: '#ffd166', legs: '#32406e', boots: '#2b2440', skirt: true, long: true, cape: '#2f4a8c', size: .97 },
   rin: { name: 'Rin', skin: '#f1c7a5', hair: '#e2763a', top: '#2f9e8f', trim: '#ffd166', legs: '#33475b', boots: '#5b3a22', pony: true, size: .98, eye: '#1f6f5c' },
   kael: { name: 'Kael', skin: '#dca47e', hair: '#1d2338', top: '#2c3a63', trim: '#c9d4ff', legs: '#20263c', boots: '#3b2a1f', cape: '#8c2f45', wide: 1.18, size: 1.07, eye: '#27518f' },
@@ -232,10 +237,11 @@ export function createSaga(x) {
   /* ---------- the quest line ---------- */
   const goal = x.goal;
   function advance(extra) {
-    save.quest++; save.n = 0; x.gain(150); x.addScore(500); guards = duel = false; act.fresh(); winter.fresh(); post.fresh(); settle(true); x.keep();
+    save.quest++; save.n = 0; x.gain(150); x.addScore(500); guards = duel = false; act.fresh(); winter.fresh(); post.fresh(); fifth.fresh(); settle(true); x.keep();
     const s = STEPS[Math.min(STEPS.length - 1, save.quest)]; story.banner(save.quest >= STEPS.length - 1 ? 'Free roam' : 'Chapter ' + (save.quest + 1), s.title);
     if (extra) extra();
   }
+  const fifth = actFive({ save, story, place, hide, npc, near, dist, foes, scene3d: scene, advance, x, over, at });
   const post = actFour({ save, story, place, hide, npc, near, dist, foes, scene: (...a) => told(...a), scene3d: scene, advance, x, over, at, stage: stageOf });
   const winter = actThree({ save, story, place, hide, npc, near, dist, foes, scene: (...a) => told(...a), scene3d: scene, advance, x, over, at });
   const act = actTwo({ save, story, place, hide, npc, near, dist, foes, hug: (...a) => hug(...a), scene: (...a) => told(...a), advance, x, over, at });
@@ -265,7 +271,7 @@ export function createSaga(x) {
     { title: 'Under the Shrine Gate', who: 'kael', goal: () => 'Meet Kael at the shrine gate', mark: () => at('kael'),
       use: () => { if (!near('kael')) return false; if (AGE.minor) return story.play([['Kael', 'You brought this island its voice back. I am glad I walked beside you.'], ['Aiko', 'Friends, then. For every road after this.']], { scene: true, done: () => advance(() => story.play([['Narrator', 'The Static is gone, and every message finds its way home.']])) }) || true; story.play([['Kael', 'I rehearsed this in the ruins. Every word left me just now.'], ['Aiko', 'Take your time. I am not going anywhere.'], ['Kael', 'Stay with me. Not for a quest. Just because.']], { scene: true, done: () => story.choose('The lanterns are lit and Kael is waiting.', ['Kiss him', 'Hold him close'], (i) => { save.love += 3;
         (i ? hug : kiss)('kael', i ? [['Aiko', 'Yes. Come here.'], ['Kael', 'Best answer I ever got.']] : [['Narrator', 'The island held its breath.'], ['Kael', 'I love you, Aiko.'], ['Aiko', 'I love you too.']], () => advance(() => story.play([['Narrator', 'The Static is gone, and every message finds its way home.']]))); }) }); return true; } },
-    ...act.steps, ...winter.steps, ...post.steps,
+    ...act.steps, ...winter.steps, ...post.steps, ...fifth.steps,
     { title: 'The Island Remembers', goal: () => 'Free roam. Climb the Abyss or visit a friend', mark: () => null }
   ];
 
@@ -285,6 +291,7 @@ export function createSaga(x) {
   story.objective('Chapter ' + Math.min(save.quest + 1, STEPS.length) + ' · ' + STEPS[Math.min(save.quest, STEPS.length - 1)].title);
 
   const step = () => STEPS[Math.min(save.quest, STEPS.length - 1)];
+  const WILD = ['slime', 'slime', 'wisp', 'brute', 'thorn', 'mole', 'shell', 'prism', 'hollow'];
   const BARKS = ['Got one!', 'Too easy!', 'Spark!', 'Next!', 'Hah!'];
 
   /* ---------- hooks for the engine ---------- */
@@ -292,7 +299,7 @@ export function createSaga(x) {
     if (story.cine()) return;                          // a scene that began this very frame comes first
     /* a few groups stand out in the wilds; the ones left far behind are cleared away */
     for (const f of foes.slice()) if (!f.tag && !f.zone && !f.ai && dist(f.g.position) > 86) { foes.splice(foes.indexOf(f), 1); scene.remove(f.g); }
-    spawn -= dt; if (!story.busy() && spawn <= 0 && foes.length < 3 && !/^(6|7|10|11|12|13|14|16|17|18|20|21|22|23|25|26|27|28)$/.test(save.quest)) { const home = Math.hypot(hero.position.x, hero.position.z) < SAFE, a = Math.random() * 7, d = home ? SAFE + 8 + Math.random() * 14 : 14 + Math.random() * 12, px = Math.max(-60, Math.min(60, (home ? 0 : hero.position.x) + Math.cos(a) * d)), pz = Math.max(-60, Math.min(60, (home ? 0 : hero.position.z) + Math.sin(a) * d)); if (Math.hypot(px, pz) > SAFE + 5 && Math.hypot(px, pz) < 63 && dist({ x: px, z: pz }) > 12) x.foe(save.level < 2 ? 'slime' : ['slime', 'slime', 'wisp', 'brute', 'hollow'][Math.floor(Math.random() * (save.quest >= 9 ? 5 : 4))], px, pz, 1 + save.level * .08); else spawn = -9; spawn = spawn === -9 ? .2 : save.quest === 0 ? 2.5 : 10; }
+    spawn -= dt; if (!story.busy() && spawn <= 0 && foes.length < 3 && !/^(6|7|10|11|12|13|14|16|17|18|20|21|22|23|25|26|27|28|33)$/.test(save.quest)) { const home = Math.hypot(hero.position.x, hero.position.z) < SAFE, a = Math.random() * 7, d = home ? SAFE + 8 + Math.random() * 14 : 14 + Math.random() * 12, px = Math.max(-60, Math.min(60, (home ? 0 : hero.position.x) + Math.cos(a) * d)), pz = Math.max(-60, Math.min(60, (home ? 0 : hero.position.z) + Math.sin(a) * d)); if (Math.hypot(px, pz) > SAFE + 5 && Math.hypot(px, pz) < 63 && dist({ x: px, z: pz }) > 12) x.foe(save.level < 2 ? 'slime' : WILD[Math.floor(Math.random() * (save.quest >= 9 ? 9 : save.level > 4 ? 8 : save.level > 3 ? 6 : 4))], px, pz, 1 + save.level * .08); else spawn = -9; spawn = spawn === -9 ? .2 : save.quest === 0 ? 2.5 : 10; }
     if (!queen && save.quest === 2 && hero.position.z < -26) { queen = x.fights().boss(x.foe('boss', 0, -50, x.bossHp * x.tough()), 'titan', 'The Violet Titan'); queen.tag = 'titan'; story.play([['Violet Titan', 'NO... MORE... VOICES.'], ['Aiko', 'Too bad. I talk a lot.']]); }
     if (step().update) step().update(dt); if (step().tick) step().tick(dt); x.snow(save.quest >= 19 && save.quest < 24);
   }
@@ -361,7 +368,12 @@ export function createSaga(x) {
     const id = closest(); return id ? 'Talk to ' + CAST[id].name : null;
   }
   const guide = () => ({ text: step().goal(), mark: step().mark() });
-  const reset = () => { for (const f of foes) if (f.person) x.fights().release(f); queen = null; guards = duel = false; act.fresh(); winter.fresh(); post.fresh(); x.fights().dismiss(); x.fights().clear(); };
+  const reset = () => { for (const f of foes) if (f.person) x.fights().release(f); queen = null; guards = duel = false; act.fresh(); winter.fresh(); post.fresh(); fifth.fresh(); x.fights().dismiss(); x.fights().clear(); };
+  /* everyone back to where they live, and the running chapter sets its own scene again */
+  const home = () => { place('mira', 3, -5, -.4); place('rin', 10.5, -8.5, -.8); act.fresh(); winter.fresh(); post.fresh(); fifth.fresh(); settle(true); };
+  /* chapters that play in another region */
+  const far = () => step().away, away = { tick: (dt) => { const a = far(); if (a && a.tick) a.tick(dt); }, hint: () => { const a = far(); return (a && a.hint && a.hint()) || (!(a && a.tick) && near('selene') ? 'Talk to Selene' : null); }, mark: () => { const a = far(); return a && a.mark ? a.mark() : null; }, goal: () => (far() ? step().goal() : ''), kill: (f) => { const a = far(); if (a && a.kill) a.kill(f); }, arrive: (id) => { if (id === 'moon') fifth.resident(); },
+    use: () => { const a = far(); if (a && a.use && a.use()) return true; if (a && a.tick || !near('selene')) return false; chat([[['Selene', 'The tide is in, the lamps are lit, and she is asleep on my hat. Thank you, Aiko.'], ['Aiko', 'The moth is on your hat?'], ['Selene', 'It is her hat now.']], [['Selene', 'People come out here now, you know. They sit on the edge and say something. Then they eat a sandwich and go home.'], ['Aiko', 'Does it help?'], ['Selene', 'The sandwich does. The rest too, I think.']]][Math.floor(Math.random() * 2)]); return true; } };
   const romance = (...a) => scenePose(...a);
-  return { near: stageOf.near, dark: stageOf.dark, evening: stageOf.evening, inside: stageOf.inside, staging: stageOf.staging, strolling: stageOf.moving, talking: stageOf.talking, lips: stageOf.lips, view: stageOf.view, crowd: stageOf.crowd, emote, hint, guide, chests, small, wants, wanted, ask, romance, reset, update, kill, use, tick, camera: stageOf.camera, pose: stageOf.pose, title: () => step().goal(), npc };
+  return { place, home, away, near: stageOf.near, dark: stageOf.dark, evening: stageOf.evening, inside: stageOf.inside, staging: stageOf.staging, strolling: stageOf.moving, talking: stageOf.talking, lips: stageOf.lips, view: stageOf.view, crowd: stageOf.crowd, emote, hint, guide, chests, small, wants, wanted, ask, romance, reset, update, kill, use, tick, camera: stageOf.camera, pose: stageOf.pose, title: () => step().goal(), npc };
 }

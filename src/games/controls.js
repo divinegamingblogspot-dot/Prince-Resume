@@ -1,7 +1,7 @@
 /* Controls for every 3D game: your own keys, camera speed, target lock, gamepad and vibration. One settings page, saved on this device. */
 const KEY = 'mk:w3:opts', DEF = { sens: 1, pad: 1, zoom: 1, invert: false, aim: true, buzz: true, turn: true, keys: {} };
 /* what the game calls each key; players may put another key on any of them */
-export const ACTIONS = [['KeyW', 'Walk forward'], ['KeyS', 'Walk back'], ['KeyA', 'Walk left'], ['KeyD', 'Walk right'], ['KeyJ', 'Attack'], ['KeyK', 'Skill'], ['KeyR', 'Burst'], ['KeyQ', 'Change element'], ['KeyL', 'Dodge'], ['Space', 'Jump, glide'], ['KeyE', 'Use, talk'], ['KeyT', 'Lock on a target'], ['Digit1', 'Aiko'], ['Digit2', 'Friend 1'], ['Digit3', 'Friend 2'], ['Digit4', 'Friend 3'], ['KeyP', 'Menu'], ['KeyM', 'Map']];
+export const ACTIONS = [['KeyW', 'Walk forward'], ['KeyS', 'Walk back'], ['KeyA', 'Walk left'], ['KeyD', 'Walk right'], ['KeyJ', 'Attack'], ['KeyK', 'Skill'], ['KeyR', 'Burst'], ['KeyQ', 'Change element'], ['KeyL', 'Dodge'], ['Space', 'Jump, glide'], ['KeyE', 'Use, talk'], ['KeyT', 'Lock on a target'], ['Digit1', 'Aiko'], ['Digit2', 'Friend 1'], ['Digit3', 'Friend 2'], ['Digit4', 'Friend 3'], ['KeyP', 'Menu'], ['KeyM', 'Map'], ['KeyH', 'Ride the stag'], ['KeyV', 'Element sight']];
 const SIMPLE = { drive: ['KeyW', 'KeyS', 'KeyA', 'KeyD'], city: ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'KeyE'] };
 export const keyName = (c) => (c === 'Space' ? 'Space' : c.replace(/^Key|^Digit/, '').replace(/^Arrow/, '').replace('Left', ' left').replace('Right', ' right').trim());
 const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : d);
@@ -41,7 +41,7 @@ export function createControls(x) {
   const dead = (v) => (Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84);
   const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.disabled; };
   /* menus and choices are walked with the d-pad: the nearest button in that direction gets the focus */
-  function screen() { const m = box.querySelector('.q-menu:not([style*="none"])') || box.querySelector('.w3-opts:not([hidden])'); if (m) return m; const p = Array.from(box.querySelectorAll('.w3-pick')).filter(visible); return p.length ? p[0].parentNode : null; }
+  function screen() { const m = box.querySelector('.q-menu:not([style*="none"])') || box.querySelector('.w3-opts:not([hidden])') || box.querySelector('.px-panel:not([hidden])'); if (m) return m; const p = Array.from(box.querySelectorAll('.w3-pick')).filter(visible); return p.length ? p[0].parentNode : null; }
   function walk(root, dx, dy) {
     const all = Array.from(root.querySelectorAll('button,input,select')).filter(visible), now = root.contains(document.activeElement) ? document.activeElement : null; if (!all.length) return; if (!now) return all[0].focus();
     if (now.type === 'range' && dx) { now.value = Number(now.value) + dx * Number(now.step || 1); now.dispatchEvent(new Event('input', { bubbles: true })); return; }
@@ -50,7 +50,7 @@ export function createControls(x) {
     if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   }
   function poll(dt) {
-    out.x = out.y = out.lx = out.ly = 0; out.jump = false; if (!navigator.getGamepads) return out;
+    out.x = out.y = out.lx = out.ly = 0; out.jump = out.attack = false; if (!navigator.getGamepads) return out;
     const p = Array.from(navigator.getGamepads()).find((g) => g && g.connected && g.mapping === 'standard'); padNow = p || null; if (!p) return out;
     const root = screen(), hit = (i) => { const on = p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .5), first = on && !held[i]; held[i] = on; return first; };
     const ax = dead(p.axes[0] || 0), ay = dead(p.axes[1] || 0);
@@ -62,7 +62,7 @@ export function createControls(x) {
     }
     out.x = ax; out.y = ay; out.lx = dead(p.axes[2] || 0) * o.pad; out.ly = dead(p.axes[3] || 0) * o.pad * (o.invert ? -1 : 1);
     if (mode === 'drive') { const v = (i) => (p.buttons[i] ? p.buttons[i].value : 0); out.y = Math.max(-1, Math.min(1, out.y - v(7) + v(6))); if (hit(9)) x.act('menu'); return out; }
-    for (const i in PAD) if (hit(i)) x.act(PAD[i]); out.jump = !!(p.buttons[0] && p.buttons[0].pressed); return out;
+    for (const i in PAD) if (hit(i)) x.act(PAD[i]); out.jump = !!(p.buttons[0] && p.buttons[0].pressed); out.attack = !!(p.buttons[2] && p.buttons[2].pressed); return out;
   }
 
   /* ---------- the settings page ---------- */
@@ -84,7 +84,7 @@ export function createControls(x) {
   let pane_ = null;
   if (mode !== 'quest') {
     const el = (t, c, v) => { const e = document.createElement(t); if (c) e.className = c; if (v != null) e.textContent = v; return e; }, btn = (c, v, fn) => { const b = el('button', c, v); b.type = 'button'; b.onclick = fn; return b; };
-    const pane = el('div', 'w3-panel w3-opts q-menu-lite'), open = btn('w3-optbtn', '⚙', () => { pane.hidden = !pane.hidden; if (!pane.hidden) { const b = el('div', 'w3-body'); pane.replaceChildren(btn('x', '✕', () => { pane.hidden = true; }), b); page(b, el, btn); } }); open.setAttribute('aria-label', 'Settings'); pane.hidden = true; pane_ = pane; box.append(open, pane);
+    const pane = el('div', 'w3-panel w3-opts q-menu-lite'), open = btn('w3-optbtn', '⚙', () => { pane.hidden = !pane.hidden; if (!pane.hidden) { const b = el('div', 'w3-body'); pane.replaceChildren(btn('x', '✕', () => { pane.hidden = true; }), b); if (x.more) x.more(b); page(b, el, btn); } }); open.setAttribute('aria-label', 'Settings'); pane.hidden = true; pane_ = pane; box.append(open, pane);
   }
   return { o, code, capture, keyOf, name: (a) => keyName(keyOf(a)), buzz, poll, page, listening: () => !!wait, paused: () => !!pane_ && !pane_.hidden };
 }

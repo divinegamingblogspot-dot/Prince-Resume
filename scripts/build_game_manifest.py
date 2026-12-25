@@ -9,13 +9,15 @@ def info(p):
     return [len(b), md5(b)]
 if '--art' in sys.argv:   # before bundling, so the engine asks for the right pictures
     v = md5(b''.join(open(p, 'rb').read() for p in sorted(glob.glob('images/quest/*.webp'))))
+    p = open('src/games/plus/pages.js', encoding='utf-8').read()
+    open('src/games/plus/pages.js', 'w', encoding='utf-8').write(re.sub(r"/\*STORY\*/.*?/\*STORYEND\*/", "/*STORY*/'" + md5(open('games/story.json', 'rb').read()) + "'/*STORYEND*/", p))
     s = open('src/games/art.js', encoding='utf-8').read()
     open('src/games/art.js', 'w', encoding='utf-8').write(re.sub(r"/\*ART\*/.*?/\*ARTEND\*/", "/*ART*/'" + v + "'/*ARTEND*/", s)); sys.exit()
 css = open('games/games.css', encoding='utf-8').read()
 css = re.sub(r'\n?:root\{--mk-games:"[0-9a-f]*"\}\n?', '', css).rstrip() + '\n'
 mark = md5(css.encode())
 open('games/games.css', 'w', encoding='utf-8').write(css + ':root{--mk-games:"' + mark + '"}\n')
-pack = {'engine': info('games/world3d.js'), 'models': {os.path.basename(p)[:-4]: info(p) + (info(p + 'z') if os.path.exists(p + 'z') else []) for p in sorted(glob.glob('models/aiko/*.glb'))}}
+pack = {'engine': info('games/world3d.js'), 'models': {os.path.basename(p)[:-4]: info(p) + (info(p + 'z') if os.path.exists(p + 'z') else []) + (info(p[:-4] + '.lite.glbz') if os.path.exists(p[:-4] + '.lite.glbz') else []) for p in sorted(glob.glob('models/aiko/*.glb'))}}
 s = open('games/hub.js', encoding='utf-8').read()
 s = re.sub(r'/\*PACK\*/.*?/\*END\*/', lambda m: '/*PACK*/' + json.dumps(pack, separators=(',', ':')) + '/*END*/', s)
 s = re.sub(r"/\*CSS\*/.*?/\*CSSEND\*/", "/*CSS*/'" + mark + "'/*CSSEND*/", s)

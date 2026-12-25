@@ -81,6 +81,24 @@ Speed: pages with no element added download none of the 3D code. Elements use on
 ## Site design (templates, fonts, colours)
 Admin > Website > Site design. Pick one of the templates, fine-tune fonts, colours, corners, cards, buttons, header and spacing, check the live preview, then press **Publish to website**. Choose **Original** and publish to go back to the old design. Code: `site-look.js` (templates and options), `site-look.css` (styles), `admin-design.js` (admin screen).
 
+## Aiko's Quest: the Moonwell update (25 December 2026)
+Nothing was taken out of the game. The new parts live in `src/games/plus/`.
+
+**One step is still open.** Friend codes need two new tables. Run `supabase/friend-codes.sql` once in Supabase (SQL editor). Until then the game hides that section, and chapters 25 to 34 plus fishing, cooking, gliding, camps, events and festivals are not counted in Player stats.
+
+What you can change in Admin > Games > Aiko's Quest:
+- **World > Exploring**: world events on or off, seconds between them, pay for camps, events, trials and digging, what Tobin the trader spends per day, Voyage log rewards, and the health of camp enemies.
+- **World > World bosses**: the Tide Moth of the Moonwell Isles is in the list.
+- **Menu and art**: the two new pages, Voyage log and Field notes, can be renamed, moved or hidden.
+- **Player stats**: shows 34 chapters, wishes and the new activities.
+
+What players set for themselves (Menu > Settings > Comfort): Easy, Normal or Hard, text size, element names, strong contrast, calm effects, low data mode.
+
+After changing the game: `sh scripts/build_world3d.sh`, then `python3 scripts/bust_cache.py`. Extra steps for some changes:
+- Story text: `node scripts/build_story.mjs` first (the lines for "Watch again").
+- A character model: `node scripts/lite_models.mjs` first (the light files for low data mode).
+- Items, fish or dishes in `src/games/plus/data.js`: `python3 scripts/build_quest_pages.py` (the three public guide pages use the same numbers).
+
 ## Aiko's Quest: new in the December 24 update
 Admin > Games > **Aiko's Quest**:
 - **Economy:** weapon wish odds, daily limits on repeatable pay (Dungeon Raider and challenge bosses), essence, artifact bag size and the Stardust shop.
@@ -91,7 +109,7 @@ Admin > Games > **Aiko's Quest**:
 Database pieces: `supabase/game-tools.sql` (migration `game_tools`).
 
 ## Game pages
-Every game has its own page, for example `/play/ludo`. Texts live in `scripts/build_game_pages.py`. After a change run it, then `scripts/bust_cache.py`. A game switched off in admin keeps its page, which then shows the other games.
+Every game has its own page, for example `/play/ludo`. Texts live in `scripts/build_quest_pages.py`. After a change run it, then `scripts/bust_cache.py`. A game switched off in admin keeps its page, which then shows the other games.
 
 ## Aiko's Quest on the Play Store
 The normal build is for direct installs only. For the Play Store:

@@ -54,6 +54,13 @@ export const QUESTS = {
     ['talk', 'Hear the history with Oriel', [['Oriel', 'The lighthouse you woke was built from here. The island remembers you now.']]]
   ] }
 };
+QUESTS.moon = { title: 'The Clock That Counts Tides', giver: 'Odile', body: 'odile', look: P('#d9a882', '#5f4a9c', '#8c6ad0', '#ffe9a8', '#2a2148', { pony: true }), reward: { dust: 1200, books: 26, sigils: 16 }, steps: [
+    ['talk', 'Speak with Odile on the white road', [['Odile', 'I build clocks that tell you when the sea will be home. Every one of them stopped at the same minute.'], ['Aiko', 'Which minute?'], ['Odile', 'The one where nobody knew what to say. It happens at every party. This one has lasted a month.']]],
+    ['find', 'Find the four clock springs', [['Odile', 'They jumped out when it stopped. Springs are like that. No patience.']], 4],
+    ['hunt', 'Drive the shades from the road', [['Odile', 'They like a silence. Make some noise!']], 9],
+    ['duel', 'Face the Quiet One', [['The Quiet One', '...'], ['Aiko', 'Not much of a talker.'], ['Odile', 'That is exactly what is wrong with him!']]],
+    ['talk', 'Wind the clock with Odile', [['Odile', 'Listen. Tick. And there, a very long way down: tock. Eleven hours until the tide.'], ['Aiko', 'It is beautiful.'], ['Odile', 'It is on time. That is better.']]]
+  ] };
 /* side quests: a second person in each region */
 export const SIDES = {
   sand: { title: 'The Spice Cart', giver: 'Samir', body: 'samir', reward: { dust: 350, books: 8, sigils: 3 }, steps: [
@@ -95,6 +102,11 @@ export const SIDES = {
     ['talk', 'Fly the kite with Finch', [['Finch', 'Look at it go. Hold the line with me a while.']]]
   ] }
 };
+SIDES.moon = { title: 'Sandwiches for the Ferry', giver: 'Barnaby', body: 'barnaby', reward: { dust: 550, books: 11, sigils: 7 }, steps: [
+    ['talk', 'Speak with Barnaby the ferryman', [['Barnaby', 'No tide, no ferry. No ferry, no lunch: it is all in the hampers, and the hampers floated off.'], ['Aiko', 'How many hampers?'], ['Barnaby', 'Five. I am a big man, and it is a long crossing.']]],
+    ['find', 'Fetch the hampers', [['Barnaby', 'Check the one with the blue ribbon first. That is the cheese.']], 5],
+    ['talk', 'Return to Barnaby', [['Barnaby', 'All five! Sit. Eat. Nobody should save an island on an empty stomach.']]]
+  ] };
 export function createQuests(x) {
   const { scene, hero, foes, foe, save, story, say, keep, party, realm, burst } = x;
   const st = save.world || (save.world = {});
@@ -148,6 +160,7 @@ export function createQuests(x) {
   }
   const title = () => { if (!zone) return ''; const e = list.find((e) => e.begun && e.q.steps[state(e.key).step]) || list.find((e) => e.q.steps[state(e.key).step]); if (!e) return ''; const step = e.q.steps[state(e.key).step]; return step[1] + (e.hunted.length > 1 ? ' (' + e.hunted.length + ')' : ''); };
   const hint = () => { const e = zone && list.find((e) => e.npc.g.position.distanceTo(hero.position) <= TALK); return e ? 'Talk to ' + e.q.giver : null; };
+  const nearest = () => { const e = zone && list.find((e) => e.npc.g.position.distanceTo(hero.position) <= TALK); return e ? e.id : null; };
   const mark = () => { const e = list.find((e) => e.begun && e.q.steps[state(e.key).step]) || list.find((e) => e.q.steps[state(e.key).step]); if (!e) return null; return (e.items[0] && e.items[0].position) || (e.hunted[0] && e.hunted[0].g.position) || e.npc.g.position; };
   /* runs every frame, also during talks and scenes, so nobody freezes */
   function animate(dt) {
@@ -155,5 +168,5 @@ export function createQuests(x) {
       if (n.m) n.m.step(dt, n.pose === 'idle' && story.busy() && near ? 'Talk' : 'Idle'); }
   }
   const givers = () => list.map((e) => ({ id: e.id, name: e.q.giver, p: e.npc.g.position }));
-  return { arrive, clear, tick, animate, talk, figure: (id) => (by(id) || {}).npc || null, ready: (id) => (stepOf(by(id)) || [])[0] === 'talk', wants: (id) => (stepOf(by(id)) ? by(id).q.title : null), kill, title, hint, mark, givers };
+  return { arrive, clear, tick, animate, talk, figure: (id) => (by(id) || {}).npc || null, ready: (id) => (stepOf(by(id)) || [])[0] === 'talk', wants: (id) => (stepOf(by(id)) ? by(id).q.title : null), kill, title, hint, mark, givers, nearest };
 }

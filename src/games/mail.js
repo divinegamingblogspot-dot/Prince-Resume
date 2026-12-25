@@ -16,7 +16,7 @@ export function createMail(c) {
   const give = (o) => { for (const k in o) d[k] = (d[k] || 0) + o[k]; c.refresh(); c.keep(); };
   const device = () => { let id = ''; try { id = localStorage.getItem('mk:w3:device') || ''; if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('mk:w3:device', id); } } catch (e) { /* private mode */ } return id; };
   const unread = () => list.filter((m) => !d.mail[m.id]);
-  function load() { if (Date.now() - at < 3e5) return Promise.resolve(); at = Date.now(); return rpc('my_mail', {}).then((r) => { if (!Array.isArray(r)) return; live = true; list = r.slice(0, 30); const now = new Set(list.map((m) => String(m.id))); for (const k in d.mail) if (!now.has(k)) delete d.mail[k]; }).catch(() => {}); }
+  function load(now_) { if (!now_ && Date.now() - at < 3e5) return Promise.resolve(); at = Date.now(); return rpc('my_mail', {}).then((r) => { if (!Array.isArray(r)) return; live = true; list = r.slice(0, 30); const now = new Set(list.map((m) => String(m.id))); for (const k in d.mail) if (!now.has(k)) delete d.mail[k]; }).catch(() => {}); }
   load();
   function page(body) {
     const e = event(); if (e.end) body.append(box('q-event', el('strong', '', '🎉 ' + e.name), el('span', '', words(e) + ' · ends in ' + left(e.end - Date.now())), e.text && el('p', '', e.text)));

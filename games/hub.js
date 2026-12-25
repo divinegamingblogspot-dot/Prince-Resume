@@ -19,10 +19,12 @@ function playable(g){return !g.coming_soon&&!!FILES[g.slug]}
 function thumb(g,eager){var w=h('span','g-thumb',ICON[g.slug]||'🎮'),i=h('img');i.src='/images/games/'+g.slug+'.webp';i.alt='';i.width=640;i.height=400;if(!eager)i.loading='lazy';i.onerror=function(){i.remove()};w.appendChild(i);return w}
 /* 3D games install like app games: download once with a progress bar, then play. Files are kept in this browser. */
 /* which build this page belongs to; games/build.json always names the newest one */
-var BUILD=/*BUILD*/'1a0d54fc'/*BUILDEND*/;
-var PACK=/*PACK*/{"engine":[1364068,"d070dae4"],"models":{"active":[7767808,"0d108c18",4693778,"76545674"],"bathrobe":[6791612,"20904065",3952876,"2d980581"],"biker":[7496540,"ebfa4b57",4460473,"d8f121c8"],"bikini":[7009180,"e1f69a2e",4172841,"fcdbd3ff"],"boss":[7409300,"263349f4",4368769,"605fd645"],"casual":[6818824,"beb7d100",4007566,"09600159"],"dress":[6751228,"29102e4d",3942995,"9bd227a9"],"executive":[7322136,"26d1e2cd",4321432,"3f94dd77"],"gown":[6845624,"865216bb",3979663,"23756bbe"],"jumpsuit":[7726032,"b5f6abf6",4666673,"0e2f8c37"],"kimono":[7129204,"2780f17f",4144313,"254ec7ff"],"kurti":[7318024,"0985836b",4296568,"f3de5d94"],"lehenga":[7003816,"89c0bd78",4088596,"ff6de4fd"],"office":[7084732,"51b37f98",4195937,"b1b187a5"],"party":[6770920,"cb731738",3946814,"59e1701d"],"saree":[7038784,"25cab9c1",4108932,"1e68f822"],"sassy":[6775208,"4f789142",3938863,"6c2ca6d5"],"sportswim":[7430116,"75f956fb",4473217,"4210b86f"],"succubus":[8559892,"cb1653bc",5250980,"26832f50"],"surf":[7681048,"7ffa4b9a",4637508,"85d5c426"],"swimsuit":[7388660,"60056df7",4442367,"acf197e0"],"tracksuit":[7889616,"54d9b6a6",4774502,"639d463b"]}}/*END*/,STORE='mk-games';
-function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}o={trench:'office',winter:'office',cocktail:'party',bridal:'lehenga',armour:'jumpsuit',newyear:'gown',holi:'kurti',diwali:'saree'}[o]||o;if(!(PACK.models||{})[o])o='boss';var m=(PACK.models||{})[o]||[],u='/models/aiko/'+o+'.glb';out.push(ZIP&&m[3]?[u+'z',[m[2],m[3]],[u,m]]:[u,m[1]?m:null])}return out}
+var BUILD=/*BUILD*/'c98c3743'/*BUILDEND*/;
+var PACK=/*PACK*/{"engine":[1498714,"433133b2"],"models":{"active":[7767808,"0d108c18",4693778,"76545674",2078597,"2b557e5b"],"bathrobe":[6791612,"20904065",3952876,"2d980581",1799161,"cf7701e2"],"biker":[7496540,"ebfa4b57",4460473,"d8f121c8",2013712,"23fe6979"],"bikini":[7009180,"e1f69a2e",4172841,"fcdbd3ff",1876176,"09a59a4b"],"boss":[7409300,"263349f4",4368769,"605fd645",1980133,"8dc31acb"],"casual":[6818824,"beb7d100",4007566,"09600159",1810107,"ff3ad818"],"dress":[6751228,"29102e4d",3942995,"9bd227a9",1784022,"7a6f2f37"],"executive":[7322136,"26d1e2cd",4321432,"3f94dd77",1950987,"ddddac61"],"gown":[6845624,"865216bb",3979663,"23756bbe",1813221,"22ecf635"],"jumpsuit":[7726032,"b5f6abf6",4666673,"0e2f8c37",2068418,"afe5c2ae"],"kimono":[7129204,"2780f17f",4144313,"254ec7ff",1892820,"971003a4"],"kurti":[7318024,"0985836b",4296568,"f3de5d94",1996424,"4672d213"],"lehenga":[7003816,"89c0bd78",4088596,"ff6de4fd",1909454,"d502444c"],"office":[7084732,"51b37f98",4195937,"b1b187a5",1896698,"847bc8a5"],"party":[6770920,"cb731738",3946814,"59e1701d",1791398,"2363ef2f"],"saree":[7038784,"25cab9c1",4108932,"1e68f822",1920047,"f842b6a2"],"sassy":[6775208,"4f789142",3938863,"6c2ca6d5",1792925,"d4ac2cf2"],"sportswim":[7430116,"75f956fb",4473217,"4210b86f",1987863,"cbec2019"],"succubus":[8559892,"cb1653bc",5250980,"26832f50",2303323,"5dfccc13"],"surf":[7681048,"7ffa4b9a",4637508,"85d5c426",2056216,"4e1d0476"],"swimsuit":[7388660,"60056df7",4442367,"acf197e0",1980558,"63734da1"],"tracksuit":[7889616,"54d9b6a6",4774502,"639d463b",2115303,"9f74bfb7"]}}/*END*/,STORE='mk-games';
+function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}o={trench:'office',winter:'office',cocktail:'party',bridal:'lehenga',armour:'jumpsuit',newyear:'gown',holi:'kurti',diwali:'saree'}[o]||o;if(!(PACK.models||{})[o])o='boss';var m=(PACK.models||{})[o]||[],u='/models/aiko/'+o+'.glb';out.push(ZIP&&m[5]&&lowData()?[u.replace('.glb','.lite.glbz'),[m[4],m[5]]]:ZIP&&m[3]?[u+'z',[m[2],m[3]],[u,m]]:[u,m[1]?m:null])}return out}
 var ZIP=typeof DecompressionStream==='function';
+/* Low data mode: smaller files. The player's own choice wins, otherwise the phone's data saver or a slow connection decides (same rule as src/games/plus/light.js) */
+function lowData(){var v=get('mk:w3:light');if(v==='1')return true;if(v==='0')return false;var c=navigator.connection;return !!c&&(!!c.saveData||/2g|3g/.test(c.effectiveType||''))}
 /* .glbz is the same model, gzipped */
 function unzip(b){return b.slice(0,2).arrayBuffer().then(function(a){a=new Uint8Array(a);return a[0]===31&&a[1]===139?new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob():b})}
 function cached(c,f){return c.match(keyOf(f)).then(function(hit){return hit||(f[2]?c.match(keyOf(f[2])):null)})}
@@ -51,7 +53,7 @@ function fetchFile(f,step){
 }
 function download(g,progress){
   var files=packFiles(g),total=files.reduce(function(n,f){return n+(f[1]?f[1][0]:0)},0)||1,got=0,urls={},i=0;
-  return (function next(){if(i>=files.length)return Promise.resolve(urls);var f=files[i++];return fetchFile(f,function(n){got+=n;progress(Math.min(1,got/total),got,total)}).then(unzip).then(function(b){urls[f[0].replace(/\.glbz$/,'.glb')]=URL.createObjectURL(b);return next()})})();
+  return (function next(){if(i>=files.length)return Promise.resolve(urls);var f=files[i++];return fetchFile(f,function(n){got+=n;progress(Math.min(1,got/total),got,total)}).then(unzip).then(function(b){urls[f[0].replace(/(\.lite)?\.glbz$/,'.glb')]=URL.createObjectURL(b);return next()})})();
 }
 function uninstall(g){return caches.open(STORE).then(function(c){return Promise.all(packFiles(g).slice(1).concat(packFiles(g).slice(0,1)).map(function(f){return Promise.all([c.delete(keyOf(f)),f[2]&&c.delete(keyOf(f[2]))])}))})}
 function runScript(f,url){return loaded[f]||(loaded[f]=new Promise(function(ok,no){var s=h('script');s.src=url;s.onload=ok;s.onerror=function(){delete loaded[f];s.remove();load(f).then(ok,no)};document.head.appendChild(s)}))}
@@ -93,12 +95,13 @@ function list(){
 }
 function controls(g){
   var f=FILES[g.slug];
-  if(f==='world3d')return g.slug==='city-drive'?[['Drive','Left pad, or W A S D / arrows'],['Look around','Drag the screen'],['Goal','Reach the glowing beacon in time']]:[['Move','Left pad, or W A S D'],['Look','Drag the screen'],['Attack and skill','⚔️ / 🔥, or J and K'],['Element','Element button, or Q'],['Dodge and jump','L and Space'],['Lock on','🎯 or T'],['Use','E'],['Gamepad','Works; keys can be changed in Settings']];
+  if(f==='world3d')return g.slug==='city-drive'?[['Drive','Left pad, or W A S D / arrows'],['Look around','Drag the screen'],['Goal','Reach the glowing beacon in time']]:[['Move','Left pad, or W A S D'],['Look','Drag the screen'],['Attack and skill','⚔️ / 🔥, or J and K'],['Element','Element button, or Q'],['Dodge and jump','L and Space'],['Strong blow','Hold ⚔️ or J, then let go'],['Lock on','🎯 or T'],['Use','E'],['Gamepad','Works; keys can be changed in Settings']];
   return [['Phone','Tap or drag on the game'],['Computer','Mouse or keyboard'],['Goal',g.tagline||'Set the highest score']];
 }
 function board(box,g,today){
   box.replaceChildren(h('p','g-info','Loading…'));
-  var since=today?'&created_at=gte.'+new Date(new Date().setHours(0,0,0,0)).toISOString():'';
+  var from=new Date(new Date().setHours(0,0,0,0));if(today==='week')from.setDate(from.getDate()-(from.getDay()+6)%7);
+  var since=today?'&created_at=gte.'+from.toISOString():'';
   api('game_scores?select=name,score&game=eq.'+g.slug+since+'&order=score.desc,created_at.asc&limit=10').then(function(r){
     if(!r.length)return box.replaceChildren(h('p','g-info','No scores yet. Be the first.'));
     var ol=h('ol','g-log');r.forEach(function(x){var li=h('li');li.append(h('span','',x.name),h('b','',x.score));ol.appendChild(li)});box.replaceChildren(ol)
@@ -114,12 +117,12 @@ function open(g){
   var score=h('b','','0'),bestEl=h('b','',get('mk:best:'+g.slug)||'0'),s1=h('div','g-stat'),s2=h('div','g-stat');
   s1.append(h('span','','Score'),score);s2.append(h('span','','Your best'),bestEl);stats.append(s1,s2);top.append(titles,stats);
   var stage=h('div','g-stage'),panel=h('div','g-panel'),tabs=h('div','g-tabs'),lb=h('div'),info=h('div','g-info2'),how=h('section','g-box'),ranks=h('section','g-box');
-  var best=0,t1=h('button','g-tab on','All time'),t2=h('button','g-tab','Today');t1.type=t2.type='button';
-  function tab(today){t1.classList.toggle('on',!today);t2.classList.toggle('on',today);board(lb,g,today)}
-  t1.onclick=function(){tab(false)};t2.onclick=function(){tab(true)};tabs.append(t1,t2);
+  var best=0,t1=h('button','g-tab on','All time'),t2=h('button','g-tab','Today'),t3=h('button','g-tab','This week');t1.type=t2.type=t3.type='button';
+  function tab(today){t1.classList.toggle('on',!today);t2.classList.toggle('on',today===true);t3.classList.toggle('on',today==='week');board(lb,g,today)}
+  t1.onclick=function(){tab(false)};t2.onclick=function(){tab(true)};t3.onclick=function(){tab('week')};tabs.append(t1,t3,t2);
   var dl=h('dl','g-controls');controls(g).forEach(function(c){var row=h('div');row.append(h('dt','',c[0]),h('dd','',c[1]));dl.appendChild(row)});
   how.append(h('h3','','How to play'),dl);ranks.append(h('h3','','Leaderboard'),tabs,lb);info.append(how,ranks);
-  if(g.slug==='aikos-quest'&&!/^\/aiko/.test(location.pathname)){var ph=h('a','g-btn g-phone','📱 Install on your phone');ph.href='/aiko';how.appendChild(ph)}
+  if(g.slug==='aikos-quest'&&!/^\/aiko/.test(location.pathname)){var ph=h('a','g-btn g-phone','📱 Install on your phone');ph.href='/aiko';how.appendChild(ph);[['/aikos-quest-guide','Beginner guide'],['/aikos-quest-world','Map, bosses and fish'],['/aikos-quest-news','What is new']].forEach(function(l){var a=h('a','g-btn g-alt g-phone',l[1]);a.href=l[0];how.appendChild(a)})}
   root.append(back,top,stage,panel,info);if(g.slug==='aikos-quest'&&window.MKCloud)MKCloud.mount(root);
   var more=games.filter(function(x){return x.slug!==g.slug&&playable(x)}).sort(function(x,y){return (cat(y)===kind)-(cat(x)===kind)}).slice(0,4);
   if(more.length)root.appendChild(section('More to play','Picked for you',more,'g-small'));
@@ -127,7 +130,7 @@ function open(g){
   function start(){
     quit();var mine=++run;if(stop){stop();stop=null}stage.replaceChildren();panel.replaceChildren();score.textContent='0';
     var cover=h('div','g-cover'),p=h('button','g-btn g-start','▶ Play'),dl=h('div','g-dl'),note=h('span'),meter=h('div','g-dlbar'),fill=h('i'),del=h('button','g-del','Delete downloaded files'),files=null,have=!is3d;
-    p.type=del.type='button';meter.appendChild(fill);meter.hidden=true;del.hidden=true;dl.append(p,meter,note,del);cover.append(thumb(g,true),dl);stage.appendChild(cover);
+    p.type=del.type='button';meter.appendChild(fill);meter.hidden=true;del.hidden=true;dl.append(p,meter,note,del);if(is3d&&g.slug!=='city-drive'){var low=h('button','g-del g-low');low.type='button';var paintLow=function(){low.textContent=lowData()?'Low data mode: on':'Low data mode: off';low.setAttribute('aria-pressed',String(lowData()))};low.onclick=function(){put('mk:w3:light',lowData()?'0':'1');start()};paintLow();dl.appendChild(low)}cover.append(thumb(g,true),dl);stage.appendChild(cover);
     var size=is3d?packFiles(g).reduce(function(n,f){return n+(f[1]?f[1][0]:0)},0):0;
     function fresh(){have=false;files=null;meter.hidden=true;del.hidden=true;p.disabled=false;p.textContent='⬇ Start game';note.textContent=size?'One-time download · '+mb(size):''}
     function ready(){have=true;meter.hidden=true;p.disabled=false;p.textContent='▶ Play';note.textContent='Installed and ready';del.hidden=!window.caches}
@@ -191,7 +194,7 @@ function checkBuild(){
 }
 checkBuild();setInterval(checkBuild,120000);document.addEventListener('visibilitychange',checkBuild);addEventListener('focus',checkBuild);
 /* the stylesheet carries the build it was made for; fetch it again if an older one came out of a cache */
-(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'fa457084'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
+(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'34fea0c3'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
   if(want&&got!==want&&l){var n=l.cloneNode();n.href='/games/games.css?v='+want+'&t='+Date.now();n.onload=function(){l.remove()};l.after(n)}})();
 addEventListener('hashchange',route);
 api('games?select=*&enabled=eq.true&order=sort.asc').then(function(r){games=r}).catch(function(){games=fallback()}).then(route);

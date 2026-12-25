@@ -135,6 +135,13 @@ function rpc(name,args){
 }
 window.MKCloud={
   rpc:rpc,
+  signedIn:function(){return !!user},
+  /* the same account box, shown over the running game; call what it returns to put the box back */
+  overlay:function(host){
+    if(!box){host.appendChild(h('p',{text:'Accounts cannot be reached right now.'}));return function(){}}
+    var home=box.parentNode,next=box.nextSibling,was=box.hidden,mine=box;box.hidden=false;host.appendChild(box);
+    return function(){mine.hidden=was;if(home&&home.isConnected)home.insertBefore(mine,next&&next.parentNode===home?next:null)};
+  },
   mount:function(parent){
     if(!window.MARKETERR_SUPABASE)return;
     box=h('section',{class:'g-box g-cloud'});box.hidden=true;parent.appendChild(box);

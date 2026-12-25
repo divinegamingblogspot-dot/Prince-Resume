@@ -79,7 +79,13 @@ Speed: pages with no element added download none of the 3D code. Elements use on
 - **Technical:** edge function `admin-members` (owner only, uses the service role); SQL notes in `supabase/members.sql`.
 
 ## Site design (templates, fonts, colours)
-Admin > Website > Site design. Pick one of the templates, fine-tune fonts, colours, corners, cards, buttons, header and spacing, check the live preview, then press **Publish to website**. Choose **Original** and publish to go back to the old design. Code: `site-look.js` (templates and options), `site-look.css` (styles), `admin-design.js` (admin screen).
+Admin > Website > Site design. Everything shows in the live preview first; visitors see it only after **Publish to website**. Undo and Redo work until you leave the page. Choose **Original** and publish to go back to the old design.
+- **Templates:** 26 whole-site looks, and "Surprise me" for a random mix. One part of the site can have its own template.
+- **Colours and text, Boxes, Layout, Header and buttons, Effects:** box styles and shapes, sliders for sizes, how boxes sit together, sections, header, backgrounds, scroll effects, seasonal effects with dates, pointer.
+- **Home box:** what stands on the right side of Home: the Hire me box, one of the 34 models, a slideshow, Helix, Aiko, skill sphere, 3D card, terminal, game scenes, numbers, website check, clock, photo, video, own text, a mix, or nothing. Frame, size, height, side, caption, button and phone behaviour can be set.
+- **Home sections:** hide or move parts of Home.
+- **My looks:** keep up to 12 looks and use them again; copy a look as text.
+Code: `site-look.js` (options, templates, sliders), `site-look.css` and `src/css/look-plus.css` (styles; run `python3 scripts/build_look_css.py` after a change), `home-box.js` (the box), `look-fx.js` (effects), `admin-design.js` (admin screen). All of it is saved in `site_settings`, key `site_design`.
 
 ## Aiko's Quest: the Moonwell update (25 December 2026)
 Nothing was taken out of the game. The new parts live in `src/games/plus/`.

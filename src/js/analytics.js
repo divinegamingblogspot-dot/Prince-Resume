@@ -4,6 +4,7 @@
    Events are sent straight to GA4 with gtag(); no Tag Manager setup is needed. */
 (function () {
   'use strict';
+  if (document.documentElement.classList.contains('hx-embed') || /[?&]mkpreview=1/.test(location.search)) return; // Helix inside the Home box and the admin preview are not visits
   var GA = 'G-RTMJSHCSL8', KEY = 'mkConsent', OFF = false;
   try { var cf = JSON.parse(localStorage.getItem('mk:ga') || 'null'); if (cf) { if (/^G-[A-Z0-9]{6,14}$/.test(cf.ga_id || '')) GA = cf.ga_id; if (cf.enabled === false) OFF = true; } } catch (_) {}
   window.dataLayer = window.dataLayer || [];

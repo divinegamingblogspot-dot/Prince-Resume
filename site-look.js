@@ -24,15 +24,40 @@
   var OPTIONS = {
     headCase: [['', 'Template default'], ['normal', 'Normal'], ['upper', 'CAPITALS']],
     radius: [['', 'Template default'], ['0', 'Square'], ['6', 'Slight'], ['14', 'Rounded'], ['26', 'Very round']],
-    card: [['', 'Template default'], ['filled', 'Filled'], ['outline', 'Outline'], ['rule', 'Top line only'], ['shadow', 'Soft shadow'], ['hard', 'Hard shadow'], ['glass', 'Glass']],
-    btn: [['', 'Template default'], ['pill', 'Pill'], ['square', 'Square'], ['round', 'Rounded'], ['outline', 'Outline'], ['underline', 'Underline']],
+    card: [['', 'Template default'], ['filled', 'Filled'], ['outline', 'Outline'], ['rule', 'Top line only'], ['shadow', 'Soft shadow'], ['hard', 'Hard shadow'], ['glass', 'Glass'], ['tint', 'Colour tint'], ['accent', 'Full colour'], ['gradient', 'Gradient edge'], ['neon', 'Neon edge'], ['double', 'Double line'], ['dashed', 'Dashed'], ['neu', 'Soft clay'], ['window', 'App window'], ['paper', 'Paper stack']],
+    btn: [['', 'Template default'], ['pill', 'Pill'], ['square', 'Square'], ['round', 'Rounded'], ['outline', 'Outline'], ['underline', 'Underline'], ['push', '3D push'], ['gradient', 'Gradient'], ['glow', 'Glow'], ['offset', 'Hard shadow'], ['soft', 'Soft colour']],
     hero: [['', 'Template default'], ['left', 'Left aligned'], ['center', 'Centred']],
-    nav: [['', 'Template default'], ['solid', 'Solid bar'], ['float', 'Floating pill'], ['line', 'Thick line']],
-    bg: [['', 'Template default'], ['plain', 'Plain'], ['grid', 'Grid'], ['dots', 'Dots'], ['glow', 'Colour glow'], ['stripes', 'Stripes']],
+    nav: [['', 'Template default'], ['solid', 'Solid bar'], ['float', 'Floating pill'], ['line', 'Thick line'], ['clear', 'See-through'], ['color', 'Coloured bar'], ['dock', 'Dock at the bottom']],
+    bg: [['', 'Template default'], ['plain', 'Plain'], ['grid', 'Grid'], ['dots', 'Dots'], ['glow', 'Colour glow'], ['stripes', 'Stripes'], ['aurora', 'Moving aurora'], ['mesh', 'Colour mesh'], ['stars', 'Night stars'], ['waves', 'Waves'], ['paper', 'Paper'], ['checker', 'Checker'], ['circuit', 'Circuit'], ['fade', 'Top to bottom fade']],
     width: [['', 'Template default'], ['narrow', 'Narrow'], ['wide', 'Wide']],
     space: [['', 'Template default'], ['tight', 'Compact'], ['airy', 'Airy']],
-    size: [['90', 'Small'], ['100', 'Normal'], ['108', 'Large'], ['116', 'Extra large']]
+    size: [['90', 'Small'], ['100', 'Normal'], ['108', 'Large'], ['116', 'Extra large']],
+    shape: [['', 'Template default'], ['plain', 'Plain'], ['cut', 'Cut corners'], ['ticket', 'Ticket'], ['leaf', 'Leaf'], ['arch', 'Arch'], ['tab', 'Folder tab'], ['blob', 'Organic'], ['bracket', 'Corner marks'], ['slant', 'Slanted']],
+    cols: [['', 'Template default'], ['1', '1 in a row'], ['2', '2 in a row'], ['3', '3 in a row'], ['4', '4 in a row']],
+    flow: [['', 'Template default'], ['grid', 'Even grid'], ['bento', 'Bento'], ['slider', 'Side scroll'], ['zigzag', 'Staircase']],
+    hover: [['', 'Template default'], ['lift', 'Lift'], ['tilt', 'Tilt'], ['glow', 'Glow'], ['zoom', 'Zoom'], ['invert', 'Swap colours'], ['still', 'No movement']],
+    sect: [['', 'Template default'], ['panels', 'Floating panels'], ['bands', 'Colour bands'], ['full', 'One screen each'], ['stack', 'Stacked sheets'], ['lines', 'Thin lines']],
+    div: [['', 'None'], ['wave', 'Waves'], ['slant', 'Slant'], ['zig', 'Zigzag'], ['curve', 'Curve']],
+    lay: [['', 'Template default'], ['split', 'Text left, box right'], ['flip', 'Box left, text right'], ['stack', 'Text on top, wide box below'], ['poster', 'Giant title'], ['full', 'Full screen'], ['behind', 'Box behind the text']],
+    title: [['', 'Template default'], ['solid', 'Plain'], ['gradient', 'Gradient'], ['outline', 'Outline'], ['marker', 'Marker'], ['pop', '3D letters'], ['glow', 'Glow']],
+    weight: [['', 'Template default'], ['300', 'Light'], ['500', 'Medium'], ['800', 'Heavy']],
+    btnSize: [['', 'Template default'], ['small', 'Small'], ['big', 'Big'], ['xl', 'Extra big']],
+    motion: [['', 'Template default'], ['fade', 'Fade in'], ['up', 'Rise up'], ['zoom', 'Zoom in'], ['flip', 'Flip up'], ['blur', 'Sharpen'], ['side', 'From the sides']],
+    img: [['', 'As they are'], ['round', 'Very round'], ['gray', 'Grey, colour on hover'], ['duo', 'Accent colour tint'], ['frame', 'Photo frame'], ['tilt', 'Tilted']],
+    cursor: [['', 'Normal'], ['ring', 'Ring'], ['light', 'Soft light'], ['trail', 'Sparkle trail']],
+    season: [['', 'None'], ['snow', 'Snow'], ['petals', 'Petals'], ['diya', 'Diyas and sparks'], ['colour', 'Holi colours'], ['confetti', 'Confetti'], ['leaves', 'Leaves'], ['bubbles', 'Bubbles'], ['stars', 'Shooting stars']],
+    bar: [['', 'Off'], ['top', 'On']]
   };
+
+  /* sliders: [label, unit, from, to, step, value the original site has] */
+  var SLIDERS = {
+    hs: ['Heading size', '%', 60, 170, 5, 100], cr: ['Corner roundness', 'px', 0, 60, 2, 14], bw: ['Box border', 'px', 0, 8, 1, 1], pd: ['Room inside boxes', 'px', 8, 60, 2, 26],
+    gp: ['Gap between boxes', 'px', 0, 60, 2, 16], sy: ['Space between sections', 'px', 16, 200, 4, 100], mw: ['Page width', 'px', 860, 1800, 20, 1172]
+  };
+  /* parts of the Home page the owner can hide or move */
+  var SECTIONS = [['video', 'Intro video', '.mk-intro'], ['numbers', 'At a glance (numbers)', '.proof-strip'], ['start', 'Start with what you need', '.mk-start'], ['services', 'Services and free tools', '.tidy-section:not(.mk-intro):not(.mk-learn)'],
+    ['projects', 'Projects', '.portfolio-featured'], ['learn', 'Work it out before you spend', '.mk-learn'], ['answers', 'Quick answers', '.home-faq-seo']];
+  var EXTRA_PARTS = [['core', 'Interactive cube under the title', '.home-3d-wrap'], ['line', 'Small status line under the cube', '.hero-hud'], ['cta', 'Last call to action', '.cta-band', 1], ['nova', 'Nova in the corner', '#pageBot', 1]];
 
   /* colours: [background, card, text, accent, second accent] */
   function T(name, note, colors, o) { o.name = name; o.note = note; o.colors = colors; return o; }
@@ -52,7 +77,17 @@
     retro: T('Retro 70s', 'Warm orange and stripes', ['#FBEBCB', '#FFF6E1', '#3B2416', '#B4440F', '#1F6F6A'], { head: 'abril', body: 'worksans', radius: '14', card: 'hard', btn: 'pill', hero: 'center', nav: 'line', bg: 'stripes' }),
     minimal: T('Minimal Mono', 'Quiet, lots of white space', ['#FCFCFC', '#FFFFFF', '#161616', '#161616', '#555555'], { head: 'manrope', body: 'manrope', radius: '6', card: 'rule', btn: 'underline', hero: 'left', nav: 'solid', bg: 'plain', width: 'narrow', space: 'airy' }),
     creative: T('Creative Studio', 'Bold violet for portfolios', ['#141019', '#1F1928', '#FAF7FF', '#D4FF4F', '#B79CFF'], { head: 'syne', body: 'poppins', radius: '14', card: 'filled', btn: 'pill', hero: 'left', nav: 'float', bg: 'dots' }),
-    blueprint: T('Blueprint', 'Navy drafting paper', ['#0E2A4A', '#133458', '#EAF4FF', '#FFD166', '#8ED1FF'], { head: 'grotesk', body: 'inter', radius: '6', card: 'outline', btn: 'round', hero: 'left', nav: 'solid', bg: 'grid' })
+    blueprint: T('Blueprint', 'Navy drafting paper', ['#0E2A4A', '#133458', '#EAF4FF', '#FFD166', '#8ED1FF'], { head: 'grotesk', body: 'inter', radius: '6', card: 'outline', btn: 'round', hero: 'left', nav: 'solid', bg: 'grid' }),
+    bento: T('Bento Tiles', 'Big and small tiles, very round', ['#EFEFF2', '#FFFFFF', '#17171C', '#4B3BE0', '#0B7A6F'], { head: 'sora', body: 'inter', radius: '26', card: 'shadow', btn: 'pill', hero: 'left', nav: 'float', bg: 'plain', flow: 'bento', hover: 'zoom', motion: 'up' }),
+    windows: T('Desktop Windows', 'Every box is an app window', ['#BFE1DE', '#F7F5EF', '#14181C', '#1C3FAA', '#A3341C'], { head: 'grotesk', body: 'plex', radius: '6', card: 'window', btn: 'push', hero: 'left', nav: 'solid', bg: 'checker', sect: 'panels', hover: 'lift' }),
+    clay: T('Soft Clay', 'Puffy 3D boxes and buttons', ['#E6E9F0', '#E6E9F0', '#23283A', '#5A3FD6', '#A8326B'], { head: 'nunito', body: 'nunito', radius: '26', card: 'neu', btn: 'push', hero: 'left', nav: 'float', bg: 'plain', hover: 'lift' }),
+    poster: T('Giant Poster', 'Huge words, one idea at a time', ['#F4F0E6', '#FFFFFF', '#111111', '#C8330A', '#0D5C63'], { head: 'archivoblack', body: 'archivo', radius: '0', card: 'rule', btn: 'offset', hero: 'left', nav: 'clear', bg: 'plain', lay: 'poster', headCase: 'upper', motion: 'side' }),
+    cosmos: T('Deep Space', 'Stars, neon edges, full screen', ['#05060F', '#0E1122', '#EEF1FF', '#8FA6FF', '#FF9BD2'], { head: 'syne', body: 'outfit', radius: '14', card: 'gradient', btn: 'glow', hero: 'left', nav: 'float', bg: 'stars', lay: 'full', title: 'gradient', hover: 'glow', motion: 'blur' }),
+    royal: T('Royal India', 'Maroon, gold and palace arches', ['#FFF6E3', '#FFFBF0', '#3B0D18', '#8A1538', '#9A6A00'], { head: 'cormorant', body: 'lora', radius: '14', card: 'double', shape: 'arch', btn: 'round', hero: 'center', nav: 'color', bg: 'paper', div: 'curve', motion: 'fade', space: 'airy' }),
+    comic: T('Comic Book', 'Dots, hard shadows, slanted boxes', ['#FFF8D6', '#FFFFFF', '#101010', '#C81D25', '#1552C4'], { head: 'archivoblack', body: 'poppins', radius: '6', card: 'hard', btn: 'offset', hero: 'left', nav: 'line', bg: 'dots', title: 'marker', flow: 'zigzag', hover: 'tilt', div: 'zig', headCase: 'upper' }),
+    notebook: T('Notebook', 'Paper sheets and folder tabs', ['#F5F1E6', '#FFFDF6', '#2B2A33', '#205FA8', '#A23B2A'], { head: 'lora', body: 'worksans', radius: '6', card: 'paper', shape: 'tab', btn: 'soft', hero: 'left', nav: 'solid', bg: 'grid', title: 'marker', hover: 'lift' }),
+    ocean: T('Ocean Waves', 'Blue layers with wavy edges', ['#EAF6FB', '#FFFFFF', '#0B2A3C', '#0B6B9A', '#0B7F6B'], { head: 'outfit', body: 'dmsans', radius: '26', card: 'tint', btn: 'pill', hero: 'left', nav: 'float', bg: 'waves', sect: 'bands', div: 'wave', motion: 'up' }),
+    tickets: T('Ticket Counter', 'Ticket boxes, warm colours', ['#FFF3EA', '#FFFFFF', '#2B1712', '#B83A1B', '#0F6B66'], { head: 'syne', body: 'manrope', radius: '14', card: 'shadow', shape: 'ticket', btn: 'square', hero: 'left', nav: 'line', bg: 'plain', flow: 'grid', cols: '2', hover: 'tilt' })
   };
 
   /* parts of the site that can have their own template */
@@ -81,6 +116,8 @@
     /* a page area with its own template keeps that template's pure look */
     var o = special ? { size: d.size } : d;
     Object.keys(OPTIONS).forEach(function (k) { out[k] = listed(k, o[k]) ? o[k] : (t[k] || ''); });
+    Object.keys(SLIDERS).forEach(function (k) { var v = Number(o[k]), S = SLIDERS[k]; out[k] = o[k] != null && o[k] !== '' && v >= S[2] && v <= S[3] ? v : (t[k] || ''); });
+    ['cursor', 'season', 'bar'].forEach(function (k) { out[k] = listed(k, d[k]) ? d[k] : ''; });
     out.head = own(FONTS, o.head) ? o.head : (t.head || '');
     out.body = own(FONTS, o.body) ? o.body : (t.body || '');
     var c = t.colors;
@@ -107,8 +144,26 @@
     }).join('');
   }
 
-  var ATTRS = ['tpl', 'colors', 'head', 'body', 'case', 'radius', 'card', 'btn', 'hero', 'nav', 'bg', 'width', 'space', 'size', 'locked'];
+  var ATTRS = ['tpl', 'colors', 'head', 'body', 'case', 'radius', 'card', 'btn', 'hero', 'nav', 'bg', 'width', 'space', 'size', 'locked', 'shape', 'cols', 'flow', 'hover', 'sect', 'div', 'lay', 'title', 'weight', 'btnsize', 'motion', 'img', 'hs', 'cr', 'bw', 'pd', 'gp', 'sy', 'mw', 'box', 'boxsize', 'boxframe', 'boxkeep', 'boxphone', 'home', 'on'];
   var design = null, preview = false, styleEl = null;
+
+  /* the bigger stylesheet and the two extra scripts are only loaded when something in them is used */
+  function sheet() { if (document.querySelector('link[data-mk-plus]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-mk-plus', ''); l.setAttribute('blocking', 'render'); l.href = ROOT + 'look-plus.css?v=3515439f'; document.head.appendChild(l); }
+  function need(file, ready) { var id = 'mk-' + file.replace(/\W.*$/, ''), e = document.getElementById(id); if (window[ready]) return Promise.resolve(window[ready]); return new Promise(function (ok, no) { if (!e) { e = document.createElement('script'); e.id = id; e.src = ROOT + file; document.head.appendChild(e); } e.addEventListener('load', function () { ok(window[ready]); }); e.addEventListener('error', no); }); }
+  function isHome() { return /^\/(index(\.html)?|hi\/?(index\.html)?)?$/.test(location.pathname); }
+  function boxCfg() { var b = design && design.box; return b && typeof b === 'object' && typeof b.type === 'string' && /^[a-z]{2,12}$/.test(b.type) && b.type !== 'tabs' && !(b.phone === 'tabs' && matchMedia('(max-width:900px)').matches) ? b : null; }
+  /* Home only: hidden parts, their order, and what stands in place of the big box */
+  function homeCss(h, set) {
+    if (!isHome()) return ''; set('home', '1'); var css = '', b = boxCfg(), hide = Array.isArray(design.hide) ? design.hide : [], order = Array.isArray(design.order) ? design.order : [], pre = 'html[data-mk-home] body:not(#_):not(#__) main ';
+    SECTIONS.concat(EXTRA_PARTS).forEach(function (x) { if (hide.indexOf(x[0]) > -1) css += (x[3] ? pre.replace('main ', '') : pre) + x[2] + '{display:none!important}'; });
+    var known = order.filter(function (k) { return SECTIONS.some(function (x) { return x[0] === k; }); });
+    if (known.length) { css += pre.trim() + '{display:flex!important;flex-direction:column}' + pre + '>*{order:90;width:100%;flex:none}' + pre + '>#home{order:0}'; SECTIONS.map(function (x) { return x[0]; }).filter(function (k) { return known.indexOf(k) < 0; }).forEach(function (k) { known.push(k); }); known.forEach(function (k, i) { css += pre + '>' + SECTIONS.filter(function (x) { return x[0] === k; })[0][2] + '{order:' + (i + 1) + '}'; }); }
+    if (b) { set('box', b.type); set('boxsize', /^(s|m|l|xl)$/.test(b.size) ? b.size : 'm'); set('boxframe', /^[a-z]{2,10}$/.test(b.frame || '') ? b.frame : 'none'); set('boxkeep', b.keep ? '1' : ''); set('boxphone', /^(show|hide|tabs)$/.test(b.phone) ? b.phone : 'show'); }
+    return css;
+  }
+  function boxNow() { var a = document.querySelector('.hero-feature'), b = boxCfg(); if (!a) return; if (!b) { if (window.MKHomeBox) window.MKHomeBox.clear(a); return; } need('home-box.js?v=b45e1a4d', 'MKHomeBox').then(function (B) { B.mount(a, boxCfg() || b, preview); }).catch(function () { document.documentElement.removeAttribute('data-mk-box'); }); }
+  function today() { var n = new Date(Date.now() + 198e5).toISOString().slice(0, 10), a = design.seasonFrom, z = design.seasonTo, D = /^\d{4}-\d\d-\d\d$/; return (!D.test(a || '') || n >= a) && (!D.test(z || '') || n <= z); }
+  function effects(r) { var fx = { season: r.season && (preview || today()) ? r.season : '', cursor: r.cursor, bar: r.bar }; if (!fx.season && !fx.cursor && !fx.bar) { if (window.MKLookFx) window.MKLookFx(fx); return; } var go = function () { need('look-fx.js?v=e537b95e', 'MKLookFx').then(function (f) { f(fx); }).catch(function () {}); }; if (preview || document.readyState === 'complete') go(); else addEventListener('load', function () { setTimeout(go, 400); }, { once: true }); }
 
   function visitorOwns() { try { return !preview && design && design.visitor !== false && localStorage.getItem('mk:ownTheme') === String(design.stamp || 0); } catch (e) { return false; } }
 
@@ -122,6 +177,13 @@
     set('head', r.head ? '1' : ''); set('body', r.body ? '1' : '');
     set('case', r.headCase); set('radius', r.radius); set('card', r.card); set('btn', r.btn); set('hero', r.hero); set('nav', r.nav);
     set('bg', r.bg === 'plain' ? '' : r.bg); set('width', r.width); set('space', r.space); set('size', r.size && r.size !== '100' ? r.size : '');
+    ['shape', 'cols', 'flow', 'hover', 'sect', 'div', 'lay', 'title', 'weight', 'motion', 'img'].forEach(function (k) { set(k, r[k]); }); set('btnsize', r.btnSize);
+    var nums = ''; Object.keys(SLIDERS).forEach(function (k) { if (r[k] === '') return; set(k, '1'); nums += '--lk-' + k + ':' + (k === 'hs' ? r[k] / 100 : r[k] + 'px') + ';'; });
+    if (nums) css += 'html{' + nums + '}';
+    css += homeCss(h, set);
+    var plus = r.template !== 'original' || nums || ['shape', 'cols', 'flow', 'hover', 'sect', 'div', 'lay', 'title', 'weight', 'motion', 'img', 'btnSize', 'card', 'btn', 'nav', 'bg', 'radius', 'headCase'].some(function (k) { return r[k]; });
+    set('on', plus ? '1' : ''); if (plus || h.hasAttribute('data-mk-box')) sheet();
+    effects(r);
     if (r.head) css += 'html{--look-head:' + FONTS[r.head][1] + '}';
     if (r.body) css += 'html{--look-body:' + FONTS[r.body][1] + '}';
     if (r.radius) css += 'html{--look-r:' + r.radius + 'px}';
@@ -140,7 +202,7 @@
     styleEl.textContent = css; document.head.appendChild(styleEl);
   }
 
-  window.MKLook = { fonts: FONTS, options: OPTIONS, templates: TEMPLATES, areas: AREAS, resolve: resolve, fontCss: fontCss };
+  window.MKLook = { fonts: FONTS, options: OPTIONS, sliders: SLIDERS, sections: SECTIONS, parts: EXTRA_PARTS, templates: TEMPLATES, areas: AREAS, lum: lum, root: ROOT, need: need, resolve: resolve, fontCss: fontCss };
   if (/^\/admin(\.html)?\/?$/.test(location.pathname)) return;
 
   preview = /[?&]mkpreview=1/.test(location.search) && window.parent !== window;
@@ -148,7 +210,7 @@
 
   design = cached(); paint();
   /* themes.js repaints on DOMContentLoaded; run after it */
-  document.addEventListener('DOMContentLoaded', paint);
+  document.addEventListener('DOMContentLoaded', function () { paint(); boxNow(); });
   document.addEventListener('themechange', function () {
     if (!design) return;
     if (design.visitor !== false) { try { localStorage.setItem('mk:ownTheme', String(design.stamp || 0)); } catch (e) {} }
@@ -158,7 +220,7 @@
   if (preview) {
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.type !== 'mk-look') return;
-      design = e.data.design || {}; paint();
+      var was = JSON.stringify((design || {}).box || 0); design = e.data.design || {}; paint(); if (was !== JSON.stringify(design.box || 0)) boxNow(); if (e.data.show) { var at = document.querySelector(e.data.show); if (at) at.scrollIntoView({ block: 'start' }); }
     });
     window.parent.postMessage({ type: 'mk-look-ready' }, location.origin);
     return;
@@ -175,7 +237,7 @@
       var had = design && design.template;
       design = next;
       if (had) try { window.PrinceTheme && document.documentElement.setAttribute('data-prince-theme', window.PrinceTheme.get()); document.body && document.body.setAttribute('data-prince-theme', window.PrinceTheme.get()); } catch (e) {}
-      paint();
+      paint(); if (document.readyState !== 'loading') boxNow();
     }).catch(function () {});
 })();
 /* shared polish layer and Nova's site guide */

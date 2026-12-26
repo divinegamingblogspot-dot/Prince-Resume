@@ -34,6 +34,43 @@
       el('p', { class: 'sub' }, 'A link counts for 30 days on the device where it was opened.'));
   };
 
+  /* ---------- sheet and script files (private storage, owner only) ---------- */
+  const unzip = async (buf) => {
+    const d = new DataView(buf), u = new Uint8Array(buf); let e = buf.byteLength - 22; while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('This is not a zip file.');
+    let p = d.getUint32(e + 16, true); const out = {};
+    for (let i = 0, n = d.getUint16(e + 10, true); i < n; i++) {
+      const nl = d.getUint16(p + 28, true), name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl)), how = d.getUint16(p + 10, true), size = d.getUint32(p + 20, true), at = d.getUint32(p + 42, true), from = at + 30 + d.getUint16(at + 26, true) + d.getUint16(at + 28, true), raw = u.subarray(from, from + size);
+      out[name] = how === 0 ? new Blob([raw]) : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      p += 46 + nl + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+    }
+    return out;
+  };
+  X.files = async (ctx) => {
+    const { sb, el, view, header, toast } = ctx, box = () => sb.storage.from('sheet-files'); let D, idx = {};
+    try {
+      D = await (await fetch('sheets-data.json', { cache: 'no-cache' })).json();
+      const l = await box().list('', { limit: 200 }); if (l.error) throw l.error;
+      if (l.data.some((f) => f.name === 'index.json')) { const r = await box().download('index.json'); if (r.error) throw r.error; idx = JSON.parse(await r.data.text()); }
+    } catch (e) { return fail(ctx, 'Sheet files', e); }
+    if (!view()) return;
+    const msg = el('p', { class: 'sub', role: 'status' }), body = el('div', {}); let q = '';
+    const get = async (s, f, name) => { const r = await box().download(s + '/' + f); if (r.error) return toast('Not downloaded: ' + r.error.message); save(r.data, f === s + '.xlsx' ? name + '.xlsx' : name + ' - ' + f); };
+    const draw = () => body.replaceChildren(...[['sheets', 'Sheets'], ['autos', 'Automation and Apps Script']].map(([k, title]) => { const list = D[k].filter((r) => r[1].toLowerCase().includes(q)); return list.length ? el('div', { class: 'card' }, el('h2', {}, title), el('ul', { class: 'dz-order bd-list' }, list.map((r) => el('li', {}, el('span', { style: 'flex:1 1 220px' }, r[1]), (idx[r[0]] || []).length ? el('div', { class: 'row' }, idx[r[0]].map((f) => el('button', { type: 'button', class: 'btn ghost sm', onclick: () => get(r[0], f, r[1]) }, f.endsWith('.xlsx') ? 'Excel sheet' : f === 'Code.gs' ? 'Apps Script' : f))) : el('small', {}, 'Not uploaded yet'))))) : null; }).filter(Boolean));
+    const pick = el('input', { type: 'file', accept: '.zip', 'aria-label': 'Zip of sheet files', onchange: async (e) => {
+      const z = e.target.files[0]; if (!z) return; e.target.disabled = true;
+      try {
+        const all = await unzip(await z.arrayBuffer()); if (!all['index.json']) throw new Error('index.json is missing. Choose marketerr-sheet-files.zip.');
+        const names = Object.keys(all).filter((n) => n !== 'index.json' && !n.endsWith('/')).concat('index.json');
+        for (let i = 0; i < names.length; i++) { msg.textContent = 'Uploading ' + (i + 1) + ' of ' + names.length; const r = await box().upload(names[i], all[names[i]], { upsert: true, contentType: names[i].endsWith('.xlsx') ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : names[i].endsWith('.json') ? 'application/json' : 'text/plain' }); if (r.error) throw r.error; }
+        idx = JSON.parse(await all['index.json'].text()); msg.textContent = 'All files are saved.'; draw();
+      } catch (x) { msg.textContent = 'Stopped: ' + x.message; }
+      e.target.disabled = false; e.target.value = '';
+    } });
+    const find = el('input', { type: 'text', placeholder: 'Search a sheet', 'aria-label': 'Search a sheet', oninput: () => { q = find.value.toLowerCase(); draw(); } });
+    view().replaceChildren(header('Sheet files', 'Excel files with formulas and Apps Scripts to give your buyers. Only you can open them.'), el('div', { class: 'card' }, el('h2', {}, 'Upload or replace files'), pick, msg), el('div', { class: 'card' }, find), body);
+    draw();
+  };
+
   /* ---------- prices of the sheets on /sheets ---------- */
   X.prices = async (ctx) => {
     const { sb, el, view, header, toast } = ctx; let v, D; try { [v, D] = await Promise.all([setting(sb, 'sheet_prices'), fetch('sheets-data.json', { cache: 'no-cache' }).then((r) => r.json())]); } catch (e) { return fail(ctx, 'Sheet prices', e); } if (!view()) return;

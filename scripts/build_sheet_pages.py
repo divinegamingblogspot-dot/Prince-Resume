@@ -17,7 +17,7 @@ dedupe(S + A); dedupe(T)
 P = lambda slug, n: f'<span data-price="{slug}">{inr(int(n))}</span>'
 W = ' style="max-width:1180px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)"'
 G = lambda w: f' style="grid-template-columns:repeat(auto-fit,minmax(min(100%,{w}px),1fr))!important"'
-m3 = lambda i: f'<mk-m3 class="m3 big m3-top" data-m3="{i}" data-m3-live><img src="/images/3d/{i}.webp" alt="" width="640" height="640" fetchpriority="high" decoding="async"></mk-m3>'
+m3 = lambda i: ''   # no 3D on normal pages: it lives on /3d-elements and /helix
 card = lambda h, p, x='': f'<article class="inner-card"><h3 aria-level="3">{h}</h3><p>{p}</p>{x}</article>'
 sec = lambda h, b, lead='': f'<section class="inner-section"{W}><h2>{h}</h2>' + (f'<p class="inner-lead">{lead}</p>' if lead else '') + b + '</section>'
 def clip(t, n): return t if len(t) <= n else t[:n - 1].rsplit(' ', 1)[0].rstrip(' ,.;:') + '…'
@@ -29,7 +29,7 @@ def desc(t, more):
         if len(t + ' ' + m) <= 158: t += ' ' + m
     return clip(t, 158)
 def head(k, h, p, slug, price, model, wa):
-    return (f'<section class="landing-hero m3-land"><div><div class="eyebrow">{e(k)}</div><h1>{e(h)}</h1><p>{e(p)}</p>' + (f'<p class="sh-cost">From <strong>{P(slug, price)}</strong> <small>one time, made for you</small></p>' if price else '')
+    return (f'<section class="landing-hero"><div><div class="eyebrow">{e(k)}</div><h1>{e(h)}</h1><p>{e(p)}</p>' + (f'<p class="sh-cost">From <strong>{P(slug, price)}</strong> <small>one time, made for you</small></p>' if price else '')
             + f'<div class="landing-actions"><a class="btn primary" data-ask="{e(wa)}" href="https://wa.me/918887831825?text={e(wa).replace(" ", "%20")}" target="_blank" rel="noopener nofollow">Ask on WhatsApp ↗</a> <a class="btn ghost" href="/sheets">All sheets and prices</a></div></div>{m3(model)}</section>')
 def faq(q): return f'<section class="inner-section studio-faq"{W}><h2>Questions</h2><div class="faq-list">' + ''.join(f'<details><summary>{e(a)}</summary><p>{e(b)}</p></details>' for a, b in q) + '</div></section>'
 def link(slug):
@@ -75,7 +75,7 @@ for r in T:
 # ---------- the page with all prices ----------
 row = lambda slug, name, price, text, u=True: f'<li data-g="" data-slug="{slug}"><input type="checkbox" id="s-{slug}" aria-label="Choose {e(name)}">' + (f'<a href="/sheets/{slug}">{e(name)}</a>' if u else f'<b>{e(name)}</b>') + f'<strong>{P(slug, price)}</strong><small>{e(text)}</small></li>'
 def rows(items, g): return '<ul class="sh-list">' + ''.join(row(*x).replace('data-g=""', f'data-g="{g}"') for x in items) + '</ul>'
-main = ('<section class="landing-hero m3-land"><div><div class="eyebrow">GOOGLE SHEETS</div><h1>Google Sheets for your business</h1><p>Pick what you need and see the price. Every sheet is made for you, with your own columns. Automation is priced separately.</p><div class="landing-actions"><a class="btn primary" href="#list">See sheets and prices</a> <a class="btn ghost" href="#automation">Automation prices</a> <a class="btn ghost" href="/free-templates">Free sheets</a></div></div>' + m3('data-globe') + '</section>'
+main = ('<section class="landing-hero"><div><div class="eyebrow">GOOGLE SHEETS</div><h1>Google Sheets for your business</h1><p>Pick what you need and see the price. Every sheet is made for you, with your own columns. Automation is priced separately.</p><div class="landing-actions"><a class="btn primary" href="#list">See sheets and prices</a> <a class="btn ghost" href="#automation">Automation prices</a> <a class="btn ghost" href="/free-templates">Free sheets</a></div></div>' + m3('data-globe') + '</section>'
     f'<section class="inner-section" id="list"{W}><h2>Sheets and prices</h2><p class="inner-lead">Tick one or more. The total shows at the bottom.</p><div class="sh-find"><input type="search" id="shQ" placeholder="Search, for example stock or salary" aria-label="Search the sheets">' + '<button type="button" data-f="" aria-pressed="true">All</button>' + ''.join(f'<button type="button" data-f="{g}" aria-pressed="false">{g}</button>' for g in GROUPS) + '</div>'
     + ''.join(f'<div data-group="{g}"><h3 class="sh-h">{g}</h3>' + rows([(r[0], r[1], r[2], clip(r[4], 96)) for r in S if r[3] == g], g) + '</div>' for g in GROUPS) + '<div data-group="own" hidden><h3 class="sh-h">More</h3><ul class="sh-list" id="shOwn"></ul></div><p id="shNone" hidden>Nothing found. Ask me on WhatsApp, I can make it.</p></section>'
     f'<section class="inner-section" id="automation"{W}><h2>Automation and Apps Script</h2><p class="inner-lead">This is extra work on top of a sheet: buttons, emails, PDFs and connections to other apps. It has its own price.</p>' + rows([(r[0], r[1], r[2], clip(r[3], 96)) for r in A], 'auto') + '</section>'

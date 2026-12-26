@@ -184,7 +184,7 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
   }
   form?.addEventListener('submit',e=>{e.preventDefault();const q=input.value;input.value='';ask(q)});
   messages?.addEventListener('click',e=>{const b=e.target.closest('[data-bot-q]');if(b)ask(b.dataset.botQ)});
-  let scrollTimer;
+  let scrollTimer,lastLeft=-99;
   function positionNova(){
     const max=document.documentElement.scrollHeight-innerHeight;
     const p=max>0?Math.max(0,Math.min(1,scrollY/max)):0;
@@ -192,17 +192,24 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     /* the chat always opens on her left, so she never walks closer to the left edge than the chat is wide */
     const maxX=innerWidth-botWidth-edge,minX=innerWidth>700?Math.min(maxX,350+92+16):edge;
     const x=minX+(maxX-minX)*(1-p);
+    const left=Math.round(Math.max(8,x));
+    if(Math.abs(left-lastLeft)<3)return p;
+    lastLeft=left;
     root.style.right='auto';
-    root.style.left=Math.max(8,x)+'px';
+    root.style.left=left+'px';
     root.style.transition='left .7s cubic-bezier(.22,.7,.2,1)';
     root.classList.toggle('nova-at-bottom',p>=.5);
     root.classList.toggle('nova-at-top',p<.5);
+    return p;
   }
+  /* she walks to her new place once scrolling rests: moving her on every step made the whole page recalculate */
+  let atEnd=false;
   window.addEventListener('scroll',()=>{
-    root.classList.add('walking');clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>root.classList.remove('walking'),180);
-    positionNova();
-    const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;
-    if(p>.93)mood('happy','We made it to the end! ✦');
+    clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{
+      const before=lastLeft,p=positionNova();
+      if(lastLeft!==before){root.classList.add('walking');setTimeout(()=>root.classList.remove('walking'),700);}
+      const end=p>.93;if(end&&!atEnd)mood('happy','We made it to the end! ✦');atEnd=end;
+    },140);
   },{passive:true});
   window.addEventListener('resize',positionNova,{passive:true});
   positionNova();
@@ -330,18 +337,18 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
   /* Scroll-linked visual depth, throttled through requestAnimationFrame. */
   if(!reduce){
     let raf=0;
+    const pics=[...document.querySelectorAll('.section-heading-visual img')];
     const parallax=()=>{
       raf=0;
       const y=scrollY;
-      document.querySelectorAll('.section-heading-visual img').forEach((img,i)=>{
+      pics.forEach((img,i)=>{
         const r=img.parentElement.getBoundingClientRect();
         if(r.bottom<0||r.top>innerHeight)return;
         const shift=(r.top-innerHeight/2)*-0.035;
         img.style.transform='translate3d(0,'+shift+'px,0) scale(1.04)';
       });
     };
-    addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(parallax)},{passive:true});
-    parallax();
+    if(pics.length){addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(parallax)},{passive:true});parallax()}
   }
 
   /* Public GitHub activity: small, cached, non-blocking enhancement with local fallback. */
@@ -472,19 +479,6 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
       const leave=()=>{el.classList.remove('magnetic-active');el.style.transform='';};
       el.addEventListener('pointerenter',()=>el.classList.add('magnetic-active')); el.addEventListener('pointermove',move); el.addEventListener('pointerleave',leave);
     });
-  }
-
-  /* 9. Section progress color language — violet/red follows scroll depth. */
-  if(!reduce){
-    let raf=0;
-    const update=()=>{
-      raf=0;
-      const max=document.documentElement.scrollHeight-innerHeight, p=max?scrollY/max:0;
-      document.documentElement.style.setProperty('--scroll-energy',p);
-      const hue=p<.5?'#8B7CFF':'#22D3EE';
-      document.querySelector('.section-story i')?.style.setProperty('background','linear-gradient('+hue+',#292c35)');
-    };
-    addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(update)},{passive:true}); update();
   }
 
 })();
@@ -705,7 +699,7 @@ document.querySelectorAll('a[href^="http"]:not([rel])').forEach(a=>a.rel='noopen
 (()=>{document.querySelectorAll('img').forEach((img,i)=>{img.decoding='async';if(i>0&&!img.hasAttribute('loading'))img.loading='lazy'});})();
 
 /* ===== TIMELINE + RESUME MICRO-INTERACTIONS ===== */
-(()=>{const bar=document.getElementById('timelineProgress');if(bar){const update=()=>{const box=bar.parentElement.getBoundingClientRect(),h=bar.parentElement.offsetHeight,p=Math.max(0,Math.min(1,(innerHeight-box.top)/(h+innerHeight)));bar.style.width=(p*100).toFixed(1)+'%'};addEventListener('scroll',update,{passive:true});addEventListener('resize',update,{passive:true});update()}document.querySelectorAll('[data-copy-resume]').forEach(b=>b.addEventListener('click',async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);b.textContent='COPIED ✓';setTimeout(()=>b.textContent='SHARE LINK',1500)}catch{b.textContent='COPY BLOCKED'}}))})();
+(()=>{const bar=document.getElementById('timelineProgress');if(bar){const update=()=>{const box=bar.parentElement.getBoundingClientRect(),h=bar.parentElement.offsetHeight,p=Math.max(0,Math.min(1,(innerHeight-box.top)/(h+innerHeight)));bar.style.width='100%';bar.style.transformOrigin='0 0';bar.style.transform='scaleX('+p.toFixed(4)+')'};addEventListener('scroll',update,{passive:true});addEventListener('resize',update,{passive:true});update()}document.querySelectorAll('[data-copy-resume]').forEach(b=>b.addEventListener('click',async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);b.textContent='COPIED ✓';setTimeout(()=>b.textContent='SHARE LINK',1500)}catch{b.textContent='COPY BLOCKED'}}))})();
 
 
 

@@ -89,7 +89,7 @@
   }
   form?.addEventListener('submit',e=>{e.preventDefault();const q=input.value;input.value='';ask(q)});
   messages?.addEventListener('click',e=>{const b=e.target.closest('[data-bot-q]');if(b)ask(b.dataset.botQ)});
-  let scrollTimer;
+  let scrollTimer,lastLeft=-99;
   function positionNova(){
     const max=document.documentElement.scrollHeight-innerHeight;
     const p=max>0?Math.max(0,Math.min(1,scrollY/max)):0;
@@ -97,17 +97,24 @@
     /* the chat always opens on her left, so she never walks closer to the left edge than the chat is wide */
     const maxX=innerWidth-botWidth-edge,minX=innerWidth>700?Math.min(maxX,350+92+16):edge;
     const x=minX+(maxX-minX)*(1-p);
+    const left=Math.round(Math.max(8,x));
+    if(Math.abs(left-lastLeft)<3)return p;
+    lastLeft=left;
     root.style.right='auto';
-    root.style.left=Math.max(8,x)+'px';
+    root.style.left=left+'px';
     root.style.transition='left .7s cubic-bezier(.22,.7,.2,1)';
     root.classList.toggle('nova-at-bottom',p>=.5);
     root.classList.toggle('nova-at-top',p<.5);
+    return p;
   }
+  /* she walks to her new place once scrolling rests: moving her on every step made the whole page recalculate */
+  let atEnd=false;
   window.addEventListener('scroll',()=>{
-    root.classList.add('walking');clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>root.classList.remove('walking'),180);
-    positionNova();
-    const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;
-    if(p>.93)mood('happy','We made it to the end! ✦');
+    clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{
+      const before=lastLeft,p=positionNova();
+      if(lastLeft!==before){root.classList.add('walking');setTimeout(()=>root.classList.remove('walking'),700);}
+      const end=p>.93;if(end&&!atEnd)mood('happy','We made it to the end! ✦');atEnd=end;
+    },140);
   },{passive:true});
   window.addEventListener('resize',positionNova,{passive:true});
   positionNova();

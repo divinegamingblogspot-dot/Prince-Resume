@@ -5,7 +5,7 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 e = lambda s: html.escape(str(s), quote=True)
 WRAP = 'style="max-width:1180px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)"'
 GRID = 'style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important"'
-TODAY = '2026-12-25'
+TODAY = '2026-12-26'
 HERO = ('html body[data-prince-theme][data-prince-mode] main>section.inner-section.inner-section{padding-inline:clamp(18px,4vw,40px)!important}.landing-hero{max-width:1180px;margin:0 auto;padding:clamp(56px,9vw,112px) clamp(18px,4vw,40px) 36px}.mk-crumbs+.landing-hero{padding-top:132px}.landing-hero .eyebrow{font:700 12px/1.4 system-ui;letter-spacing:.12em;color:var(--theme-accent);text-transform:uppercase}.landing-hero h1{max-width:900px;font-size:clamp(36px,6vw,68px);line-height:1.04;letter-spacing:-.045em;margin:18px 0}'
         '.landing-hero p{max-width:760px;font-size:clamp(16px,2vw,20px);line-height:1.7;color:var(--theme-muted)}.landing-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.landing-note{max-width:1180px;margin:0 auto 60px;padding:0 clamp(18px,4vw,40px);color:var(--theme-muted);line-height:1.7}')
 
@@ -34,7 +34,7 @@ def build(slug, title, desc, keys, crumb, main, ld=(), css='', scripts='', image
     head = re.sub(r'(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*', lambda m: m.group(1) + e(title), head)
     head = re.sub(r'(<meta (?:property|name)="(?:og|twitter):description" content=")[^"]*', lambda m: m.group(1) + e(desc), head)
     head = re.sub(r'(<meta (?:property|name)="(?:og|twitter):image:alt" content=")[^"]*', lambda m: m.group(1) + e(crumb + ' - marketerr'), head)
-    parent = [(1, 'Home', B + '/')] + ([(2, 'Services', B + '/studio')] if slug.startswith('landing-pages/') else [])
+    parent = [(1, 'Home', B + '/')] + ([(2, 'Services', B + '/studio')] if slug.startswith('landing-pages/') else [(2, 'Google Sheets', B + '/sheets')] if slug.startswith('sheets/') else [])
     graph = [{"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "description": desc, "inLanguage": "en-IN", "dateModified": TODAY, "isPartOf": {"@id": B + "/#website"}, "about": {"@id": B + "/#prince-dixit"}},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": n, "name": a, "item": u} for n, a, u in parent] + [{"@type": "ListItem", "position": len(parent) + 1, "name": crumb, "item": url}]}] + list(ld)
     first = [True]
@@ -45,7 +45,7 @@ def build(slug, title, desc, keys, crumb, main, ld=(), css='', scripts='', image
     head = head.replace('</head>', f'<style>{HERO}{css}</style></head>', 1)
     head = re.sub(r'<link rel="alternate" hreflang="(?:hi|hi-IN)"[^>]*>', '', head)      # scripts/build_hi.py adds it back for the pages that have a Hindi twin
     head = head.replace('data-page="free-audit"', f'data-page="{slug.split("/")[-1]}"')
-    mid = ('<li><a href="/studio">Services</a></li>' if slug.startswith('landing-pages/') else '')
+    mid = ('<li><a href="/studio">Services</a></li>' if slug.startswith('landing-pages/') else '<li><a href="/sheets">Google Sheets</a></li>' if slug.startswith('sheets/') else '')
     crumbs = f'<div class="mk-crumbs" role="navigation" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{mid}<li><span aria-current="page" title="{e(crumb)}">{e(crumb)}</span></li></ol></div>'
     out = head + '<main id="main-content">' + crumbs + main + tail
     if scripts: out = out.replace('</body>', scripts + '</body>', 1)

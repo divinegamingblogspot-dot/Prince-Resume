@@ -203,6 +203,521 @@ URL: https://marketerr.divinegamingblogspot.workers.dev/seo-checklist
 A free PDF with 33 website and SEO checks you can do yourself in about an hour: Google, titles, speed on phones, trust and local search.
 Sections: Get the PDF; Five short lists; Can Google find and show it?; Does each page say what it is?; Is it quick and easy on a phone?; Would a stranger trust it and get in touch?; Local and shop extras; Or let a tool do the first pass; Common questions
 
+### Google Sheets for Business: Prices and Automation
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets
+Stock, sales, accounts, salary, orders and more: Google Sheets made for your business, with prices. Apps Script automation is priced separately.
+Sections: Sheets and prices; Stock; Buying; Sales; Accounts; Staff; Work; Marketing; Online selling; Factory
+
+### Ad spend and ROAS sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/ad-spend-roas
+Real profit from each campaign after product cost, shipping and returns. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Campaigns above and below break-even; Cost per order; Profit after returns; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Marketplace listing master sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/amazon-flipkart-listing
+One master for all product details, ready for Amazon, Flipkart and your site. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Listings with missing fields; Titles that are too long; Stock and price for each channel; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Appointment and booking sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/appointment-booking
+A day view of bookings with name, time, person and payment. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Free times today; No-shows; Earnings per person; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Approval workflow in Google Sheets | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/approval-workflow
+Leave, expenses or purchases that need a yes from the right person. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Custom Apps Script development | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/apps-script-development
+Buttons, menus and rules inside your Google Sheet that do your own steps for you. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Staff attendance sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/attendance-sheet
+Present, late, half day and leave for each person, with a month total. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Days worked for salary; Leave taken and left; People often late; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Bank reconciliation sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/bank-reconciliation
+Match your bank statement with your own entries and see only what does not fit. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Entries missing in your book; Bank charges you did not see; Amounts matched twice; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Barcode and price label sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/barcode-label-sheet
+Make item codes and print-ready price labels from your product list. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Labels laid out for your sticker paper; Items without a code; Codes used twice; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### BOM and product costing sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/bom-costing
+The parts, labour and overhead in one product, and its true cost. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Cost of one piece; Effect of a material price change; Selling price for your margin; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### QR codes from a sheet | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/bulk-qr-code-generator
+A QR code for each row: products, tables, tickets or payment links. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Business dashboard sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/business-dashboard
+One page with the numbers that matter, fed by your other sheets. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Today against yesterday and last month; Problems in red; Charts for sales, stock and cash; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Google Calendar from a sheet | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/calendar-reminder-automation
+Dates in the sheet become calendar entries with reminders. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Cash flow planner in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/cash-flow-planner
+See the money of the next 12 weeks before it is a problem. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Weeks where money may run short; The effect of a late payment; How much you can safely spend; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Client work and retainer tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/client-work-tracker
+For agencies: what each client gets each month and what is done. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Clients with work still open; Hours above the plan; Renewals of the next 30 days; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### COD and payout reconciliation sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/cod-reconciliation
+Check that couriers and marketplaces paid you for every order. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Orders delivered but not paid; Fees that look wrong; Payouts by week; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Construction site sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/construction-site-sheet
+Labour, material and money for each site. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Spent against budget; Material used against plan; Labour days by contractor; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Social media content calendar in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/content-calendar
+Plan posts for a month with caption, picture and status. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Empty days; Posts waiting for approval; What went out on each platform; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Customer ledger (udhaar) sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/customer-ledger-udhaar
+Keep credit customers clear: what they took, what they paid, what is left. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Total money outside; Customers over their limit; Balances older than 30 days; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Daily report by email | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/daily-report-email
+Yesterday's numbers in your inbox before you start work. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Daily sales report sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/daily-sales-report
+Type the day once and see week, month and best sellers. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Sales against your target; Best and weakest day of the week; Split of cash, UPI and card; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Data cleaning automation | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/data-cleaning-automation
+Fix names, phone numbers, codes and duplicates in one go. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Dead and slow stock report in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/dead-stock-report
+Find the money that is sitting on your shelves in items nobody buys. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Money blocked in slow items; Items with no sale in 30, 60 and 90 days; A clear-out list with the biggest value on top; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Automatic emails from Google Sheets | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/email-automation-gmail
+Send reminders, updates or reports from your own Gmail, based on what is in the sheet. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Employee database sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/employee-database
+Joining date, documents, role and contacts of every person. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Missing documents; Birthdays and work anniversaries; Team by role and place; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Event and guest list sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/event-guest-list
+Guests, replies, food choice and arrival in one list. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; How many plates to order; Who has not replied; Arrivals on the day; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Excel to Google Sheets move | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/excel-to-google-sheets
+Move your Excel files to Google Sheets with formulas and layout working. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Business expense tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/expense-tracker
+Write down every expense in seconds and see where the money goes. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Spending by type and month; Expenses without a bill; Months that cost more than usual; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Expiry and batch tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/expiry-batch-tracker
+Follow batches and expiry dates for food, medicine and cosmetics. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; What expires in the next 30, 60 and 90 days; Which batch to sell first; Value lost to expired items; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Student fee collection sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/fee-collection
+Fees, instalments and receipts for schools and coaching. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Fees due this month; Balance by class; A receipt for each payment; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Google Sheets for bakeries and sweet shops
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-bakery-sweets-shop
+Short shelf life, festival rush and advance orders on paper slips. See which sheets help and what they cost. By marketerr, Delhi.
+Sections: The three sheets I would start with; Where to begin; First step; Expiry and batch tracker; Order management sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for clinics and doctors
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-clinic-doctor
+Appointments, follow-up visits and payments, with data that must stay private. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Appointment and booking sheet; Business expense tracker; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for clothing and saree shops
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-clothing-saree-shop
+One design in five sizes and four colours is twenty stock lines. Season stock that stays becomes next year's discount.
+Sections: The three sheets I would start with; Where to begin; First step; Stock and inventory sheet; Dead and slow stock report; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for cloud kitchens
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-cloud-kitchen
+Several brands from one kitchen, high app fees and packing that costs more than it looks. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; BOM and product costing sheet; Restaurant daily sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for coaching institutes and tuition centres
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-coaching-institute
+Fees in instalments, batches that fill unevenly and parents who want to know more. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Student fee collection sheet; Staff attendance sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for builders and contractors
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-construction-contractor
+Labour, material and advance payments at several sites, and bills that arrive in a bag. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Construction site sheet; Staff attendance sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for marketing agencies
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-digital-marketing-agency
+Ten clients, thirty small promises and hours that nobody counts. See which sheets help and what they cost. By marketerr, Delhi.
+Sections: The three sheets I would start with; Where to begin; First step; Client work and retainer tracker; Social media content calendar; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for electrical and hardware stores
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-electrical-hardware-store
+Thousands of parts, loose units like metre and kilo, and contractors who pay at the end of the month. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Price list manager; Customer ledger (udhaar) sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for electronics and mobile shops
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-electronics-mobile-shop
+Costly items, serial numbers, warranty questions and prices that change every week. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Stock and inventory sheet; Repair job card sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for event and wedding planners
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-event-wedding-planner
+Forty vendors, one date and a client who changes the guest list on Friday. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Event and guest list sheet; Project tracker with timeline; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for freelancers and consultants
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-freelancer-consultant
+You are sales, work and accounts in one person, and invoices wait until Sunday. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Quotation maker; Payment collection tracker; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for gyms and fitness studios
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-gym-fitness-studio
+Members end quietly, trainers earn by session and January hides a weak April. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Membership and renewal sheet; Staff attendance sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for Instagram and home businesses
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-instagram-home-business
+Orders in chats, payments in screenshots and addresses typed again for the courier. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Order management sheet; Business expense tracker; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for kirana and grocery stores
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-kirana-grocery-store
+Hundreds of small items, credit customers and packets that expire. The notebook knows the past, but not what to order tomorrow.
+Sections: The three sheets I would start with; Where to begin; First step; Stock and inventory sheet; Customer ledger (udhaar) sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for medical stores
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-medical-store-pharmacy
+Expiry dates, thousands of names and returns to the distributor before the last day. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Expiry and batch tracker; Supplier payment tracker; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for NGOs and trusts
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-ngo-trust
+Donations, projects and volunteers, with reports for people who trusted you with their money. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Cash flow planner; Event and guest list sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for Amazon, Flipkart and Meesho sellers
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-online-seller-amazon-flipkart
+Orders grow and the bank balance does not. Fees, returns and ads sit in three different reports. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Marketplace profit calculator sheet; Returns and RTO tracker; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for property dealers and real estate agents
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-real-estate-agent
+Leads from five portals, site visits and owners who change the price. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Sales CRM and lead tracker; Rent and property sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for restaurants and cafes
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-restaurant-cafe
+Full on Saturday and still no profit. Food cost and app fees hide in the total. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Restaurant daily sheet; Shift roster sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for salons and beauty parlours
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-salon-beauty-parlour
+Walk-ins, bookings by phone, commission for staff and products that disappear. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Appointment and booking sheet; Sales team target and incentive sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for schools and play schools
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-school-play-school
+Admissions, transport, fees and papers for every child, handled by two people. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Student fee collection sheet; Employee database sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for small factories and manufacturers
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-small-factory-manufacturer
+The order is accepted, the material is short and the machine is down on Tuesday. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Production planning sheet; BOM and product costing sheet; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for transporters and logistics firms
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-transport-logistics
+Fuel, tolls, drivers and papers for each vehicle, and customers who ask where the goods are. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Vehicle and fuel log; Payment collection tracker; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for travel agencies
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-travel-agency
+Every trip has other hotels, cars and prices, and suppliers want money before the client pays. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Tour costing and itinerary sheet; Cash flow planner; One automation that helps; How we start; Questions; Other businesses
+
+### Google Sheets for wholesalers and distributors
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/for-wholesale-distributor
+Different rates for each customer, big orders by phone and money that is always outside. See which sheets help and what they cost.
+Sections: The three sheets I would start with; Where to begin; First step; Order management sheet; Payment collection tracker; One automation that helps; How we start; Questions; Other businesses
+
+### Google Form with automatic follow-up | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/google-form-to-sheet
+A form that writes into your sheet, tells you and thanks the person. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Connect Google Sheets to other apps | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/google-sheets-api-integration
+Let your website, shop or tool read and write a sheet. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Google Sheets training for your team | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/google-sheets-training
+A live lesson with your own files, in Hindi or English. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### GST invoice generator in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/gst-invoice-generator
+Make GST invoices from a sheet, with numbers, tax and PDF. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Invoices of the month with tax split; Unpaid invoices; Totals by tax rate; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Import landed cost sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/import-landed-cost
+Work out the real cost of imported goods per piece, with freight, duty and CBM. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Cost per piece after freight, duty and exchange rate; Share of each box in the shipment cost; Selling price for the margin you want; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Influencer and collab tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/influencer-tracker
+Whom you contacted, what was agreed and what it brought. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Cost per order for each person; Posts still due; Codes that worked; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Repair job card sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/job-card-service
+Follow each repair from drop-off to delivery. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Jobs ready but not collected; Jobs waiting for a part; Income by technician; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### KPI scorecard sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/kpi-scorecard
+Goals for each person or team, with a green, yellow or red result. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Goals that need attention; Change over the last months; Score by team; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Loan and EMI tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/loan-emi-tracker
+All loans and EMIs in one view, with interest paid so far. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; EMIs of this month; Interest and principal in each EMI; What an extra payment would save; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Low stock alert automation | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/low-stock-alert
+An email when an item falls below its level, with the quantity to buy. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Machine maintenance sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/machine-maintenance
+Service dates, breakdowns and spare parts for each machine. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Services due this month; Machines that stop most; Repair cost per machine; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Marketplace profit calculator sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/marketplace-profit
+What is left from each sale after commission, shipping, GST and returns. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Profit per product and channel; The lowest price without a loss; What returns cost you; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Marketplace report automation | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/marketplace-report-automation
+Amazon, Flipkart or Meesho reports turned into one profit view. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Meeting notes and follow-up sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/meeting-followup
+Decisions and promises from meetings, with a date and a name. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Open promises by person; Decisions by topic; What to ask in the next meeting; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Membership and renewal sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/membership-renewal
+Members, plans, payments and who is about to end. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Renewals of the next 15 days; Members who stopped coming; Income by plan; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Combine many sheets into one | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/merge-multiple-sheets
+Bring the sheets of shops, staff or months into one master. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Multi-godown stock sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/multi-godown-stock
+One stock list for two or more shops or godowns, with transfers between them. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Stock in each place and in total; Transfers sent but not yet received; Where to move stock before buying more; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Order management sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/order-management
+One place for all orders, from new to delivered. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Orders to pack today; Orders late by more than two days; Sales by day and product; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Payment collection tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/payment-collection-tracker
+Follow unpaid invoices until the money arrives. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Money late by 0 to 30, 31 to 60 and 60+ days; Promises that were broken; The next reminder for each customer; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### PDF maker from Google Sheets | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/pdf-invoice-automation
+One click turns a row into a PDF: invoice, quotation, certificate or letter. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Petty cash book in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/petty-cash-book
+Daily small cash with opening, closing and a count check. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Difference between book and box; Who took cash and for what; When to refill; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Price list manager in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/price-list-manager
+One list with retail, wholesale and dealer prices, updated in one go. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Items sold below your margin; New prices after a cost change; A clean list to send to customers; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Product image sync for sheets | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/product-image-sync
+Finds the picture of each product from its page and puts it into your sheet. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Production planning sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/production-planning
+What to make this week, with material and machine time. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Material missing for planned jobs; Load of each machine; Jobs that will be late; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Profit and loss sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/profit-loss-sheet
+A simple monthly picture: sales, costs and what really remains. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Profit month by month; Which cost is growing; Break-even sales; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Project tracker with timeline in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/project-tracker-gantt
+Steps, dates and people on one timeline. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Steps that are late; What each delay moves; Work of each person; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Purchase order sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/purchase-order-sheet
+Make purchase orders, send them as PDF and see what has arrived. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Orders still open and late; Items short in each delivery; Spend by supplier and month; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Quality check log in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/quality-check-log
+Checks, rejects and reasons for each lot. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Reject rate by line and day; The three most common reasons; Lots on hold; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Quotation maker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/quotation-maker
+Pick items, get a neat quotation as PDF and follow what happened to it. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Quotes still waiting for an answer; How many quotes become orders; Follow-ups due today; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Hiring and candidate tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/recruitment-tracker
+Follow each candidate from application to joining. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Candidates in each round; How long a job stays open; Best source of candidates; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Rent and property sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/rental-property-manager
+Tenants, rent, deposit and agreements in one place. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Rent not yet paid; Agreements that end soon; Repairs per flat; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Restaurant daily sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/restaurant-daily-sheet
+Sales, kitchen purchase, wastage and staff food for each day. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Food cost in percent; Best and weakest dishes; Real income after app fees; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Returns and RTO tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/returns-rto-tracker
+Why parcels come back, from where and with which courier. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Return rate by courier, city and product; Money lost on returns; Returns not yet received; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Salary and payroll sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/salary-payroll-sheet
+Salary from attendance, with advance, overtime and a payslip. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Total salary of the month; Advance still open; A payslip for each person; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Sales CRM and lead tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/sales-crm-sheet
+Every enquiry in one list, with the next step and the date for it. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Whom to call today; Value of open deals by stage; Which source brings buyers; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Sales team target and incentive sheet (Google Sheets)
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/sales-team-target
+Set targets, follow each person and work out the incentive. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Who is ahead and who needs help; Incentive by your own rules; Sales by area or product; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### SEO keyword and page tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/seo-keyword-tracker
+Which page should rank for which search, and what is still to do. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Searches without a page; Pages close to page one; Work done and its date; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Sheet protection and daily backup | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/sheet-security-backup
+Lock formulas, limit who sees what and save a copy every night. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Website that reads from a Google Sheet | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/sheet-to-website
+Change a price or a product in the sheet, and the website shows it. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Shift roster sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/shift-roster
+Plan shifts for the week without gaps or double duty. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Shifts without enough people; Hours per person; Requests for days off; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Stock and inventory sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/stock-inventory
+Know what is in the shop, what is running low and what to buy next, without counting shelves. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Items below their reorder level; Value of all stock at cost; Items that did not move for 60 days; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Supplier payment tracker in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/supplier-payment-tracker
+See whom to pay, how much and on which day. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Payments due this week; Total owed to each supplier; Bills paid late; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Tally export to Google Sheets | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/tally-export-automation
+Turn exported Tally reports into clean lists and charts. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
+### Team task manager sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/task-manager
+Who does what until when, with a view for each person. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Tasks due today; Late tasks by person; Work finished this week; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Tour costing and itinerary sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/travel-itinerary-costing
+Hotels, cars and tickets added up into one price per person. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Cost and margin of a tour; Price for 2, 4 or 6 people; Payments to hotels and drivers; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Vehicle and fuel log in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/vehicle-fuel-log
+Trips, fuel and papers for each vehicle. Made for your business in Google Sheets, with price. Works on phone and computer.
+Sections: What it looks like; What it shows you; Kilometres per litre; Papers that run out soon; Cost per vehicle; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Vendor price comparison sheet in Google Sheets
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/vendor-price-comparison
+Put quotes from several suppliers side by side and see the best landed cost. Made for your business in Google Sheets, with price.
+Sections: What it looks like; What it shows you; Lowest cost after freight and tax; Price changes since last time; What you would save by switching; What you get; Your own sheet; Locked formulas; A short lesson; Questions
+
+### Ready WhatsApp messages from a sheet | Apps Script
+URL: https://marketerr.divinegamingblogspot.workers.dev/sheets/whatsapp-message-from-sheet
+A click on a row opens WhatsApp with the name, amount and text already written. Google Apps Script made for your own sheet, with price.
+Sections: How it works; Step 1; Step 2; Step 3; Good to know; What you need; The honest limit; How I test it; Questions; More automations
+
 ### Shop: templates and tools
 URL: https://marketerr.divinegamingblogspot.workers.dev/shop
 Ready-made templates, sheets and small tools by marketerr, Delhi. See what each one does and what it costs before you buy.

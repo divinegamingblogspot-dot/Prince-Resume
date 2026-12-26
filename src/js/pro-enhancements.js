@@ -172,7 +172,7 @@ let ticking=false,activeIndex=-1;
 const tick=()=>{
   ticking=false;
   const max=document.documentElement.scrollHeight-innerHeight;
-  fill.style.width=(max>0?scrollY/max*100:0)+'%';
+  fill.style.transform='scaleX('+(max>0?scrollY/max:0).toFixed(4)+')';
   if(!sections.length)return;
   let active=0;
   const threshold=innerHeight*.48;
@@ -299,7 +299,7 @@ if(isArticle){
       const top=shell.getBoundingClientRect().top+scrollY;
       const total=Math.max(1,shell.scrollHeight-innerHeight);
       const p=Math.max(0,Math.min(1,(scrollY-top)/total))*100;
-      progress.style.width=p+'%';
+      progress.style.transform='scaleX('+(p/100).toFixed(4)+')';
     };
     addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(updateProgress)},{passive:true});addEventListener('resize',updateProgress,{passive:true});updateProgress();
 

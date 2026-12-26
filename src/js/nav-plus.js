@@ -82,8 +82,8 @@
       '<span class="mk-bar" aria-hidden="true"></span>';
     var wrap = document.createElement('div'); wrap.className = 'mk-subwrap'; wrap.appendChild(sub); header.insertAdjacentElement('afterend', wrap);
     /* pages whose header is fixed (the homepage) already reserve space for it, so the bar only appears after the hero */
-    var fixedHdr = function () { return getComputedStyle(header).position === 'fixed'; };
-    var fit = function () { wrap.style.height = fixedHdr() ? '0' : sub.offsetHeight + 'px'; sub.classList.toggle('late', fixedHdr() && scrollY < innerHeight * 0.6); };
+    var fixedHdr = function () { return getComputedStyle(header).position === 'fixed'; }, high = '';
+    var fit = function () { var f = fixedHdr(), h = f ? '0' : sub.offsetHeight + 'px'; if (h !== high) wrap.style.height = high = h; sub.classList.toggle('late', f && scrollY < innerHeight * 0.6); };
     var fitR = 0, fitSoon = function () { if (!fitR) fitR = requestAnimationFrame(function () { fitR = 0; fit(); }); };
     fit(); addEventListener('resize', fitSoon); addEventListener('scroll', fitSoon, { passive: true });
     var jump = $('.mk-jump', sub), jb = jump && $('button', jump), links = jump ? $$('.mk-jl a[data-id]', jump) : [], here_ = $('.mk-here', sub);
@@ -97,13 +97,14 @@
         else { var t = document.getElementById(a.dataset.id); if (t) { e.preventDefault(); t.style.scrollMarginTop = (header.offsetHeight + sub.offsetHeight + 14) + 'px'; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#' + a.dataset.id); } }
       });
     }
-    var bar = $('.mk-bar', sub), ticking = false;
+    var bar = $('.mk-bar', sub), ticking = false, was = 0;
     function onScroll() {
       ticking = false;
-      var max = document.documentElement.scrollHeight - innerHeight; bar.style.width = max > 0 ? Math.min(100, scrollY / max * 100) + '%' : '0';
+      var max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(4) + ')';
       if (!links.length) return;
       var cur = null, line = header.offsetHeight + sub.offsetHeight + 40;
       heads.forEach(function (h) { if (h.getBoundingClientRect().top <= line) cur = h; });
+      if (cur === was) return; was = cur;
       links.forEach(function (a) { a.classList.toggle('on', !!cur && a.dataset.id === cur.id); });
       if (here_) here_.textContent = cur ? cur.textContent.replace(/\s+/g, ' ').trim() : '';
     }

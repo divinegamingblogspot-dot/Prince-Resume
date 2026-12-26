@@ -41,11 +41,11 @@
      fallback shown if the saved prices cannot be loaded. Ranges are in INR and are a guide, not a quote. */
   var RATES = {
     services: [
-      { name: 'Website or landing page', min: 5000, max: 25000, note: 'Static or lightly dynamic site, mobile-first, with on-page SEO basics.' },
-      { name: 'Technical SEO and discoverability', min: 5000, max: 20000, note: 'Audit, fixes, structured data, sitemap and indexing set-up.' },
-      { name: 'Workflow / spreadsheet automation', min: 5000, max: 30000, note: 'Google Sheets and Apps Script flows around your existing process.' },
-      { name: 'E-commerce or product-data workflow', min: 8000, max: 35000, note: 'SKU, inventory and listing data systems.' },
-      { name: 'Performance / UX review', min: 3000, max: 12000, note: 'Written review with a prioritised fix list.' }
+      { name: 'Website or landing page', min: 5000, max: 25000, note: 'A fast site that works on phones, with basic SEO.' },
+      { name: 'Technical SEO and discoverability', min: 5000, max: 20000, note: 'A check, the fixes, and Google set up.' },
+      { name: 'Workflow / spreadsheet automation', min: 5000, max: 30000, note: 'Sheets built around how you work today.' },
+      { name: 'E-commerce or product-data workflow', min: 8000, max: 35000, note: 'Products, stock and listings in order.' },
+      { name: 'Performance / UX review', min: 3000, max: 12000, note: 'A written check with a list of what to fix first.' }
     ],
     pages: { '1-3': [0, 0], '4-8': [3000, 8000], '9+': [8000, 18000] },
     extras: [
@@ -73,14 +73,17 @@
     }
     RATES.rush = [num(r.rush_low, 15), Math.max(num(r.rush_low, 15), num(r.rush_high, 30))];
   }
+  /* shorter words on the page; what is sent (and what the admin panel lists) keeps the full name */
+  var SHOW = { 'Technical SEO and discoverability': 'SEO', 'Workflow / spreadsheet automation': 'Google Sheets automation', 'E-commerce or product-data workflow': 'Online shop or product data', 'Performance / UX review': 'Make my site faster and easier to use', 'Admin panel to edit content': 'Admin panel to change things yourself', 'Lead forms and database': 'Enquiry form with a saved list', 'Full on-page SEO set-up': 'Full on-page SEO', 'Content writing help': 'Help with writing', 'Monthly maintenance': 'Monthly care' };
+  function say(t) { return SHOW[t] || t; }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function drawControls(form) {
     var sel = form.elements.service, cur = sel.value;
-    sel.innerHTML = '<option value="">Choose a service</option>' + RATES.services.map(function (x) { return '<option>' + esc(x.name) + '</option>'; }).join('');
+    sel.innerHTML = '<option value="">Choose a service</option>' + RATES.services.map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(say(x.name)) + '</option>'; }).join('');
     if (cur) sel.value = cur;
     var box = form.querySelector('.est-checks'); if (!box) return;
     var on = {}; box.querySelectorAll('input:checked').forEach(function (c) { on[c.value] = 1; });
-    box.innerHTML = RATES.extras.map(function (x, i) { return '<label class="est-check"><input type="checkbox" name="extra" value="' + i + '"' + (on[i] ? ' checked' : '') + '> ' + esc(x.label) + '</label>'; }).join('');
+    box.innerHTML = RATES.extras.map(function (x, i) { return '<label class="est-check"><input type="checkbox" name="extra" value="' + i + '"' + (on[i] ? ' checked' : '') + '> ' + esc(say(x.label)) + '</label>'; }).join('');
   }
   function loadRemote() {
     if (!live) return Promise.resolve();
@@ -93,14 +96,14 @@
     var out = form.querySelector('[data-est-out]'), note = form.querySelector('[data-est-note]'), sum = form.querySelector('[data-est-sum]');
     function calc() {
       var svc = RATES.services.filter(function (x) { return x.name === form.elements.service.value; })[0];
-      if (!svc) { out.textContent = 'Choose a service'; note.textContent = 'Pick what you need to see an estimated range.'; sum.value = ''; return null; }
+      if (!svc) { out.textContent = 'Choose a service'; note.textContent = 'Pick something to see a price.'; sum.value = ''; return null; }
       var lo = svc.min, hi = svc.max, pg = RATES.pages[form.elements.pages.value] || [0, 0];
       lo += pg[0]; hi += pg[1];
       var picked = [];
       form.querySelectorAll('input[name=extra]:checked').forEach(function (c) { var e = RATES.extras[+c.value]; if (e) { lo += e.min; hi += e.max; picked.push(e.label); } });
       if (form.elements.timing.value === 'Within 1–2 weeks') { lo *= 1 + RATES.rush[0] / 100; hi *= 1 + RATES.rush[1] / 100; }
       out.textContent = shown(lo) + ' – ' + shown(hi); var inrText = inr(lo) + ' – ' + inr(hi);
-      note.textContent = (svc.note ? svc.note + ' ' : '') + 'This is a guide, not a fixed quote; the final price depends on the details.';
+      note.textContent = (svc.note ? svc.note + ' ' : '') + 'This is a guide, not a fixed price.';
       var text = 'Estimator result: ' + inrText + (inrText !== out.textContent ? ' (shown to visitor as ' + out.textContent + ')' : '') + ' | Service: ' + svc.name + ' | Pages: ' + form.elements.pages.value + ' | Extras: ' + (picked.join(', ') || 'none') + ' | Timing: ' + form.elements.timing.value;
       sum.value = text; return text;
     }

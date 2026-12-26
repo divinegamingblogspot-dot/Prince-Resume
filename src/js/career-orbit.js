@@ -18,7 +18,7 @@
   function h(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
   var sec = h('section', 'inner-section co-section'); sec.id = 'careerOrbit'; sec.setAttribute('aria-labelledby', 'coTitle');
-  var label = h('div', 'inner-label', 'CAREER ORBIT'); label.id = 'coTitle'; sec.append(label);
+  var label = h('div', 'inner-label', 'My jobs in orbit'); label.id = 'coTitle'; sec.append(label);
   var wrap = h('div', 'co-wrap'), stage = h('div', 'co-stage'), panel = h('div', 'co-panel' + (reduce ? '' : ' auto'));
   stage.setAttribute('role', 'group'); stage.setAttribute('aria-label', 'Career roles orbiting marketerr, newest closest. Use the arrow keys to move between roles.');
   stage.append(h('div', 'co-grid'));
@@ -41,7 +41,7 @@
   [prev, next, play].forEach(function (x) { x.type = 'button'; });
   var dotBtns = roles.map(function (r, i) { var d = h('button'); d.type = 'button'; d.setAttribute('aria-label', 'Show ' + r.name); d.addEventListener('click', function () { user(); select(i); }); dots.append(d); return d; });
   ctl.append(prev, next, play, dots);
-  panel.append(body, ctl, h('p', 'co-hint', 'Newest role is closest to the centre. Hover or tap a circle to read more.'));
+  panel.append(body, ctl, h('p', 'co-hint', 'Tap a circle to see that job.'));
   wrap.append(stage, panel); sec.append(wrap); host.parentNode.insertBefore(sec, host);
 
   var cur = -1, timer = null, auto = !reduce, TICK = 6000;
@@ -50,7 +50,7 @@
     body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
     body.append(h('span', 'co-period', r.period));
     var t = h('h3'); if (r.href) { var a = h('a', '', r.name + ' ↗'); a.href = r.href; t.append(a); } else t.textContent = r.name; body.append(t);
-    body.append(h('p', 'co-role', r.role)); if (r.desc) body.append(h('p', 'co-desc', r.desc));
+    body.append(h('p', 'co-role', r.role)); 
     if (r.chips.length) { var c = h('div', 'co-chips'); r.chips.forEach(function (x) { c.append(h('span', '', x)); }); body.append(c); }
     var nova = h('button', '', 'Ask Nova about this role'); nova.type = 'button'; nova.setAttribute('data-ask-nova', 'Tell me about marketerr\'s role at ' + r.name); nova.style.marginTop = '10px'; body.append(nova);
   }

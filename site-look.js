@@ -154,7 +154,7 @@
   function take(raw) { base = raw; design = preview ? raw : dated(raw, istDay()); }
 
   /* the bigger stylesheet and the two extra scripts are only loaded when something in them is used */
-  function sheet() { if (document.querySelector('link[data-mk-plus]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-mk-plus', ''); l.setAttribute('blocking', 'render'); l.href = ROOT + 'look-plus.css?v=2d2b6b70'; document.head.appendChild(l); }
+  function sheet() { if (document.querySelector('link[data-mk-plus]')) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-mk-plus', ''); l.setAttribute('blocking', 'render'); l.href = ROOT + 'look-plus.css?v=8147063c'; document.head.appendChild(l); }
   function need(file, ready) { var id = 'mk-' + file.replace(/\W.*$/, ''), e = document.getElementById(id); if (window[ready]) return Promise.resolve(window[ready]); return new Promise(function (ok, no) { if (!e) { e = document.createElement('script'); e.id = id; e.src = ROOT + file; document.head.appendChild(e); } e.addEventListener('load', function () { ok(window[ready]); }); e.addEventListener('error', no); }); }
   function isHome() { return /^\/(index(\.html)?|hi\/?(index\.html)?)?$/.test(location.pathname); }
   function pageKey() { return location.pathname.replace(/^\/|\/$|\.html$/g, '') || 'index'; }
@@ -285,7 +285,7 @@
     }).catch(function () {});
 })();
 /* shared polish layer and Nova's site guide */
-(function(){var me=document.currentScript,base=me&&me.src?me.src.replace(/site-look\.js.*/,''):'/';if(window.__mkUp)return;window.__mkUp=1;if(!document.querySelector('link[href*="uplift.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href=base+'uplift.css?v=9f7767bd';document.head.appendChild(l)}['uplift.js?v=0c055daf','nova-guide.js?v=eb8faf8e'].forEach(function(f){var e=document.createElement('script');e.src=base+f;e.async=false;document.head.appendChild(e)})})();
+(function(){var me=document.currentScript,base=me&&me.src?me.src.replace(/site-look\.js.*/,''):'/';if(window.__mkUp)return;window.__mkUp=1;if(!document.querySelector('link[href*="uplift.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href=base+'uplift.css?v=ed43ddc6';document.head.appendChild(l)}['uplift.js?v=0c055daf','nova-guide.js?v=eb8faf8e'].forEach(function(f){var e=document.createElement('script');e.src=base+f;e.async=false;document.head.appendChild(e)})})();
 /* section bar for long pages, and section names written as words instead of codes */
 (function(){"use strict";function words(t){t=t.replace(/^\s*\d+\s*\/\s*/,"").trim();return t===t.toUpperCase()?t.charAt(0)+t.slice(1).toLowerCase().replace(/\b(seo|ai|ux|os|faq|aurelia)\b/g,function(m){return m.toUpperCase()}).replace(/\bi\b/g,"I"):t}
 function go(){var main=document.querySelector("main"),head=document.querySelector("header.inner-top,header");if(!main||!head||document.body.dataset.page==="play"||document.body.dataset.page==="photo-studio")return;

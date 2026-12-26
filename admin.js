@@ -635,7 +635,7 @@
 
 
   /* ---------- 3D elements: choose which 3D pieces show on which page ---------- */
-  const THREE_BUILTIN = [['dna', 'DNA double helix', 'Work page, top'], ['gyro', 'System gyroscope', 'Work page, section 04'], ['rubik', 'Project matrix cube', 'Work page, section 05'], ['orbit', 'Career orbit', 'Experience page']];
+  const THREE_BUILTIN = [['dna', 'DNA double helix', 'Work page, top'], ['gyro', 'Gimbal machine', 'Work page, "Three layers, one machine"'], ['rubik', 'Cube you can solve', 'Work page, "Solve the cube"'], ['orbit', 'Career orbit', 'Experience page']];
   let threeLibP = null;
   function loadThreeLib() {
     if (window.MK3D) return Promise.resolve();

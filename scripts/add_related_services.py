@@ -8,7 +8,7 @@ S = {
  'tech': ('landing-pages/seo.html', 'Technical SEO', 'Crawlable structure, speed and schema'),
  'listing': ('landing-pages/product-listing-optimisation.html', 'Product listing optimisation', 'Titles, attributes and images that sell'),
  'metrics': ('landing-pages/ecommerce-metrics-reporting.html', 'Metrics and ROAS reporting', 'The numbers behind each decision'),
- 'auto': ('landing-pages/automation.html', 'Automation', 'Google Sheets and Apps Script workflows'),
+ 'auto': ('landing-pages/automation.html', 'Automation', 'Google Sheets and Apps Script'),
  'ops': ('landing-pages/ecommerce-operations.html', 'E-commerce operations', 'Product data, inventory and orders'),
  'dm': ('landing-pages/digital-marketing.html', 'Digital marketing', 'Landing pages tied to real customer journeys'),
  'shop': ('landing-pages/shopify-woocommerce-seo.html', 'Shopify and WooCommerce SEO', 'Platform-level fixes for online stores'),

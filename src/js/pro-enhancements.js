@@ -186,8 +186,6 @@ requestTick();
 if(!reduce&&matchMedia('(pointer:fine)').matches){[...document.querySelectorAll('.inner-card,.portfolio-proof article,.portfolio-insights a')].slice(0,8).forEach(el=>el.classList.add('pro-3d'))}
 const page=document.body.dataset.page||'',main=document.querySelector('main');
 if(page==='now'&&main&&!main.querySelector('.pro-now-grid')){const g=document.createElement('section');g.className='pro-now-grid';g.innerHTML='<article class="pro-now-card"><span class="pro-now-stamp">NOW / CURRENT FOCUS</span><h2>Building useful systems, not just pages.</h2><div class="pro-now-list"><div class="pro-now-item"><small>01</small><div><b>Portfolio</b><p>Refining marketerr.OS into a clearer portfolio of projects, systems, insights and recruiter context.</p></div></div><div class="pro-now-item"><small>02</small><div><b>Automation</b><p>Exploring dependable e-commerce workflows, product data, image synchronization and operational tooling.</p></div></div><div class="pro-now-item"><small>03</small><div><b>AI</b><p>Developing Nova as a contextual portfolio interface rather than a generic chat box.</p></div></div><div class="pro-now-item"><small>04</small><div><b>Learning</b><p>Connecting digital marketing, SEO, JavaScript and business operations into practical systems.</p></div></div></div></article><aside class="pro-now-card"><span class="pro-now-stamp">STATUS</span><h3>marketerr.OS / Online</h3><p>Last updated: September 30, 2026.</p><div class="pro-divider"></div><p>Focus areas</p><div class="pro-chip">E-commerce</div> <div class="pro-chip">Automation</div> <div class="pro-chip">SEO</div> <div class="pro-chip">AI UX</div></aside></section>';main.appendChild(g)}
-if(page==='contact'&&main&&!main.querySelector('.pro-contact-panel')){const s=document.createElement('section');s.className='pro-contact-panel';s.innerHTML='<div class="pro-contact-grid"><article class="pro-contact-card"><small>OPPORTUNITIES</small><h3>Have a role or project?</h3><p>Use the direct contact options on this page and include the role, project or problem you want to discuss.</p></article><article class="pro-contact-card"><small>PORTFOLIO CONTEXT</small><h3>Want the technical story?</h3><p>Start with Projects and Systems, then use Nova for a conversational route through the portfolio.</p></article></div>';main.appendChild(s)}
-if(main&&page!=='now'){const n=document.createElement('div');n.className='pro-entity-line';n.innerHTML='<strong>marketerr portfolio</strong> · E-commerce operations · Digital marketing · SEO · Automation · Practical software systems · AI interfaces';main.appendChild(n)}
 })();
 
 /* ============================================================
@@ -405,7 +403,7 @@ qsa('nav a').forEach(a=>{
   if(!a.getAttribute('aria-current')&&(href===location.pathname.split('/').pop()||((href==='index.html'||href==='#home')&&isHome)))a.setAttribute('aria-current','page');
 });
 qsa('img').forEach(img=>{
-  if(!img.alt)img.alt=img.closest('.article-hero')?'Article illustration':'marketerr portfolio visual';
+  if(!img.hasAttribute('alt'))img.alt=img.closest('.article-hero')?'Article illustration':'marketerr portfolio visual';
   if(!img.hasAttribute('decoding'))img.decoding='async';
 });
 if(!qs('script[data-os20-schema="website"]')){
@@ -430,14 +428,6 @@ if(!isHome&&!noindex&&!qs('script[data-os20-schema="breadcrumb"]')){
   const s=document.createElement('script');s.type='application/ld+json';s.dataset.os20Schema='breadcrumb';s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':items});document.head.appendChild(s);
 }
 /* ---------- 14 / stronger 404 recovery ---------- */
-if(page==='404'){
-  const main=qs('main');
-  if(main&&!qs('.pro-404-panel',main)){
-    const panel=document.createElement('section');panel.className='pro-404-panel';
-    panel.innerHTML='<span class="portfolio-command-kicker">RECOVERY / MARKETERR.OS</span><h2>Find your way back into the system.</h2><p>The route is unavailable, but the portfolio is still online. Jump to a main destination or use the command palette.</p><div class="pro-404-actions"><a href="/">HOME ↗</a><a href="/work">WORK ↗</a><a href="/experience">CAREER ↗</a><a href="/resume">PROFILE ↗</a><a href="/blog">BLOG ↗</a></div>';
-    main.appendChild(panel);
-  }
-}
 
 /* ---------- 16 / keyboard navigation + command palette ---------- */
 let palette,backdrop,searchInput;
@@ -503,9 +493,9 @@ const relatedByPage={
 const upgradeMain=qs('main');
 if(upgradeMain&&relatedByPage[page]&&!qs('.pro-connected-panel')){
   const sec=document.createElement('section');sec.className='pro-blog-related pro-connected-panel';
-  sec.innerHTML='<h2>Continue through the system</h2><div class="pro-blog-related-grid"></div>';
+  sec.innerHTML='<h2>See next</h2><div class="pro-blog-related-grid"></div>';
   const g=qs('.pro-blog-related-grid',sec);
-  relatedByPage[page].forEach(href=>{const a=document.createElement('article');const name=href.replace('.html','').replace(/-/g,' ');a.innerHTML='<a href="'+pageHref(href)+'">'+name+'</a><small>Connected marketerr.OS route ↗</small>';g.appendChild(a)});
+  relatedByPage[page].forEach(href=>{const a=document.createElement('article');const name={'studio.html':'Services','experience.html':'Experience','work.html#systems':'How it works','work.html':'Work','blog.html':'Blog','resume.html':'Resume','contact.html':'Contact','nova.html':'Nova','start-a-project.html':'Start a project'}[href]||href;a.innerHTML='<a href="'+pageHref(href)+'">'+name+' ↗</a>';g.appendChild(a)});
   upgradeMain.appendChild(sec);
 }
 

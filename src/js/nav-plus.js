@@ -228,3 +228,25 @@
   function start() { if (onHi || get() === 'hi') apply(false); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* 3D models placed in a page: <mk-m3 class="m3" data-m3="gear-train"><img></mk-m3>. The picture is always there. The live model takes over when a
+   big one (data-m3-live) comes into view, or while the mouse is on the card of a small one. Phones without a good graphics chip keep the picture. */
+(function () {
+  'use strict';
+  function go() {
+    var all = [].slice.call(document.querySelectorAll('[data-m3]')); if (!all.length || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var me = document.querySelector('script[src*="nav-plus.js"]'), ROOT = me ? me.src.replace(/nav-plus\.js.*$/, '') : '/', wait = null;
+    function lib() {
+      if (window.MK3D) return Promise.resolve(window.MK3D); if (wait) return wait;
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + '3d-lib.css?v=0'; document.head.appendChild(l);
+      return (wait = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = ROOT + '3d-lib.js?v=0'; s.onload = function () { ok(window.MK3D); }; s.onerror = function () { wait = null; no(); }; document.head.appendChild(s); }));
+    }
+    function on(h) { if (h.mkOn) return; h.mkOn = 1; lib().then(function (M) { if (!h.mkOn || h.mkBox || !M.able()) return; var b = M.build(h.getAttribute('data-m3'), { fill: true, grab: h.hasAttribute('data-m3-live') && matchMedia('(hover:hover)').matches }); if (!b) return; h.mkBox = b; h.append(b); setTimeout(function () { if (h.mkBox === b) h.classList.add('live'); }, 60); }).catch(function () { h.mkOn = 0; }); }
+    function off(h) { h.mkOn = 0; var b = h.mkBox; if (!b) return; h.mkBox = null; h.classList.remove('live'); if (b.mk3d) b.mk3d.stop(); b.remove(); }
+    var big = all.filter(function (h) { return h.hasAttribute('data-m3-live'); }), small = all.filter(function (h) { return big.indexOf(h) < 0; });
+    if (big.length && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) on(x.target); else off(x.target); }); }, { rootMargin: '40px' }); big.forEach(function (h) { io.observe(h); }); }
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) small.forEach(function (h) { var c = h.closest('a,article') || h, t = 0; c.addEventListener('pointerenter', function () { clearTimeout(t); t = setTimeout(function () { on(h); }, 90); }); c.addEventListener('pointerleave', function () { clearTimeout(t); t = setTimeout(function () { off(h); }, 260); }); });
+  }
+  function idle() { if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 600); }
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle);
+})();

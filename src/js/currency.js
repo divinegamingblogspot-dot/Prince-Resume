@@ -64,7 +64,7 @@
     sel.value = auto ? 'auto' : code; sel.addEventListener('change', function () { set(sel.value); });
     lab.append(sel); wrap.append(lab);
     var note = document.createElement('small'); note.className = 'mk-cur-note'; note.hidden = code === 'INR';
-    note.textContent = 'Converted from INR at approximate rates, for guidance only. Final quotes are confirmed in writing.'; wrap.append(note);
+    note.textContent = 'Rough rates. The final price is in writing.'; wrap.append(note);
     return wrap;
   }
   function mount(target, where) { if (!target || target.querySelector && target.parentNode && target.parentNode.querySelector('.mk-cur[data-for="' + (target.id || '') + '"]')) return; var p = picker(); target[where || 'before'](p); return p; }

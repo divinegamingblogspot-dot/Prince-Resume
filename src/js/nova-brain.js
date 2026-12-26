@@ -27,8 +27,8 @@
     how: { u: '/studio', t: 'How I work' }, contact: { u: '/contact', t: 'Contact' }, book: { u: '/book', t: 'Book a free call' }, demo: { u: '/demo-builder', t: 'Free demo builder' },
     studio: { u: '/studio', t: 'Studio overview' }, meta: { u: '/landing-pages/meta-ads-ecommerce', t: 'Meta Ads for e-commerce' }, gads: { u: '/landing-pages/google-ads-ecommerce', t: 'Google Ads for e-commerce' },
     seo: { u: '/landing-pages/ecommerce-seo', t: 'E-commerce SEO' }, shop: { u: '/landing-pages/shopify-woocommerce-seo', t: 'Shopify and WooCommerce SEO' }, mkt: { u: '/landing-pages/marketplace-listing-optimisation', t: 'Marketplace listings' },
-    speed: { u: '/landing-pages/ecommerce-site-speed', t: 'Site speed' }, listing: { u: '/landing-pages/product-listing-optimisation', t: 'Product listing optimisation' }, metrics: { u: '/landing-pages/ecommerce-metrics-reporting', t: 'Metrics and ROAS reporting' },
-    tech: { u: '/landing-pages/seo', t: 'Technical SEO' }, auto: { u: '/landing-pages/automation', t: 'Automation' }, ops: { u: '/landing-pages/ecommerce-operations', t: 'E-commerce operations' },
+    speed: { u: '/hire/website-speed-optimization-india', t: 'Site speed' }, listing: { u: '/landing-pages/product-listing-optimisation', t: 'Product listing optimisation' }, metrics: { u: '/landing-pages/ecommerce-metrics-reporting', t: 'Metrics and ROAS reporting' },
+    tech: { u: '/hire/seo-services-small-business-delhi', t: 'Technical SEO' }, auto: { u: '/landing-pages/automation', t: 'Automation' }, ops: { u: '/landing-pages/ecommerce-operations', t: 'E-commerce operations' },
     roas: { u: '/blog/break-even-roas-for-indian-online-stores', t: 'Break-even ROAS guide' }, vs: { u: '/blog/shopify-vs-woocommerce-seo', t: 'Shopify vs WooCommerce SEO' }, blog: { u: '/blog', t: 'Blog' },
     work: { u: '/work', t: 'Work and case studies' }, resume: { u: '/resume', t: 'Resume' }, recruiter: { u: '/resume', t: 'Recruiter profile' }, privacy: { u: '/privacy', t: 'Privacy' }
   };
@@ -180,7 +180,7 @@
     [/helix|dna|double helix|3d dna/, '/helix'], [/home|homepage|main page|start/, '/'], [/blog|articles|posts/, '/blog'], [/contact/, '/contact'], [/resume|cv/, '/resume'], [/resume/, '/resume'], [/studio/, '/studio'], [/work|case stud/, '/work'], [/about/, '/about'],
     [/audit/, '/free-audit'], [/estimat|quote|cost calc|pricing/, '/quote-estimator'], [/start a project|project brief|brief/, '/start-a-project'], [/book|call/, '/book'], [/demo/, '/demo-builder'], [/how i work|process/, '/studio'],
     [/google ads|shopping ads/, '/landing-pages/google-ads-ecommerce'], [/meta ads|facebook ads/, '/landing-pages/meta-ads-ecommerce'], [/shopify|woocommerce/, '/landing-pages/shopify-woocommerce-seo'], [/marketplace|amazon|flipkart|meesho/, '/landing-pages/marketplace-listing-optimisation'],
-    [/speed|core web/, '/landing-pages/ecommerce-site-speed'], [/ecommerce seo|e commerce seo/, '/landing-pages/ecommerce-seo'], [/technical seo|seo/, '/landing-pages/seo'], [/automation/, '/landing-pages/automation'], [/privacy/, '/privacy'], [/resume/, '/resume'], [/experience/, '/experience'], [/3d/, '/3d-elements']
+    [/speed|core web/, '/hire/website-speed-optimization-india'], [/ecommerce seo|e commerce seo/, '/landing-pages/ecommerce-seo'], [/technical seo|seo/, '/hire/seo-services-small-business-delhi'], [/automation/, '/landing-pages/automation'], [/privacy/, '/privacy'], [/resume/, '/resume'], [/experience/, '/experience'], [/3d/, '/3d-elements']
   ];
   function resolvePage(name) {
     var qn = norm(name), i; for (i = 0; i < ALIAS.length; i++) if (ALIAS[i][0].test(qn)) return { u: ALIAS[i][1], t: name };

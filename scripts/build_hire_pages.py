@@ -34,7 +34,7 @@ def page(p):
     h=re.sub(r'<title>.*?</title>',lambda m:f"<title>{e(title(p))}</title>",h,count=1,flags=re.S)
     h=re.sub(r'<meta name="description" content="[^"]*">',lambda m:f'<meta name="description" content="{e(desc(p))}">',h,count=1)
     h=re.sub(r'<meta name="keywords" content="[^"]*">',lambda m:f'<meta name="keywords" content="{e(p["keys"])}, Prince Dixit, marketerr, Delhi">',h,count=1)
-    h=h.replace(B+'/landing-pages/seo',url)
+    h=h.replace(B+'/hire/seo-services-small-business-delhi',url)
     h=re.sub(r'(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*',lambda m:m.group(1)+e(title(p)),h)
     h=re.sub(r'(<meta (?:property|name)="(?:og|twitter):description" content=")[^"]*',lambda m:m.group(1)+e(desc(p)),h)
     h=re.sub(r'(<meta property="og:image:alt" content=")[^"]*',lambda m:m.group(1)+e(p['kw']+' — marketerr'),h)
@@ -90,7 +90,7 @@ h=head
 h=re.sub(r'<title>.*?</title>',f"<title>{e(hub['kw'])} | marketerr</title>",h,count=1,flags=re.S)
 h=re.sub(r'<meta name="description" content="[^"]*">',f'<meta name="description" content="{e(hub["intro"][:155])}">',h,count=1)
 h=re.sub(r'<meta name="keywords" content="[^"]*">',f'<meta name="keywords" content="{e(hub["keys"])}">',h,count=1)
-h=h.replace(B+'/landing-pages/seo',url)
+h=h.replace(B+'/hire/seo-services-small-business-delhi',url)
 h=re.sub(r'(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*',lambda m:m.group(1)+e(hub['kw']),h)
 h=re.sub(r'(<meta (?:property|name)="(?:og|twitter):description" content=")[^"]*',lambda m:m.group(1)+e(hub['intro'][:155]),h)
 ld={"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":url+"#webpage","url":url,"name":hub['kw'],"description":hub['intro'],"inLanguage":"en-IN"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":B+"/"},{"@type":"ListItem","position":2,"name":"Hire and services","item":url}]}]}

@@ -2,3 +2,5 @@
 `+n.map(function(r){return"- "+r.querySelector("a,b").textContent+" ("+f(u[r.dataset.slug])+")"}).join(`
 `)+`
 Total from `+f(a))}}document.addEventListener("change",function(t){t.target.closest&&t.target.closest(".sh-list")&&b()}),b(),m.url&&fetch(m.url.replace(/\/$/,"")+"/rest/v1/site_settings?select=value&key=eq.sheet_prices",{headers:{apikey:m.anonKey}}).then(function(t){return t.ok?t.json():[]}).then(function(t){t&&t[0]&&t[0].value&&E(t[0].value)}).catch(function(){})})();
+
+;document.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(!b)return;var w=b.getAttribute('data-pick'),t=Array.prototype.filter.call(document.querySelectorAll('.sh-find button'),function(x){return x.textContent.trim().indexOf(w)===0})[0];if(t){t.click();document.getElementById('list').scrollIntoView({behavior:'smooth'})}});

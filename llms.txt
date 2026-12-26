@@ -34,7 +34,7 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 - [Free demo builder](https://marketerr.divinegamingblogspot.workers.dev/demo-builder): Enter a business name and industry to preview a free sample website with a sample logo. Preview only, not downloadable.
 - [Free audit](https://marketerr.divinegamingblogspot.workers.dev/free-audit): Request a short written website and SEO review.
 - [Start a project](https://marketerr.divinegamingblogspot.workers.dev/start-a-project): Project enquiry brief. Submissions are stored securely and answered by email.
-- [SEO](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/seo)
+- [SEO](https://marketerr.divinegamingblogspot.workers.dev/hire/seo-services-small-business-delhi)
 - [Automation](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/automation)
 - [E-commerce operations](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-operations)
 - [Hire and services pages (roles and services index)](https://marketerr.divinegamingblogspot.workers.dev/hire/)
@@ -43,7 +43,7 @@ Canonical site: https://marketerr.divinegamingblogspot.workers.dev/
 - [Shopify and WooCommerce SEO](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/shopify-woocommerce-seo): SEO for Shopify and WooCommerce stores in India: collections, duplicate URLs, schema and speed.
 - [Marketplace Listing Optimisation](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/marketplace-listing-optimisation): Listing optimisation for Amazon, Flipkart and Meesho: titles, attributes, images and catalogue consistency.
 - [Google Ads for E-commerce](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/google-ads-ecommerce): Search and Shopping planning from feed quality, tracking and break-even ROAS.
-- [E-commerce Site Speed](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-site-speed): Core Web Vitals and mobile speed work for online stores, measured before and after.
+- [E-commerce Site Speed](https://marketerr.divinegamingblogspot.workers.dev/hire/website-speed-optimization-india): Core Web Vitals and mobile speed work for online stores, measured before and after.
 - [E-commerce SEO](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-seo): E-commerce SEO for online stores in India: product and category page structure, metadata, structured data and internal links, from a Delhi-based specialist.
 - [Product Listing & Catalogue Optimisation](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/product-listing-optimisation): Product listing and catalogue optimisation for online stores and marketplaces: SKU data, titles, attributes, images and fewer returns, from a Delhi e-commerce operations specialist.
 - [E-commerce Metrics & ROAS Reporting](https://marketerr.divinegamingblogspot.workers.dev/landing-pages/ecommerce-metrics-reporting): E-commerce metrics explained and reported clearly: conversion rate, AOV, CAC, ROAS, lifetime value, return rate and inventory turnover, with the lever behind each.

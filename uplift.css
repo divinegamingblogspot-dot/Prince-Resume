@@ -61,4 +61,4 @@ html body main .btn>b:not(#_),html body main .inner-cta>b:not(#_){color:inherit}
 #mkConsent button{padding:7px 14px!important}
 @media(max-width:600px){#mkConsent{width:calc(100vw - 104px)!important;font-size:12px!important}}
 /* one divider under the page heading, not two */
-main>.portfolio-command+.inner-section{border-top:0!important}
+:is(#mk,body) main>section.portfolio-command.m3-head+section.inner-section{border-top:0!important;border-top-width:0!important}

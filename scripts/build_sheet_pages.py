@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """/sheets (all sheets and automations with prices) and one page for each, from scripts/content/sheets/*.txt.
 The prices written here are only the first ones. What is saved in Admin > Sheet prices replaces them on every page (sheets.js)."""
-import glob, json, os, sys
+import glob, json, os, re, sys
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, 'scripts')
 from page_kit import B, build, e, faq_ld, sitemap
 def read(n): return [[x.strip() for x in l.split('|')] for l in open(f'scripts/content/sheets/{n}.txt', encoding='utf-8') if l.strip() and l[0] != '#']
@@ -90,6 +90,13 @@ build('sheets', 'Google Sheets for Business: Prices and Automation | marketerr',
 json.dump({'sheets': [[r[0], r[1], int(r[2]), r[3]] for r in S], 'autos': [[r[0], r[1], int(r[2]), 'Automation'] for r in A], 'extras': [[k, n, p, 'Extras'] for k, n, p, _ in EXTRA]}, open('sheets-data.json', 'w', encoding='utf-8'), ensure_ascii=False)
 for f in glob.glob('sheets/*.html'):
     if f[:-5] not in urls: os.remove(f)
+# a sheet's own preview is what shows when its link is shared
+for f in glob.glob('sheets/*.html'):
+    k = f[7:-5]
+    if not os.path.exists(f'images/sheets/{k}.webp'): continue
+    t = open(f, encoding='utf-8').read().replace(B + '/images/og-image.png', B + f'/images/sheets/{k}.webp')
+    t = re.sub(r'<meta property="og:image:(?:width|height|type)" content="[^"]*">\s*', '', t)
+    open(f, 'w', encoding='utf-8').write(t)
 sitemap(['sheets'], '0.9', 'weekly'); sitemap(urls, '0.7'); print(len(urls) + 1, 'sheet pages')
 
 # ---------- links from the older pages about the same work (run this file again after those pages are rebuilt) ----------

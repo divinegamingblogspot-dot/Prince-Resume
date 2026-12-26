@@ -1,0 +1,12 @@
+/* calm layer (Dec 26): quieter, roomier, more consistent. Loaded last. */
+.hero::before,.hero::after,.landing-hero::before,.landing-hero::after,.inner-hero::before,.inner-hero::after{display:none!important}
+body main h1{letter-spacing:-.018em;text-wrap:balance}
+body main h2{letter-spacing:-.012em;text-wrap:balance}
+body main p{text-wrap:pretty}
+body main h2::after{display:none!important}
+body main :is(.inner-card,.mk-start a,.tidy-section article){box-shadow:none!important;border-radius:14px}
+body main :is(.inner-card,.mk-start a):hover{transform:none!important;border-color:var(--theme-accent,#9b4a22)}
+body main :is(.btn,.button){border-radius:10px;box-shadow:none!important}
+body main .inner-section{padding-block:clamp(36px,5vw,64px)}
+body main :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--theme-accent,#9b4a22);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){body main :is(.btn,.inner-card){transition:border-color .15s,background-color .15s}}

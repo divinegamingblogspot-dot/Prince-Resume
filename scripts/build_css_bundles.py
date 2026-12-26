@@ -17,6 +17,7 @@ BUNDLES = {
     'bundle-experience.min.css': BASE + ['portfolio', 'pro-enhancements', '3d-object-suite', 'themes', 'design', 'refine', 'tidy', 'career-orbit', 'clarity', 'cinema'],
     'bundle-404.min.css': ['style', 'portfolio', 'pro-enhancements'] + MID,
 }
+for k in BUNDLES: BUNDLES[k] = BUNDLES[k] + ['calm']
 ver = {}
 for out, parts in BUNDLES.items():
     src = ''.join(open(p + '.css').read() + '\n' for p in parts)
@@ -31,7 +32,7 @@ for f in glob.glob('*.html') + glob.glob('*/*.html'):
     h = open(f, errors='ignore').read()
     links = LINK.findall(h)
     names = [x[1] for x in links]
-    target = next((o for o, p in BUNDLES.items() if names == p or names == [x for x in p if x != 'cinema']), None) or next((o for o in BUNDLES if names == [o[:-4]]), None)
+    target = next((o for o, p in BUNDLES.items() if names == p[:-1] or names == [x for x in p[:-1] if x != 'cinema']), None) or next((o for o in BUNDLES if names == [o[:-4]]), None)
     if not target and len(names) == 1 and names[0] in [o[:-4] for o in BUNDLES]:
         target = names[0] + '.css'
     if not target: continue

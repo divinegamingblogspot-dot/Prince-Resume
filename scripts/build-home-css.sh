@@ -3,7 +3,7 @@
 # Run from the repo root after editing any of the source CSS files below, then commit home.min.css.
 #   bash scripts/build-home-css.sh
 set -euo pipefail
-FILES=(style.css portfolio.css pro-enhancements.css themes.css design.css refine.css tidy.css clarity.css polish.css finish.css cinema.css)
+FILES=(style.css portfolio.css pro-enhancements.css themes.css design.css refine.css tidy.css clarity.css polish.css finish.css cinema.css calm.css)
 cat "${FILES[@]}" | npx --yes esbuild@0.25.0 --loader=css --minify > home.min.css
 node scripts/trim_css.mjs home.min.css
 echo "home.min.css: $(wc -c < home.min.css) bytes from ${#FILES[@]} files"

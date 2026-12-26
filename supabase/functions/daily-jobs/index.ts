@@ -105,6 +105,8 @@ Deno.serve(async (req: Request) => {
     if (given) { const { data } = await db.from("admin_prefs").select("value").eq("key", "job_key").single(); if (data && given.length === String(data.value).length && given === data.value) who = "schedule"; }
     else { const { data } = await db.auth.getUser((req.headers.get("authorization") || "").replace(/^Bearer /i, "")); if (data?.user) { const { data: a } = await db.from("admins").select("role").eq("user_id", data.user.id).eq("active", true).maybeSingle(); if (a?.role === "owner") who = "owner"; } }
     if (!who) return say({ error: "not allowed" }, 401);
+    // the 8:30 run also starts the client site watch, which checks by itself whether today's check is still due
+    if (who === "schedule" && job === "reminders") EdgeRuntime.waitUntil(fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/site-watch", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then((r) => r.body?.cancel()).catch((e) => console.error("site-watch", e)));
     if (who === "schedule") { const { data: p } = await db.from("admin_prefs").select("value").eq("key", "jobs").maybeSingle(); if (p?.value && p.value[job] === false) return say({ skipped: "switched off" }); }
     else { const { count } = await db.from("job_runs").select("id", { count: "exact", head: true }).eq("job", job).gte("at", new Date(Date.now() - 60e3).toISOString()); if (count) return say({ error: "This ran less than a minute ago." }, 429); }
     let ok = true, summary: Record<string, unknown>;

@@ -210,4 +210,4 @@ To change a translation, edit `scripts/quest-lang/*.txt`, run `python3 scripts/b
 - **Site design > Show boxes:** pick a page first. Home, Services, Work, Blog, About, Contact and more can each have their own box. "My own 3D" takes a `.glb` file, an `.svg` logo or a word.
 - **Page maker:** pages made of blocks. Drafts are private (`admin_prefs`), published pages are at `/page?p=name` (`site_settings` key `pages`).
 - **Shop:** `/shop`. Paste a payment link for each product (Razorpay Payment Page or another). Without one, the button opens WhatsApp. No money or card details touch the site.
-- **Client site watch:** up to 40 websites, checked once a day after 8 in the morning by the function `site-watch`, started by the hourly GitHub job. An email comes only when a site is down or works again. The list is private.
+- **Client site watch:** up to 40 websites, checked once a day by the function `site-watch`, started by the 8:30 am job in the database (`daily-jobs`, `reminders`). The GitHub job is only a second chance: GitHub often runs it hours late. An email comes only when a site is down or works again. The list is private.

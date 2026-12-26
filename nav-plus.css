@@ -116,3 +116,38 @@ main :is([class*="grid"],.hero-actions){gap:max(16px,1.2vw)!important}
 html body section.mk-skillblock{display:block!important;max-width:1200px;margin:0 auto;padding:12px 24px!important;text-align:center}
 html body .mk-skillblock .home-3d-wrap{margin:0 auto!important;border:0!important;max-width:640px}
 .mk-skillblock :is(.home-3d-label,.home-core-hud,.home-cinematic-layer){display:none!important}
+
+/* the card around the six-sided block fits the block */
+html body main section.mk-skillblock.mk-skillblock{width:min(560px,calc(100% - 32px))!important;max-width:560px!important;min-height:0!important;height:auto!important;margin:0 auto 24px!important;padding:12px 16px!important}
+html[data-mk-sect][data-mk-div] body main section.mk-skillblock.mk-skillblock.mk-skillblock{padding:20px 16px 56px!important;margin:0 auto!important}
+html body main .mk-skillblock .home-3d-wrap{min-height:0!important;width:100%!important;max-width:100%!important;margin:0!important;padding:8px 0!important}
+html body main .mk-skillblock .home-3d-stage{min-height:0!important;height:320px!important}
+html body main .mk-skillblock .home-3d-hint{margin:18px 0 0!important}
+
+/* cards line up: same title size, text starts at the same height, equal boxes */
+html body main :is(.home-link-grid,.tidy-grid,.mk-start-grid){display:grid!important;align-items:stretch!important;grid-auto-rows:1fr;gap:20px!important}
+html body main .home-link-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body main :is(.home-link-grid,.tidy-grid,.mk-start-grid)>a{grid-column:auto!important;grid-row:auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:flex-start!important;gap:10px!important;min-height:0!important;height:auto!important;margin:0!important;padding:28px 24px!important;position:relative}
+html body main :is(.home-link-grid,.tidy-grid,.mk-start-grid)>a>:is(strong,b:first-of-type){font-size:21px!important;line-height:1.3!important;margin:0!important;padding:0!important}
+html body main .home-link-grid>a>strong{padding-right:28px!important}
+html body main :is(.home-link-grid,.tidy-grid,.mk-start-grid)>a>:is(small,span){font-size:15px!important;line-height:1.6!important;margin:0!important}
+html body main .home-link-grid>a>b{position:absolute!important;top:18px;right:20px;font-size:16px!important}
+@media(max-width:900px){html body main .home-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){html body main .home-link-grid{grid-template-columns:1fr!important}html body main :is(.home-link-grid,.tidy-grid,.mk-start-grid){grid-auto-rows:auto}}
+/* space between home sections */
+html body:not([data-page]) main>section:not(#home):not(.mk-skillblock):not(.noscript-seo){padding-top:80px!important;padding-bottom:80px!important}
+@media(max-width:700px){html body:not([data-page]) main>section:not(#home):not(.mk-skillblock):not(.noscript-seo){padding-top:52px!important;padding-bottom:52px!important}}
+html body main section.home-explore-section .home-link-grid.home-link-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body main section.home-explore-section .home-link-grid.home-link-grid>a:nth-child(n)>strong{font-size:21px!important;letter-spacing:0!important}
+html body main section.home-explore-section .home-link-grid.home-link-grid>a:nth-child(n)>small{font-size:15px!important}
+@media(max-width:900px){html body main section.home-explore-section .home-link-grid.home-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){html body main section.home-explore-section .home-link-grid.home-link-grid{grid-template-columns:1fr!important}}
+html body main .proof-tools{display:flex!important;flex-wrap:wrap;gap:10px!important;margin-top:28px!important}
+html body main .proof-tools span{padding:6px 14px!important;border-radius:99px}
+html body main .home-faq-seo p{padding-left:24px!important;padding-right:24px!important}
+/* stronger than the template's "first two bigger" and column settings */
+html body:not(#_):not(#__):not(#___):not(#____) main .portfolio-featured .home-link-grid.home-link-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body:not(#_):not(#__):not(#___):not(#____) main .portfolio-featured .home-link-grid.home-link-grid>a:nth-child(n){grid-column:auto!important;grid-row:auto!important;justify-content:flex-start!important;transform:none}
+html body:not(#_):not(#__):not(#___):not(#____) main .portfolio-featured .home-link-grid.home-link-grid>a:nth-child(n)>strong{font-size:21px!important;margin:0!important}
+@media(max-width:900px){html body:not(#_):not(#__):not(#___):not(#____) main .portfolio-featured .home-link-grid.home-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){html body:not(#_):not(#__):not(#___):not(#____) main .portfolio-featured .home-link-grid.home-link-grid{grid-template-columns:1fr!important}}

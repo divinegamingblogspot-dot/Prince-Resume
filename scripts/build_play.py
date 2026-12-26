@@ -21,5 +21,4 @@ main = ('<main class="inner-page portfolio-system"><div class="portfolio-breadcr
 s = re.sub(r'<main.*</main>', lambda m: main, s, flags=re.S)
 s = s.replace(' class="active" aria-current="page"', '')
 s = s.replace('<script src="nova-girl.js', '<script src="games/hub.js" defer></script><script src="nova-girl.js')
-s = re.sub(r'<script src="nova-girl\.js[^>]*></script>', '', s)
 open('play.html', 'w', encoding='utf-8').write(s)

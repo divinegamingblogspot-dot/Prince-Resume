@@ -87,3 +87,16 @@ html[lang=hi] main h1{font-size:clamp(32px,5vw,58px)!important}
 .mk-pchips small{width:100%;font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--theme-muted,#6b645b)}
 .mk-pchips button{width:auto;margin:0;padding:7px 13px;border:1px solid var(--theme-line,#e4dccf);border-radius:999px;background:transparent;color:inherit;font:500 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
 .mk-pchips button:hover,.mk-pchips button:focus-visible{border-color:var(--theme-accent,#9a4b24)}
+
+/* calm pass (26 Dec 2026): each page paints once, with fewer things floating on it. Delete this block to undo. */
+@view-transition{navigation:none}
+#loader{display:none!important}
+.reveal,.reveal.visible{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+main h1,main h2,main h3,main img,main section,.section:not(.hero){animation:none!important}
+html::before,html::after,.pro-scrollbar{display:none!important}
+.mk-calm-btn:not(#mkInstall),.theme-dock,.mobile-action-bar,#botReaction{display:none!important}
+body.g-playing #pageBot{display:none!important}
+body:not([data-page]) .cta-band{display:none!important}
+.site-footer nav a:nth-of-type(n+6){display:none!important}
+.site-footer nav:last-of-type a{display:revert!important}
+#mkConsent{max-width:340px!important;font-size:13px!important;padding:10px 12px!important}

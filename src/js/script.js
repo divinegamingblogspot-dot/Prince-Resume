@@ -2,19 +2,13 @@ let spotlight=null,spotlightRaf=0,spotX=innerWidth*.5,spotY=innerHeight*.5;
 /* The spotlight is a homepage-only effect; don't attach pointer listeners on inner routes. */
 if(!document.body.dataset.page){
   spotlight=document.createElement('div');spotlight.className='spotlight';document.body.appendChild(spotlight);
-  if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(getComputedStyle(spotlight).display!=='none'&&matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     window.addEventListener('pointermove',e=>{spotX=e.clientX;spotY=e.clientY;if(!spotlightRaf)spotlightRaf=requestAnimationFrame(()=>{spotlight.style.setProperty('--mx',spotX+'px');spotlight.style.setProperty('--my',spotY+'px');spotlightRaf=0})},{passive:true});
   }
 }
 /* Loader timing is controlled by the FINAL PORTFOLIO SYSTEM block below. */
 
 const menu=document.querySelector('.menu'),nav=document.querySelector('nav');if(menu&&nav){menu.setAttribute('aria-expanded','false');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close menu':'Open menu')});document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open menu')}));}
-const c=document.querySelector('.cursor'),d=document.querySelector('.cursor-dot');
-let cursorRaf=0,cx=0,cy=0;
-if(c&&d){
-  window.addEventListener('pointermove',e=>{cx=e.clientX;cy=e.clientY;if(!cursorRaf)cursorRaf=requestAnimationFrame(()=>{c.style.left=cx+'px';c.style.top=cy+'px';d.style.left=cx+'px';d.style.top=cy+'px';cursorRaf=0})},{passive:true});
-  document.querySelectorAll('a,.project,.skill').forEach(el=>{el.addEventListener('mouseenter',()=>{c.style.transform='translate(-50%,-50%) scale(1.6)'});el.addEventListener('mouseleave',()=>{c.style.transform='translate(-50%,-50%) scale(1)'})});
-}
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}}));const rb=document.getElementById('recruiterBtn'),rp=document.getElementById('recruiterPanel');rb?.addEventListener('click',()=>{rp.classList.add('open');document.body.style.overflow='hidden'});document.getElementById('closeRecruiter')?.addEventListener('click',()=>{rp.classList.remove('open');document.body.style.overflow=''});document.addEventListener('keydown',e=>{if(e.key==='Escape'){rp?.classList.remove('open');document.body.style.overflow=''}});const input=document.getElementById('terminalInput'),tb=document.getElementById('terminalBody');const cmds={help:'commands: help · whoami · skills · projects · contact · clear',whoami:'marketerr — Operations × Digital × Automation',skills:'e-commerce · automation · SEO · Apps Script · JavaScript · AI workflows',projects:'multybyte-automation · eyenav-doc · me-n-u',contact:'demonicspirit888@gmail.com'};tb?.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input'))return;const current=e.target;const q=current.value.trim().toLowerCase();if(q==='clear'){tb.innerHTML='<div class="terminal-prompt">$ <input id="terminalInput" aria-label="Terminal command" placeholder="try: help"></div>';tb.querySelector('input')?.focus();return}const p=document.createElement('p');p.textContent=cmds[q]||'command not found — try: help';tb.insertBefore(p,tb.lastElementChild);current.value='';tb.lastElementChild?.querySelector('input')?.focus()});
 /* Add relevant artwork to each work experience without changing the content structure. */
 document.querySelectorAll('#experience .job').forEach((job,index)=>{
@@ -222,15 +216,6 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
   if(reduce) return;
   document.querySelectorAll('.process-card,.job-card,.system-card,.range-card,.skill,.build-grid>div,.edu-grid>div').forEach((el,i)=>{
     el.style.setProperty('--motion-delay',(i%6)*55+'ms');
-  });
-  document.querySelectorAll('.btn,.hero-meta-link,.nav-recruiter').forEach(el=>{
-    el.addEventListener('pointermove',e=>{
-      const r=el.getBoundingClientRect();
-      const x=(e.clientX-r.left-r.width/2)/r.width*7;
-      const y=(e.clientY-r.top-r.height/2)/r.height*7;
-      el.style.transform='translate('+x+'px,'+y+'px)';
-    });
-    el.addEventListener('pointerleave',()=>el.style.transform='');
   });
   document.querySelectorAll('.stats strong').forEach(el=>{
     const raw=el.textContent.trim();
@@ -467,19 +452,6 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
   status.innerHTML='<b>99.9%</b> UI READY · <span style="color:#8B7CFF">●</span> MOTION';
   document.body.appendChild(status);
 
-  /* 8. Magnetic controls, throttled through RAF to avoid pointer lag. */
-  if(!reduce){
-    const magnets=document.querySelectorAll('.btn,.nav-recruiter,.hero-meta-link,.system-copy a,.text-link');
-    magnets.forEach(el=>{
-      let raf=0,tx=0,ty=0;
-      const move=e=>{
-        const r=el.getBoundingClientRect(); tx=(e.clientX-(r.left+r.width/2))/r.width*8; ty=(e.clientY-(r.top+r.height/2))/r.height*8;
-        if(!raf) raf=requestAnimationFrame(()=>{raf=0;el.style.transform='translate3d('+tx+'px,'+ty+'px,0)'});
-      };
-      const leave=()=>{el.classList.remove('magnetic-active');el.style.transform='';};
-      el.addEventListener('pointerenter',()=>el.classList.add('magnetic-active')); el.addEventListener('pointermove',move); el.addEventListener('pointerleave',leave);
-    });
-  }
 
 })();
 
@@ -587,7 +559,7 @@ document.querySelectorAll('.hero-meta-link').forEach(link=>{
     } else {
       document.addEventListener('pointerdown',startAudio,{once:true,passive:true});
       document.addEventListener('keydown',startAudio,{once:true});
-      const duration=1600;
+      const duration=800;
       const stages=['LOADING','LOADING','ALMOST THERE','ALMOST THERE','READY'];
       /* Progress is driven by transform (compositor) instead of width (layout), updated every frame with an ease-out curve. */
       if(bar){bar.style.width='100%';bar.style.transform='scaleX(0)'}

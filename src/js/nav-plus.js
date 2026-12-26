@@ -250,4 +250,10 @@
   }
   function idle() { if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 600); }
   if (document.readyState === 'complete') idle(); else addEventListener('load', idle);
+  /* Pages open faster: the browser fetches a page while the pointer is resting on its link. */
+  if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+    var spec = document.createElement('script'); spec.type = 'speculationrules';
+    spec.textContent = JSON.stringify({ prefetch: [{ source: 'document', eagerness: 'moderate', where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/admin*', '/portal*', '/games/*'] } }] } }] });
+    document.head.appendChild(spec);
+  }
 })();

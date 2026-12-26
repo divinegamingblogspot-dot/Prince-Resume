@@ -366,19 +366,6 @@ if(nova&&messages){
 const themes=(window.PrinceTheme&&window.PrinceTheme.list)||[['violet','Violet']];
 const setTheme=n=>window.PrinceTheme&&window.PrinceTheme.set(n);
 
-/* ---------- 9 / micro interactions ---------- */
-if(fine&&!reduce){
-  qsa('.btn,.inner-cta,.portfolio-cta a,.portfolio-map a,.hero-meta-link').forEach(el=>{
-    if(el.dataset.proMagnet)return;el.dataset.proMagnet='1';el.classList.add('pro-upgrade-magnetic');
-    let raf=0,x=0,y=0;
-    el.addEventListener('pointermove',e=>{
-      const r=el.getBoundingClientRect();x=(e.clientX-(r.left+r.width/2))/r.width*5;y=(e.clientY-(r.top+r.height/2))/r.height*5;
-      if(!raf)raf=requestAnimationFrame(()=>{el.classList.add('is-magnet-active');el.style.transform='translate3d('+x+'px,'+y+'px,0)';raf=0});
-    },{passive:true});
-    el.addEventListener('pointerleave',()=>{if(raf)cancelAnimationFrame(raf);raf=0;el.classList.remove('is-magnet-active');el.style.transform=''});
-  });
-}
-
 /* ---------- 10 / mobile navigation + touch safety ---------- */
 const mobileMenus=qsa('.inner-menu,.menu');
 mobileMenus.forEach(menu=>{

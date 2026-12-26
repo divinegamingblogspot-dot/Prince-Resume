@@ -144,11 +144,12 @@
     [/\b(contact|whats ?app|phone|mobile number|number|email|call|address)\b/, ['contact.html']],
     [/\b(resume|cv)\b/, ['resume.html']], [/\b(website|web site|online shop|store)\b/, ['studio.html', 'start-a-project.html']],
     [/\bgames?\b/, ['play.html']]];
-  var vocab = null;
+  var vocab = null, inTitle = {};
   function norm(t) { return String(t || '').toLowerCase().replace(/['\u2019]/g, '').replace(/e-commerce/g, 'ecommerce').replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim(); }
   function prep() {
     vocab = {};
     index.forEach(function (p) {
+      norm(p.t).split(' ').forEach(function (w) { inTitle[w] = (inTitle[w] || 0) + 1; });
       p.T = ' ' + norm(p.t) + ' '; p.H = ' ' + norm(p.h) + ' '; p.D = ' ' + norm(p.d) + ' '; p.U = ' ' + norm(p.u.replace(/\.html$/, '')) + ' '; p.W = ' ' + norm(p.w) + ' ';
       [[p.T, 30], [p.H, 4], [p.D, 1], [p.U, 2], [p.W, 1]].forEach(function (x) { x[0].split(' ').forEach(function (w) { if (w.length > 1) vocab[w] = (vocab[w] || 0) + x[1]; }); });
     });
@@ -174,7 +175,7 @@
     var all = Object.keys(vocab).concat(Object.keys(SAME));
     for (var i = 0; i < all.length; i++) {
       k = all[i]; if (Math.abs(k.length - w.length) >= bd) continue;
-      var d = dist(w, k), f = (vocab[k] || 1) * (k[0] === w[0] ? 4 : 1) * (k.length > w.length ? 4 : 1); /* a missed letter is the usual slip */
+      var d = dist(w, k), f = ((inTitle[k] || 0) * 1000 + (vocab[k] || 1)) * (k[0] === w[0] ? 4 : 1) * (k.length > w.length ? 4 : 1); /* prefer words used in page titles, and a missed letter */
       if (d < bd || (d === bd && best !== w && f > bf)) { best = k; bd = d; bf = f; }
     }
     return best;

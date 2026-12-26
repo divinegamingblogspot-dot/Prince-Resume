@@ -62,7 +62,7 @@ export default {
       } else {
         const all = products(d.shop), p = all.find((x) => x.slug === item[1]);
         if (p) {
-          const name = s(p.name, 90), cost = s(p.price, 30), img = /^https:/.test(url(p.img)) ? url(p.img) : '', desc = short(lines(p.text).map((l) => l.replace(/^[-•]\s*/, '')).join('. ') || name + ' by marketerr', 160), amount = price(cost), ld = { '@type': 'Product', '@id': SITE + path + '#product', name, description: desc, brand: { '@type': 'Brand', name: 'marketerr' } };
+          const name = s(p.name, 90), cost = s(p.price, 30), img = /^https:/.test(url(p.img)) ? url(p.img) : '', desc = short(lines(p.text).map((l) => l.replace(/^[-•]\s*/, '').replace(/[.]+$/, '')).join('. ') || name + ' by marketerr', 160), amount = price(cost), ld = { '@type': 'Product', '@id': SITE + path + '#product', name, description: desc, brand: { '@type': 'Brand', name: 'marketerr' } };
           if (img) ld.image = img; if (amount && /₹|rs|inr/i.test(cost)) ld.offers = { '@type': 'Offer', price: amount, priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: SITE + path };
           return send(fill(await shell('/shop'), { path, kind: 'product', name, title: short(name, 50) + ' | marketerr', share: name + (cost ? ' · ' + cost : ''), desc, img, body: `<section class="inner-section bk"><h1>${e(name)}</h1><p><strong>${e(cost)}</strong></p>${img ? `<img src="${e(img)}" alt="${e(name)}">` : ''}${paras(p.text)}</section>`, data: { slug: p.slug, shop: { ...d.shop, items: all } }, ld: { '@context': 'https://schema.org', '@graph': [ld, crumbs([['Home', '/'], ['Shop', '/shop'], [name, path]])] } }), 200, 60);
         }

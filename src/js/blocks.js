@@ -3,7 +3,9 @@
 (function () {
   'use strict';
   var cfg = window.MARKETERR_SUPABASE || {}, box = document.getElementById('mkBlocks'), WA = 'https://wa.me/918887831825?text='; if (!box) return;
-  var kind = box.getAttribute('data-kind'), slug = (new URLSearchParams(location.search).get('p') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60), preview = /[?&]mkpreview=1/.test(location.search) && window.parent !== window;
+  var kind = box.getAttribute('data-kind'), given = null, slug = (new URLSearchParams(location.search).get('p') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60), preview = /[?&]mkpreview=1/.test(location.search) && window.parent !== window;
+  /* /<name> and /shop/<name> come from server/index.js with everything already inside the page */
+  try { given = JSON.parse((document.getElementById('mk-data') || {}).textContent || 'null'); } catch (_) {} if (given) slug = given.slug;
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function s(v, n) { return typeof v === 'string' ? v.trim().slice(0, n || 3000) : ''; }
   function url(v) { v = s(v, 600); return /^(https:\/\/|\/(?!\/)|mailto:|tel:|#)[^\s"'<>]*$/.test(v) ? v : ''; }
@@ -31,21 +33,32 @@
     products: function (b, i, data) { var x = sec(b); x.append(shelf(data.shop || { items: [] })); return x; }
   };
   function show(w, c) { var h = document.documentElement; if (!h.hasAttribute('data-mk-box')) h.setAttribute('data-mk-box', 'page'); window.MKLook && MKLook.need('home-box.js?v=0', 'MKHomeBox').then(function (B) { B.one(w, c); }).catch(function () {}); }
-  function shelf(shop) {
-    var g = el('div', 'inner-grid bk-shop bk-price-grid'), list = (Array.isArray(shop.items) ? shop.items : []).filter(function (p) { return p && !p.off && s(p.name); });
-    list.forEach(function (p) { var c = el('article', 'inner-card bk-item'), u = url(p.link); if (url(p.img)) c.append(img(url(p.img), p.name, 'bk-pic')); if (s(p.tag)) c.append(el('span', 'bk-tag', s(p.tag, 24))); c.append(el('h3', '', s(p.name, 90))); para(c, p.text); var r = el('div', 'bk-buy'); r.append(el('strong', 'bk-cost', s(p.price, 30))); r.append(u ? btn(s(p.btn, 24) || 'Buy', u) : btn('Ask to buy', WA + encodeURIComponent('Hi marketerr, I want to buy "' + s(p.name, 90) + '".'))); c.append(r); g.append(c); });
+  /* the same rule as in server/index.js, so that every product has one fixed address */
+  function slugify(t) { return String(t || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50); }
+  function wares(shop) { var used = {}; return (Array.isArray(shop.items) ? shop.items : []).filter(function (p) { return p && !p.off && s(p.name); }).map(function (p) { var k = s(p.slug, 60) || slugify(p.name) || 'item'; while (used[k]) k += '-2'; used[k] = 1; return Object.assign({}, p, { slug: k }); }); }
+  function buy(p) { var u = url(p.link); return u ? btn(s(p.btn, 24) || 'Buy', u) : btn('Ask to buy', WA + encodeURIComponent('Hi marketerr, I want to buy "' + s(p.name, 90) + '".')); }
+  function shelf(shop, but) {
+    var g = el('div', 'inner-grid bk-shop bk-price-grid'), list = wares(shop).filter(function (p) { return p.slug !== but; });
+    list.forEach(function (p) { var c = el('article', 'inner-card bk-item'), to = '/shop/' + p.slug, a = el('a', '', s(p.name, 90)), h = el('h3'), few = lines(p.text); a.href = to; h.append(a); if (url(p.img)) { var pic = el('a', 'bk-shot'); pic.href = to; pic.tabIndex = -1; pic.setAttribute('aria-hidden', 'true'); pic.append(img(url(p.img), '', 'bk-pic')); c.append(pic); } if (s(p.tag)) c.append(el('span', 'bk-tag', s(p.tag, 24))); c.append(h); para(c, few.slice(0, 3).join('\n')); var r = el('div', 'bk-buy'); r.append(el('strong', 'bk-cost', s(p.price, 30)), buy(p)); c.append(r); g.append(c); });
     if (!list.length) return el('p', 'bk-empty', 'Nothing is for sale yet. Come back soon.'); return g;
+  }
+  /* one product on its own page: /shop/<name> */
+  function product(shop) {
+    var p = wares(shop).filter(function (x) { return x.slug === slug; })[0]; if (!p) return page(null); var x = el('section', 'landing-hero bk bk-one' + (url(p.img) ? '' : ' bk-nopic')), d = el('div'), r = el('div', 'hf-actions bk-go'), sh = btn('Send to a friend', WA.replace(/\/\d+/, '/') + encodeURIComponent(s(p.name, 90) + ': ' + location.origin + '/shop/' + p.slug), true);
+    if (url(p.img)) { var f = el('div', 'bk-one-pic'), im = img(url(p.img), p.name, 'bk-pic'); im.loading = 'eager'; f.append(im); x.append(f); } if (s(p.tag)) d.append(el('span', 'bk-tag', s(p.tag, 24))); d.append(el('h1', '', s(p.name, 90)), el('strong', 'bk-cost', s(p.price, 30))); para(d, p.text); r.append(buy(p), sh); d.append(r); if (s(shop.note)) d.append(para(el('div', 'bk-note'), shop.note)); x.append(d); var out = [x];
+    if (wares(shop).length > 1) { var m = el('section', 'inner-section bk'); m.append(el('h2', '', 'More from the shop'), shelf(shop, p.slug)); out.push(m); } fill(out);
   }
   /* the parts stand straight in <main>, like on every other page, so all templates fit them */
   function fill(list) { document.querySelectorAll('main>.bk').forEach(function (x) { x.remove(); }); box.replaceChildren(); box.hidden = true; var at = box; list.forEach(function (x) { at.after(x); at = x; }); }
   function meta(n, v) { var m = document.querySelector('meta[name="' + n + '"]'); if (!m) { m = el('meta'); m.name = n; document.head.append(m); } m.content = v; }
   function page(p, data) {
     if (!p) { meta('robots', 'noindex'); fill([DRAW.hero({ title: 'This page is not here', text: 'It may have been moved or switched off.', btn: 'Go to Home', url: '/' }, 0)]); return; }
-    document.title = (s(p.title, 70) || 'Page') + ' | marketerr'; if (s(p.desc)) meta('description', s(p.desc, 170)); var c = document.querySelector('link[rel=canonical]'); if (!c) { c = el('link'); c.rel = 'canonical'; document.head.append(c); } c.href = location.origin + '/page?p=' + p.slug; var cr = document.querySelector('.mk-crumbs [aria-current]'); if (cr) cr.textContent = s(p.title, 60);
+    document.title = (s(p.title, 70) || 'Page') + ' | marketerr'; if (s(p.desc)) meta('description', s(p.desc, 170)); var c = document.querySelector('link[rel=canonical]'); if (!c) { c = el('link'); c.rel = 'canonical'; document.head.append(c); } c.href = location.origin + '/' + p.slug; if (!preview && /^\/page/.test(location.pathname)) history.replaceState(null, '', '/' + p.slug); var cr = document.querySelector('.mk-crumbs [aria-current]'); if (cr) cr.textContent = s(p.title, 60);
     var out = []; (Array.isArray(p.blocks) ? p.blocks : []).slice(0, 40).forEach(function (b, i) { if (b && Object.prototype.hasOwnProperty.call(DRAW, b.t) && !b.off) { var x = DRAW[b.t](b, i, data || {}); x.dataset.block = i; out.push(x); } }); fill(out);
   }
   function store(shop) { var x = DRAW.hero({ title: s(shop.title, 120) || 'Ready-made tools and templates', text: s(shop.text, 600) || 'Small things that save you hours. After you pay, you get the file from the payment page or by message.' }, 0), y = el('section', 'inner-section bk'); y.append(shelf(shop)); if (s(shop.note)) y.append(para(el('div', 'bk-note'), shop.note)); fill([x, y]); if (!(shop.items || []).some(function (p) { return p && !p.off; })) meta('robots', 'noindex'); }
   if (preview) { addEventListener('message', function (e) { if (e.origin !== location.origin || e.source !== window.parent || !e.data) return; if (e.data.type === 'mk-page') { page(e.data.page, e.data.data); if (e.data.at != null) { var b = document.querySelector('[data-block="' + e.data.at + '"]'); if (b) b.scrollIntoView({ block: 'center' }); } } if (e.data.type === 'mk-shop') store(e.data.shop || {}); }); window.parent.postMessage({ type: 'mk-blocks-ready' }, location.origin); return; }
+  if (given) { if (kind === 'product') product(given.shop || {}); else page(given.page, given); return; }
   function get(k) { return fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/site_settings?select=key,value&key=in.(' + k + ')', { headers: { apikey: cfg.anonKey, Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (a) { var o = {}; a.forEach(function (x) { o[x.key] = x.value; }); return o; }); }
   get(kind === 'shop' ? 'shop' : 'pages,shop').then(function (o) { if (kind === 'shop') return store(o.shop || {}); page(((o.pages || {}).list || []).filter(function (p) { return p && p.slug === slug; })[0], o); }).catch(function () { fill([DRAW.hero({ title: 'This page could not be loaded', text: 'Check your connection and try again.', btn: 'Go to Home', url: '/' }, 0)]); });
 })();

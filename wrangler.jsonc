@@ -1,0 +1,9 @@
+{
+  // Cloudflare settings for the live site. The files in this folder are the website; server/index.js answers only
+  // addresses that are not a file (pages from the Page maker, products, referral links, the 404 page).
+  "name": "marketerr",
+  "main": "server/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": ".", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "not_found_handling": "none" }
+}

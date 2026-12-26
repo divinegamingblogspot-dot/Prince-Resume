@@ -386,7 +386,7 @@ dialog::backdrop{background:rgba(8,10,18,.55);backdrop-filter:blur(3px)}
 .hit{border-radius:9px}
 
 /* motion */
-main>*{animation:v5in .28s ease both}
+main>*{animation:v5in .18s ease both}
 @keyframes v5in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}.btn,.kcard{transition:none}}
 
@@ -525,7 +525,7 @@ input[type=color]{width:36px;height:28px;padding:2px;border:1px solid var(--line
 /* hierarchy and motion */
 @keyframes adm-up{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 .tabhint{margin:0 auto 14px;padding-left:14px;border-left:4px solid var(--accent);color:var(--mute);font-size:15px;line-height:1.5;animation:adm-up .4s both}
-#view>*{animation:adm-up .45s cubic-bezier(.2,.8,.2,1) both}#view>:nth-child(2){animation-delay:.06s}#view>:nth-child(3){animation-delay:.12s}#view>:nth-child(4){animation-delay:.18s}#view>:nth-child(n+5){animation-delay:.24s}
+#view>*{animation:adm-up .24s cubic-bezier(.2,.8,.2,1) both}#view>:nth-child(2){animation-delay:.03s}#view>:nth-child(n+3){animation-delay:.05s}
 #view h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.015em}#view h2{font-size:21px}
 #view .card{transition:border-color .2s,box-shadow .2s}
 .navgrp h3{border-top:1px solid var(--line);padding-top:10px}
@@ -655,3 +655,5 @@ input[type=color]{width:36px;height:28px;padding:2px;border:1px solid var(--line
 .ig-split .ctl-grid>.wide,.card>.ctl-grid>.wide{grid-column:1/-1}
 .ig-split .ctl-grid,.cm-split .ctl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ig-split input[type=file]{min-width:0;width:100%}
 .navgrp button[data-tab=sheetprices] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%204h16v16H4zM4%2010h16M4%2015h16M10%204v16%22/%3E%3C/svg%3E")}
+/* long lists: rows out of view are not drawn */
+#view .bd-list>li{content-visibility:auto;contain-intrinsic-size:auto 64px}

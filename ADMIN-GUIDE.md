@@ -214,6 +214,9 @@ To change a translation, edit `scripts/quest-lang/*.txt`, run `python3 scripts/b
 
 ## New on 26 December 2026
 
+- **Sheet prices** (menu: Website): every price on `/sheets`. Type a price, press **Save prices**, done. You can also hide a sheet, add your own, raise or lower all prices by a percentage, and change the line under the prices. The 102 single pages show the new price too.
+- The big parts of the admin now load when you open their tab, so the first screen comes faster.
+
 **Website**
 - All main pages use short, simple words. 3D models stand on the pages and on the cards; they come alive when the mouse is on them.
 - `/refer`: anyone can make a link like `/r/asha`. A client who comes through it is marked `ref-asha` in Leads for 30 days.

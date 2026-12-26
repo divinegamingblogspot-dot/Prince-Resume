@@ -226,15 +226,27 @@ class LensPass extends Pass {
 }
 /* the order in which a slow device steps down. "Extreme" is only ever chosen by hand */
 export const LEVELS = ['extreme', 'max', 'ultra', 'high', 'lite'];
+/* the level to begin with, from the graphics chip. Laptops with a built-in chip start lower and stay smooth; strong cards start at the top */
+export function firstLevel(renderer, touch) {
+  if (touch) return navigator.deviceMemory >= 8 && navigator.hardwareConcurrency >= 8 ? 'ultra' : 'high';
+  let chip = ''; try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); chip = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { /* unknown chip */ }
+  if (/swiftshader|llvmpipe|software|basic render/i.test(chip)) return 'lite';
+  if (/rtx|radeon(\(tm\))? rx|apple m\d|gtx 1[06]|arc\W+[ab]\d/i.test(chip)) return 'max';
+  return /intel|uhd|iris|vega|radeon\(tm\) graphics|mali|adreno/i.test(chip) ? 'high' : 'ultra';
+}
 /* renders the scene at one of five quality levels and can switch between them */
 export function makePipeline(renderer, scene, camera, sun, look) {
   let composer = null, shafts = null, gradePass = null, lens = null, bloom = null, extra = 0, haze = 1, focus = [0, 0], level = 'lite', w = 360, h = 480, hd = false, fine = 1; const soft = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   const sunAt = new THREE.Vector3(), ahead = new THREE.Vector3();
   const drop = () => { if (!composer) return; composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose(); composer = null; };
+  const ratioNow = () => (level === 'extreme' ? Math.min(Math.max((window.devicePixelRatio || 1) * 1.6, 2.4), 4) : hd ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'max' ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? (soft ? 2 : 1.5) : 1)) * fine;
+  /* only the size of the picture changes: no effect is built again, so there is no visible hitch */
+  const resize = () => { const r = ratioNow(); if (Math.abs(r - renderer.getPixelRatio()) > .001) renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer._width = w; composer._height = h; composer.setPixelRatio(r); gradePass.uniforms.px.value.set(1 / (w * r), 1 / (h * r)); } };
+  let built = '';
   function set(next) {
-    level = next; drop(); const top = level === 'max' || level === 'extreme';
-    const ratio = (level === 'extreme' ? Math.min(Math.max((window.devicePixelRatio || 1) * 1.6, 2.4), 4) : hd ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'max' ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? (soft ? 2 : 1.5) : 1)) * fine;
-    renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    level = next; const top = level === 'max' || level === 'extreme', kind = level + (top || hd ? '+' : '');
+    if (composer && kind === built) return resize();
+    built = kind; drop(); const ratio = ratioNow(); renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
     const shadows = level !== 'lite', res = level === 'extreme' ? Math.min(8192, renderer.capabilities.maxTextureSize) : level === 'max' || level === 'ultra' ? 4096 : 2048;
     sun.castShadow = shadows;
     if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
@@ -254,11 +266,11 @@ export function makePipeline(renderer, scene, camera, sun, look) {
     cine(on) { if (hd !== !!on) { hd = !!on; set(level); } },
     get level() { return level; },
     /* render resolution within a level: 1 is full, lowered in small steps before anything else is switched off */
-    get fine() { return fine; }, sharpness(k) { fine = Math.max(.6, Math.min(1, k)); set(level); },
+    get fine() { return fine; }, sharpness(k) { fine = Math.max(.6, Math.min(1, k)); resize(); },
     /* a stronger glow for tender moments, and the lens focus: distance and strength */
     grade(sat, tint, contrast) { if (!gradePass) return; const u = gradePass.uniforms; u.sat.value = sat; u.tint.value.copy(tint); u.contrast.value = contrast; },
     glow(k) { extra = k; if (bloom) bloom.strength = look.bloom * (1 + k); }, focus(at, k) { focus = [at, k]; }, haze(k) { haze = k; },
-    size(nw, nh) { w = nw; h = nh; renderer.setSize(w, h, false); if (composer) { composer.setSize(w, h); const r = renderer.getPixelRatio(); gradePass.uniforms.px.value.set(1 / (w * r), 1 / (h * r)); } },
+    size(nw, nh) { if (nw === w && nh === h && renderer.domElement.width > 1) return; w = nw; h = nh; resize(); },
     render() {
       if (shafts) { camera.getWorldDirection(ahead); sunAt.set(-.35, .28, .9).normalize(); const facing = Math.max(0, ahead.dot(sunAt)); sunAt.multiplyScalar(200).add(camera.position).project(camera); shafts.uniforms.sun.value.set(sunAt.x * .5 + .5, sunAt.y * .5 + .5); shafts.uniforms.power.value = look.shafts * facing * haze; shafts.enabled = facing * haze > .04; }
       if (lens) { lens.material.uniforms.focus.value = focus[0]; lens.material.uniforms.blur.value = focus[1]; }

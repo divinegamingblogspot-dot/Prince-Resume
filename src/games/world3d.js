@@ -3,7 +3,7 @@ import { createGuide } from './map.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { time as clock, toon, outlineMaterial, styleAiko, makeSky, makeWater, windy, makeDrift, makePipeline, LEVELS } from './gfx.js';
+import { time as clock, toon, outlineMaterial, styleAiko, makeSky, makeWater, windy, makeDrift, makePipeline, firstLevel, LEVELS } from './gfx.js';
 import { groundMaterial, makeGrass, makeTree, makeRock, makeRidges, contactShadow, makeTrail, makeNumbers, heroPos } from './realism.js';
 import { aikoMotion } from './aiko-fx.js';
 import { createStory } from './story.js';
@@ -102,12 +102,27 @@ function start(mode, stage, api) {
   const chosen = store.get('mk:w3:gfx'), touch = matchMedia('(pointer:coarse)').matches;
   let auto = !LEVELS.includes(chosen);
   const size = () => { const w = box.clientWidth || 360, h = box.clientHeight || 480; pipe.size(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  const ro = new ResizeObserver(size); ro.observe(box); size(); pipe.set(auto ? (CONF.gfx > 0 && LEVELS[CONF.gfx] || (touch ? (navigator.deviceMemory >= 8 && navigator.hardwareConcurrency >= 8 ? 'ultra' : 'high') : 'max')) : chosen);
+  const ro = new ResizeObserver(size); ro.observe(box); size(); pipe.set(auto ? (CONF.gfx > 0 && LEVELS[CONF.gfx] || firstLevel(renderer, touch)) : chosen);
   const gfx = el('button', 'w3-gfx'); gfx.type = 'button'; const gfxLabel = () => { gfx.textContent = 'Graphics: ' + pipe.level[0].toUpperCase() + pipe.level.slice(1); };
   gfx.onclick = () => { auto = false; pipe.set(LEVELS[(LEVELS.indexOf(pipe.level) + 1) % LEVELS.length]); store.set('mk:w3:gfx', pipe.level); gfxLabel(); }; gfxLabel(); box.appendChild(gfx);
   /* step down once or twice if the device cannot keep up */
-  let frames = 0, spent = 0, easy = 0;
-  const tune = (raw) => { if (!auto || pipe.level === 'lite' || document.hidden) return; if (raw > .5) return; frames++; spent += raw; if (spent < 3) return; const fps = frames / spent; if (fps < 40 && pipe.fine > .72) { pipe.sharpness(pipe.fine - .14); easy = 0; } else if (fps < 34) { pipe.set(LEVELS[LEVELS.indexOf(pipe.level) + 1]); pipe.sharpness(1); gfxLabel(); easy = -9; } else if (fps > 57 && pipe.fine < 1 && ++easy > 5) { pipe.sharpness(pipe.fine + .07); easy = -4; } frames = spent = 0; };
+  /* first a slightly smaller picture, then shadows on every second frame, then a lower level. What worked is remembered for the next visit.
+     A screen that is held at 30 pictures (battery saver) gains nothing from this, so then everything is put back and left alone. */
+  let frames = 0, spent = 0, easy = 0, half = false, before = 0, tries = 0, held = false, shadowTurn = 0;
+  const kept = auto && store.get('mk:w3:auto'); if (kept && LEVELS.indexOf(kept.l) > 0) { pipe.set(kept.l); pipe.sharpness(kept.f || 1); half = !!kept.h; }
+  const keepAuto = () => store.set('mk:w3:auto', { l: pipe.level, f: pipe.fine, h: half });
+  const tune = (raw) => {
+    if (!auto || held || document.hidden || raw > .4) return; frames++; spent += raw; if (spent < 1.6) return; const fps = frames / spent; frames = spent = 0;
+    if (fps < 50) {
+      if (!tries) before = fps; easy = 0;
+      if (++tries > 3 && fps < before * 1.06 && Math.abs(fps - 30) < 1.6) { held = true; half = false; pipe.sharpness(1); return; }
+      if (pipe.fine > .87) pipe.sharpness(pipe.fine - .13); else if (!half && pipe.level !== 'lite') half = true; else if (pipe.fine > .74 && pipe.level !== 'lite') pipe.sharpness(pipe.fine - .13);
+      else if (fps < 42 && pipe.level !== 'lite') { pipe.set(LEVELS[LEVELS.indexOf(pipe.level) + 1]); pipe.sharpness(1); gfxLabel(); tries = 0; easy = -20; } keepAuto();
+    } else { if (fps > 57 && ++easy > 8) { easy = -8; if (pipe.fine < 1) pipe.sharpness(pipe.fine + .07); else if (half) half = false; keepAuto(); } }
+  };
+  /* the shadow picture moves in whole dots, so shadow edges do not shimmer while Aiko walks */
+  const sunDir = V(18, 30, 12).normalize(), sunR = V(0, 1, 0).cross(sunDir).normalize(), sunU = sunDir.clone().cross(sunR), sunOff = V(0, 0, 0);
+  const sunFollow = (p) => { const d = 44 / sun.shadow.mapSize.x, a = p.dot(sunR) / d, b = p.dot(sunU) / d; sunOff.copy(p).addScaledVector(sunR, (Math.round(a) - a) * d).addScaledVector(sunU, (Math.round(b) - b) * d); sun.target.position.copy(sunOff); sun.position.set(sunOff.x + 18, sunOff.y + 30, sunOff.z + 12); };
 
   /* ---------- input ---------- */
   let wardrobe = null;
@@ -459,10 +474,10 @@ function start(mode, stage, api) {
   dressBox(box);
 
   /* ---------- loop ---------- */
-  let raf = 0, last = performance.now(), hudT = 0, camYaw = yaw, camPitch = pitch, camFar = 6; const aim = V(0, 1.3, 0);
+  let raf = 0, last = performance.now(), pace = 1 / 60, hudT = 0, camYaw = yaw, camPitch = pitch, camFar = 6; const aim = V(0, 1.3, 0);
   function frame(now) {
     if (dead) return; raf = requestAnimationFrame(frame);
-    const raw = (now - last) / 1000; let dt = clamp(raw, 0, .05); last = now; if (hitStop > 0) { hitStop -= dt; dt *= .15; } if (mixer || mode === 'drive') tune(raw); clock.value += dt;
+    const raw = (now - last) / 1000; last = now; pace += (Math.min(raw, .05) - pace) * .12; let dt = Math.abs(raw - pace) < pace * .5 ? pace : clamp(raw, 0, .05);   // small timing noise of the browser is evened out if (hitStop > 0) { hitStop -= dt; dt *= .15; } if (mixer || mode === 'drive') tune(raw); clock.value += dt;
     const pad_ = ctl.poll(raw > 0 ? Math.min(raw, .1) : 0); padMove.x = pad_.x; padMove.y = pad_.y; padMove.jump = pad_.jump; padMove.attack = pad_.attack; if (pad_.lx || pad_.ly) { yaw -= pad_.lx * dt * 2.9; pitch = clamp(pitch + pad_.ly * dt * 1.7, .1, 1.1); lookedAt = now; }
     story.step(dt); if (!realm || realm.zone() === 'home') world.step(dt, clock.value, { night: life ? 1 - daylight(life.hour()) : 0, hero: hero.position }); holdLock(dt, now);
     const cine = story.cine(); if (cine && (acts.jump || acts.use || acts.attack)) story.advance(); if (saga) saga.tick(dt, clock.value); if (party) party.tick(dt, clock.value, cine || over); if (romance) romance.tick(dt, clock.value); if (quests) quests.animate(dt); if (fights) { if (zen > 0) zen -= dt; if (slowT > 0) slowT -= dt; fights.tick(slowT > 0 ? dt * .28 : dt, cine || !!(party && party.open())); hall.tick(dt, clock.value); gates.tick(dt, clock.value); if (campfire.visible) { campfire.flame.scale.set(.7 + Math.sin(clock.value * 13) * .08, 1.3 + Math.sin(clock.value * 17) * .2, .7); } }
@@ -508,7 +523,7 @@ function start(mode, stage, api) {
     if (saga) saga.pose(); if (pets) { pets.tick(dt); pets.pose(heroRig); } if (party) party.pose(dt, clock.value); if (plus) plus.pose(heroRig, Math.min(1, Math.hypot(P.vx || 0, P.vz || 0)));
     heroPos.value.copy(hero.position); numbers.step(raw > 0 ? Math.min(raw, .05) : 0); { const gy = plus ? plus.floor() : 0, off = !!(plus && plus.off()); shadowBlob.position.y = .04 - hero.position.y + gy; shadowBlob.visible = !off; aura.visible = !off && gy < 1; }
     if (mode !== 'drive') trail.step(dt, sword, P.swing > 0, ELEMENTS[P.el].c);
-    sun.position.set(hero.position.x + 18, 30, hero.position.z + 12); sun.target.position.copy(hero.position); dome.position.copy(hero.position);
+    sunFollow(hero.position); dome.position.copy(hero.position);
     for (const d of DRIFT) d.step(dt, hero.position);
     back.position.set(hero.position.x - 14, 12, hero.position.z - 18); back.target.position.copy(hero.position);
     aura.position.y = .05 - hero.position.y; aura.rotation.z += dt * 1.5; aura.material.opacity = .35 + Math.sin(now / 300) * .15;
@@ -541,6 +556,7 @@ function start(mode, stage, api) {
     if (fx2) { fx2.weather(dt, realm.zone(), life ? life.hour() : 12, party.active() || realm.zone() === 'house' || realm.zone() === 'reef' || plus.inside() || plus.off() || saga.inside()); fx2.clear(saga.near()); fx2.tick(dt, clock.value, saga.lips(), saga.view()); }
     /* the big menu covers the whole picture, so the world behind it is not drawn again until it closes */
     const covered = !!(party && party.open()) && !glass && !(photo && photo.on()); if (covered && hidden++ > 2) return; if (!covered) hidden = 0;
+    renderer.shadowMap.autoUpdate = !half || !!cine; if (half) renderer.shadowMap.needsUpdate = !(shadowTurn = 1 - shadowTurn);
     if (plus) plus.pre(cam); pipe.render(); if (plus) plus.post(); if (fx2) fx2.after(renderer.domElement);
   }
   let hidden = 0;

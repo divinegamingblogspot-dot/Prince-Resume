@@ -100,3 +100,12 @@ body:not([data-page]) .cta-band{display:none!important}
 .site-footer nav a:nth-of-type(n+6){display:none!important}
 .site-footer nav:last-of-type a{display:revert!important}
 #mkConsent{max-width:340px!important;font-size:13px!important;padding:10px 12px!important}
+
+/* room to breathe (26 Dec 2026): at 100% zoom the pages looked zoomed in. Game pages are left at full size. Delete this block to undo. */
+html:not(:has(script[src*="games/hub.js"])) main,html:not(:has(script[src*="games/hub.js"])) .cta-band,.site-footer{zoom:.88}
+@media(max-width:700px){html:not(:has(script[src*="games/hub.js"])) main,html:not(:has(script[src*="games/hub.js"])) .cta-band,.site-footer{zoom:.92}}
+main p,main li{line-height:1.7}
+main section+section{margin-top:clamp(20px,3vw,44px)}
+main :is([class*="grid"],.hero-actions){gap:max(16px,1.2vw)!important}
+#pageBot{zoom:.85}
+@media screen{.resume-contact{color:var(--theme-text,#1a1612)!important;opacity:.8}}

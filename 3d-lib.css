@@ -1,97 +1,14 @@
-/* marketerr: 3D element library (CSS-only 3D, no WebGL). Loaded only on pages where an element is switched on in /admin > 3D elements.
-   Everything animates with transform/opacity only, pauses off-screen, and is static under prefers-reduced-motion. */
-.k3-box{--s:1;position:relative;flex:none;width:calc(200px*var(--s));height:calc(200px*var(--s));pointer-events:none;contain:layout style;user-select:none}
-.k3-box .k3{position:absolute;left:0;top:0;width:200px;height:200px;perspective:760px;transform-origin:0 0;transform:scale(var(--s))}
-.k3-box.k3-off .k3 *{animation-play-state:paused!important}
-.k3-box.k3-pause .k3 *{animation-play-state:paused!important}
-.k3-t{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--tx,-22deg)) rotateZ(var(--tz,0deg))}
-.k3-r{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;animation:k3y var(--sp,16s) linear infinite;will-change:transform}
-.k3-r.rev{animation-direction:reverse}
-.k3-r.x{animation-name:k3x}.k3-r.z{animation-name:k3z}.k3-r.xy{animation-name:k3xy}.k3-r.sw{animation:k3sw var(--sp,8s) ease-in-out infinite alternate}.k3-r.sw2{animation:k3sw2 var(--sp,8s) ease-in-out infinite alternate}.k3-r.no{animation:none}
-.k3-g{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
-.k3-f{position:absolute;left:50%;top:50%;display:block;box-sizing:border-box}
-.k3-f.q{background:var(--ff);border:1.5px solid var(--sc)}
-.k3-f.c{border-radius:50%;background:var(--ff);border:1.5px solid var(--sc)}
-.k3-f.p svg{display:block;width:100%;height:100%;overflow:visible}
-.k3-f.p polygon{fill:var(--ff);stroke:var(--sc);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.k3-f.rr{border-radius:9px}
-.k3-d{position:absolute;left:50%;top:50%;border-radius:50%;transform-style:preserve-3d;background:radial-gradient(circle at 32% 28%,#fff 0,var(--a) 38%,var(--b) 100%)}
-.k3-d:after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;transform:rotateY(90deg)}
-.k3-d.b2{background:radial-gradient(circle at 32% 28%,#fff 0,var(--b) 38%,var(--a) 100%)}
-.m-glass{--ff:color-mix(in srgb,var(--a) 17%,transparent);--sc:var(--a)}
-.m-wire{--ff:transparent;--sc:var(--a)}
-.m-solid{--ff:var(--a);--sc:rgba(255,255,255,.4)}
-.m-solid .k3-f.q{background:linear-gradient(135deg,var(--a),var(--b))}
-.m-solid .k3-f:nth-child(odd){filter:brightness(.82)}
-.m-neon{--ff:color-mix(in srgb,var(--a) 9%,transparent);--sc:var(--b)}
-.m-neon .k3-f.q,.m-neon .k3-f.c{box-shadow:inset 0 0 12px color-mix(in srgb,var(--a) 55%,transparent)}
-.k3-f.ln{background:linear-gradient(90deg,var(--a),var(--b));border:0}
-.k3-f.tx{display:grid;place-items:center;border:0;background:none;color:var(--a);font:800 78px/1 "Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.04em;text-align:center;white-space:nowrap}
-.k3-f.tx.fr{color:var(--b)}
-.k3-f.gl{display:grid;place-items:center;color:#fff;font:700 28px/1 system-ui,sans-serif}
-.k3-f.coin{font:800 40px/1 "Inter",system-ui,sans-serif;color:rgba(0,0,0,.55);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,var(--b) 28%,var(--a) 85%);border:1.5px solid rgba(0,0,0,.18)}
-.k3-f.coin.mid{background:var(--a);color:transparent}
-.k3-f.pip{color:var(--a);font:700 58px/1 system-ui,sans-serif;display:grid;place-items:center;background:var(--ff);border:1.5px solid var(--sc);border-radius:12px}
-.k3-f.win{background:color-mix(in srgb,var(--a) 14%,#fff);border:1.5px solid var(--a);border-radius:8px;overflow:hidden}
-.k3-f.win i{position:absolute;display:block;border-radius:3px;background:var(--a);opacity:.55}
-.k3-f.win i.h{left:0;right:0;top:0;height:14px;border-radius:0;opacity:1;background:var(--a)}
-.k3-f.win i.b{background:linear-gradient(var(--b),var(--a));opacity:.8}
-.k3-f.ph{background:linear-gradient(160deg,color-mix(in srgb,var(--a) 85%,#000),var(--b));border:2px solid #1e293b;border-radius:14px}
-.k3-f.ph i{position:absolute;display:block;border-radius:4px;background:rgba(255,255,255,.7)}
-.k3-f.ph i.n{left:50%;top:4px;width:26%;height:4px;margin-left:-13%;background:#0b1020;border-radius:3px}
-.k3-ball{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,var(--a) 40%,var(--b) 100%)}
-.k3-nc{position:absolute;display:block;transform-origin:50% 0}
-.k3-nc.l{animation:k3cl1 1.8s ease-in-out infinite}.k3-nc.r{animation:k3cl2 1.8s ease-in-out infinite}
-.k3-bar{position:absolute;display:block;transform-origin:50% 100%;animation:k3bar 2.4s ease-in-out infinite}
-.k3-wv{animation:k3wv 2.2s ease-in-out infinite}
-.k3-fw{position:absolute;left:50%;top:50%;animation:k3fw 4.5s linear infinite}
-.k3-lift{animation:k3lift 3.2s ease-in-out infinite}
-.k3-bb{animation:k3y var(--d,8s) linear infinite reverse}
-.k3-arm{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:k3y var(--d,8s) linear infinite}
-@keyframes k3y{to{transform:rotateY(360deg)}}
-@keyframes k3x{to{transform:rotateX(360deg)}}
-@keyframes k3z{to{transform:rotateZ(360deg)}}
-@keyframes k3xy{to{transform:rotateX(360deg) rotateY(360deg)}}
-@keyframes k3sw2{from{transform:rotateY(-10deg)}to{transform:rotateY(10deg)}}
-@keyframes k3sw{from{transform:rotateY(-38deg)}to{transform:rotateY(38deg)}}
-@keyframes k3cl1{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(34deg)}}
-@keyframes k3cl2{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-34deg)}}
-@keyframes k3bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
-@keyframes k3wv{0%,100%{translate:0 0 0}50%{translate:0 -26px 0}}
-@keyframes k3lift{0%,100%{translate:0 0 0}50%{translate:0 -14px 0}}
-@keyframes k3lay{0%,10%{transform:rotateY(0)}25%,35%{transform:rotateY(90deg)}50%,60%{transform:rotateY(180deg)}75%,85%{transform:rotateY(270deg)}100%{transform:rotateY(360deg)}}
-@keyframes k3rip{0%{scale:.2 .2 .2;opacity:0}20%{opacity:.9}100%{scale:1.15 1.15 1.15;opacity:0}}
-@keyframes k3fw{0%{translate:0 0 -250px;opacity:0}15%{opacity:1}80%{opacity:.9}100%{translate:0 0 170px;opacity:0}}
-@keyframes k3sand{0%{translate:0 -6px 0;opacity:0}20%{opacity:1}100%{translate:0 40px 0;opacity:0}}
-.k3-g.lay{animation:k3lay 7s ease-in-out infinite}
-.rip{animation:k3rip 4s linear infinite}
-.k3-pp{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:var(--a)}
-.k3-f.dice{background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--b) 28%,#fff));border-color:var(--a);border-radius:12px}
-.k3-f.sol{background:linear-gradient(135deg,var(--a),var(--b));border-color:rgba(255,255,255,.45)}
-.k3-f.c.ring{background:none;border:1px dashed color-mix(in srgb,var(--a) 65%,transparent)}
-.k3-f.st{background:none;border:6px solid var(--a);border-radius:999px}
-.k3-f.c.tw{background:color-mix(in srgb,var(--a) 7%,transparent);border-width:1px}
-.k3-f.c.tp{background:none;border-color:color-mix(in srgb,var(--b) 80%,var(--a));border-width:1.5px}
-.m-solid .k3-f.c.tw{background:color-mix(in srgb,var(--a) 55%,transparent)}
-.k3-f.c.gw{background:color-mix(in srgb,var(--a) 4%,transparent)}
-.k3-f.c.gr{background:color-mix(in srgb,var(--a) 6%,transparent)}
-.k3-f.tf{background:color-mix(in srgb,var(--a) 7%,transparent)}
-.m-wire .k3-f.p polygon{fill:color-mix(in srgb,var(--a) 6%,transparent)}
-.k3-f.p.pf polygon{fill:color-mix(in srgb,var(--b) 70%,var(--a))}
-.k3-f.c.bl{background:radial-gradient(circle at 35% 30%,#fff 0,var(--a) 55%,var(--b) 100%);border:0}
-.k3-f.c.bl.b2f{background:radial-gradient(circle at 35% 30%,#fff 0,var(--b) 55%,var(--a) 100%)}
-.k3-f.c.hub{background:#fff6;border:2px solid rgba(255,255,255,.6)}
-.k3-f.pole{background:var(--b);border:0}
-.k3-d.sand{background:radial-gradient(circle at 32% 28%,#fff 0,#f5c542 45%,#b8860b 100%)}
-.k3-sf{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:k3sand 1.8s linear infinite}
-.k3-gz{animation:k3z var(--sp,12s) linear infinite}
-.k3-gz.rv{animation:k3zr calc(var(--sp,12s) * .8333) linear infinite}
-@keyframes k3zr{to{transform:rotateZ(-360deg)}}
-/* placements */
+/* marketerr: 3D element library. Loaded only on pages where a 3D model is shown. See 3d-lib.js. */
+.k3-box{--s:1;position:relative;flex:none;width:calc(200px*var(--s));height:calc(200px*var(--s));user-select:none;-webkit-user-select:none}
+.k3-img,.k3-cv{position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block;max-width:none}
+.k3-img{object-fit:contain;pointer-events:none;transition:opacity .5s}
+.k3-cv{opacity:0;transition:opacity .5s}.k3-cv.on{opacity:1}.k3-cv.grab{cursor:grab}.k3-cv.grab:active{cursor:grabbing}
+.k3-box.live .k3-cv.on~.k3-img,.k3-box:has(.k3-cv.on) .k3-img{opacity:0}
+.k3-fill{position:absolute;inset:0;width:auto;height:auto}.k3-fill .k3-img,.k3-fill .k3-cv{left:0;top:0;width:100%;height:100%}
+.k3-stage{display:flex;align-items:center;justify-content:center;padding:52px 10px;min-height:270px;overflow:hidden;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--theme-accent,#6AA6FF) 9%,transparent),transparent 68%)}
 .k3-banner{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px;max-width:1180px;margin:0 auto;padding:36px 24px}
 .k3-card{display:flex;flex-direction:column;min-width:0;background:var(--theme-surface,#fff);border:1px solid var(--theme-line,#ddd);border-radius:20px;overflow:hidden}
 .k3-card.c4{grid-column:span 2}
-.k3-stage{display:flex;align-items:center;justify-content:center;padding:44px 10px;min-height:260px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--theme-accent,#6AA6FF) 10%,transparent),transparent 70%);pointer-events:none}
 .k3-info{padding:16px 22px 22px;border-top:1px solid var(--theme-line,#ddd)}
 .k3-tag{display:block;margin:0 0 4px;font:700 11px/1.2 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--theme-accent,#6AA6FF)}
 .k3-info h2{margin:0 0 6px;font-size:21px;line-height:1.2;color:var(--theme-text,#111)}
@@ -102,40 +19,5 @@
 .k3-box.s1{--s:.9}.k3-box.s2{--s:1.5}.k3-box.s3{--s:2.1}.k3-box.s4{--s:2.8}
 .k3-corner .k3-box.s1{--s:.6}.k3-corner .k3-box.s2{--s:.9}.k3-corner .k3-box.s3{--s:1.2}.k3-corner .k3-box.s4{--s:1.5}
 @media(max-width:700px){.k3-card.c4{grid-column:auto}.k3-card .k3-box.s1{--s:.7}.k3-card .k3-box.s2{--s:.9}.k3-card .k3-box.s3{--s:1.05}.k3-card .k3-box.s4{--s:1.2}.k3-box.s1{--s:.7}.k3-box.s2{--s:1.05}.k3-box.s3{--s:1.4}.k3-box.s4{--s:1.6}.k3-corner .k3-box.s1{--s:.4}.k3-corner .k3-box.s2{--s:.55}.k3-corner .k3-box.s3{--s:.7}.k3-corner .k3-box.s4{--s:.85}.k3-corner.l{bottom:78px}.k3-corner.r{bottom:150px}}
-@media(prefers-reduced-motion:reduce){.k3 *{animation:none!important}}
 @media print{.k3-banner,.k3-corner{display:none!important}}
-/* advanced pieces */
-.k3-f.c.rg{background:none;border:1.2px solid color-mix(in srgb,var(--a) 72%,transparent)}
-.k3-f.c.rg.rb{border-color:color-mix(in srgb,var(--b) 85%,transparent)}
-.k3-d.fl:after{display:none}
-.k3-f.q.pn{background:color-mix(in srgb,var(--b) 38%,transparent);border-color:var(--b)}
-.k3-f.scan{background:linear-gradient(180deg,color-mix(in srgb,var(--b) 42%,transparent),color-mix(in srgb,var(--b) 5%,transparent));border:1px solid var(--b);animation:k3scan 5s ease-in-out infinite}
-.k3-d.th{animation:k3thr 3.2s linear infinite}
-@keyframes k3scan{0%{translate:0 0 0;opacity:0}15%{opacity:.75}85%{opacity:.5}100%{translate:0 -88px 0;opacity:0}}
-@keyframes k3thr{0%{translate:0 -78px 0;opacity:0}15%{opacity:1}85%{opacity:1}100%{translate:0 78px 0;opacity:0}}
-.k3-pw{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:k3pw 3s ease-in-out infinite alternate}
-@keyframes k3pw{from{transform:translate3d(var(--px,0),var(--py,0),0) rotateZ(-24deg)}to{transform:translate3d(var(--px,0),var(--py,0),0) rotateZ(24deg)}}
-.k3-d.bh{background:radial-gradient(circle at 36% 30%,#3a3a5a 0,#05050c 52%,#000 100%)}
-.k3-d.bm{animation:k3bm 1.8s linear infinite}.k3-d.jt{animation:k3jt 2.2s linear infinite}.k3-d.jd{animation:k3jd 2.2s linear infinite}.k3-d.el{animation:k3el 4s ease-in-out infinite alternate}
-.k3-f.c.vx{border:0;background:conic-gradient(from 0deg,var(--a),transparent 22%,var(--b),transparent 55%,var(--a) 78%,transparent);opacity:.9}
-.k3-f.c.dk{border:0;background:conic-gradient(from 0deg,var(--a),var(--b),var(--a),var(--b),var(--a));opacity:.62;-webkit-mask:radial-gradient(circle,transparent var(--h,24%),#000 calc(var(--h,24%) + 1%));mask:radial-gradient(circle,transparent var(--h,24%),#000 calc(var(--h,24%) + 1%))}
-.k3-f.c.rg.t2{border-width:2.4px}
-@keyframes k3bm{0%{translate:0 0 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{translate:62px 0 0;opacity:0}}
-@keyframes k3jt{0%{translate:0 0 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{translate:0 -70px 0;opacity:0}}
-@keyframes k3jd{0%{translate:0 0 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{translate:0 70px 0;opacity:0}}
-@keyframes k3el{from{translate:0 0 0}to{translate:27px 0 0}}
-
-.k3-f.p path.mg{fill:var(--ff);stroke:var(--sc);stroke-width:1;vector-effect:non-scaling-stroke}
-.k3-f.c.sw{border:0;background:conic-gradient(from 0deg,transparent 0 62%,var(--a) 100%);opacity:.8}
-.k3-d.pg{animation:k3pg 4s ease-in-out infinite}
-@keyframes k3pg{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1.35}}
-.k3-g.fk{animation:k3fk .42s ease-in-out infinite alternate;transform-origin:0 46px}
-@keyframes k3fk{from{transform:scaleY(.8)}to{transform:scaleY(1.2)}}
-.k3-g.da{animation:k3da 5.3s ease-in-out infinite alternate}
-.k3-g.db{animation:k3db 3.1s ease-in-out infinite alternate}
-@keyframes k3da{from{transform:rotateZ(-100deg)}to{transform:rotateZ(100deg)}}
-@keyframes k3db{from{transform:rotateZ(-150deg)}to{transform:rotateZ(130deg)}}
-.k3-d.rs{animation:k3rs 6.6s linear infinite}
-@keyframes k3rs{0%{translate:0 0 0;opacity:0}8%{opacity:1}92%{opacity:1}100%{translate:0 -104px 0;opacity:0}}
-.k3-f.c.pu{animation:k3rip 3.9s linear infinite}
 .k3-card .k3-info h2{margin:0 0 6px!important;font:700 20px/1.25 "Space Grotesk",Inter,system-ui,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important}

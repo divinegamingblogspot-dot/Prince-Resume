@@ -7,10 +7,10 @@ Contact: demonicspirit888@gmail.com
 
 ## Main pages
 
-### 3D Elements: Interactive CSS 3D Models
+### 3D Elements: 34 Interactive 3D Models
 URL: https://marketerr.divinegamingblogspot.workers.dev/3d-elements
-Detailed interactive 3D models drawn in plain CSS with no 3D engine: space, science, geometry and machines. Each one explained in a line, from marketerr.
-Sections: Want the full-power 3D? Meet Helix.; All the 3D models available; Space 6; Science 4; Geometry 5; Machines 6; Networks & Cities 4; Megastructures 8; Nature 1
+34 interactive 3D models you can turn with your finger: space, science, geometry, cities and machines. Each one is explained in a line, by marketerr.
+Sections: Want more? Meet Helix.; All 34 models; Science 4; Space 6; Geometry 5; Machines 6; Networks & Cities 4; Nature 1; Megastructures 8
 
 ### About marketerr | E-commerce & Automation Professional
 URL: https://marketerr.divinegamingblogspot.workers.dev/about
@@ -89,6 +89,10 @@ Sections: E-commerce operations, SEO and automation; Start with something free; 
 URL: https://marketerr.divinegamingblogspot.workers.dev/marketing-playbook
 How a paid campaign is planned and tested, the e-commerce metrics to read first with formulas, and a plain-language marketing glossary.
 Sections: How a paid campaign is planned, run and read.; The e-commerce metrics I read first.; Conversion rate; Average order value; CTR; CAC; ROAS; Lifetime value; Return rate; Inventory turnover
+
+### marketerr
+URL: https://marketerr.divinegamingblogspot.workers.dev/page
+A page by marketerr, Delhi: websites, SEO, e-commerce operations and automation, made with the same care as the rest of this site.
 
 ### 3D Photo Studio: Pose and Style Aiko and Friends
 URL: https://marketerr.divinegamingblogspot.workers.dev/photo-studio
@@ -193,6 +197,10 @@ Sections: Profit from every ₹1,000 of ads; Where the money goes; The sum behin
 URL: https://marketerr.divinegamingblogspot.workers.dev/seo-checklist
 A free PDF with 33 website and SEO checks you can do yourself in about an hour: Google, titles, speed on phones, trust and local search.
 Sections: Get the PDF; Five short lists; Can Google find and show it?; Does each page say what it is?; Is it quick and easy on a phone?; Would a stranger trust it and get in touch?; Local and shop extras; Or let a tool do the first pass; Common questions
+
+### Shop: templates and tools
+URL: https://marketerr.divinegamingblogspot.workers.dev/shop
+Ready-made templates, sheets and small tools by marketerr, Delhi. See what each one does and what it costs before you buy.
 
 ### Start a Project | Website, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/start-a-project

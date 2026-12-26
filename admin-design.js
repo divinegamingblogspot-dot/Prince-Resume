@@ -24,7 +24,7 @@
     live = (data && data.value) || { template: 'original', visitor: true }; draft = copy(live); past = []; ahead = []; picked = null; tryDate = -1; textLive = tx.error ? null : (tx.data && tx.data.value) || {}; texts = copy(textLive || {});
     const fontsStyle = document.getElementById('mk-admin-fonts') || document.head.appendChild(el('style', { id: 'mk-admin-fonts' }));
     fontsStyle.textContent = L().fontCss(Object.keys(L().fonts));
-    if (!window.MK3D) await new Promise((ok) => { const s = el('script', { src: '3d-lib.js?v=11' }); s.onload = s.onerror = ok; document.head.append(s); });
+    if (!window.MK3D) await new Promise((ok) => { const s = el('script', { src: '3d-lib.js?v=df351c51' }); s.onload = s.onerror = ok; document.head.append(s); });
     const models = ((window.MK3D || {}).list || []).map((m) => [m.id, m.name]);
 
     const status = el('p', { class: 'meta', role: 'status' }), panel = el('div', { class: 'dz-panel' });

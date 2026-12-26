@@ -640,8 +640,8 @@
   function loadThreeLib() {
     if (window.MK3D) return Promise.resolve();
     if (!threeLibP) threeLibP = new Promise((ok, no) => {
-      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=11' }); document.head.append(l);
-      const s = el('script', { src: '3d-lib.js?v=11' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
+      const l = el('link', { rel: 'stylesheet', href: '3d-lib.css?v=3b12e191' }); document.head.append(l);
+      const s = el('script', { src: '3d-lib.js?v=df351c51' }); s.onload = ok; s.onerror = () => no(new Error('Could not load the 3D library.')); document.head.append(s);
     });
     return threeLibP;
   }
@@ -658,7 +658,7 @@
     const NL = window.NovaLook;
     if (!NL) return view().replaceChildren(header('Nova look'), el('p', { class: 'empty' }, 'The Nova drawing library could not load. Refresh and try again.'));
     NL.injectCss();
-    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=15' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
+    try { await new Promise((res, rej) => { if (window.MKModel) return res(); const s = el('script', { src: 'nova-models.js?v=5c974139' }); s.onload = res; s.onerror = rej; document.head.append(s); }); } catch (_) {}
     const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
     const AIKO = window.MKModel && window.MKModel.list.find((x) => x.id === 'aiko');
     let cfg = NL.clean(data && data.value), saving = false;
@@ -865,9 +865,9 @@
             el('button', { class: 'btn ghost sm', type: 'button', onclick: () => { a.splice(i, 1); touch(); paint(); } }, 'Remove')));
       }) : [el('p', { class: 'empty' }, 'Nothing on the 3D Elements page yet. Pick elements from the library below.')]));
     }
-    const thumb = (id) => el('img', { src: 'images/3d/' + id + '.png', alt: '', width: 120, height: 120, loading: 'lazy', decoding: 'async' });
+    const thumb = (id) => el('img', { src: 'images/3d/' + id + '.webp', alt: '', width: 120, height: 120, loading: 'lazy', decoding: 'async' });
     /* previews are small pictures; the live 3D model is only built while the pointer or keyboard is on the card */
-    function live(card, id) { if (card.querySelector('.k3-box')) return; const bx = window.MK3D.build(id, { scale: .5 }); card.querySelector('.th-prev').append(bx); card.classList.add('live'); }
+    function live(card, id) { if (card.querySelector('.k3-box')) return; const bx = window.MK3D.build(id, { fill: true }); card.querySelector('.th-prev').append(bx); card.classList.add('live'); }
     function still(card) { const bx = card.querySelector('.k3-box'); if (bx) bx.remove(); card.classList.remove('live'); }
     function paintLib() {
       const a = list(), have = new Set(a.map((x) => x.id));
@@ -900,10 +900,10 @@
       m.set('Saved ✓ ' + n + ' piece' + (n === 1 ? '' : 's') + ' on the 3D Elements page. Refresh that page to see it.', 'ok');
     };
     view().replaceChildren(
-      header('3D elements', '3D pieces live on one page only: the 3D Elements page. Add, remove, resize or reorder them here. Every change saves automatically. Pages with none load none of the 3D code, so speed is unchanged.', el('div', { class: 'row' }, dot, saveBtn)), m,
+      header('3D elements', '3D pieces live on one page only: the 3D Elements page. Add, remove, resize or reorder them here. Every change saves automatically. The other pages load none of the 3D code.', el('div', { class: 'row' }, dot, saveBtn)), m,
       el('div', { class: 'card' }, el('h2', {}, '1. The 3D Elements page'), el('p', { class: 'sub' }, 'Everything you add here appears on one page of the site. Other pages cannot show 3D pieces.'), el('div', { class: 'row', style: 'flex-wrap:wrap;gap:10px' }, previewBtn, openBtn), el('p', { class: 'sub', style: 'margin-top:8px' }, 'The preview shows your current choices before they reach visitors.'), warn, el('h2', { style: 'margin-top:18px' }, 'On the 3D Elements page now'), mine),
       el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, 'Built-in 3D already on the site'), el('p', { class: 'sub' }, 'Untick to hide one everywhere. Tick again to bring it back. The home page 3D cube is the site menu, so it always stays.'), builtin),
-      el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, '2. Library (' + window.MK3D.list.length + ' advanced elements)'), el('p', { class: 'sub' }, 'Each piece is a detailed multi-part 3D model. Hover a card to see it move. Add puts it on the page chosen above; Remove takes it off again. Detailed pieces are heavier than simple shapes, so two or three per page is the sweet spot.'), search, chips, lib));
+      el('div', { class: 'card', style: 'margin-top:14px' }, el('h2', {}, '2. Library (' + window.MK3D.list.length + ' advanced elements)'), el('p', { class: 'sub' }, 'Real 3D with metal, glass and light. Point at a card to see it move. Add puts it at the top of the 3D Elements page. Two or three is best for phones.'), search, chips, lib));
     paint();
   }
 

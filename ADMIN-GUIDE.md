@@ -211,3 +211,7 @@ To change a translation, edit `scripts/quest-lang/*.txt`, run `python3 scripts/b
 - **Page maker:** pages made of blocks. Drafts are private (`admin_prefs`), published pages have their own address, `/name` (`site_settings` key `pages`). The server script `server/index.js` puts the title, text and picture into the page, so Google and WhatsApp see them.
 - **Shop:** `/shop`, and every product has its own page at `/shop/name`. Paste a payment link for each product (Razorpay Payment Page or another). Without one, the button opens WhatsApp. No money or card details touch the site.
 - **Client site watch:** up to 40 websites, checked once a day by the function `site-watch`, started by the 8:30 am job in the database (`daily-jobs`, `reminders`). The GitHub job is only a second chance: GitHub often runs it hours late. An email comes only when a site is down or works again. The list is private.
+
+## New on 26 December 2026
+
+- **3D models:** all 34 are now real 3D (metal, glass, light, shadow). Source: `src/js/models3d/`, built with `esbuild core.js --bundle --minify --format=esm --outfile=vendor/models3d.js` (needs `three`). `3d-lib.js` only shows a picture from `images/3d/` first and loads the 3D when a model is about to be seen. Weak devices and data saver keep the picture.

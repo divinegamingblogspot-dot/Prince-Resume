@@ -54,3 +54,11 @@ html body main .btn>b:not(#_),html body main .inner-cta>b:not(#_){color:inherit}
 .page-bot .bot-chat.open{display:flex!important;flex-direction:column!important;overflow:hidden!important;overflow:clip!important}
 .page-bot .bot-chat.open>*{flex:0 0 auto}
 .page-bot .bot-chat.open>.bot-chat-body{flex:1 1 0!important;height:auto!important;min-height:0!important}
+
+/* Analytics question: a small bar at the bottom left, so it no longer sits over the middle of the page */
+#mkConsent{left:12px!important;right:auto!important;transform:none!important;bottom:12px!important;width:min(360px,calc(100vw - 24px))!important;gap:8px!important;padding:10px 12px!important;font-size:12.5px!important}
+#mkConsent p{flex-basis:100%!important}
+#mkConsent button{padding:7px 14px!important}
+@media(max-width:600px){#mkConsent{width:calc(100vw - 104px)!important;font-size:12px!important}}
+/* one divider under the page heading, not two */
+main>.portfolio-command+.inner-section{border-top:0!important}

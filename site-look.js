@@ -55,9 +55,9 @@
     gp: ['Gap between boxes', 'px', 0, 60, 2, 16], sy: ['Space between sections', 'px', 16, 200, 4, 100], mw: ['Page width', 'px', 860, 1800, 20, 1172]
   };
   /* parts of the Home page the owner can hide or move */
-  var SECTIONS = [['video', 'Intro video', '.mk-intro'], ['numbers', 'At a glance (numbers)', '.proof-strip'], ['start', 'Start with what you need', '.mk-start'], ['services', 'Services and free tools', '.tidy-section:not(.mk-intro):not(.mk-learn)'],
-    ['projects', 'Projects', '.portfolio-featured'], ['learn', 'Work it out before you spend', '.mk-learn'], ['answers', 'Quick answers', '.home-faq-seo']];
-  var EXTRA_PARTS = [['core', 'Interactive cube under the title', '.home-3d-wrap'], ['line', 'Small status line under the cube', '.hero-hud'], ['cta', 'Last call to action', '.cta-band', 1], ['nova', 'Nova in the corner', '#pageBot', 1]];
+  var SECTIONS = [['video', 'Intro video', '.mk-intro'], ['numbers', 'At a glance (numbers)', '.proof-strip'], ['start', 'What do you need?', '.mk-start'], ['services', 'What I do', '.tidy-section:not(.mk-intro):not(.mk-learn)'],
+    ['projects', 'Things I built', '.portfolio-featured'], ['learn', 'Know your numbers first', '.mk-learn'], ['answers', 'Quick answers', '.home-faq-seo']];
+  var EXTRA_PARTS = [['core', 'Six 3D buttons under the title', '.mk-doors'], ['cta', 'Last call to action', '.cta-band', 1], ['nova', 'Nova in the corner', '#pageBot', 1]];
 
   /* colours: [background, card, text, accent, second accent] */
   function T(name, note, colors, o) { o.name = name; o.note = note; o.colors = colors; return o; }

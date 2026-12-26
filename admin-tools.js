@@ -30,6 +30,9 @@
   T.why = (el, l) => { const s = T.score(l); return el('ul', { class: 'why', 'aria-label': 'Why this score' }, el('li', {}, T.heat(el, l)), s.why.map((w) => el('li', {}, (w[0] > 0 ? '+' : '') + w[0] + ' ' + w[1]))); };
 
   /* ---------- AI writer ---------- */
+  T.ask = ask;
+  /* the AI answers with JSON; take out the part between the brackets */
+  T.json = (t) => { const a = String(t).indexOf('{'), z = String(t).lastIndexOf('}'); try { return JSON.parse(String(t).slice(a, z + 1)); } catch (e) { throw new Error('The AI answer was not complete. Try again.'); } };
   T.write = (ctx, o) => {   // o: job, title, text(), jobs [[id,label]], use(text), useLabel
     const { sb, el } = ctx, dlg = el('dialog', { class: 'modal' }), m = el('div', { class: 'msg', role: 'status' }), out = el('textarea', { rows: 14, maxlength: 20000, 'aria-label': 'Draft' }), tone = el('input', { type: 'text', maxlength: 200, placeholder: 'For example: shorter, offer a call on Monday' });
     const lang = el('select', {}, ['English', 'Hindi', 'Hinglish'].map((x) => el('option', { value: x }, x))), job = el('select', {}, (o.jobs || [[o.job, 'Draft']]).map(([v, l]) => el('option', { value: v }, l)));

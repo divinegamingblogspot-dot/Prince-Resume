@@ -176,12 +176,17 @@ Sections: About Typing Blaster; How to play; Tips for a better score; Questions
 ### Privacy Policy
 URL: https://marketerr.divinegamingblogspot.workers.dev/privacy
 How marketerr handles enquiry details and anonymous page-view counts. No cookies, no ad tracking, no selling of data.
-Sections: What this site collects; How it is used; Analytics; Nova, the chat assistant; Instant website check; Playing together in Aiko's Quest; Talking to Nova; How fast pages load; Calls and the cost estimator; Feedback form
+Sections: What this site collects; How it is used; Analytics; Friend links; Where people click; Nova, the chat assistant; Instant website check; Playing together in Aiko's Quest; Talking to Nova; How fast pages load
 
 ### Cost Estimator: Website, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/quote-estimator
 Get an instant estimated price range in INR for a website, technical SEO, automation or e-commerce data project from marketerr Digital Systems, Delhi.
 Sections: What changes the price; Scope; Design and content; Features and database; SEO and upkeep; What happens next; Send the estimate; Share a brief; Questions first
+
+### Refer a friend
+URL: https://marketerr.divinegamingblogspot.workers.dev/refer
+Know someone who needs a website, SEO or automation? Make your own link, send it, and Prince can see that they came from you.
+Sections: Make your link; How it works; 1. Make a link; 2. Send it; 3. They write to me
 
 ### Prince Dixit Resume | E-commerce, SEO & Automation
 URL: https://marketerr.divinegamingblogspot.workers.dev/resume

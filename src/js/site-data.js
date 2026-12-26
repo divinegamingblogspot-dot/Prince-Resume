@@ -24,6 +24,11 @@
       if (!src) { try { var ru = new URL(document.referrer); if (ru.hostname && ru.hostname !== location.hostname) src = ru.hostname.replace(/^www\./, '').slice(0, 80); } catch (_) {} }
       sessionStorage.setItem('mk:src', src || 'direct');
     }
+    /* came through a friend's link (/r/name): remembered on this device for 30 days, so that the friend gets the credit */
+    var CODE = /^[a-z0-9][a-z0-9-]{1,29}$/, rf = (new URLSearchParams(location.search).get('ref') || '').toLowerCase(), was = null;
+    if (CODE.test(rf)) localStorage.setItem('mk:ref', JSON.stringify({ c: rf, t: Date.now() }));
+    try { was = JSON.parse(localStorage.getItem('mk:ref') || 'null'); } catch (_) {}
+    if (was && CODE.test(was.c) && Date.now() - was.t < 2592e6) sessionStorage.setItem('mk:src', 'ref-' + was.c); else if (was) localStorage.removeItem('mk:ref');
     if (!sessionStorage.getItem('mk:land')) sessionStorage.setItem('mk:land', location.pathname.slice(0, 120));
   } catch (_) {}
 
@@ -204,6 +209,23 @@
   document.addEventListener('submit', function (e) { if (e.target && /^(estimatorForm|auditForm|projectBrief)$/.test(e.target.id)) goal('form'); else if (e.target && e.target.id === 'bkForm') goal('booking'); else if (e.target && e.target.id === 'demoForm') goal('tool'); }, true);
   var prevTrack = window.MKTrack; window.MKTrack = function (n, d) { if (/used$|^demo/.test(n)) goal('tool'); if (/^book/.test(n)) goal('booking'); if (prevTrack) prevTrack(n, d); };
 
+  /* ---------- where people click: page, part of the page and place inside it. Totals only, nothing about the person.
+     Runs only when the owner switched it on in admin, and never for people who asked not to be tracked. ---------- */
+  function clicks(rows) {
+    try {
+      var on = (rows || []).filter(function (r) { return r.key === 'clickmap'; })[0]; if (!on || !on.value || !on.value.on || clicks.on) return;
+      if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || localStorage.getItem('mk:noTrack') || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !window.MK_TEST_CLICKS) || /bot|crawl|spider|headless/i.test(navigator.userAgent) && !window.MK_TEST_CLICKS || /mkpreview/.test(location.search)) return; clicks.on = true;
+      var path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/', left = 25, dev = innerWidth < 900 ? 'm' : 'd';
+      document.addEventListener('click', function (e) {
+        var t = e.target; if (!left || !t || !t.closest || !t.closest('main,header,footer') || t.closest('input,textarea,select')) return; var x = t.closest('a,button,summary,img,h1,h2,h3,p,li') || t, bits = [], n = x;
+        while (n && n.nodeType === 1 && n !== document.body && bits.length < 9) { var tag = n.tagName.toLowerCase(), k = 1, b = n; if (n.id && /^[A-Za-z][\w-]{0,30}$/.test(n.id)) { bits.unshift('#' + n.id); break; } while ((b = b.previousElementSibling)) if (b.tagName === n.tagName) k++; bits.unshift(tag + ':nth-of-type(' + k + ')'); n = n.parentElement; }
+        var r = x.getBoundingClientRect(), sel = bits.join('>'); if (!r.width || !r.height || sel.length > 220) return; left--;
+        var pc = function (a, z) { return Math.max(0, Math.min(100, Math.round(a / z * 10) * 10)); };
+        fetch(base + 'rpc/log_click', { method: 'POST', keepalive: true, headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ p_page: path.slice(0, 120), p_dev: dev, p_el: sel, p_x: pc(e.clientX - r.left, r.width), p_y: pc(e.clientY - r.top, r.height) }) }).catch(function () {});
+      }, true);
+    } catch (_) {}
+  }
+
   /* ---------- how fast pages feel for real visitors: loading, reaction and jumping. Only totals are stored, nothing about the person. ---------- */
   function vitals() {
     try {
@@ -245,7 +267,7 @@
   function run() {
     track(); vitals(); headlineEarly(); threeCached(); if (k3p) { three({}); var pv = el('p', 'mk-prev', 'Preview only: nothing here is saved'); pv.style.cssText = 'position:fixed;left:12px;top:12px;z-index:99999;margin:0;padding:7px 14px;border-radius:999px;background:#111;color:#fff;font:600 13px system-ui,sans-serif'; document.body.append(pv); }
     get('site_settings?select=value&key=eq.three_d').then(function (r) { threeFresh(r && r[0] && r[0].value ? r[0].value : { v: 1, off: [], pages: {} }); }).catch(function () {});
-    cached('settings', 'site_settings?select=key,value').then(function (rows) {
+    cached('settings', 'site_settings?select=key,value').then(function (rows) { clicks(rows);
       var s = {}; rows.forEach(function (r) { s[r.key] = r.value; });
       try { localStorage.setItem('mk:abtest', JSON.stringify(s.headline_test || null)); } catch (_) {} /* first visit: only while the opening screen still covers the page, so nobody sees the heading change */ var ld = document.getElementById('loader'); if (ld && !document.documentElement.classList.contains('intro-seen') && getComputedStyle(ld).visibility !== 'hidden' && +getComputedStyle(ld).opacity > .9) headline(s.headline_test); pageText(s.page_text); googleLinks(s.google_profile); announce(s.announcement); availability(s.availability); featured(s.featured); booking(s.booking); socials(s.socials); pricing(s.pricing); faq(s.faq); whatsappFloat(s.socials); try { if (s.analytics && typeof s.analytics === 'object') localStorage.setItem('mk:ga', JSON.stringify({ ga_id: String(s.analytics.ga_id || ''), enabled: s.analytics.enabled !== false })); } catch (_) {}
     }).catch(function () {});

@@ -170,13 +170,13 @@
   }
   function fix(w) {
     if (w.length < 3 || SAME[w] || /^\d+$/.test(w)) return w;
-    var k, best = w, bd = w.length < 6 ? 2 : 3, bf = 0;
+    var k, best = w, bd = w.length < 6 ? 1 : 2, bf = 0;
     for (k in vocab) if (k.indexOf(w) === 0) return w;
     var all = Object.keys(vocab).concat(Object.keys(SAME));
     for (var i = 0; i < all.length; i++) {
-      k = all[i]; if (Math.abs(k.length - w.length) >= bd) continue;
-      var d = dist(w, k), f = ((inTitle[k] || 0) * 1000 + (vocab[k] || 1)) * (k[0] === w[0] ? 4 : 1) * (k.length > w.length ? 4 : 1); /* prefer words used in page titles, and a missed letter */
-      if (d < bd || (d === bd && best !== w && f > bf)) { best = k; bd = d; bf = f; }
+      k = all[i]; if (Math.abs(k.length - w.length) > bd) continue;
+      var d = dist(w, k); if (d > bd) continue; var f = ((inTitle[k] || 0) * 1000 + (vocab[k] || 1)) * (k[0] === w[0] ? 4 : 1) * (k.length > w.length ? 4 : 1); /* prefer words used in page titles, and a missed letter */
+      if (d < bd || best === w || f > bf) { best = k; bd = d; bf = f; }
     }
     return best;
   }

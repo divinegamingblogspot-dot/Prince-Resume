@@ -81,3 +81,9 @@ html[lang=hi] main h1{font-size:clamp(32px,5vw,58px)!important}
 /* Hindi chosen on an English-only page: show the menu once, already translated (or after 2 seconds if that fails) */
 @media screen{html.mk-hi-wait nav.mk-nav{visibility:hidden;animation:mk-hi-show 0s linear 2s forwards}}
 @keyframes mk-hi-show{to{visibility:visible}}
+
+.mk-pfix{padding:8px 12px;font-size:13.5px;color:var(--theme-muted,#6b645b)}
+.mk-pchips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
+.mk-pchips small{width:100%;font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--theme-muted,#6b645b)}
+.mk-pchips button{width:auto;margin:0;padding:7px 13px;border:1px solid var(--theme-line,#e4dccf);border-radius:999px;background:transparent;color:inherit;font:500 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.mk-pchips button:hover,.mk-pchips button:focus-visible{border-color:var(--theme-accent,#9a4b24)}

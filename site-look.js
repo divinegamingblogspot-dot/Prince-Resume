@@ -285,7 +285,7 @@
     }).catch(function () {});
 })();
 /* shared polish layer and Nova's site guide */
-(function(){var me=document.currentScript,base=me&&me.src?me.src.replace(/site-look\.js.*/,''):'/';if(window.__mkUp)return;window.__mkUp=1;if(!document.querySelector('link[href*="uplift.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href=base+'uplift.css?v=ed43ddc6';document.head.appendChild(l)}['uplift.js?v=0c055daf','nova-guide.js?v=eb8faf8e'].forEach(function(f){var e=document.createElement('script');e.src=base+f;e.async=false;document.head.appendChild(e)})})();
+(function(){var me=document.currentScript,base=me&&me.src?me.src.replace(/site-look\.js.*/,''):'/';if(window.__mkUp)return;window.__mkUp=1;if(!document.querySelector('link[href*="uplift.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href=base+'uplift.css?v=b534c5cd';document.head.appendChild(l)}['uplift.js?v=0c055daf','nova-guide.js?v=eb8faf8e'].forEach(function(f){var e=document.createElement('script');e.src=base+f;e.async=false;document.head.appendChild(e)})})();
 /* section bar for long pages, and section names written as words instead of codes */
 (function(){"use strict";function words(t){t=t.replace(/^\s*\d+\s*\/\s*/,"").trim();return t===t.toUpperCase()?t.charAt(0)+t.slice(1).toLowerCase().replace(/\b(seo|ai|ux|os|faq|aurelia)\b/g,function(m){return m.toUpperCase()}).replace(/\bi\b/g,"I"):t}
 function go(){var main=document.querySelector("main"),head=document.querySelector("header.inner-top,header");if(!main||!head||document.body.dataset.page==="play"||document.body.dataset.page==="photo-studio")return;

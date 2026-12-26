@@ -260,6 +260,7 @@
     if (S.last && /^(tell me more|more|more details|go on|continue|elaborate|and|what else|explain more|aur batao|aur|details|thoda aur)\b/.test(qn) && qn.split(' ').length <= 4) {
       var lt = byId(S.last); if (lt && lt.more) return out(lt.more, { ln: lt.ln, fu: lt.fu });
     }
+    if (/\b(kitna|kitne)\b.*\b(lagega|lagta|lagenge|lagegi|paisa|paise|charge|hoga)\b|\bkitne (ka|mein|me)\b|\bkharcha\b/.test(qn)) return out('Price scope par depend karta hai, isliye koi fixed rate card nahi hai. Cost estimator aapki choices se approx range aur timing batata hai, aur ek short brief ke baad written quote milta hai. Koi obligation nahi, aur free audit ka koi charge nahi hai.', { ln: byId('price').ln, fu: byId('price').fu });
     if (S.last && /^(and )?(how much|what about (the )?(price|cost)|pricing|cost|kitna|price)( for (that|it|this))?$/.test(qn)) return out(byId('price').a, { ln: byId('price').ln, fu: byId('price').fu });
     if (S.last && /^(how do i start|how to start|get started|start|kaise shuru)(\b.*)?$/.test(qn)) return out('Send a short project brief through the Start a project form, or request the free audit first. You will get a written scope and quote, with no obligation.', { ln: ['proj', 'audit', 'book'], fu: ['How much does it cost?', 'What is your process?'] });
     // topic match

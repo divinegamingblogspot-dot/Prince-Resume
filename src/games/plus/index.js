@@ -31,7 +31,7 @@ import { writhe } from './reef.js';
 
 export { NEW_KINDS, isNew, ease, comfort, comfortPage, dressBox };
 const LOOKS = { home: [1.24, '#fff3e6', 1.06], sand: [1.18, '#ffe6bd', 1.08], frost: [1.08, '#e6f1ff', 1.05], neon: [1.38, '#f3e4ff', 1.1], cove: [1.3, '#f4fbff', 1.05], ember: [1.2, '#ffd9c2', 1.12], grove: [1.26, '#f0ffe2', 1.05], skyreach: [1.14, '#eef2ff', 1.04], moon: [1.3, '#f2f4ff', 1.12], house: [1.16, '#ffeeda', 1.04], reef: [1.3, '#e6fffb', 1.08] };
-const FAR = /^(moon|reef)$/;
+const FAR = /^(moon|reef|skyreach)$/;
 
 export function createPlus(x) {
   const { box, scene, cam, renderer, pipe, hero, P, foes, foe, hurt, burst, say, audio, ELEMENTS, quest, lite, save, touch } = x, sfx = (k) => audio.sfx(k), calm = () => comfort().calm;

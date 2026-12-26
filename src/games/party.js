@@ -17,6 +17,7 @@ import { createExtras } from './extras.js';
 import { art, img, face, setBody, tabLook, tabOrder, icon } from './art.js';
 import { event } from './events.js';
 import { dayKey } from './realm.js';
+import { seeded } from './plus/kit.js';
 import { createShop } from './shop.js';
 import { createMail } from './mail.js';
 
@@ -183,6 +184,7 @@ export function createParty(x) {
     spar: { name: 'Friendly spar', need: 0, theme: 'spar', text: 'A practice duel with someone you know.' },
     rush: { name: 'Boss Rush', need: CONF.rushNeed, theme: 'rush', text: 'The Violet Titan, the Static Queen, then the Hollow King. A big Stardust reward once a week.' },
     gauntlet: { name: 'Boss Gauntlet', need: CONF.rushNeed, theme: 'rush', text: 'Every great beast of the island, one after another, against the clock. They grow with you, so skill decides. The fastest of the week are on the board.' },
+    daily: { name: 'Daily Challenge', need: 3, theme: 'arena', text: 'Five waves and a great beast. Everybody gets the same fight today, with one special rule. The fastest of the day are on the board.' },
     ...Object.fromEntries(Object.entries(G.SETS).map(([k, s]) => ['set_' + k, { name: 'Domain: ' + s.name, need: 2, set: k, theme: 'domain', text: 'Two waves, then claim artifacts with resin. 2pc ' + s.two[0] + ', 4pc ' + s.four[0] + '.' }])),
     books: { name: 'Domain: Library of Deeds', need: 2, theme: 'domain', text: 'Claim level-up books with resin.' },
     sigils: { name: 'Domain: Hall of Talents', need: 2, theme: 'domain', text: 'Claim talent sigils with resin.' },
@@ -212,7 +214,8 @@ export function createParty(x) {
     close(); if (x.track) x.track(domain(id) ? 'domain' : id, true); if (x.reset) x.reset(); clear();
     mode = { id, wave: 0, wait: 2, time: 0, clock: 0, floor: o.floor || 1, room: 0, rival: o.rival }; bless = { atk: 0, cd: 0 }; P.hp = P.max; leave.style.display = ''; soon.style.display = 'none';
     const top = x.hall.show(MODES[id].theme); x.skyTop(top); scene.background.set(top); scene.fog.color.set(top); hero.position.set(HALL.x, 0, HALL.z + 9); P.face = Math.PI; P.zone = { x: HALL.x, z: HALL.z, r: 16.6 }; x.snap(); F().pen({ x: HALL.x, z: HALL.z, r: 16.6 });
-    if (id !== 'spar') d.team.slice(0, 2).forEach((o, i) => { const n = x.figure(o); if (n && !n.away) F().join(o, n, [HALL.x + (i ? 2.4 : -2.4), HALL.z + 10]); });
+    if (id === 'daily') { mode.plan = dailyPlan(); if (mode.plan.rule.atk) bless.atk = mode.plan.rule.atk; refresh(); }
+    if (id !== 'spar' && !(mode.plan && mode.plan.rule.alone)) d.team.slice(0, 2).forEach((o, i) => { const n = x.figure(o); if (n && !n.away) F().join(o, n, [HALL.x + (i ? 2.4 : -2.4), HALL.z + 10]); });
     story.banner(id === 'abyss' ? MODES.abyss.name + ' · Floor ' + mode.floor : 'Endgame', id === 'abyss' ? FLOORS[mode.floor - 1].name : id === 'spar' ? 'Spar with ' + person(o.rival).name : MODES[id].name);
   }
   function exit(message) {
@@ -220,6 +223,7 @@ export function createParty(x) {
   }
   const pay = (n) => { n = Math.round(n * event().dust); d.dust += n; say('+' + n + ' Stardust', 2); keep(); };
   const spawn = (kind, boost) => { const a = Math.PI + (Math.random() - .5) * 3.4; return foe(kind, HALL.x + Math.sin(a) * 11, HALL.z + Math.cos(a) * 11, boost); };
+  const RULES = [{ name: 'Glass day', text: 'You hit 60% harder. So do they.', atk: .6, hurt: 1.6 }, { name: 'Alone today', text: 'No friends beside you. You hit 40% harder.', alone: 1, atk: .4 }, { name: 'Crowded day', text: 'Twice as many, half as strong.', crowd: 2 }, { name: 'No rest', text: 'You do not heal between the waves.', noheal: 1 }, { name: 'Calm day', text: 'No special rule. Just be fast.' }, { name: 'Strong arms', text: 'You hit twice as hard.', atk: 1 }];
   const BOSS = { titan: 'The Violet Titan', queen: 'The Static Queen', king: 'The Hollow King' };
   const big = (id, boost) => { const zone = x.zones[id], f = foe(id === 'queen' ? 'queen' : id === 'king' ? 'king' : 'boss', HALL.x, HALL.z - 10, boost); if (zone) x.realm().shape(f.g, id, zone.boss[1], f.mark); return F().boss(f, id, BOSS[id] || zone.boss[0]); };
   const duel = (id, i, boost, o) => F().duelist(id, HALL.x + (i ? (i % 2 ? 4 : -4) : 0), HALL.z - 8, boost, o);
@@ -237,8 +241,20 @@ export function createParty(x) {
   const RIVALS = ['taro', 'nila', 'dorian', 'mei', 'bram', 'vex', 'suri', 'kael', 'rhea', 'zia', 'ashen', 'sora', 'kazan', 'lumi', 'orin', 'marisol'];
   const BEASTS = ['titan', 'sand', 'frost', 'queen', 'neon', 'cove', 'grove', 'ember', 'skyreach', 'moon', 'reef', 'king'].filter((k) => BOSS[k] || (x.zones[k] && x.zones[k].boss));
   function gauntletDone(m) { const g = d.gauntlet || (d.gauntlet = {}), week = Math.floor((Date.now() - 4 * 864e5) / 6048e5), s = Math.round(m.clock), best = !g.best || s < g.best; g.best = best ? s : g.best; g.last = s; g.sent = 0; g.wins = (g.wins || 0) + 1; const first = g.week !== week; g.week = week; exit('All ' + BEASTS.length + ' great beasts in ' + clockText(s) + (best ? '. Your best time!' : '.')); pay(first ? CONF.rushReward : 120); if (first) d.trophies += 2; keep(); setTimeout(() => show('end', 'gauntlet'), 1600); }
+  /* the fight of the day: the date decides everything, so that it is the same for every player. A new one at midnight, Indian time */
+  function dailyPlan(day = Math.floor((Date.now() + 198e5) / 864e5)) {
+    const r = seeded('daily' + day), any = (a) => a[Math.floor(r() * a.length)], rule = any(RULES), kinds = ['slime', 'wisp', 'brute', 'hollow', 'shell', 'prism', 'thorn'];
+    return { day, rule, beast: any(BEASTS), waves: Array.from({ length: 5 }, (_, i) => { const a = any(kinds), b = any(kinds), n = Math.round((3 + i) * (rule.crowd || 1)); return Array.from({ length: n }, (_2, k) => [k % 2 ? b : a, r() * 6.283]); }) };
+  }
+  function dailyDone(m) { const g = d.daily && d.daily.day === m.plan.day ? d.daily : { day: m.plan.day, run: d.daily && d.daily.day === m.plan.day - 1 ? d.daily.run || 0 : 0, n: (d.daily || {}).n || 0 }, first = !g.best, s = Math.round(m.clock), best = first || s < g.best; g.best = best ? s : g.best; g.last = s; g.sent = 0; if (first) { g.run++; g.n++; } d.daily = g; exit('Daily Challenge done in ' + clockText(s) + (best ? '. Your best time today!' : '.')); pay(first ? 150 + Math.min(7, g.run) * 20 : 30); keep(); setTimeout(() => show('end', 'daily'), 1600); }
+  function dailyRun(m, dt) {
+    if (m.wave) m.clock += dt; if (foes.length || story.busy()) return; m.wait -= dt; if (m.wait > 0) return; m.wait = 1.2; const { rule, waves, beast } = m.plan, k = tough();
+    if (m.wave > waves.length) return dailyDone(m); if (m.wave) heal(rule.noheal ? 0 : .25); const i = m.wave++, soft = 1 / (rule.crowd || 1);
+    if (i < waves.length) { for (const [kind, a] of waves[i]) { const f = foe(kind, HALL.x + Math.sin(a) * 11, HALL.z + Math.cos(a) * 11, (1.1 + i * .22) * k * soft); if (rule.hurt) f.dmg *= rule.hurt; if (rule.weak) f.weak = rule.weak; f.angry = true; } return story.banner('Wave ' + (i + 1) + ' of 6', rule.name); }
+    const f = big(beast, .5 * k); if (f) { if (rule.hurt && f.power) f.power *= rule.hurt; if (rule.weak) f.weak = rule.weak; } story.banner('Wave 6 of 6', BOSS[beast] || x.zones[beast].boss[0]);
+  }
   function run(dt) {
-    const m = mode; if (m.id === 'gauntlet') { if (m.wave) m.clock += dt; if (foes.length || story.busy()) return; m.wait -= dt; if (m.wait > 0) return; m.wait = 1.4; if (m.wave >= BEASTS.length) return gauntletDone(m); if (m.wave) heal(.35); const id = BEASTS[m.wave++]; big(id, (id === 'king' ? .42 : id === 'queen' ? .55 : .5) * tough() * (1 + m.wave * .07)); return story.banner('Beast ' + m.wave + ' of ' + BEASTS.length, BOSS[id] || x.zones[id].boss[0]); } if (m.id === 'abyss' && (foes.length || m.room)) m.clock += dt;
+    const m = mode; if (m.id === 'daily') return dailyRun(m, dt); if (m.id === 'gauntlet') { if (m.wave) m.clock += dt; if (foes.length || story.busy()) return; m.wait -= dt; if (m.wait > 0) return; m.wait = 1.4; if (m.wave >= BEASTS.length) return gauntletDone(m); if (m.wave) heal(.35); const id = BEASTS[m.wave++]; big(id, (id === 'king' ? .42 : id === 'queen' ? .55 : .5) * tough() * (1 + m.wave * .07)); return story.banner('Beast ' + m.wave + ' of ' + BEASTS.length, BOSS[id] || x.zones[id].boss[0]); } if (m.id === 'abyss' && (foes.length || m.room)) m.clock += dt;
     if (m.id === 'arena' && foes.length) { m.time -= dt; if (m.time <= 0) return exit('Time up at round ' + m.wave + '.'); }
     if (foes.length || story.busy()) return;
     m.wait -= dt; if (m.wait > 0) return; m.wait = 1.5;
@@ -279,7 +295,7 @@ export function createParty(x) {
   /* a character's numbers without the artifacts they wear, for comparing gear */
   const bare = (id) => { const eq = d.equip[id]; d.equip[id] = {}; const s = bonus(id); d.equip[id] = eq || {}; return s; };
   const roleOf = (id) => (id === 'aiko' ? AIKO : ROSTER[id]).role;
-  const pages = createTabs({ say, bare, roleOf, raidLeft, resinCost, starsOf, stat, TIER, d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P, refresh, keep, close, show: (...a) => show(...a), synergies, bonus, weaponId, featured, pullPeople, pullArms, enter: (...a) => enter(...a), beasts: () => BEASTS.length, MODES, domain, abyss,
+  const pages = createTabs({ say, bare, roleOf, raidLeft, resinCost, starsOf, stat, TIER, d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P, refresh, keep, close, show: (...a) => show(...a), synergies, bonus, weaponId, featured, pullPeople, pullArms, enter: (...a) => enter(...a), beasts: () => BEASTS.length, daily: () => { const pl = dailyPlan(); return { rule: pl.rule, day: pl.day, beast: BOSS[pl.beast] || x.zones[pl.beast].boss[0] }; }, MODES, domain, abyss,
     four: () => FOUR.filter((k) => !CONF.off.includes(k)), holder: (w) => ['aiko', ...Object.keys(d.roster)].find((o) => d.wield[o] === w) || null, zones: x.zones, realm: () => x.realm(), folk: () => !mode && x.folk && x.folk(), busy: () => !!mode, SLOT_ICON: ['🌸', '🪶', '⏳', '🏆', '👑'] });
   const mail = createMail({ track: x.track, d, save, el, btn, say, keep, G, person, ROSTER, refresh, show: (...a) => show(...a) });
   pages.feats = (body) => { mail.page(body); extras.page(body); };
@@ -337,5 +353,5 @@ export function createParty(x) {
     else f.arms.forEach((a) => { a.sh.rotation.set(swing > 0 || castT > 0 ? -2 : a.s < 0 ? sw : -sw, 0, a.s * .12); a.el.rotation.set(-.2, 0, 0); });
   }
   refresh();
-  return { mail, resinCost, raidLeft, data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, tab: () => tab, stat, starsOf, show, close, abyss: () => abyss().best, active: () => !!mode, title: () => mode.id === 'spar' ? 'Spar with ' + person(mode.rival).name : mode.id === 'abyss' ? 'Abyss floor ' + mode.floor + ' · Chamber ' + Math.max(1, mode.room) + '/3 · ' + clockText(mode.clock) + ' (★★★ under ' + clockText(CONF.abyssPar3) + ')' : MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
+  return { mail, resinCost, raidLeft, data: d, gift, tick, pose, skill, attack, weapon: () => weaponId(), field: () => act, stats: bonus, claim, kill, interact, hint: () => (!mode && loot.some((c) => c.g.visible && Math.hypot(c.x - hero.position.x, c.z - hero.position.z) < 2.4) ? 'Open the loot chest' : null), onKey, exit, refresh, enter, open: () => open, tab: () => tab, stat, starsOf, show, close, abyss: () => abyss().best, active: () => !!mode, title: () => mode.id === 'spar' ? 'Spar with ' + person(mode.rival).name : mode.id === 'abyss' ? 'Abyss floor ' + mode.floor + ' · Chamber ' + Math.max(1, mode.room) + '/3 · ' + clockText(mode.clock) + ' (★★★ under ' + clockText(CONF.abyssPar3) + ')' : mode.id === 'daily' ? mode.plan.rule.name + ' · ' + clockText(mode.clock) : MODES[mode.id].name + ' · ' + (mode.id === 'raid' ? 'Floor ' : 'Round ') + mode.wave + (mode.id === 'arena' ? ' · ' + Math.max(0, Math.ceil(mode.time)) + 's' : '') };
 }

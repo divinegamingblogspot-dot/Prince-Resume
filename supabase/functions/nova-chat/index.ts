@@ -4,7 +4,6 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const ALLOWED = [
   "https://marketerr.divinegamingblogspot.workers.dev",
-  "https://prince-resume.divinegamingblogspot.workers.dev",
   "http://localhost:8123",
 ];
 const PER_IP_10MIN = 20;

@@ -1,7 +1,7 @@
 // In-game companions for Aiko's Quest. The model key and every character rule stay on the server.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const ALLOWED = ["https://marketerr.divinegamingblogspot.workers.dev", "https://prince-resume.divinegamingblogspot.workers.dev", "http://localhost:8123"];
+const ALLOWED = ["https://marketerr.divinegamingblogspot.workers.dev", "http://localhost:8123"];
 const PER_IP_10MIN = 15;
 const GLOBAL_DAY = 250; // kept below Nova's own cap so the game cannot use up the free quota
 const MODELS = [Deno.env.get("NOVA_MODEL"), "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"].filter(Boolean) as string[];

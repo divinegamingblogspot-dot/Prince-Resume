@@ -29,7 +29,7 @@ Sections: Six things to know first; Follow the golden marker; Mix two elements; 
 ### Aiko's Quest Update: Swim, Climb and Play Together
 URL: https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-news
 The Deep update for Aiko's Quest: a region under the sea, act six, two-player mode, swimming, climbing, puzzle temples, a garden, a forge and cards.
-Sections: The Sunken Archive; What was added; Act six; Play together; Swim and dive; Climb; Puzzle temples; Boss Gauntlet; Ghost races; Garden, forge and cards
+Sections: Just added; Act seven: The First Hello; Daily Challenge; In three languages; The Sunken Archive; What was added; Act six; Play together; Swim and dive; Climb
 
 ### Aiko's Quest Map: Regions, Bosses, Fish and Plants
 URL: https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-world

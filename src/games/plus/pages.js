@@ -17,7 +17,7 @@ const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d
 const left = () => { const e = monday(); e.setDate(e.getDate() + 7); e.setHours(CONF.resetHour); const h = Math.floor((e - Date.now()) / 36e5); return h > 47 ? Math.floor(h / 24) + ' days' : Math.max(1, h) + ' hours'; };
 
 /* the version of games/story.json, written by scripts/build_game_manifest.py */
-const BOOK = /*STORY*/'7febf6c9'/*STORYEND*/;
+const BOOK = /*STORY*/'20b858b0'/*STORYEND*/;
 
 export function createPages(x) {
   const { d, root, party, say, keep, sfx, reward, save, places, story } = x;

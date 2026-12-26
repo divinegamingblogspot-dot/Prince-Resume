@@ -1,7 +1,7 @@
 /* The game in Hindi or in Hinglish. English is the source: a small file with "English": "translation" pairs is loaded only when
    another language is chosen. Story lines are translated before they are shown; menus are translated as they appear on screen.
    Numbers in a line become # in the file, so "Open lost chests 2/4" is stored once as "Open lost chests #/#". */
-const KEY = 'mk:w3:lang', V = /*LANG*/'72bb08f5'/*LANGEND*/, NUM = /\d+(?:[.,:]\d+)*/g;
+const KEY = 'mk:w3:lang', V = /*LANG*/'ae5398e9'/*LANGEND*/, NUM = /\d+(?:[.,:]\d+)*/g;
 export const LANGS = [['en', 'English'], ['hi', 'हिन्दी'], ['hx', 'Hinglish']], READY = true;
 let id = 'en', map = null; try { id = localStorage.getItem(KEY) || 'en'; } catch (e) { /* private mode */ } if (!LANGS.some((l) => l[0] === id)) id = 'en';
 export const lang = () => id;

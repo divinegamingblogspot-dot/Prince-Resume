@@ -48,7 +48,7 @@ Admin → Website → **3D elements** lets you put 3D pieces on any page and tak
 3. Under "On this page now" set the placement (banner, bottom-left or bottom-right corner) and size, or **Remove** it.
 4. Press **Save changes**. Live pages pick it up within a few minutes.
 
-The "Built-in 3D already on the site" box switches the DNA helix, gyroscope, project cube and career orbit on or off site-wide. The home page cube is the site menu, so it always stays.
+The "Built-in 3D already on the site" box switches the DNA helix, gimbal machine, project cube and career orbit on or off site-wide. The six 3D buttons on Home are the site menu; hide them under Site design > Home sections.
 
 Speed: pages with no element added download none of the 3D code. Elements use only GPU-friendly transforms, stop moving when scrolled out of view, are static for visitors who prefer reduced motion, and are limited to 6 per page (3 on phones). No database change was needed: the choices are stored in the existing `site_settings` table under the key `three_d`.
 
@@ -96,7 +96,7 @@ What you can change in Admin > Games > Aiko's Quest:
 - **World > Exploring**: world events on or off, seconds between them, pay for camps, events, trials and digging, what Tobin the trader spends per day, Voyage log rewards, and the health of camp enemies.
 - **World > World bosses**: the Tide Moth of the Moonwell Isles is in the list.
 - **Menu and art**: the two new pages, Voyage log and Field notes, can be renamed, moved or hidden.
-- **Player stats**: shows 39 chapters, wishes and the new activities.
+- **Player stats**: shows 44 chapters, wishes and the new activities.
 
 What players set for themselves (Menu > Settings > Comfort): Easy, Normal or Hard, text size, element names, strong contrast, calm effects, low data mode.
 
@@ -213,5 +213,23 @@ To change a translation, edit `scripts/quest-lang/*.txt`, run `python3 scripts/b
 - **Client site watch:** up to 40 websites, checked once a day by the function `site-watch`, started by the 8:30 am job in the database (`daily-jobs`, `reminders`). The GitHub job is only a second chance: GitHub often runs it hours late. An email comes only when a site is down or works again. The list is private.
 
 ## New on 26 December 2026
+
+**Website**
+- All main pages use short, simple words. 3D models stand on the pages and on the cards; they come alive when the mouse is on them.
+- `/refer`: anyone can make a link like `/r/asha`. A client who comes through it is marked `ref-asha` in Leads for 30 days.
+- `/free-audit`: visitors can save their score as a picture with your name on it.
+
+**Admin**
+- **Refer and earn** (Inbox): make links for people, see who sent which client, write the reward text for `/refer`. Empty = no reward is mentioned.
+- **Client report** (Inbox): PDF for each client from the morning checks in Client site watch, plus broken links and a page score.
+- **Click map** (Overview): needs the database update `supabase/click-map.sql` first. Then press "Start counting".
+- **Instagram posts** (Website): blog post, project or product in, pictures and caption out.
+- **Site design > AI designer**: write a feeling, get a look. **Old looks**: every design you had before (kept from now on, each time you publish).
+- **Page maker > Let the AI write it**: one line in, a whole page as a draft.
+- The AI needs the same key as the AI writer. Always read its text before you publish.
+
+**Aiko's Quest**
+- Act seven (chapters 40 to 44) and the Daily Challenge. Its board needs `supabase/aiko-deep.sql`.
+
 
 - **3D models:** all 34 are now real 3D (metal, glass, light, shadow). Source: `src/js/models3d/`, built with `esbuild core.js --bundle --minify --format=esm --outfile=vendor/models3d.js` (needs `three`). `3d-lib.js` only shows a picture from `images/3d/` first and loads the 3D when a model is about to be seen. Weak devices and data saver keep the picture.

@@ -164,7 +164,7 @@ Prefer the canonical pages above. Distinguish documented facts from interpretati
 ## Free tools and downloads
 - [ROAS and profit calculator](https://marketerr.divinegamingblogspot.workers.dev/roas-calculator): Break-even ROAS, target ROAS and profit per order for Indian online stores, including GST, COD fees and returns.
 - [Free Google Sheets templates](https://marketerr.divinegamingblogspot.workers.dev/free-templates): Stock tracker, order tracker and ad profit tracker (.xlsx, opens in Google Sheets and Excel).
-- [Aiko's Quest, free browser game](https://marketerr.divinegamingblogspot.workers.dev/play/aikos-quest): Open-world action game with ten regions, six elements, two-player mode and a story in 39 chapters, in English, Hindi and Hinglish. Runs in the browser, free.
+- [Aiko's Quest, free browser game](https://marketerr.divinegamingblogspot.workers.dev/play/aikos-quest): Open-world action game with ten regions, six elements, two-player mode and a story in 44 chapters, in English, Hindi and Hinglish. Runs in the browser, free.
 - [Aiko's Quest beginner guide](https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-guide): Elements and reactions, gliding, cooking recipes and controls.
 - [Aiko's Quest world](https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-world): Regions, world bosses, plants, all twenty fish and enemy types.
 - [Aiko's Quest news](https://marketerr.divinegamingblogspot.workers.dev/aikos-quest-news): What the updates of December 2026 added.

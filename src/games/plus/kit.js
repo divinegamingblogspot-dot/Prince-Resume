@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toon, dots } from '../gfx.js';
+import { hillCode } from '../hill.js';
 
 export const G = { box: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.SphereGeometry(.5, 20, 14), globe: new THREE.SphereGeometry(.5, 32, 22), column: new THREE.CylinderGeometry(.5, .5, 1, 40), cone: new THREE.ConeGeometry(.5, 1, 7), cyl: new THREE.CylinderGeometry(.5, .5, 1, 20), taper: new THREE.CylinderGeometry(.34, .5, 1, 12), rock: new THREE.DodecahedronGeometry(.5), ico: new THREE.IcosahedronGeometry(.5, 0), oct: new THREE.OctahedronGeometry(.5, 0), ring: new THREE.RingGeometry(.84, 1, 56), disc: new THREE.CircleGeometry(1, 40), tor: new THREE.TorusGeometry(1, .06, 8, 44), plane: new THREE.PlaneGeometry(1, 1) };
 const M = {};
@@ -37,7 +38,7 @@ export function createCloud(scene, renderer, max = 900) {
   const pos = new Float32Array(max * 3), col = new Float32Array(max * 3), dat = new Float32Array(max * 2), geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('tone', new THREE.BufferAttribute(col, 3)); geo.setAttribute('dat', new THREE.BufferAttribute(dat, 2)); geo.setDrawRange(0, 0);
   const m = new THREE.ShaderMaterial({ ...GLOW, uniforms: { h: { value: 480 } },
-    vertexShader: 'attribute vec3 tone; attribute vec2 dat; varying vec3 c; varying float a; uniform float h; void main(){ c = tone; a = dat.y; vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = clamp(dat.x * h / max(.4, -p.z), 1., 90.); }',
+    vertexShader: hillCode() + 'attribute vec3 tone; attribute vec2 dat; varying vec3 c; varying float a; uniform float h; void main(){ c = tone; a = dat.y; vec4 p = viewMatrix * vec4(position + vec3(0., mkHill(position.xz), 0.), 1.); gl_Position = projectionMatrix * p; gl_PointSize = clamp(dat.x * h / max(.4, -p.z), 1., 90.); }',
     fragmentShader: 'varying vec3 c; varying float a; void main(){ vec2 q = gl_PointCoord - .5; float d = length(q) * 2.; float k = pow(max(0., 1. - d), 1.7) + .5 * smoothstep(.34, 0., d); k = min(k, 1.); gl_FragColor = vec4((c + vec3(.7) * smoothstep(.4, 0., d)) * k * a, k * a * .8); }' });
   const mesh = new THREE.Points(geo, m); mesh.frustumCulled = false; mesh.renderOrder = 6; scene.add(mesh); const live = [], tint = new THREE.Color(), size = new THREE.Vector2();
   /* o: color, n, speed, up, size, life, grav, drag, spread, dir [x,y,z], to (a point that pulls), bright */

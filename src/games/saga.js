@@ -6,6 +6,7 @@ import { toon } from './gfx.js';
 import { makeRig } from './moves.js';
 import { recolor } from './look.js';
 import { makeStride, stage } from './stride.js';
+import { use, stepFor } from './lod.js';
 import { actTwo } from './act2.js';
 import { actThree } from './act3.js';
 import { posePair } from './poses.js';
@@ -46,9 +47,9 @@ export function give3D(person, id, load, tint) {
     let cur = act.Idle; if (cur) cur.play();
     const life = aikoMotion(m), rig = makeRig(person.g, m);
     /* a clip underneath, and optionally a fighting move (k = 0 to 1 through it, w = how strongly) on top */
-    const gait = makeStride(person.g, m, rig), lines = []; m.traverse((o) => { if (o.userData.outline) lines.push(o); }); let far = false;
-    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle' && !person.walk, hold: !!person.blade }); if (move && rig) rig.play(move, k, w); } };
-  });
+    const gait = makeStride(person.g, m, rig), lines = [], skins = []; m.traverse((o) => { if (o.userData.outline) lines.push(o); else if (o.isSkinnedMesh) skins.push(o); }); let far = false, body = 0;
+    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } const b = stepFor(stage.lite ? d * 1.7 : d, body); if (b !== body) use(skins, body = b); if (person.g.userData.unseen && d > 200) { mixer.update(dt); return; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle' && !person.walk, hold: !!person.blade }); if (move && rig) rig.play(move, k, w); gait.flex(dt, !!person.blade); } };
+  }, () => (person.g.visible ? person.g.getWorldPosition(new THREE.Vector3()) : null));
 }
 
 /* turn the arms and head of a rigged figure towards a partner for a hug or a kiss */

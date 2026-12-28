@@ -9,7 +9,9 @@
 <link rel="manifest" href="/aiko.webmanifest">
 <link rel="icon" type="image/png" href="/images/aiko/favicon.png">
 <link rel="apple-touch-icon" href="/images/aiko/icon-180.png">
-<link rel="stylesheet" href="games/games.css?v=a7909bf4">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-latin-700-normal.woff2" crossorigin>
+<link rel="stylesheet" href="games/games.css?v=c2ba669c">
+<script>if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone||/[?&]source=(app|apk)/.test(location.search))document.documentElement.classList.add('a-app')</script>
 <style>
 :root{color-scheme:dark}
 body{margin:0;background:#0e0b24;color:#f4f2ff;font:16px/1.5 system-ui,sans-serif}
@@ -29,9 +31,43 @@ h1 img{width:40px;height:40px;border-radius:10px}
 @keyframes a-rise{from{transform:translateY(14px);opacity:0}}
 @keyframes a-out{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.a-intro *{animation:none}.a-intro{animation-delay:.6s}}
+/* ---------- opened as an app: only the game ---------- */
+@font-face{font-family:Lantern;src:url(/fonts/cormorant-garamond-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+#a-boot{display:none}.a-app,.a-app body{height:100%;overflow:hidden;background:#120d2e;overscroll-behavior:none}.a-app .a-intro,.a-app main>*:not(#arcade),.a-app #arcade>*:not(.g-stage){display:none!important}
+.a-app main{max-width:none;padding:0;margin:0}.a-app body.g-playing .w3{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;max-height:none;border-radius:0;margin:0;z-index:10}.a-app .g-stage{position:static!important;height:0;min-height:0;border:0;padding:0;margin:0;background:none;overflow:visible}
+.a-app #a-boot{display:block}.a-app #a-boot[hidden]{display:none}html.a-app body>#a-boot:not([hidden]){display:block!important}#a-boot:focus{outline:none}
+#a-boot{position:fixed;inset:0;z-index:2147483600;color:#fff6e6;font:500 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity 1s ease;cursor:default}
+.a-art{position:absolute;inset:0;background:#1c1446 url(/images/aiko/load.webp) 50% 45%/cover no-repeat;animation:a-drift 40s ease-in-out infinite alternate;transition:opacity 1.6s ease}
+.a-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,13,46,.5) 0,rgba(18,13,46,.05) 34%,rgba(18,13,46,.18) 55%,rgba(18,13,46,.92) 100%);transition:background 1s,opacity 1s}
+.a-name{position:absolute;left:50%;top:13%;transform:translateX(-50%);text-align:center;width:92%;margin:0;font:700 clamp(40px,min(11vw,17vh),112px)/.95 Lantern,Georgia,serif;letter-spacing:.01em;text-shadow:0 2px 30px rgba(18,13,46,.75);opacity:0;transition:opacity 1.2s .2s,top 1.2s}
+.a-name span{display:block;margin-top:.55em;font:500 clamp(13px,1.6vw,17px)/1.3 system-ui,sans-serif;opacity:.92}
+.a-foot{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));transition:opacity .7s}
+.a-rope{max-width:900px;margin:0 auto 4px}.a-rope svg{display:block;width:100%;height:auto;overflow:visible;max-height:30vh}
+.a-line{fill:none;stroke:#e9d6b4;stroke-width:1.6;opacity:.6}.a-cap{fill:#4a2f22}.a-paper{fill:color-mix(in srgb,#ffb45e calc(var(--on,0)*100%),#4a4368)}.a-rib{stroke:rgba(60,28,10,.35);stroke-width:1;fill:none}.a-halo{fill:#ffb45e;opacity:calc(var(--on,0)*.3);filter:blur(9px)}.a-lamp{animation:a-swing 3.4s ease-in-out var(--d) infinite alternate}
+.a-line2{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;gap:20px;align-items:baseline}.a-what{font-weight:600}.a-pc{font:700 22px/1 Lantern,Georgia,serif;font-variant-numeric:lining-nums}
+.a-tip{max-width:900px;margin:8px auto 0;min-height:1.5em;color:#ddd3f2;transition:opacity .35s}.a-tip.out{opacity:0}
+.a-fail,.a-go2{appearance:none;border:0;border-radius:12px;background:#ffb45e;color:#2a1408;font:700 16px/1 system-ui,sans-serif;padding:15px 26px;margin:14px auto 0;display:block;cursor:pointer}.a-fail[hidden]{display:none}
+.a-go{position:absolute;left:0;right:0;bottom:17%;margin:auto;width:max-content;max-width:90%;background:none;border:0;color:inherit;font:600 clamp(17px,2.4vw,22px)/1 system-ui,sans-serif;padding:20px 40px;opacity:0;pointer-events:none;text-shadow:0 1px 14px rgba(18,13,46,.9);cursor:pointer;border-radius:14px}.a-go:focus-visible{outline:2px solid #ffb45e}
+.a-tools{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1s .6s;padding:0 16px;flex-wrap:wrap}.a-tools button{appearance:none;border:1px solid rgba(255,246,230,.34);background:rgba(18,13,46,.55);color:#fff6e6;border-radius:12px;font:600 14px/1 system-ui,sans-serif;padding:13px 17px;cursor:pointer}
+.t-title .a-art{opacity:0}.t-title .a-foot{opacity:0;pointer-events:none}.t-title .a-name{opacity:1}.t-title .a-go{opacity:1;pointer-events:auto;animation:a-breathe 2.6s ease-in-out 1.2s infinite;transition:opacity .8s .7s}.t-title .a-tools{opacity:1;pointer-events:auto}.t-title{cursor:pointer}
+.t-title .a-veil{background:linear-gradient(180deg,rgba(18,13,46,.5) 0,rgba(18,13,46,0) 45%,rgba(18,13,46,.62) 100%)}
+.t-out{opacity:0;pointer-events:none}.t-out .a-art{opacity:0}.t-out .a-foot{opacity:0}
+.a-sheet,.t-end{background:rgba(14,10,36,.82)}.a-sheet{position:absolute;inset:0;display:grid;place-items:center;padding:20px;overflow:auto}.a-card{position:relative;width:min(520px,94%);background:#fffaf2;color:#241a3c;border-radius:20px;padding:26px;max-height:88vh;overflow:auto}.a-x{position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;border:0;background:#eadfce;color:#241a3c;font-size:16px;cursor:pointer}
+.t-end .a-art,.t-end .a-veil,.t-end .a-foot,.t-end .a-name,.t-end .a-go,.t-end .a-tools{display:none}.t-end{display:grid!important;place-items:center}.a-result h2{font:700 32px/1 Lantern,Georgia,serif;margin:0 0 10px}
+.a-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:90;background:rgba(14,10,36,.92);color:#fff6e6;padding:13px 20px;border-radius:12px;font:600 15px/1.3 system-ui,sans-serif;text-align:center;max-width:86%}
+@keyframes a-drift{to{transform:scale(1.09) translate(-1.2%,-1%)}}@keyframes a-swing{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}@keyframes a-breathe{50%{opacity:.5}}
+@media (max-height:430px){.a-rope{max-width:640px}.a-line2,.a-tip{max-width:640px}.a-name{top:9%}.a-go{bottom:21%}}@media (orientation:portrait){.a-name{top:16%}.a-rope{margin-bottom:14px}}
+@media (prefers-reduced-motion:reduce){.a-art,.a-lamp,.t-title .a-go{animation:none}}
 </style></head>
 <body>
 <div class="a-intro" aria-hidden="true"><img src="/images/aiko/icon-192.png" alt=""><b>AIKO'S QUEST</b><span>marketerr Play</span></div>
+<div id="a-boot" role="application" aria-label="Aiko's Quest" tabindex="-1">
+<div class="a-art"></div><div class="a-veil"></div>
+<h2 class="a-name">Aiko's Quest<span>The Silent Island</span></h2>
+<div class="a-foot"><div class="a-rope" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"></div><div class="a-line2"><span class="a-what" role="status">Opening the village</span><b class="a-pc">0%</b></div><p class="a-tip"></p><button class="a-fail" type="button" hidden>Try again</button></div>
+<button class="a-go" type="button">Tap to begin</button>
+<div class="a-tools"><button type="button" class="a-account">Account</button><button type="button" class="a-sound">Sound on</button><button type="button" class="a-low">Low data: off</button></div>
+</div>
 <main>
 <h1><img src="/images/aiko/icon-192.png" alt="">Aiko's Quest</h1>
 <div class="a-install" id="install">
@@ -46,7 +82,7 @@ h1 img{width:40px;height:40px;border-radius:10px}
 <script>
 (function(){
 if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#aikos-quest');
-var app=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||/source=(app|apk)/.test(location.search);
+var app=document.documentElement.classList.contains('a-app');
 if(app){document.getElementById('how').hidden=true}
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});
 var ask,b=document.getElementById('pwa');
@@ -59,5 +95,6 @@ if(!app)fetch('https://api.github.com/repos/divinegamingblogspot-dot/prince-resu
 </script>
 <script src="supabase-config.js?v=789aea25"></script>
 <script src="games/cloud.js?v=19015434" defer></script>
-<script src="games/hub.js?v=235bdee3" defer></script>
+<script src="games/app.js?v=457f05fb" defer></script>
+<script src="games/hub.js?v=ee5ce706" defer></script>
 </body></html>

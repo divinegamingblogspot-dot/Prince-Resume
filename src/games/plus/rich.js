@@ -2,6 +2,7 @@
    paths are worked out in the shader, and footprints. How much of it there is depends on the graphics level. */
 import * as THREE from 'three';
 import { time, dots } from '../gfx.js';
+import { hillCode } from '../hill.js';
 import { NOISE, heroPos, plan, snowfall } from '../realism.js';
 
 /* [blades of grass, drifting lights] for each graphics level */
@@ -19,9 +20,9 @@ export function createRich({ scene, hero, renderer, lite, mode, calm }) {
   const off = mode === 'drive' || mode === 'city';
   /* ---------- drifting lights ---------- */
   const am = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time, box, at: { value: new THREE.Vector3() }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, way: { value: new THREE.Vector3() }, big: { value: .05 }, blink: { value: .5 }, power: { value: 0 }, low: { value: 0 }, px: { value: 500 } },
-    vertexShader: `attribute vec4 seed; uniform float time, big, blink, power, low, px; uniform vec3 box, at, way; varying float k; varying float t;
+    vertexShader: `attribute vec4 seed; uniform float time, big, blink, power, low, px; uniform vec3 box, at, way; varying float k; varying float t; ${hillCode()}
     void main(){ float w = seed.w * 6.283; vec3 p = seed.xyz * box; p.x += way.x * time * (.5 + seed.w) + sin(time * (.4 + seed.w * .7) + w) * way.z; p.y += way.y * time * (.5 + seed.x); p.z += cos(time * (.35 + seed.x * .6) + w * 2.) * way.z + way.x * time * .3; p.y += sin(time * .8 + w) * way.z * .25;
-      vec3 o = vec3(at.x - box.x * .5, low, at.z - box.z * .5); p = o + mod(p - o, box); vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; float d = max(.3, -v.z);
+      vec3 o = vec3(at.x - box.x * .5, low, at.z - box.z * .5); p = o + mod(p - o, box); vec4 v = viewMatrix * vec4(p + vec3(0., mkHill(p.xz), 0.), 1.); gl_Position = projectionMatrix * v; float d = max(.3, -v.z);
       float edge = 1. - smoothstep(box.x * .3, box.x * .5, length(p.xz - at.xz)); float h = (p.y - low) / box.y; k = power * edge * smoothstep(0., .08, h) * smoothstep(1., .8, h) * mix(1., pow(.5 + .5 * sin(time * (1.4 + seed.y * 2.6) + w * 3.), 3.), blink) * smoothstep(.4, 1.6, d);
       t = step(.6, seed.z); gl_PointSize = clamp(big * (.5 + seed.y) * px / d, 1.1, 26.); }`,
     fragmentShader: 'uniform vec3 a, b; varying float k; varying float t; void main(){ float d = length(gl_PointCoord - .5) * 2.; float s = pow(max(0., 1. - d), 1.6); gl_FragColor = vec4(mix(a, b, t) * s * k, 1.); }' });
@@ -30,14 +31,14 @@ export function createRich({ scene, hero, renderer, lite, mode, calm }) {
   const gm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { root: { value: new THREE.Color() }, tip: { value: new THREE.Color() }, tall: { value: .3 }, edge: { value: 73 }, mid: { value: new THREE.Vector2() }, span: { value: 30 }, sunny: { value: 1 }, planOn: { value: 0 }, road: { value: 0 } }]),
     vertexShader: `attribute vec4 seed; uniform float time, tall, edge, span, planOn, mkSnow, road; uniform vec2 mid; uniform vec3 heroPos; uniform sampler2D mkPlan; varying float h; varying float tone; varying float shade; varying float lie;
     #include <fog_pars_vertex>
-    ${NOISE}
+    ${NOISE}${hillCode()}
     void main(){ vec2 c = heroPos.xz, w = (seed.xy - .5) * span; vec2 p = c + mod(w - c + span * .5, span) - span * .5; float far = length(p - c) / (span * .5);
       float n = mkF(p * .16), keep = smoothstep(.2, .42, n) * (1. - smoothstep(.72, 1., far)) * smoothstep(edge, edge - 3., length(p - mid)); vec3 pl = texture2D(mkPlan, (p - mid) / 160. + .5).rgb * planOn; keep *= 1. - smoothstep(.04, .3, max(pl.r, max(pl.g, pl.b)));
       vec2 lo = p - mid; if (road > 0.) keep *= max(smoothstep(road, road + 1., abs(lo.x)), step(lo.y, -13.)) * smoothstep(7.4, 8.4, length(lo - vec2(0., 17.))) * smoothstep(15.4, 16.6, length(lo + vec2(0., 27.)));
       float a = seed.z * 6.283, s = (.55 + seed.w * .8) * tall * (.6 + n * .8) * keep; vec3 q = position; q.x *= (.8 + far * 1.6); q.y *= s; q.z *= s; float k = position.y * position.y;
       vec3 g = vec3(q.x * cos(a) + q.z * sin(a), q.y, q.z * cos(a) - q.x * sin(a)); float gust = sin(time * 1.6 + p.x * .22 + p.y * .17) * .5 + sin(time * 3.3 + p.x * .9 + p.y * .7) * .22 + sin(time * 5.1 + p.x * 2.3) * .08; g.x += gust * k * s * .6; g.z += cos(time * 1.2 + p.y * .3) * k * s * .25;
       vec2 aw = p - c; float d = length(aw), push = smoothstep(.95, 0., d) * step(heroPos.y, .8); g.xz += aw / max(d, .05) * push * k * s * .9; g.y *= 1. - push * .6;
-      h = position.y; tone = seed.w * .4 + n * .6; lie = mkSnow; shade = 1. - .24 * smoothstep(.5, .66, mkF(p * .022 + time * vec2(.02, .012))); vec4 mvPosition = viewMatrix * vec4(p.x + g.x, g.y - .015, p.y + g.z, 1.); if (s < .02) mvPosition = vec4(0., 0., 9., 1.); gl_Position = projectionMatrix * mvPosition;
+      h = position.y; tone = seed.w * .4 + n * .6; lie = mkSnow; shade = 1. - .24 * smoothstep(.5, .66, mkF(p * .022 + time * vec2(.02, .012))); vec4 mvPosition = viewMatrix * vec4(p.x + g.x, g.y - .015 + mkHill(p), p.y + g.z, 1.); if (s < .02) mvPosition = vec4(0., 0., 9., 1.); gl_Position = projectionMatrix * mvPosition;
       #include <fog_vertex>
     }`,
     fragmentShader: `uniform vec3 root, tip; uniform float sunny; varying float h; varying float tone; varying float shade; varying float lie;

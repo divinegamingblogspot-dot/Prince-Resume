@@ -19,8 +19,8 @@ function playable(g){return !g.coming_soon&&!!FILES[g.slug]}
 function thumb(g,eager){var w=h('span','g-thumb',ICON[g.slug]||'🎮'),i=h('img');i.src='/images/games/'+g.slug+'.webp';i.alt='';i.width=640;i.height=400;if(!eager)i.loading='lazy';i.onerror=function(){i.remove()};w.appendChild(i);return w}
 /* 3D games install like app games: download once with a progress bar, then play. Files are kept in this browser. */
 /* which build this page belongs to; games/build.json always names the newest one */
-var BUILD=/*BUILD*/'211bf98f'/*BUILDEND*/;
-var PACK=/*PACK*/{"engine":[1848759,"811f53cc"],"models":{"active":[7767808,"0d108c18",4693778,"76545674",2078597,"2b557e5b"],"bathrobe":[6791612,"20904065",3952876,"2d980581",1799161,"cf7701e2"],"biker":[7496540,"ebfa4b57",4460473,"d8f121c8",2013712,"23fe6979"],"bikini":[7009180,"e1f69a2e",4172841,"fcdbd3ff",1876176,"09a59a4b"],"boss":[7409300,"263349f4",4368769,"605fd645",1980133,"8dc31acb"],"casual":[6818824,"beb7d100",4007566,"09600159",1810107,"ff3ad818"],"dress":[6751228,"29102e4d",3942995,"9bd227a9",1784022,"7a6f2f37"],"executive":[7322136,"26d1e2cd",4321432,"3f94dd77",1950987,"ddddac61"],"gown":[6845624,"865216bb",3979663,"23756bbe",1813221,"22ecf635"],"jumpsuit":[7726032,"b5f6abf6",4666673,"0e2f8c37",2068418,"afe5c2ae"],"kimono":[7129204,"2780f17f",4144313,"254ec7ff",1892820,"971003a4"],"kurti":[7318024,"0985836b",4296568,"f3de5d94",1996424,"4672d213"],"lehenga":[7003816,"89c0bd78",4088596,"ff6de4fd",1909454,"d502444c"],"office":[7084732,"51b37f98",4195937,"b1b187a5",1896698,"847bc8a5"],"party":[6770920,"cb731738",3946814,"59e1701d",1791398,"2363ef2f"],"saree":[7038784,"25cab9c1",4108932,"1e68f822",1920047,"f842b6a2"],"sassy":[6775208,"4f789142",3938863,"6c2ca6d5",1792925,"d4ac2cf2"],"sportswim":[7430116,"75f956fb",4473217,"4210b86f",1987863,"cbec2019"],"succubus":[8559892,"cb1653bc",5250980,"26832f50",2303323,"5dfccc13"],"surf":[7681048,"7ffa4b9a",4637508,"85d5c426",2056216,"4e1d0476"],"swimsuit":[7388660,"60056df7",4442367,"acf197e0",1980558,"63734da1"],"tracksuit":[7889616,"54d9b6a6",4774502,"639d463b",2115303,"9f74bfb7"]}}/*END*/,STORE='mk-games';
+var BUILD=/*BUILD*/'ff9250c6'/*BUILDEND*/;
+var PACK=/*PACK*/{"engine":[1968317,"61c9bc4d"],"models":{"active":[7767808,"0d108c18",4693778,"76545674",2078597,"2b557e5b"],"bathrobe":[6791612,"20904065",3952876,"2d980581",1799161,"cf7701e2"],"biker":[7496540,"ebfa4b57",4460473,"d8f121c8",2013712,"23fe6979"],"bikini":[7009180,"e1f69a2e",4172841,"fcdbd3ff",1876176,"09a59a4b"],"boss":[7409300,"263349f4",4368769,"605fd645",1980133,"8dc31acb"],"casual":[6818824,"beb7d100",4007566,"09600159",1810107,"ff3ad818"],"dress":[6751228,"29102e4d",3942995,"9bd227a9",1784022,"7a6f2f37"],"executive":[7322136,"26d1e2cd",4321432,"3f94dd77",1950987,"ddddac61"],"gown":[6845624,"865216bb",3979663,"23756bbe",1813221,"22ecf635"],"jumpsuit":[7726032,"b5f6abf6",4666673,"0e2f8c37",2068418,"afe5c2ae"],"kimono":[7129204,"2780f17f",4144313,"254ec7ff",1892820,"971003a4"],"kurti":[7318024,"0985836b",4296568,"f3de5d94",1996424,"4672d213"],"lehenga":[7003816,"89c0bd78",4088596,"ff6de4fd",1909454,"d502444c"],"office":[7084732,"51b37f98",4195937,"b1b187a5",1896698,"847bc8a5"],"party":[6770920,"cb731738",3946814,"59e1701d",1791398,"2363ef2f"],"saree":[7038784,"25cab9c1",4108932,"1e68f822",1920047,"f842b6a2"],"sassy":[6775208,"4f789142",3938863,"6c2ca6d5",1792925,"d4ac2cf2"],"sportswim":[7430116,"75f956fb",4473217,"4210b86f",1987863,"cbec2019"],"succubus":[8559892,"cb1653bc",5250980,"26832f50",2303323,"5dfccc13"],"surf":[7681048,"7ffa4b9a",4637508,"85d5c426",2056216,"4e1d0476"],"swimsuit":[7388660,"60056df7",4442367,"acf197e0",1980558,"63734da1"],"tracksuit":[7889616,"54d9b6a6",4774502,"639d463b",2115303,"9f74bfb7"]}}/*END*/,STORE='mk-games';
 function packFiles(g){var out=[['/games/world3d.js',PACK.engine]];if(g.slug!=='city-drive'){var o;try{o=JSON.parse(get('mk:w3:outfit'))}catch(e){}o={trench:'office',winter:'office',cocktail:'party',bridal:'lehenga',armour:'jumpsuit',newyear:'gown',holi:'kurti',diwali:'saree'}[o]||o;if(!(PACK.models||{})[o])o='boss';var m=(PACK.models||{})[o]||[],u='/models/aiko/'+o+'.glb';/* the small body first, so the game opens sooner; the engine fetches the full one while you play (unless low data mode is on) */out.push(ZIP&&m[5]?[u.replace('.glb','.lite.glbz'),[m[4],m[5]]]:ZIP&&m[3]?[u+'z',[m[2],m[3]],[u,m]]:[u,m[1]?m:null])}return out}
 var ZIP=typeof DecompressionStream==='function';
 /* Low data mode: smaller files. The player's own choice wins, otherwise the phone's data saver or a slow connection decides (same rule as src/games/plus/light.js) */
@@ -127,7 +127,18 @@ function open(g){
   var more=games.filter(function(x){return x.slug!==g.slug&&playable(x)}).sort(function(x,y){return (cat(y)===kind)-(cat(x)===kind)}).slice(0,4);
   if(more.length)root.appendChild(section('More to play','Picked for you',more,'g-small'));
   stage.className='g-stage'+(is3d?' g-stage-wide':'');current=g;board(lb,g,false);
+  /* the installed app shows no page around the game: loading screen, title, game */
+  function launch(u,mine,extra){
+    var ended=false,last=0,app=window.MKApp;
+    return runScript('world3d',u['/games/world3d.js']).then(function(){return window.MKCloud?MKCloud.before():0}).then(function(){
+      if(mine!==run)return;stage.replaceChildren();api('rpc/log_play',{method:'POST',body:JSON.stringify({p_game:g.slug})}).catch(function(){});if(window.MKCloud)MKCloud.start();document.body.classList.add('g-playing');
+      stop=window.MKGames[g.slug](stage,{speed:Number(g.speed)||1,config:g.config||{},small:ZIP,files:u,title:extra.title,step:extra.step,ready:extra.ready,
+        score:function(n){if(mine===run&&n!==last){last=n;score.textContent=n}},
+        over:function(n){if(mine!==run||ended)return;ended=true;setTimeout(function(){if(mine!==run)return;quit();finish(Math.min(g.max_score,Math.max(0,Math.round(n))));app.end(panel,start)},1500)}});
+    });
+  }
   function start(){
+    if(window.MKApp&&g.slug==='aikos-quest'){quit();var turn=++run;if(stop){stop();stop=null}stage.replaceChildren();panel.replaceChildren();return installed(g).then(function(y){if(turn!==run)return;MKApp.begin({have:y,size:packFiles(g).reduce(function(n,f){return n+(f[1]?f[1][0]:0)},0),load:function(p){return download(g,p)},launch:function(u,x){return launch(u,turn,x)}})})}
     quit();var mine=++run;if(stop){stop();stop=null}stage.replaceChildren();panel.replaceChildren();score.textContent='0';
     var cover=h('div','g-cover'),p=h('button','g-btn g-start','▶ Play'),dl=h('div','g-dl'),note=h('span'),meter=h('div','g-dlbar'),fill=h('i'),del=h('button','g-del','Delete downloaded files'),files=null,have=!is3d;
     p.type=del.type='button';meter.appendChild(fill);meter.hidden=true;del.hidden=true;dl.append(p,meter,note,del);if(is3d&&g.slug!=='city-drive'){var low=h('button','g-del g-low');low.type='button';var paintLow=function(){low.textContent=lowData()?'Low data mode: on':'Low data mode: off';low.setAttribute('aria-pressed',String(lowData()))};low.onclick=function(){put('mk:w3:light',lowData()?'0':'1');start()};paintLow();dl.appendChild(low)}cover.append(thumb(g,true),dl);stage.appendChild(cover);
@@ -187,15 +198,18 @@ function checkBuild(){
     if(!j||!j.v||j.v===BUILD)return;
     var last=(function(){try{return (sessionStorage.getItem('mk:build')||'').split('|')}catch(e){return []}})();
     if(last[0]===j.v&&Date.now()-last[1]<90000)return;
-    if(!document.querySelector('.w3')&&!stop)return reloadFresh(j.v);
+    if(!document.querySelector('.w3')&&!stop||window.MKApp&&MKApp.state()==='title')return reloadFresh(j.v);
     if(document.querySelector('.g-update'))return;
     var b=h('button','g-update','✨ New version ready. Tap to update, your progress is saved.');b.type='button';b.onclick=function(){reloadFresh(j.v)};(document.querySelector('.w3')||document.body).appendChild(b);
   }).catch(function(){});
 }
 checkBuild();setInterval(checkBuild,120000);document.addEventListener('visibilitychange',checkBuild);addEventListener('focus',checkBuild);
 /* the stylesheet carries the build it was made for; fetch it again if an older one came out of a cache */
-(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'a95b6e4d'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
+(function(){var got=getComputedStyle(document.documentElement).getPropertyValue('--mk-games').trim().replace(/["']/g,''),want=/*CSS*/'4eabb0c4'/*CSSEND*/,l=document.querySelector('link[href*="games/games.css"]');
   if(want&&got!==want&&l){var n=l.cloneNode();n.href='/games/games.css?v='+want+'&t='+Date.now();n.onload=function(){l.remove()};l.after(n)}})();
 addEventListener('hashchange',route);
-api('games?select=*&enabled=eq.true&order=sort.asc').then(function(r){games=r.filter(function(g){return !/^aiko-(gauntlet|daily)$/.test(g.slug)})}).catch(function(){games=fallback()}).then(route);
+var asked=api('games?select=*&enabled=eq.true&order=sort.asc').then(function(r){r=r.filter(function(g){return !/^aiko-(gauntlet|daily)$/.test(g.slug)});if(window.MKApp)put('mk:games',JSON.stringify(r));return r});
+/* the installed app never waits for the list: it starts with the one from last time (or after two seconds with the built-in one) */
+if(window.MKApp){var kept=null;try{kept=JSON.parse(get('mk:games'))}catch(e){}(kept&&kept.length?(asked.catch(function(){}),Promise.resolve(kept)):Promise.race([asked,new Promise(function(ok){setTimeout(function(){ok(fallback())},2000)})])).catch(fallback).then(function(r){games=r;route()})}
+else asked.then(function(r){games=r}).catch(function(){games=fallback()}).then(route);
 })();

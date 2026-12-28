@@ -3,19 +3,15 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { time, toon } from './gfx.js';
 import { surface } from './surface.js';
+import { NOISE, plan } from './noise.js';
+import { relieve, PICK, LAY } from './relief.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
-export const NOISE = `
-float mkH(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float mkN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mkH(i), mkH(i + vec2(1, 0)), f.x), mix(mkH(i + vec2(0, 1)), mkH(i + 1.), f.x), f.y); }
-float mkF(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * mkN(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
-`;
+export { NOISE, plan };
 
 /* adds world position to a material and lets `code` change diffuseColor (and roughness on PBR) */
 /* 0 to 1: how much snow lies on the meadow. Paths and hollows stay thinner. */
 export const snowfall = { value: 0 };
-/* the painted plan of the village land (roads, cobbles, field); off everywhere else */
-export const plan = { map: { value: null }, on: { value: 0 } };
 export function worldShade(m, key, code, rough) {
   const kind = /^bark/.test(key) ? 1 : /^rock/.test(key) ? 2 : key === 'stone' || key === 'paving' ? 2 : key === 'meadow' ? 2 : m.userData.kind || 0;
   m.onBeforeCompile = (s) => {
@@ -29,23 +25,28 @@ export function worldShade(m, key, code, rough) {
 }
 
 const GROUND = {
-  meadow: `vec2 p = mkW.xz;
+  meadow: `vec2 p = rlP; float tex = mkTexOn;
     float big = mkF(p * .045), mid = mkF(p * .28 + 9.), fine = mkN(p * 9.) * .5 + mkN(p * 23.) * .5;
     diffuseColor.rgb *= mix(vec3(.72,.92,.72), vec3(1.16,1.08,.82), smoothstep(.3,.7,big));
-    float path = smoothstep(.075, .0, abs(mkF(p * .035 + 3.) - .5)) * (1. - mkOn);
-    vec3 pl = texture2D(mkPlan, p / 160. + .5 + (vec2(mkN(p * 1.7), mkN(p * 1.7 + 40.)) - .5) * .006).rgb * mkOn; path = max(path, smoothstep(.12, .75, pl.r));
+    float path = rlM.x, cob = rlM.y; vec3 pl = rlPl;
+    if (tex > .5 && path < .99 && cob < .99) { ${PICK.turf} diffuseColor.rgb *= .5 + tx.a * 1.12; fine = mix(fine, tx.a, .5); ${LAY('turf', '1.')} }
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42,.3,.16) * (.85 + fine * .35), path * .8);
-    float peb = mkN(p * 14.); diffuseColor.rgb *= 1. + path * mkOn * (step(.78, peb) * .5 - step(peb, .16) * .25);
-    float cob = smoothstep(.3, .62, pl.g); if (cob > .01) { float ra = length(p); vec2 q = ra < 9. ? vec2(atan(p.y, p.x) * (floor(ra / .62) * .62 + .4) * 1.35, ra / .62) : p * 1.5; q.x += step(1., mod(q.y, 2.)) * .5; vec2 cc = floor(q), cf = fract(q) - .5; float ed = max(abs(cf.x) * .92, abs(cf.y)) + (mkN(p * 9.) - .5) * .09; vec3 st = mix(vec3(.5,.45,.4), vec3(.72,.67,.6), mkH(cc)) * (.86 + fine * .28); if (ra < 9.) st *= mix(vec3(1.), vec3(1.08,.9,.72), step(.5, fract(ra * .27))); st *= mix(.52, 1., smoothstep(.5, .4, ed)) * (1. + smoothstep(.42, .3, ed) * .08); diffuseColor.rgb = mix(diffuseColor.rgb, st, cob); }
+    if (tex > .5 && path > .01 && cob < .99) { ${PICK.path} diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.45,.33,.19), vec3(.56,.5,.42), smoothstep(.45, .75, tx.r)) * (.42 + tx.a * 1.05), path * .92); ${LAY('path', 'path')} }
+    else { float peb = mkN(p * 14.); diffuseColor.rgb *= 1. + path * mkOn * (step(.78, peb) * .5 - step(peb, .16) * .25); }
+    if (cob > .01) { float ra = length(p); vec3 st;
+      if (tex > .5) { ${PICK.stone} st = mix(vec3(.5,.45,.4), vec3(.72,.67,.6), mkH(cell.xy)); if (ra < 9.) st *= mix(vec3(1.), vec3(1.08,.9,.72), step(.5, fract(ra * .27))); st *= .34 + tx.a * 1.12; float low = smoothstep(.5, .24, tx.r); st = mix(st, mix(vec3(.3,.26,.2), vec3(.22,.3,.13), smoothstep(.45, .65, mkN(p * .7 + 5.))) * (.55 + tx.a * .9), low); ${LAY('stone', 'cob')} }
+      else { vec2 q = ra < 9. ? vec2(atan(p.y, p.x) * (floor(ra / .62) * .62 + .4) * 1.35, ra / .62) : p * 1.5; q.x += step(1., mod(q.y, 2.)) * .5; vec2 cc = floor(q), cf = fract(q) - .5; float ed = max(abs(cf.x) * .92, abs(cf.y)) + (mkN(p * 9.) - .5) * .09; st = mix(vec3(.5,.45,.4), vec3(.72,.67,.6), mkH(cc)) * (.86 + fine * .28); if (ra < 9.) st *= mix(vec3(1.), vec3(1.08,.9,.72), step(.5, fract(ra * .27))); st *= mix(.52, 1., smoothstep(.5, .4, ed)) * (1. + smoothstep(.42, .3, ed) * .08); }
+      diffuseColor.rgb = mix(diffuseColor.rgb, st, cob); }
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3,.19,.11) * (.7 + .5 * smoothstep(-.5, .8, sin((p.y * .98 + p.x * .2) * 5.24))) * (.85 + fine * .3), smoothstep(.3, .7, pl.b));
-    diffuseColor.rgb *= .86 + mid * .2 + (fine - .5) * .22;
+    diffuseColor.rgb *= .86 + mid * .2 + (fine - .5) * .22; diffuseColor.rgb *= 1. - .5 * rlS;
     float lie = mkSnow * smoothstep(0., .34, mkSnow * 1.15 - (1. - mid) * .55 - path * .3);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5,.67,1.04) * (.8 + fine * .14 + mid * .26), clamp(lie, 0., .95));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5,.67,1.04) * (.8 + fine * .14 + mid * .26), clamp(lie, 0., .95)); rlG *= 1. - clamp(lie, 0., .8);
     diffuseColor.rgb *= 1. - .24 * smoothstep(.5, .66, mkF(p * .022 + mkT * vec2(.02, .012)));`,
-  stone: `vec2 p = mkW.xz * .55; p.x += step(1., mod(p.y, 2.)) * .5;
+  stone: `vec2 p = rlP * .55; p.x += step(1., mod(p.y, 2.)) * .5;
     vec2 c = floor(p), f = fract(p); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)) + (mkN(p * 7.) - .5) * .06;
     diffuseColor.rgb *= (.75 + mkH(c) * .45) * (.8 + mkF(p * 4.) * .42);
-    diffuseColor.rgb *= mix(.35, 1., smoothstep(.015, .07, e)); diffuseColor.rgb *= 1. + smoothstep(.12, .03, e) * step(.03, e) * .35;
+    if (mkTexOn > .5 && rlUp.y > .8) { ${PICK.stone} diffuseColor.rgb *= .3 + tx.a * 1.2; diffuseColor.rgb *= mix(.42, 1., smoothstep(.24, .55, tx.r)) * (1. - .55 * rlS); ${LAY('stone', '1.')} }
+    else { diffuseColor.rgb *= mix(.35, 1., smoothstep(.015, .07, e)); diffuseColor.rgb *= 1. + smoothstep(.12, .03, e) * step(.03, e) * .35; }
     diffuseColor.rgb *= 1. - smoothstep(.035, 0., abs(mkF(p * 1.7) - .5)) * .45;`,
   paving: `vec2 p = mkW.xz * .8; vec2 c = floor(p), f = fract(p); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y));
     diffuseColor.rgb *= (.9 + mkH(c) * .16) * (.9 + mkF(p * 6.) * .2); diffuseColor.rgb *= mix(.68, 1., smoothstep(.01, .045, e));`,
@@ -55,11 +56,13 @@ const GROUND = {
     diffuseColor.rgb *= .78 + mkF(p * .8) * .4; diffuseColor.rgb += vec3(.12,.5,.75) * line * (.25 + .3 * pow(.5 + .5 * sin(r * .55 - mkT * 2.4), 6.));`,
   night: `diffuseColor.rgb *= .75 + mkF(mkW.xz * .5) * .5;`,
 };
-export function groundMaterial(color, kind) {
+/* bent: for the close-meshed piece of ground around Aiko (relief.js) */
+export function groundMaterial(color, kind, bent) {
   const pbr = kind === 'arena' || kind === 'night';
   const m = pbr ? new THREE.MeshStandardMaterial({ color, roughness: kind === 'arena' ? .32 : .55, metalness: kind === 'arena' ? .55 : .2 }) : toon({ color }, false, .03);
   worldShade(m, kind, GROUND[kind], kind === 'night' ? 'roughnessFactor = mix(.16, .85, smoothstep(.34, .58, mkF(mkW.xz * .11)));' : null);
-  if (kind === 'meadow') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.uniforms.mkSnow = snowfall; s.uniforms.mkPlan = plan.map; s.uniforms.mkOn = plan.on; s.fragmentShader = 'uniform float mkSnow, mkOn, mkT; uniform sampler2D mkPlan;\n' + s.fragmentShader; }; }
+  if (kind === 'meadow' || kind === 'stone') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); relieve(s, kind, bent); }; if (bent) m.customProgramCacheKey = () => 'mkw-bent-' + kind; }
+  if (kind === 'meadow') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.uniforms.mkSnow = snowfall; s.fragmentShader = 'uniform float mkSnow, mkT;\n' + s.fragmentShader; }; }
   if (kind === 'arena') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.fragmentShader = 'uniform float mkT;\n' + s.fragmentShader; }; }
   return m;
 }

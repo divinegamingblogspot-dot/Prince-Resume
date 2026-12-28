@@ -11,7 +11,7 @@ const hz = (root, semis) => root * Math.pow(2, semis / 12);
 export function createAudio(box) {
   let vol; try { vol = Object.assign({ master: .7, music: .5, sfx: .8, voice: .8 }, JSON.parse(localStorage.getItem(KEY))); } catch (e) { vol = { master: .7, music: .5, sfx: .8, voice: .8 }; }
   let ac = null, out = null, bus = {}, timer = 0, beat = 0, place = 'home', dead = false;
-  const gains = () => { if (!ac) return; out.gain.value = vol.master; bus.music.gain.value = vol.music * .5; bus.sfx.gain.value = vol.sfx; };
+  const gains = () => { if (!ac) return; out.gain.value = window.MKMute ? 0 : vol.master; bus.music.gain.value = vol.music * .5; bus.sfx.gain.value = vol.sfx; };
   function start() {
     if (ac || dead) { if (ac && ac.state === 'suspended') ac.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -57,7 +57,7 @@ export function createAudio(box) {
   }
   /* volume panel */
   const btn = document.createElement('button'), panel = document.createElement('div'); btn.type = 'button'; btn.className = 'w3-sound'; btn.textContent = '🔊'; btn.setAttribute('aria-label', 'Sound settings'); panel.className = 'w3-panel w3-sound-panel'; panel.hidden = true;
-  for (const k of Object.keys(NAMES)) { const l = document.createElement('label'), i = document.createElement('input'); l.textContent = NAMES[k]; i.type = 'range'; i.min = 0; i.max = 1; i.step = .05; i.value = vol[k]; i.oninput = () => { vol[k] = Number(i.value); gains(); try { localStorage.setItem(KEY, JSON.stringify(vol)); } catch (e) {} if (k === 'voice' && !vol.voice && window.speechSynthesis) speechSynthesis.cancel(); }; l.appendChild(i); panel.appendChild(l); }
+  for (const k of Object.keys(NAMES)) { const l = document.createElement('label'), i = document.createElement('input'); l.textContent = NAMES[k]; i.type = 'range'; i.min = 0; i.max = 1; i.step = .05; i.value = vol[k]; i.oninput = () => { window.MKMute = false; vol[k] = Number(i.value); gains(); try { localStorage.setItem(KEY, JSON.stringify(vol)); } catch (e) {} if (k === 'voice' && !vol.voice && window.speechSynthesis) speechSynthesis.cancel(); }; l.appendChild(i); panel.appendChild(l); }
   btn.onclick = () => { start(); panel.hidden = !panel.hidden; };
   box.append(btn, panel);
   const wake = () => start(); box.addEventListener('pointerdown', wake); addEventListener('keydown', wake);

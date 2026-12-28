@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { wet, gloss, rain, sweat, indoors } from '../surface.js';
 import { snowfall } from '../realism.js';
+import { hillCode } from '../hill.js';
 
 /* how foggy the air of each place is, how strongly the sun draws beams in it, and how shiny the floor is without any rain */
 const PLACE = { home: [.05, 1, 0], sand: [.2, 1.1, 0], frost: [.24, .8, .06], neon: [.4, .5, .4], cove: [.06, 1, 0], ember: [.45, .7, 0], grove: [.42, 1.5, 0], skyreach: [.26, 1.2, .05], moon: [.3, .8, .1], reef: [.35, .9, .12], house: [0, .4, .14], hall: [.35, .8, .3], dungeon: [.5, .7, .16], arena: [.25, .6, .42], survival: [.06, 1.1, 0], city: [.08, .9, .05] };
@@ -28,9 +29,9 @@ export function createNature({ pipe, P, hemi, sfx, calm, body }) {
 
 /* marks that magic leaves on the ground: scorched earth, frost, cracks, moss. They fade after a while */
 export function createMarks(scene) {
-  const N = 36, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(2, 2); g.index = q.index; g.setAttribute('position', q.attributes.position); const at = new Float32Array(N * 4), how = new Float32Array(N * 4); g.setAttribute('at', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('how', new THREE.InstancedBufferAttribute(how, 4)); g.instanceCount = N; let n = 0, live = 0;
+  const N = 36, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(2, 2, 6, 6); g.index = q.index; g.setAttribute('position', q.attributes.position); const at = new Float32Array(N * 4), how = new Float32Array(N * 4); g.setAttribute('at', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('how', new THREE.InstancedBufferAttribute(how, 4)); g.instanceCount = N; let n = 0, live = 0;
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, uniforms: {},
-    vertexShader: 'attribute vec4 at, how; varying vec2 v; varying vec4 h; void main(){ v = position.xy; h = how; float s = sin(how.w), c = cos(how.w); vec2 p = mat2(c, s, -s, c) * position.xy * at.w; gl_Position = projectionMatrix * viewMatrix * vec4(at.x + p.x, at.y, at.z + p.y, 1.); if (how.y <= 0.) gl_Position = vec4(0., 0., 9., 1.); }',
+    vertexShader: hillCode() + 'attribute vec4 at, how; varying vec2 v; varying vec4 h; void main(){ v = position.xy; h = how; float s = sin(how.w), c = cos(how.w); vec2 p = mat2(c, s, -s, c) * position.xy * at.w; gl_Position = projectionMatrix * viewMatrix * vec4(at.x + p.x, at.y + mkHill(at.xz + p), at.z + p.y, 1.); if (how.y <= 0.) gl_Position = vec4(0., 0., 9., 1.); }',
     fragmentShader: `varying vec2 v; varying vec4 h; float H(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float Q(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(H(i), H(i + vec2(1., 0.)), f.x), mix(H(i + vec2(0., 1.)), H(i + 1.), f.x), f.y); }
       void main(){ float d = length(v), n = Q(v * 4. + h.z) * .6 + Q(v * 11. + h.z) * .4, a = smoothstep(1., .35, d + (n - .5) * .7), life = clamp(h.y, 0., 1.); vec3 c; float k = h.x;
         if (k < .5) { c = mix(vec3(.02, .015, .012), vec3(1.6, .35, .05), smoothstep(.62, .74, n) * smoothstep(8., 12., h.y)); a *= .82; } else if (k < 1.5) { c = mix(vec3(.6, .82, 1.), vec3(.95, 1., 1.), n); a *= .55 + .4 * smoothstep(.5, .7, Q(v * 7. + h.z)); } else if (k < 2.5) { float r = abs(fract(atan(v.y, v.x) * 1.43 + n * 1.4) - .5); c = vec3(.05, .03, .07); a *= smoothstep(.16, .03, r) * .85; } else if (k < 3.5) { c = vec3(.05, .08, .1); a *= .42; } else if (k < 4.5) { c = vec3(.45, .6, .3); a *= .3 * smoothstep(.45, .7, n); } else { vec2 q = v * 3.2 + (n - .5); float w = min(abs(fract(q.x) - .5), abs(fract(q.y + q.x * .4) - .5)); c = vec3(.08, .06, .05); a *= smoothstep(.07, .015, w) * .8; }

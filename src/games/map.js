@@ -1,4 +1,5 @@
 /* Guidance for Aiko's Quest: the objective arrow, the "what can I do here" button, the minimap, the world map and the how-to card. */
+import { hill } from './hill.js';
 import { LANGS, lang, setLang, tr } from './plus/lang.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -34,7 +35,7 @@ export function createGuide(x) {
     let any = false;
     for (let i = 0; i < Math.max(show.length, tagEls.length); i++) {
       const f = show[i]; let e = tagEls[i]; if (!e) tagBox.append(e = tagEls[i] = el('div', 'w3-tag'));
-      if (f) at3.set(f.p.x, f.p.y + 2.3, f.p.z).project(x.cam);
+      if (f) at3.set(f.p.x, f.p.y + 2.3 + hill(f.p.x, f.p.z), f.p.z).project(x.cam);
       const seen = f && at3.z < 1 && Math.abs(at3.x) < .98 && Math.abs(at3.y) < 1.05; e.hidden = !seen; if (!seen) continue; any = true;
       const text = (f.icon || '💬') + ' ' + tr(f.name) + (f.d > 6 ? ' · ' + Math.round(f.d) + ' m' : ''); if (e.textContent !== text) e.textContent = text;
       e.classList.toggle('near', f.d <= 3.4); e.style.transform = 'translate(' + ((at3.x + 1) / 2 * W).toFixed(1) + 'px,' + Math.max(26, (1 - at3.y) / 2 * H).toFixed(1) + 'px) translate(-50%,-100%)';

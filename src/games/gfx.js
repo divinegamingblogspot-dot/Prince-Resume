@@ -12,6 +12,7 @@ import { surface, kindOf, real, fine as grain, wetTime, skyLow, skyHigh, STYLE }
 import { WorldLight, POWER, Grade, Upscale, lutFor } from './post.js';
 import { opts, onOpt } from './opts.js';
 import { addStrands } from './strands.js';
+import { createCascades } from './shadows.js';
 /* glowing dots are sized for the picture that is really drawn, not for the one the upscaler makes of it */
 export const dots = { value: 1 };
 
@@ -61,8 +62,8 @@ export function outlineMaterial(width = .0019) {
 /* the look of every person: shapes corrected once, then painted materials and a fine ink outline */
 export function styleAiko(model) {
   if (!model.userData.person) sculpt(model);
-  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 }, fold: { value: new THREE.Vector3() }, damp: { value: 0 } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
-  for (const k of ['fold', 'damp']) Object.defineProperty(model.userData, k, { value: ctx[k], enumerable: false, configurable: true });
+  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 }, flexA: { value: new THREE.Vector4() }, flexB: { value: new THREE.Vector4() }, fold: { value: new THREE.Vector3() }, damp: { value: 0 } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
+  for (const k of ['fold', 'damp', 'flexA', 'flexB']) Object.defineProperty(model.userData, k, { value: ctx[k], enumerable: false, configurable: true });
   model.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const o of meshes) {
     const old = o.material, name = old.name || '', key = /Blush|Lashes|Teeth|Tongue|^Eyes|Petal/.test(name) || /^Gold/.test(name) && !/^OUTFIT_/.test(o.name) ? old : o;
@@ -243,7 +244,7 @@ export function makePipeline(renderer, scene, camera, sun, look) {
   const ups = () => opts().upscale && level !== 'lite', drawn = () => shown() * fine * (ups() && !hd ? (level === 'high' ? .86 : .77) : 1), ratioNow = () => (ups() ? shown() : drawn());
   /* only the size of the picture changes: no effect is built again, so there is no visible hitch */
   const resize = () => { const r = ratioNow(), d = drawn(); if (Math.abs(r - renderer.getPixelRatio()) > .001) renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer._width = w; composer._height = h; composer.setPixelRatio(d); gradePass.uniforms.px.value.set(1 / (w * d), 1 / (h * d)); if (smooth) smooth.uniforms.resolution.value.copy(gradePass.uniforms.px.value); if (big) { big.enabled = d < r * .985; big.uniforms.src.value.set(Math.floor(w * d), Math.floor(h * d)); } } dots.value = composer ? d / r : 1; };
-  let built = '';
+  let built = ''; const shade = createCascades(scene, sun, renderer.capabilities.maxTextureSize);
   /* switches that need no new effects */
   const light = () => { const o = opts(); real.value = STYLE[o.style]; grain.value = level === 'lite' || level === 'high' || soft && level === 'ultra' ? 0 : 1; renderer.toneMapping = { filmic: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping }[o.tone]; if (gradePass) { const u = gradePass.uniforms; u.tLut.value = lutFor(o.lut); u.lut.value = o.lut === 'natural' ? 0 : 1; } };
   const hairs = () => { const on = opts().strands && grain.value > 0; scene.traverse((q) => { if (q.userData.strand) q.visible = on; }); };
@@ -251,9 +252,7 @@ export function makePipeline(renderer, scene, camera, sun, look) {
     level = next; const o = opts(), top = level === 'max' || level === 'extreme', power = soft && !top ? null : POWER[level], kind = [level, top || hd, o.smooth, o.light || o.fog || o.mirror || o.expo || o.flare || o.blur, o.fog, o.upscale].join(); light();
     if (composer && kind === built) { hairs(); return resize(); }
     built = kind; drop(); renderer.setPixelRatio(ratioNow()); renderer.setSize(w, h, false); const ratio = drawn();
-    const shadows = level !== 'lite', res = level === 'extreme' ? Math.min(8192, renderer.capabilities.maxTextureSize) : level === 'max' || level === 'ultra' ? 4096 : 2048;
-    sun.castShadow = shadows;
-    if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    const shadows = level !== 'lite'; if (look.cascades) shade.set(soft && !top ? 'one' : level, shadows); else { const res = top || level === 'ultra' ? 4096 : 2048; sun.castShadow = shadows; if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
     scene.traverse((q) => { if (q.userData.outline) q.visible = shadows; });
     hairs();
     if (level === 'lite') return;
@@ -289,10 +288,12 @@ export function makePipeline(renderer, scene, camera, sun, look) {
     render() {
       const now = performance.now(), dt = Math.min(.1, Math.max(.001, (now - last) / 1000)), o = opts(), d = dome(); last = now; wetTime.value = time.value; if (d) { skyLow.value.copy(d.material.uniforms.low.value); skyHigh.value.copy(d.material.uniforms.high.value); }
       if (shafts) { camera.getWorldDirection(ahead); sunAt.set(-.35, .28, .9).normalize(); const facing = Math.max(0, ahead.dot(sunAt)); sunAt.multiplyScalar(200).add(camera.position).project(camera); shafts.uniforms.sun.value.set(sunAt.x * .5 + .5, sunAt.y * .5 + .5); shafts.uniforms.power.value = look.shafts * facing * haze; shafts.enabled = facing * haze > .04; }
-      if (fx) { Object.assign(fx.state, air, { haze, dt }); fx.dome = d; }
+      if (fx) { Object.assign(fx.state, air, { haze, dt }); fx.dome = d; fx.wide = look.cascades ? shade.wide : sun; }
       if (lens) { lens.material.uniforms.focus.value = focus[0]; lens.material.uniforms.blur.value = focus[1]; lens.enabled = focus[1] > 0 || lens.material.uniforms.ao.value > 0; }
       if (gradePass) { const u = gradePass.uniforms, rich = level !== 'high' && !soft; u.clock.value = time.value; u.grain.value = o.grain && rich ? (filmed ? .03 : .016) : 0; u.fringe.value = o.lens && rich && !calm ? (filmed ? .008 : .0035) : 0; u.bend.value = o.lens && rich && !calm ? (filmed ? .035 : .018) : 0; u.drops.value = o.lens && !calm && !filmed ? drops : 0; }
       if (composer) { const j = fx && o.smooth === 'taa'; if (j) fx.jitter(true); composer.render(); if (j) fx.jitter(false); } else renderer.render(scene, camera); },
-    dispose() { forget(); drop(); },
+    /* the sun walks with the player; up is the height of the ground there */
+    follow(p, up) { shade.follow(p, up, camera); }, get cascades() { return shade.count; },
+    dispose() { forget(); shade.dispose(); drop(); },
   };
 }

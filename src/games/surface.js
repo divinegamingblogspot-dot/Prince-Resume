@@ -2,6 +2,7 @@
    true falloff, shine that depends on how rough a surface is, fine grain (wood, stone, plaster, metal, cloth, skin) that appears when you come near,
    dirt near the ground, wetness and puddles. The three looks (Anime, Blend, Realistic) are one number, so changing them never rebuilds a shader. */
 import * as THREE from 'three';
+import { detail } from './relief.js';
 
 export const real = { value: 1 }, fine = { value: 1 }, wet = { value: 0 }, gloss = { value: 0 }, rain = { value: 0 }, wetTime = { value: 0 }, sweat = { value: 0 };
 export const skyLow = { value: new THREE.Color('#9fd3ff') }, skyHigh = { value: new THREE.Color('#2a63e0') }, indoors = { value: 0 };
@@ -27,7 +28,7 @@ const VERTEX = `#include <project_vertex>
     sfP = instanceMatrix * sfP;
   #endif
   sfW = (modelMatrix * sfP).xyz; vec3 sfS = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz)); sfO = position * sfS; sfA = sfS.x > sfS.y * 1.2 && sfS.x >= sfS.z ? vec3(1., 0., 0.) : sfS.z > sfS.y * 1.2 ? vec3(0., 0., 1.) : vec3(0., 1., 0.); }`;
-const PARS = `uniform float mkReal, mkFine, mkWet, mkRain, mkClock, mkSweat, mkInside, sfK; uniform vec3 mkLow, mkHigh; float sfR = .75, sfNear = 0., sfPd = 0., sfMetal = 0., sfUp = 0.;
+const PARS = `uniform sampler2D mkRock, mkWood; uniform float sfTex; uniform float mkReal, mkFine, mkWet, mkRain, mkClock, mkSweat, mkInside, sfK; uniform vec3 mkLow, mkHigh; float sfR = .75, sfNear = 0., sfPd = 0., sfMetal = 0., sfUp = 0.;
   float sfH3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
   float sfN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(sfH3(i), sfH3(i + vec3(1,0,0)), f.x), mix(sfH3(i + vec3(0,1,0)), sfH3(i + vec3(1,1,0)), f.x), f.y), mix(mix(sfH3(i + vec3(0,0,1)), sfH3(i + vec3(1,0,1)), f.x), mix(sfH3(i + vec3(0,1,1)), sfH3(i + vec3(1,1,1)), f.x), f.y), f.z); }
   vec3 sfBend(vec3 n, float h, float amp){ vec3 vp = -vViewPosition, sx = dFdx(vp), sy = dFdy(vp), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1), dx = dFdx(h) * amp, dy = dFdy(h) * amp; vec3 g = sign(det) * (dx * r1 + dy * r2), o = abs(det) * n - g; float l = length(o); return l > 1e-12 ? mix(n, o / l, .999) : n; }\n` + PUDDLE;
@@ -49,8 +50,18 @@ const LIT = (wrap, two, thin) => `struct ToonMaterial { vec3 diffuseColor; };
 
 /* the grain of each kind of thing: height of the fine relief, its depth in metres, how rough it is */
 const WORLD = `{ float far = length(vViewPosition); sfNear = smoothstep(24., 5., far) * mkReal * mkFine; sfR = sfK < .5 ? .55 : sfK < 1.5 ? .64 : sfK < 2.5 ? .84 : sfK < 3.5 ? .9 : .3; sfMetal = sfK > 3.5 ? .85 : 0.; sfUp = clamp(inverseTransformDirection(normal, viewMatrix).y, -1., 1.);
-    if (sfNear > .01) { vec3 o = sfO; float h, amp; if (sfK < .5) { h = sfN(o * 62.) * .3 + sfN(o * 13.) * .7; amp = .0012; } else if (sfK < 1.5) { vec3 g = o - sfA * dot(o, sfA) * .93; float ring = sfN(g * 9.); h = sfN(g * 46.) * .55 + sfN(g * 120.) * .2 + abs(fract(ring * 5.) - .5) * .5; amp = .0036; } else if (sfK < 2.5) { h = sfN(o * 5.) * .5 + sfN(o * 17.) * .3 + sfN(o * 52.) * .2; amp = .011; } else if (sfK < 3.5) { h = sfN(o * 11.) * .5 + sfN(o * 48.) * .5; amp = .0034; } else { h = sfN(o * vec3(9., 90., 9.)) * .6 + sfN(o * 30.) * .4; amp = .0006; }
-      normal = sfBend(normal, h, amp * sfNear); float deep = sfK > .5 && sfK < 1.5 ? .5 : sfK < .5 || sfK > 3.5 ? .1 : .3; diffuseColor.rgb *= 1. + (h - .5) * deep * sfNear; sfR = clamp(sfR + (h - .5) * .22 * sfNear, .08, 1.); }
+    if (sfNear > .01) { vec3 o = sfO; float h, amp, shade = 0.;
+    #ifndef SF_GROUND
+      /* painted wood and rock (relief.js) where there are pictures of it, seen from the side the surface faces */
+      if (sfTex > .5 && sfK > .5 && sfK < 2.5) { vec3 dx = dFdx(o), dy = dFdy(o), g = abs(cross(dx, dy)); g /= max(g.x + g.y + g.z, 1e-12); vec4 tx;
+        if (sfK < 1.5) { vec3 ax = g.x > g.y && g.x > g.z ? vec3(1., 0., 0.) : g.y > g.z ? vec3(0., 1., 0.) : vec3(0., 0., 1.), al = dot(ax, sfA) > .5 ? ax.yzx : sfA, ac = cross(ax, al); tx = textureGrad(mkWood, vec2(dot(o, ac) + dot(o, ax) * 3.7, dot(o, al)) * .85, vec2(dot(dx, ac), dot(dx, al)) * .85, vec2(dot(dy, ac), dot(dy, al)) * .85); amp = .006; shade = (tx.a - .5) * .6; }
+        else { vec3 w = g * g * g; w /= w.x + w.y + w.z; tx = textureGrad(mkRock, o.zy * .42, dx.zy * .42, dy.zy * .42) * w.x + textureGrad(mkRock, o.xz * .42, dx.xz * .42, dy.xz * .42) * w.y + textureGrad(mkRock, o.xy * .42 + .3, dx.xy * .42, dy.xy * .42) * w.z; amp = .026; shade = (tx.a - .5) * .8; }
+        h = tx.r; } else
+    #else
+      if (sfTex > .5) { h = sfN(o * 38.); amp = .0016; } else
+    #endif
+      if (sfK < .5) { h = sfN(o * 62.) * .3 + sfN(o * 13.) * .7; amp = .0012; } else if (sfK < 1.5) { vec3 g = o - sfA * dot(o, sfA) * .93; float ring = sfN(g * 9.); h = sfN(g * 46.) * .55 + sfN(g * 120.) * .2 + abs(fract(ring * 5.) - .5) * .5; amp = .0036; } else if (sfK < 2.5) { h = sfN(o * 5.) * .5 + sfN(o * 17.) * .3 + sfN(o * 52.) * .2; amp = .011; } else if (sfK < 3.5) { h = sfN(o * 11.) * .5 + sfN(o * 48.) * .5; amp = .0034; } else { h = sfN(o * vec3(9., 90., 9.)) * .6 + sfN(o * 30.) * .4; amp = .0006; }
+      normal = sfBend(normal, h, amp * sfNear); float deep = sfK > .5 && sfK < 1.5 ? .5 : sfK < .5 || sfK > 3.5 ? .1 : .3; diffuseColor.rgb *= 1. + (h - .5) * deep * sfNear + shade * sfNear; sfR = clamp(sfR + (h - .5) * .22 * sfNear, .08, 1.); }
     /* dust and splashes gather on the lowest half metre of walls, posts and boxes */
     float low = smoothstep(.55, .0, sfW.y) * step(-.02, sfW.y) * (1. - smoothstep(.55, .9, abs(sfUp))) * mkReal; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.62, .54, .46), low * (.3 + .6 * pdN(sfW.xz * 3. + sfW.y * 5.)));
     if (mkWet > .01 && mkInside < .5) { float soak = mkWet * (.45 + .55 * max(sfUp, 0.)); diffuseColor.rgb *= 1. - .36 * soak * (1. - sfMetal); sfR = mix(sfR, .24, soak * .8); if (abs(sfW.y) < .12 && sfUp > .85) { sfPd = mkPuddle(sfW.xz, mkWet); diffuseColor.rgb *= 1. - .5 * sfPd; sfR = mix(sfR, .06, sfPd); vec2 d = mkDrops(sfW.xz, mkClock) * mkRain * .3; normal = normalize(mix(normal, normalize((viewMatrix * vec4(d.x, 1., d.y, 0.)).xyz), sfPd)); } } }\n`;
@@ -74,7 +85,7 @@ const KINDS = {
 /* s: the shader about to be built · as: one of KINDS · kind: 0 to 4, only for "world" */
 export function surface(s, as = 'world', kind = 0, extra = {}) {
   const [wrap, code, two] = KINDS[as];
-  Object.assign(s.uniforms, { mkReal: real, mkFine: fine, mkWet: wet, mkRain: rain, mkClock: wetTime, mkSweat: sweat, mkInside: indoors, mkLow: skyLow, mkHigh: skyHigh, sfK: { value: kind } }, extra);
+  Object.assign(s.uniforms, { mkReal: real, mkFine: fine, mkWet: wet, mkRain: rain, mkClock: wetTime, mkSweat: sweat, mkInside: indoors, mkLow: skyLow, mkHigh: skyHigh, sfK: { value: kind }, sfTex: detail.on, mkRock: detail.rock, mkWood: detail.wood }, extra);
   s.vertexShader = VARY + s.vertexShader.replace('#include <project_vertex>', VERTEX);
   /* the grain and light functions read vViewPosition, so it is declared first */
   s.fragmentShader = VARY + s.fragmentShader.replace('#include <lights_toon_pars_fragment>', () => 'varying vec3 vViewPosition;\n' + PARS + LIT(wrap, two, as === 'leaf'));

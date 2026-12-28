@@ -7,6 +7,8 @@ import { ROSTER, person as sheet } from './party.js';
 import { weaponMesh } from './arms.js';
 import { moveLength } from './moves.js';
 import { CONF } from './conf.js';
+import { opts } from './opts.js';
+import { makeRagdoll } from './plus/ragdoll.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
 const EL = ['#ff6b35', '#6ecbff', '#c58bff', '#3f8cff', '#5ff0c0', '#e0b04a'];
@@ -132,11 +134,16 @@ export function createFights(x) {
   let pen = null;                                    // fights in a hall stay on its floor
   const keepIn = (p) => { if (pen) { const dx = p.x - pen.x, dz = p.z - pen.z, r = Math.hypot(dx, dz); if (r > pen.r) { p.x = pen.x + dx * pen.r / r; p.z = pen.z + dz * pen.r / r; } } for (const s of solids) { const dx = p.x - s.x, dz = p.z - s.z, r = Math.hypot(dx, dz), m = .5 + s.r; if (r < m && r > .001) { p.x = s.x + dx / r * m; p.z = s.z + dz / r * m; } } };
 
-  /* the loser of a friendly fight kneels for a moment, then leaves */
+  /* the loser is knocked off their feet, gets back up on one knee, and leaves */
   const fallen = [];
   /* a story person goes back to standing on their own */
   function release(f) { const p = f.person; if (!p || !p.ally) return; p.ally = false; disarm(p); if (p.m && p.m.rig) p.m.rig.restore(); scene.add(p.g); p.g.position.copy(f.g.position); p.g.rotation.y = f.g.rotation.y; }
-  function defeat(f) { if (!f.person) return false; quiet(); if (f.leave) { f.leave(f); return true; } fallen.push({ f, t: 2.2 }); return true; }
+  function defeat(f) { if (!f.person) return false; quiet(); if (f.leave) { f.leave(f); return true; } const o = { f, t: 2.2, w: 0 }, r = f.person.m && f.person.m.rig; if (r && opts().body) { o.doll = makeRagdoll(r, { solids }); if (o.doll.start(f.g.position.x - hero.position.x, f.g.position.z - hero.position.z, 1.35)) o.t = 4.2; else o.doll = null; } fallen.push(o); return true; }
+  function fallTick(o, dt) {
+    const p = o.f.person, d = o.doll, g = o.f.g; if (!d) return animate(p, dt, 'Idle', o.t > 1.6 ? 'stagger' : 'kneel', o.t > 1.6 ? (2.2 - o.t) / .6 : 1);
+    if (o.t > 2) { animate(p, dt, 'Idle'); d.step(dt); o.w = Math.min(1, o.w + dt / .07); d.pose(o.w); if (p.blade) p.m.rig.hold(p.blade); return; }
+    if (!o.up) { o.up = d.lie(); g.position.x = d.middle.x; g.position.z = d.middle.z; g.rotation.y = o.up.yaw; g.updateMatrixWorld(true); } const k = Math.min(1, (2 - o.t) / .8); animate(p, dt, 'Idle', 'kneel', 1); d.pose(1 - k * k * (3 - 2 * k)); if (p.blade) p.m.rig.hold(p.blade);
+  }
 
   /* ---------- friends at Aiko's side ---------- */
   const allies = [];
@@ -171,7 +178,7 @@ export function createFights(x) {
     tick(dt, still) {
       if (!still) warnings(dt); for (const a of allies) allyTick(a, dt, still);
       if (still) for (const f of foes) if (f.person) animate(f.person, dt, 'Idle', 'ready', .5, .75);
-      for (let i = fallen.length - 1; i >= 0; i--) { const o = fallen[i]; o.t -= dt; animate(o.f.person, dt, 'Idle', o.t > 1.6 ? 'stagger' : 'kneel', o.t > 1.6 ? (2.2 - o.t) / .6 : 1); if (o.t <= 0) { burst(o.f.g.position.x, 1, o.f.g.position.z, o.f.tint, 14); scene.remove(o.f.g); fallen.splice(i, 1); } }
+      for (let i = fallen.length - 1; i >= 0; i--) { const o = fallen[i]; o.t -= dt; fallTick(o, dt); if (o.t <= 0) { burst(o.f.g.position.x, 1, o.f.g.position.z, o.f.tint, 14); scene.remove(o.f.g); fallen.splice(i, 1); } }
       show();
     },
     clear() { quiet(); for (const o of fallen) scene.remove(o.f.g); fallen.length = 0; }

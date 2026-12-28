@@ -117,6 +117,13 @@ Database pieces: `supabase/game-tools.sql` (migration `game_tools`).
 ## Game pages
 Every game has its own page, for example `/play/ludo`. Texts live in `scripts/build_quest_pages.py`. After a change run it, then `scripts/bust_cache.py`. A game switched off in admin keeps its page, which then shows the other games.
 
+## Aiko's Quest: hills, movement and the app (28 December 2026)
+- **The app opens the game.** From the home screen or the Android app: loading screen (`games/app.js`), then the village as title screen, one tap to play. Loading picture: `images/aiko/load.webp`. Tips: the list `TIPS` in `games/app.js`.
+- **Hills** are one list in `src/games/hill.js`: place, radius, height. Everything stands on them by itself.
+- **Recorded movement**: `games/motion.bin`, made by `scripts/motion/build_motion.py` from the CMU motion-capture database.
+- **What Aiko does when left alone** is chosen by a small network: `src/games/plus/instinct.js`, trained by `scripts/motion/train_instinct.py`.
+- **Ground, stone and wood pictures** are painted by the graphics card at the start: 1K on phones, 2K, 4K or 8K on computers (`src/games/relief.js`). Players can switch them off under Settings, Picture, Every switch.
+
 ## Aiko's Quest on the Play Store
 The normal build is for direct installs only. For the Play Store:
 1. Make a signing key once and keep it safe (without it you cannot update the app): `keytool -genkeypair -v -keystore upload.jks -alias aiko -keyalg RSA -keysize 2048 -validity 10000`

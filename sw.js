@@ -1,5 +1,5 @@
 /* marketerr service worker: makes visited pages open offline. Bump VERSION to clear old caches (mk-v2: Dec 21 2026 release - Helix, merged pages, Nova). */
-var VERSION='mk-v97', RUNTIME = VERSION + '-run', PRE = VERSION + '-pre', MAX = 90;
+var VERSION='mk-v98', RUNTIME = VERSION + '-run', PRE = VERSION + '-pre', MAX = 90;
 var PRECACHE = ['/offline.html', '/favicon.svg', '/images/icons/icon-192.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(PRE).then(function (c) { return c.addAll(PRECACHE); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
@@ -27,7 +27,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(caches.open(RUNTIME).then(function (c) { return fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; }).catch(function () { return c.match(req, { ignoreSearch: true }); }); }));
     return;
   }
-  if (/\.(css|js|woff2|svg|png|jpg|jpeg|webp|json)$/.test(url.pathname)) {
+  if (/\.(css|js|woff2|svg|png|jpg|jpeg|webp|json|bin)$/.test(url.pathname)) {
     e.respondWith(caches.open(RUNTIME).then(function (c) {
       return c.match(req).then(function (hit) {
         var net = fetch(req).then(function (res) { if (res.ok) { c.put(req, res.clone()).then(function () { trim(c); }); } return res; }).catch(function () { return hit; });

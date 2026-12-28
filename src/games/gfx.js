@@ -7,6 +7,13 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader.js';
+import { surface, kindOf, real, fine as grain, wetTime, skyLow, skyHigh, STYLE } from './surface.js';
+import { WorldLight, POWER, Grade, Upscale, lutFor } from './post.js';
+import { opts, onOpt } from './opts.js';
+import { addStrands } from './strands.js';
+/* glowing dots are sized for the picture that is really drawn, not for the one the upscaler makes of it */
+export const dots = { value: 1 };
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 export const time = { value: 0 };
@@ -17,20 +24,22 @@ const WORLD_RAMP = ramp([110, 120, 185, 215, 245, 255]);
 const SKIN_RAMP = ramp([168, 172, 182, 214, 246, 255, 255, 255]);
 
 /* a bright edge where the surface turns away from the camera */
-function rim(m, color, strength, power = 3) {
+function rim(m, color, strength, power = 3, kind = 0) {
+  const as = m.side === THREE.DoubleSide ? 'leaf' : 'world';
   m.onBeforeCompile = (s) => {
+    surface(s, as, kind);
     s.uniforms.rimColor = { value: new THREE.Color(color) };
     s.fragmentShader = 'uniform vec3 rimColor;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
-      `outgoingLight += rimColor * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), ${power.toFixed(1)}) * ${strength.toFixed(2)};\n#include <opaque_fragment>`);
+      `outgoingLight += rimColor * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), ${power.toFixed(1)}) * ${strength.toFixed(2)} * (1. - mkReal * .82);\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'rim' + strength + '_' + power;
+  m.customProgramCacheKey = () => as + 'rim' + strength + '_' + power;
   return m;
 }
 
 export function toon(params, flat = true, edge = .22) {
   const m = new THREE.MeshToonMaterial(Object.assign({ gradientMap: WORLD_RAMP }, params));
   m.flatShading = flat;
-  return rim(m, '#cfe4ff', edge);
+  m.userData.kind = params.color ? kindOf(params.color) : 0; return rim(m, '#cfe4ff', edge, 3, m.userData.kind);
 }
 
 /* dark line around a mesh, a constant width on screen */
@@ -52,7 +61,8 @@ export function outlineMaterial(width = .0019) {
 /* the look of every person: shapes corrected once, then painted materials and a fine ink outline */
 export function styleAiko(model) {
   if (!model.userData.person) sculpt(model);
-  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
+  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 }, fold: { value: new THREE.Vector3() }, damp: { value: 0 } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
+  for (const k of ['fold', 'damp']) Object.defineProperty(model.userData, k, { value: ctx[k], enumerable: false, configurable: true });
   model.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const o of meshes) {
     const old = o.material, name = old.name || '', key = /Blush|Lashes|Teeth|Tongue|^Eyes|Petal/.test(name) || /^Gold/.test(name) && !/^OUTFIT_/.test(o.name) ? old : o;
@@ -74,6 +84,7 @@ export function styleAiko(model) {
       l.frustumCulled = false; l.userData.outline = true; l.userData.skinLine = /Skin/.test(name); o.add(l); /* as a child it hides and shows with its mesh */
     }
   }
+  if (ctx.person === 'aiko') for (const o of meshes) if (o.isSkinnedMesh && /^HAIR_/.test(o.name) && o.material.name === 'Hair') { const f = addStrands(o); if (f) f.visible = grain.value > 0 && opts().strands; }
 }
 
 /* gradient sky with sun or moon and, at night, stars */
@@ -110,7 +121,7 @@ export function makeSky(low, high, sunColor, night) {
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` });
-  return new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), material);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), material); dome.userData.sky = true; return dome;
 }
 
 /* rippled water: sky reflection at a low angle, sun path and foam at the shore */
@@ -148,7 +159,7 @@ export function makeWater(radius, deep, shallow) {
 export function windy(color) {
   const m = new THREE.MeshToonMaterial({ color, gradientMap: WORLD_RAMP });
   m.onBeforeCompile = (s) => {
-    s.uniforms.time = time;
+    surface(s, 'leaf'); s.uniforms.time = time;
     s.vertexShader = 'uniform float time;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     float sway = sin(time * 2.1 + instanceMatrix[3].x * .45 + instanceMatrix[3].z * .3) * .55 + sin(time * 3.7 + instanceMatrix[3].z) * .2;
     transformed.x += sway * (position.y + .5);`);
@@ -173,6 +184,7 @@ export function makeDrift({ color, n, size, fall, sway, additive = true, spread 
   const mat = new THREE.PointsMaterial({ color: new THREE.Color(color).multiplyScalar(bright), size, map: softDot(), transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
   const points = new THREE.Points(geo, mat); points.frustumCulled = false;
   return { points, material: mat, step(dt, center) {
+    mat.size = size * dots.value;
     for (let i = 0; i < n; i++) {
       const k = i * 3; let x = pos[k], y = pos[k + 1] - fall * dt, z = pos[k + 2];
       x += Math.sin(time.value * .9 + seed[i]) * sway * dt; z += Math.cos(time.value * .7 + seed[i]) * sway * dt;
@@ -185,19 +197,6 @@ export function makeDrift({ color, n, size, fall, sway, additive = true, spread 
   } };
 }
 
-/* final colour pass: richer colour, gentle contrast, vignette */
-const Grade = { uniforms: { tDiffuse: { value: null }, sat: { value: 1.2 }, contrast: { value: 1.06 }, tint: { value: new THREE.Color('#ffffff') }, px: { value: new THREE.Vector2(1, 1) }, sharp: { value: .22 } },
-  vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, contrast; uniform vec3 tint; varying vec2 v;
-  uniform vec2 px; uniform float sharp;
-  void main(){ vec3 c = texture2D(tDiffuse, v).rgb;
-    vec3 nb = texture2D(tDiffuse, v + vec2(px.x, 0.)).rgb + texture2D(tDiffuse, v - vec2(px.x, 0.)).rgb + texture2D(tDiffuse, v + vec2(0., px.y)).rgb + texture2D(tDiffuse, v - vec2(0., px.y)).rgb;
-    c = clamp(c + clamp(c * 4. - nb, -.25, .25) * sharp, 0., 1.);
-    float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat); c = (c - .5) * contrast + .5;
-    c *= mix(vec3(1.), tint, smoothstep(.3, 1., l));
-    vec2 q = v - .5; c *= 1. - dot(q, q) * .42;
-    gl_FragColor = vec4(c, 1.); }` };
-
 /* light shafts: bright sky smeared away from the sun's place on screen */
 const Shafts = { uniforms: { tDiffuse: { value: null }, sun: { value: new THREE.Vector2(.5, 1.2) }, power: { value: 0 } },
   vertexShader: Grade.vertexShader,
@@ -209,10 +208,10 @@ const Shafts = { uniforms: { tDiffuse: { value: null }, sun: { value: new THREE.
 /* depth effects: soft contact shading in corners and folds, and a camera lens that blurs what is out of focus.
    Contact shading compares opposite neighbours, so flat ground stays clean. */
 class LensPass extends Pass {
-  constructor(camera) { super(); this.camera = camera; this.material = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, near: { value: .1 }, far: { value: 400 }, px: { value: new THREE.Vector2(1, 1) }, ao: { value: .6 }, focus: { value: 0 }, blur: { value: 0 } },
+  constructor(camera, fx) { super(); this.camera = camera; this.fx = fx; this.material = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, near: { value: .1 }, far: { value: 400 }, px: { value: new THREE.Vector2(1, 1) }, ao: { value: .6 }, focus: { value: 0 }, blur: { value: 0 }, ready: { value: fx ? 1 : 0 } },
     vertexShader: Grade.vertexShader,
-    fragmentShader: `uniform sampler2D tDiffuse, tDepth; uniform float near, far, ao, focus, blur; uniform vec2 px; varying vec2 v;
-    float zAt(vec2 p){ float d = texture2D(tDepth, p).x; return near * far / (far - d * (far - near)); }
+    fragmentShader: `uniform sampler2D tDiffuse, tDepth; uniform float near, far, ao, focus, blur, ready; uniform vec2 px; varying vec2 v;
+    float zAt(vec2 p){ float d = texture2D(tDepth, p).x; if (ready > .5) return d; return near * far / (far - d * (far - near)); }
     void main(){ vec4 c = texture2D(tDiffuse, v); float d = zAt(v); vec2 asp = vec2(px.x / px.y, 1.);
       float spin = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.283;
       if (ao > 0. && d < 55.) { float o = 0., r = clamp(.5 / d, .002, .05);
@@ -221,7 +220,7 @@ class LensPass extends Pass {
       if (blur > 0.) { float coc = clamp(abs(d - focus) / max(focus, .4) - .16, 0., 1.) * blur;
         if (coc > .0006) { vec3 sum = c.rgb; float w = 1.; for (int i = 0; i < 30; i++) { float a = spin * .3 + float(i) * 2.39996; vec2 s = v + vec2(cos(a), sin(a)) * asp * coc * sqrt((float(i) + .5) / 30.); vec3 q = texture2D(tDiffuse, s).rgb; float far_ = step(d - .5, zAt(s)), k = far_ * (1. + 1.6 * smoothstep(.8, 1.8, dot(q, vec3(.333)))); sum += q * k; w += k; } c.rgb = sum / w; } }
       gl_FragColor = c; }` }); this.quad = new FullScreenQuad(this.material); }
-  render(renderer, write, read) { const u = this.material.uniforms; u.tDiffuse.value = read.texture; u.tDepth.value = read.depthTexture; u.near.value = this.camera.near; u.far.value = this.camera.far; u.px.value.set(1 / read.width, 1 / read.height); renderer.setRenderTarget(this.renderToScreen ? null : write); this.quad.render(renderer); }
+  render(renderer, write, read) { const u = this.material.uniforms; u.tDiffuse.value = read.texture; u.tDepth.value = this.fx ? this.fx.Z.texture : read.depthTexture; u.near.value = this.camera.near; u.far.value = this.camera.far; u.px.value.set(1 / read.width, 1 / read.height); renderer.setRenderTarget(this.renderToScreen ? null : write); this.quad.render(renderer); }
   dispose() { this.material.dispose(); this.quad.dispose(); }
 }
 /* the order in which a slow device steps down. "Extreme" is only ever chosen by hand */
@@ -236,45 +235,64 @@ export function firstLevel(renderer, touch) {
 }
 /* renders the scene at one of five quality levels and can switch between them */
 export function makePipeline(renderer, scene, camera, sun, look) {
-  let composer = null, shafts = null, gradePass = null, lens = null, bloom = null, extra = 0, haze = 1, focus = [0, 0], level = 'lite', w = 360, h = 480, hd = false, fine = 1; const soft = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
-  const sunAt = new THREE.Vector3(), ahead = new THREE.Vector3();
-  const drop = () => { if (!composer) return; composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose(); composer = null; };
-  const ratioNow = () => (level === 'extreme' ? Math.min(Math.max((window.devicePixelRatio || 1) * 1.6, 2.4), 4) : hd ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'max' ? Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) : level === 'ultra' ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, level === 'high' ? (soft ? 2 : 1.5) : 1)) * fine;
+  let composer = null, shafts = null, gradePass = null, lens = null, bloom = null, fx = null, big = null, smooth = null, extra = 0, haze = 1, focus = [0, 0], level = 'lite', w = 360, h = 480, hd = false, fine = 1, last = 0, calm = false, filmed = false, drops = 0; const soft = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
+  const sunAt = new THREE.Vector3(), ahead = new THREE.Vector3(), air = { mist: .35, beam: 1, under: false, sea: false, day: 1 }, dome = () => scene.children.find((o) => o.userData.sky) || null;
+  const drop = () => { if (!composer) return; composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose(); composer = null; fx = big = null; };
+  /* the size the player sees, and the size that is really drawn: the upscaler makes up the difference */
+  const shown = () => { const d = window.devicePixelRatio || 1; return level === 'extreme' ? Math.min(Math.max(d * 1.6, 2.4), 4) : hd || level === 'max' ? Math.min(Math.max(d, 2), 3) : level === 'ultra' ? Math.min(Math.max(d, 1.5), 2.5) : Math.min(d, level === 'high' ? (soft ? 2 : 1.5) : 1); };
+  const ups = () => opts().upscale && level !== 'lite', drawn = () => shown() * fine * (ups() && !hd ? (level === 'high' ? .86 : .77) : 1), ratioNow = () => (ups() ? shown() : drawn());
   /* only the size of the picture changes: no effect is built again, so there is no visible hitch */
-  const resize = () => { const r = ratioNow(); if (Math.abs(r - renderer.getPixelRatio()) > .001) renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer._width = w; composer._height = h; composer.setPixelRatio(r); gradePass.uniforms.px.value.set(1 / (w * r), 1 / (h * r)); } };
+  const resize = () => { const r = ratioNow(), d = drawn(); if (Math.abs(r - renderer.getPixelRatio()) > .001) renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer._width = w; composer._height = h; composer.setPixelRatio(d); gradePass.uniforms.px.value.set(1 / (w * d), 1 / (h * d)); if (smooth) smooth.uniforms.resolution.value.copy(gradePass.uniforms.px.value); if (big) { big.enabled = d < r * .985; big.uniforms.src.value.set(Math.floor(w * d), Math.floor(h * d)); } } dots.value = composer ? d / r : 1; };
   let built = '';
+  /* switches that need no new effects */
+  const light = () => { const o = opts(); real.value = STYLE[o.style]; grain.value = level === 'lite' || level === 'high' || soft && level === 'ultra' ? 0 : 1; renderer.toneMapping = { filmic: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping }[o.tone]; if (gradePass) { const u = gradePass.uniforms; u.tLut.value = lutFor(o.lut); u.lut.value = o.lut === 'natural' ? 0 : 1; } };
+  const hairs = () => { const on = opts().strands && grain.value > 0; scene.traverse((q) => { if (q.userData.strand) q.visible = on; }); };
   function set(next) {
-    level = next; const top = level === 'max' || level === 'extreme', kind = level + (top || hd ? '+' : '');
-    if (composer && kind === built) return resize();
-    built = kind; drop(); const ratio = ratioNow(); renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    level = next; const o = opts(), top = level === 'max' || level === 'extreme', power = soft && !top ? null : POWER[level], kind = [level, top || hd, o.smooth, o.light || o.fog || o.mirror || o.expo || o.flare || o.blur, o.fog, o.upscale].join(); light();
+    if (composer && kind === built) { hairs(); return resize(); }
+    built = kind; drop(); renderer.setPixelRatio(ratioNow()); renderer.setSize(w, h, false); const ratio = drawn();
     const shadows = level !== 'lite', res = level === 'extreme' ? Math.min(8192, renderer.capabilities.maxTextureSize) : level === 'max' || level === 'ultra' ? 4096 : 2048;
     sun.castShadow = shadows;
     if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-    scene.traverse((o) => { if (o.userData.outline) o.visible = shadows; });
+    scene.traverse((q) => { if (q.userData.outline) q.visible = shadows; });
+    hairs();
     if (level === 'lite') return;
-    const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: level === 'extreme' ? Math.min(8, renderer.capabilities.maxSamples) : level === 'ultra' || top || soft ? 4 : 0 });
+    const wants = power && (o.light || o.fog || o.mirror || o.expo || o.flare || o.blur || o.smooth === 'taa'), many = o.smooth === 'msaa' && (level === 'ultra' || top || soft);
+    const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: many ? (level === 'extreme' ? Math.min(8, renderer.capabilities.maxSamples) : 4) : 0 });
     composer = new EffectComposer(renderer, target); composer.setPixelRatio(ratio); composer.setSize(w, h);
     composer.addPass(new RenderPass(scene, camera)); lens = null;
-    if (top || hd) { for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.depthTexture = new THREE.DepthTexture(t.width, t.height); t.depthTexture.type = THREE.UnsignedIntType; } lens = new LensPass(camera); lens.material.uniforms.ao.value = top ? .62 : .4; composer.addPass(lens); }
+    if (top || hd || wants) for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.depthTexture = new THREE.DepthTexture(t.width, t.height); t.depthTexture.type = THREE.UnsignedIntType; }
+    if (wants) { fx = new WorldLight(renderer, camera, sun, power, dome()); composer.addPass(fx); }
+    if (top || hd) { lens = new LensPass(camera, fx); lens.material.uniforms.ao.value = fx && o.light ? 0 : top ? .62 : .4; composer.addPass(lens); }
     bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), look.bloom * (1 + extra), .55, look.threshold); composer.addPass(bloom);
-    shafts = null; if (look.shafts) { shafts = new ShaderPass(Shafts); composer.addPass(shafts); }
+    shafts = null; if (look.shafts && !(fx && o.fog)) { shafts = new ShaderPass(Shafts); composer.addPass(shafts); }
     composer.addPass(new OutputPass());
-    const grade = new ShaderPass(Grade); grade.uniforms.sat.value = look.sat; grade.uniforms.tint.value.set(look.tint); composer.addPass(grade); gradePass = grade; gradePass.uniforms.px.value.set(1 / (w * ratio), 1 / (h * ratio));
+    smooth = null; if (o.smooth === 'fxaa' || o.smooth === 'msaa' && !many || o.smooth === 'taa' && !fx) { smooth = new ShaderPass(FXAAShader); composer.addPass(smooth); }
+    const grade = new ShaderPass(Grade); grade.uniforms.sat.value = look.sat; grade.uniforms.tint.value.set(look.tint); composer.addPass(grade); gradePass = grade;
+    big = null; if (ups()) { big = new ShaderPass(Upscale); composer.addPass(big); } light(); resize();
   }
+  const forget = onOpt((k) => { if (/^(camera|physics|weather|body|rails)$/.test(k)) return; set(level); });
   return {
     set,
     cine(on) { if (hd !== !!on) { hd = !!on; set(level); } },
-    get level() { return level; },
+    get level() { return level; }, get power() { return !!fx; }, get lens() { return !!lens; },
     /* render resolution within a level: 1 is full, lowered in small steps before anything else is switched off */
     get fine() { return fine; }, sharpness(k) { fine = Math.max(.6, Math.min(1, k)); resize(); },
+    /* what the air is like: mist 0 to 1, how strong the sun beams are, under water, whether the sea can be seen, how bright the day is */
+    air(o) { Object.assign(air, o); }, quiet(on) { calm = !!on; }, film(on) { filmed = !!on; }, splash(k) { drops = k; },
+    /* builds every shader before it is first needed, so nothing stutters later */
+    warm() { return renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile') ? renderer.compileAsync(scene, camera).catch(() => {}) : Promise.resolve(); },
     /* a stronger glow for tender moments, and the lens focus: distance and strength */
     grade(sat, tint, contrast) { if (!gradePass) return; const u = gradePass.uniforms; u.sat.value = sat; u.tint.value.copy(tint); u.contrast.value = contrast; },
     glow(k) { extra = k; if (bloom) bloom.strength = look.bloom * (1 + k); }, focus(at, k) { focus = [at, k]; }, haze(k) { haze = k; },
     size(nw, nh) { if (nw === w && nh === h && renderer.domElement.width > 1) return; w = nw; h = nh; resize(); },
     render() {
+      const now = performance.now(), dt = Math.min(.1, Math.max(.001, (now - last) / 1000)), o = opts(), d = dome(); last = now; wetTime.value = time.value; if (d) { skyLow.value.copy(d.material.uniforms.low.value); skyHigh.value.copy(d.material.uniforms.high.value); }
       if (shafts) { camera.getWorldDirection(ahead); sunAt.set(-.35, .28, .9).normalize(); const facing = Math.max(0, ahead.dot(sunAt)); sunAt.multiplyScalar(200).add(camera.position).project(camera); shafts.uniforms.sun.value.set(sunAt.x * .5 + .5, sunAt.y * .5 + .5); shafts.uniforms.power.value = look.shafts * facing * haze; shafts.enabled = facing * haze > .04; }
-      if (lens) { lens.material.uniforms.focus.value = focus[0]; lens.material.uniforms.blur.value = focus[1]; }
-      if (composer) composer.render(); else renderer.render(scene, camera); },
-    dispose: drop,
+      if (fx) { Object.assign(fx.state, air, { haze, dt }); fx.dome = d; }
+      if (lens) { lens.material.uniforms.focus.value = focus[0]; lens.material.uniforms.blur.value = focus[1]; lens.enabled = focus[1] > 0 || lens.material.uniforms.ao.value > 0; }
+      if (gradePass) { const u = gradePass.uniforms, rich = level !== 'high' && !soft; u.clock.value = time.value; u.grain.value = o.grain && rich ? (filmed ? .03 : .016) : 0; u.fringe.value = o.lens && rich && !calm ? (filmed ? .008 : .0035) : 0; u.bend.value = o.lens && rich && !calm ? (filmed ? .035 : .018) : 0; u.drops.value = o.lens && !calm && !filmed ? drops : 0; }
+      if (composer) { const j = fx && o.smooth === 'taa'; if (j) fx.jitter(true); composer.render(); if (j) fx.jitter(false); } else renderer.render(scene, camera); },
+    dispose() { forget(); drop(); },
   };
 }

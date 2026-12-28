@@ -1,0 +1,28 @@
+/* The "Picture" part of the settings: ready-made choices for phones and computers, and every switch by itself. */
+import { el, btn, box } from './kit.js';
+import { opts, setOpt, setAll, FIRST } from '../opts.js';
+import { VIEWS } from './lenses.js';
+
+/* name, what it is for, graphics level, switches */
+const READY = [
+  ['Battery', 'Old phones', 'lite', { style: 'anime', smooth: 'off', light: false, fog: false, mirror: false, expo: false, flare: false, lens: false, grain: false, blur: false, strands: false, physics: true, upscale: false }],
+  ['Phone', 'Most phones', 'high', { style: 'real', smooth: 'msaa', light: true, fog: true, mirror: true, expo: true, flare: true, lens: true, grain: false, blur: false, strands: false, physics: true, upscale: true }],
+  ['Computer', 'Laptop or PC', 'ultra', { style: 'real', smooth: 'msaa', light: true, fog: true, mirror: true, expo: true, flare: true, lens: true, grain: true, blur: false, strands: true, physics: true, upscale: true }],
+  ['Cinema', 'Strong graphics card', 'max', { style: 'real', smooth: 'taa', light: true, fog: true, mirror: true, expo: true, flare: true, lens: true, grain: true, blur: true, strands: true, physics: true, upscale: true }]
+];
+export function picturePage(body, g, full) {
+  const paintAll = []; const redraw = () => paintAll.forEach((f) => f());
+  const row = (name, text, control) => box('q-row q-opt', box('', el('strong', '', name), el('span', '', text)), control);
+  const flip = (k, label) => { const b = btn('', '', () => { setOpt(k, !opts()[k]); redraw(); }), p = () => { const on = opts()[k]; b.textContent = on ? 'On' : 'Off'; b.className = on ? 'pull' : ''; b.setAttribute('aria-pressed', String(on)); }; b.setAttribute('aria-label', label); paintAll.push(p); p(); return b; };
+  const pickOne = (k, names, label) => { const w = box('px-choice'), p = () => w.replaceChildren(...Object.entries(names).map(([id, n]) => { const on = opts()[k] === id, b = btn(on ? 'pull' : '', n, () => { setOpt(k, id); redraw(); }); b.setAttribute('aria-pressed', String(on)); return b; })); w.setAttribute('role', 'group'); w.setAttribute('aria-label', label); paintAll.push(p); p(); return w; };
+  const ready = box('px-ready'), drawReady = () => ready.replaceChildren(...READY.map(([n, t, level, set]) => { const o = opts(), on = g.level() === level && Object.keys(set).every((k) => o[k] === set[k]), b = btn(on ? 'on' : '', '', () => { setAll(set); g.use(level); redraw(); }); b.append(el('strong', '', n), el('span', '', t)); b.setAttribute('aria-pressed', String(on)); return b; })); paintAll.push(drawReady); drawReady();
+  const auto = btn('', '', () => { setAll(Object.fromEntries(Object.keys(READY[1][3]).map((k) => [k, FIRST[k]]))); g.auto(); redraw(); }), drawAuto = () => { const on = g.isAuto(); auto.textContent = on ? 'On' : 'Turn on'; auto.className = on ? 'pull' : ''; auto.setAttribute('aria-pressed', String(on)); }; paintAll.push(drawAuto); drawAuto();
+  body.append(box('q-head', el('h4', '', 'Picture'), el('p', '', 'Saved on this device. If the game feels slow, choose a smaller one.')), ready);
+  const a = el('div', 'q-card'); body.append(a);
+  a.append(row('Choose for me', 'Starts with what suits this device and steps down if it gets slow', auto), row('Look', 'Drawn like anime, or lit like real life', pickOne('style', { anime: 'Anime', mix: 'Blend', real: 'Realistic' }, 'Look')), row('Colours', 'A colour film over the whole picture', pickOne('lut', { natural: 'Natural', cinema: 'Cinema', golden: 'Golden', moonlit: 'Moonlit', film: 'Film', vivid: 'Vivid', noir: 'Black and white' }, 'Colours')));
+  if (full) a.append(row('Camera', 'Key C, or tap here', pickOne('camera', VIEWS, 'Camera')), row('Weather in the village', 'Rain leaves puddles that mirror the houses', pickOne('weather', { auto: 'As it comes', clear: 'Clear', rain: 'Rain', snow: 'Snow', petals: 'Petals', fireflies: 'Fireflies' }, 'Weather')));
+  const more = el('details', 'px-more'), sum = el('summary', '', 'Every switch'), c = el('div', 'q-card'); more.append(sum, c); body.append(more);
+  c.append(row('Bounced light and soft corners', 'Light takes colour from what it touches', flip('light', 'Bounced light')), row('Mirrors on water and wet ground', 'Uses what is on the screen', flip('mirror', 'Mirrors')), row('Mist and sun beams', 'Beams stop where a shadow falls', flip('fog', 'Mist and sun beams')), row('Eyes get used to the light', 'Darker outside, brighter in the shade', flip('expo', 'Adaptive brightness')), row('Lens flare', 'When you look at the sun', flip('flare', 'Lens flare')), row('Lens edges and raindrops', 'Slight bend and colour fringe', flip('lens', 'Lens edges')), row('Film grain', 'Very fine', flip('grain', 'Film grain')), row('Motion blur', 'When the camera turns fast', flip('blur', 'Motion blur')),
+    row('Smooth edges', 'MSAA is clean, TAA is softest, FXAA is lightest', pickOne('smooth', { msaa: 'MSAA', taa: 'TAA', fxaa: 'FXAA', off: 'Off' }, 'Smooth edges')), row('Brightness curve', 'How very bright light is shown', pickOne('tone', { filmic: 'Filmic', agx: 'Soft', neutral: 'Neutral' }, 'Brightness curve')), row('Sharp upscaling', 'Draws a smaller picture and sharpens it', flip('upscale', 'Sharp upscaling')), row('Fine strands of hair', 'Loose hairs around Aiko', flip('strands', 'Fine strands of hair')));
+  if (full) c.append(row('Things that move', 'Boxes, pots, ropes and falling enemies', flip('physics', 'Things that move')), row('Body reactions', 'Balance, breath and hands', flip('body', 'Body reactions')), row('Film when idle', 'The camera wanders after half a minute', flip('rails', 'Film when idle')));
+}

@@ -1,5 +1,6 @@
 /* Everything that makes a moment feel big: weather and aurora, the close-up for a burst, the light and petals of a love scene,
    fireworks, the memory photo afterwards, and the combo counter. It only adds to the scene and always cleans up after itself. */
+import { opts } from './opts.js';
 import * as THREE from 'three';
 import { makeDrift } from './gfx.js';
 import { snowfall } from './realism.js';
@@ -19,7 +20,7 @@ export function createFx({ scene, box, cam, pipe, sun, hemi, audio, lite, hero, 
   /* ---------- weather ---------- */
   const SKY = { petals: { color: '#ffb7d5', n: 260, size: .2, fall: .7, sway: 1.6, additive: false }, rain: { color: '#a9c8ff', n: 1100, size: .09, fall: 20, sway: .15, spread: 24, high: 16, additive: false }, snow: { color: '#ffffff', n: 3000, size: .13, fall: 1.4, sway: 1.1, spread: 15, high: 9, additive: false }, fireflies: { color: '#fff08a', n: 170, size: .17, fall: -.12, sway: 1.4, high: 5, bright: 2.2 } };
   const made = {}; let now = '', forced = null, white = 0, covers = null, still = false;
-  const plan = (hour) => { const want = forced || ['auto', 'clear', 'petals', 'rain', 'snow', 'fireflies'][CONF.weather] || 'auto'; if (want !== 'auto') return want; if (CONF.winter && new Date().getMonth() === 11) return 'snow'; const d = day() % 5; return hour >= 19 || hour < 5 ? 'fireflies' : d === 3 && hour > 12 && hour < 16 ? 'rain' : d % 2 ? 'petals' : 'clear'; };
+  const plan = (hour) => { const mine = opts().weather, want = forced || mine !== 'auto' && mine || ['auto', 'clear', 'petals', 'rain', 'snow', 'fireflies'][CONF.weather] || 'auto'; if (want !== 'auto') return want; if (CONF.winter && new Date().getMonth() === 11) return 'snow'; const d = day() % 5; return hour >= 19 || hour < 5 ? 'fireflies' : d === 3 && hour > 12 && hour < 16 ? 'rain' : d % 2 ? 'petals' : 'clear'; };
   function weather(dt, zone, hour, indoors) {
     const next = indoors ? 'clear' : zone === 'home' ? plan(hour) : zone === 'frost' ? 'snow' : zone === 'grove' ? 'fireflies' : 'clear';
     if (next !== now) { now = next; if (SKY[now] && !made[now]) { made[now] = makeDrift(lite ? { ...SKY[now], n: Math.round(SKY[now].n / 3) } : SKY[now]); scene.add(made[now].points); } }

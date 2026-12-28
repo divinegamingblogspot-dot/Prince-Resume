@@ -1,7 +1,7 @@
 /* Small shared parts for the newer systems: shapes, materials, a particle cloud drawn in one go, and short-lived effects. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { toon } from '../gfx.js';
+import { toon, dots } from '../gfx.js';
 
 export const G = { box: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.SphereGeometry(.5, 20, 14), globe: new THREE.SphereGeometry(.5, 32, 22), column: new THREE.CylinderGeometry(.5, .5, 1, 40), cone: new THREE.ConeGeometry(.5, 1, 7), cyl: new THREE.CylinderGeometry(.5, .5, 1, 20), taper: new THREE.CylinderGeometry(.34, .5, 1, 12), rock: new THREE.DodecahedronGeometry(.5), ico: new THREE.IcosahedronGeometry(.5, 0), oct: new THREE.OctahedronGeometry(.5, 0), ring: new THREE.RingGeometry(.84, 1, 56), disc: new THREE.CircleGeometry(1, 40), tor: new THREE.TorusGeometry(1, .06, 8, 44), plane: new THREE.PlaneGeometry(1, 1) };
 const M = {};
@@ -46,7 +46,7 @@ export function createCloud(scene, renderer, max = 900) {
     for (let i = 0; i < n; i++) { if (live.length >= max) live.shift(); const a = Math.random() * 6.283, v = (o.speed ?? 3) * (.4 + Math.random() * .6), s = o.spread || 0, d = o.dir || [0, 0, 0]; live.push({ x: x + rnd(-s, s), y: y + rnd(-s, s) * .6, z: z + rnd(-s, s), vx: Math.cos(a) * v * (o.flat ?? 1) + d[0], vy: (o.up ?? 2) * (.3 + Math.random() * .7) + d[1], vz: Math.sin(a) * v * (o.flat ?? 1) + d[2], r: tint.r, g: tint.g, b: tint.b, s: (o.size || .22) * (.6 + Math.random() * .7), t: 0, l: (o.life || .6) * (.6 + Math.random() * .6), q: o.grav ?? 6, d: o.drag ?? 1.6, to: o.to || null }); }
   }
   function tick(dt) {
-    if (!live.length) { if (geo.drawRange.count) geo.setDrawRange(0, 0); return; } renderer.getDrawingBufferSize(size); m.uniforms.h.value = size.y;
+    if (!live.length) { if (geo.drawRange.count) geo.setDrawRange(0, 0); return; } renderer.getDrawingBufferSize(size); m.uniforms.h.value = size.y * dots.value;
     for (let i = live.length - 1; i >= 0; i--) { const p = live[i]; p.t += dt; if (p.t >= p.l) { live.splice(i, 1); continue; } const k = Math.exp(-p.d * dt); p.vx *= k; p.vz *= k; p.vy = p.vy * k - p.q * dt; if (p.to) { const u = p.t / p.l * dt * 9; p.x += (p.to.x - p.x) * u; p.y += (p.to.y + 1 - p.y) * u; p.z += (p.to.z - p.z) * u; } p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .03 && p.vy < 0) { p.y = .03; p.vy *= -.35; } }
     const n = live.length; for (let i = 0; i < n; i++) { const p = live[i], k = p.t / p.l; pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; col[i * 3] = p.r; col[i * 3 + 1] = p.g; col[i * 3 + 2] = p.b; dat[i * 2] = p.s * (1 - k * .5); dat[i * 2 + 1] = Math.min(1, k * 8) * (1 - k); }
     geo.setDrawRange(0, n); for (const a of ['position', 'tone', 'dat']) geo.attributes[a].needsUpdate = true;

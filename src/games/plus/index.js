@@ -27,6 +27,11 @@ import { createTitles } from './titles.js';
 import { createCoop } from './coop.js';
 import { createRich } from './rich.js';
 import { startLang, stopLang } from './lang.js';
+import { createPhysics } from './physics.js';
+import { createNature, createMarks } from './nature.js';
+import { createReact } from './react.js';
+import { createLenses } from './lenses.js';
+import { snowfall } from '../realism.js';
 import { writhe } from './reef.js';
 
 export { NEW_KINDS, isNew, ease, comfort, comfortPage, dressBox };
@@ -42,7 +47,8 @@ export function createPlus(x) {
   /* ---------- what the save remembers ---------- */
   const d = quest ? save.plus || (save.plus = {}) : {}; for (const [k, v] of Object.entries({ items: {}, dishes: {}, cooked: {}, fish: {}, seen: {}, notes: {}, count: {} })) if (!d[k]) d[k] = v;
   const keep = () => quest && x.keep(), party = () => x.party();
-  let pages = null, places = null, steed = null, fishing = null, fest = null, remind = null, first = null, act5 = null, trader = null, body = null, ghosts = null, temples = null, garden = null, forge = null, cards = null, titles = null, coop = null;
+  let pages = null, places = null, steed = null, fishing = null, fest = null, remind = null, first = null, act5 = null, trader = null, body = null, ghosts = null, temples = null, garden = null, forge = null, cards = null, titles = null, coop = null, physics = null, lenses = null;
+  const nature = createNature({ pipe, P, hemi: x.hemi, sfx, calm, body: () => { const m = x.model && x.model(); return m && m.userData.damp; } }), marks = createMarks(scene);
   const away = () => !!party().active() || !!(temples && temples.on()), rich = createRich({ scene, hero, renderer, lite, quest, mode: x.mode, calm });
   function tally(k, n = 1) { d.count[k] = (d.count[k] || 0) + n; if (pages) { const w = pages.week(); w.n[k] = (w.n[k] || 0) + n; } if (x.track && /^(fish|dishes|trials|camps|worldevents|festivals)$/.test(k)) x.track({ fish: 'fish', dishes: 'cook', trials: 'glide', camps: 'camp', worldevents: 'event', festivals: 'fest' }[k]); }
   function reward(r, why) { const o = party().data; for (const k in r) o[k] = (o[k] || 0) + r[k]; sfx('coin'); say((why ? why + ': ' : '') + words(r), 3); keep(); }
@@ -69,11 +75,14 @@ export function createPlus(x) {
     body = createBody({ scene, hero, P, solids: x.solids, d, say, sfx, cloud, vfx, keep, reward, tally, places, root, story: x.story, dome: x.dome, life: x.life, lite, away, riding: () => steed.on(), dismount: () => steed.mount(false) });
     ghosts = createGhosts({ scene, hero, places, cloud, say });
     temples = createTemples({ scene, hero, P, solids: x.solids, d, say, sfx, keep, reward, tally, cloud, vfx, places, story: x.story, ELEMENTS, snap: x.snap, skyTop: x.skyTop, note: (s) => audio.note(s) });
+    physics = createPhysics({ scene, hero, P, foes, solids: x.solids, cloud, vfx, sfx, say, hurt, places, tally, d, keep, reward, lite, away });
+    lenses = createLenses({ hero, P, cam, pipe, say, box, model: () => x.model(), calm, blocked: (px, pz) => x.solids.some((o) => (o.h || 3) > 1.4 && Math.hypot(o.x - px, o.z - pz) < o.r + .35) });
     garden = createGarden({ scene, hero, solids: x.solids, d, say, sfx, keep, reward, tally, cloud, vfx, places, move: x.move });
     forge = createForge({ scene, hero, solids: x.solids, d, say, sfx, keep, tally, cloud, vfx, places, party, story: x.story, buzz: x.buzz, move: x.move });
     cards = createCards({ scene, hero, solids: x.solids, d, say, sfx, keep, reward, tally, places, ELEMENTS, story: x.story, pages });
     coop = createCoop({ scene, hero, P, d, save, say, keep, sfx, foes, hurt, load3d: x.load3d, tally, titles, vfx, zone: () => x.realm().zone(), travel: (id) => (id === 'home' ? (x.realm().home(), true) : x.realm().travel(id)), snap: x.snap, away, wearing: x.wearing, body: () => (body.swimming() ? 'swim' : body.climbing() ? 'climb' : ''), emote: (...a) => x.saga().emote(...a), banner: (a, b) => x.story.banner(a, b), moveNow: (m, s) => x.move(m, s, false, true) });
   }
+  const react = createReact({ hero, physics, nature });
   /* things on the ground that open a page: the garden, the forge and the card tables */
   const spots = () => [[garden, 'Look after the garden', () => { garden.open(); pages.card('Garden', (b) => garden.page(b, pages.again)); }], [forge, 'Work at the forge', () => pages.card('Garron\'s old forge', (b) => forge.page(b, pages.again))], [cards, 'Play cards with ' + cards.who(), () => { cards.stop(); pages.card('Lantern cards', (b) => cards.page(b, pages.again)); }]], spot = () => (away() ? null : spots().find(([o]) => o.near()));
   const busy = () => x.story.busy() || party().open() || !!party().active() || (fishing && fishing.on()) || (pages && pages.isOpen()) || !!root.querySelector('.px-account');
@@ -112,7 +121,7 @@ export function createPlus(x) {
     const lv = d.shrine || 0, b = d.buff && d.buff.until > Date.now() ? DISHES[d.buff.id][3] : null; if (d.buff && !b) { d.buff = null; say('The meal has worn off.', 2); }
     P.boon = lv * .03 + (b && b.atk || 0); P.ward = lv * .015 + (b && b.guard || 0); P.luck = b && b.crit || 0; mult = 1 + (lv >= 2 ? .06 : 0) + (b && b.speed || 0); if (b && b.regen && P.hp > 0 && P.hp < P.max) P.hp = Math.min(P.max, P.hp + P.max * b.regen * dt);
   }
-  const hits = (r, e, at) => { if (temples && temples.strike(r, e, at)) return; places.strike(r, e, at); };
+  const hits = (r, e, at) => { if (physics) physics.strike(r, e, at); if (e != null && !at && r >= 4 && hero.position.y < .4) marks.add(hero.position.x, 0, hero.position.z, r * .62, e); if (temples && temples.strike(r, e, at)) return; places.strike(r, e, at); };
   const HOLD = (f, dt) => { if (f.hold > 0) { f.hold -= dt; return true; } if (f.push) { f.push.t -= dt; f.g.position.x += f.push.x * dt; f.g.position.z += f.push.z * dt; x.collide(f.g.position, f.r); if (f.push.t <= 0) f.push = null; } return false; };
   return {
     d, vfx, places, pages, fest, cloud, steed, fishing, reward, tally, power, signedIn,
@@ -123,17 +132,26 @@ export function createPlus(x) {
     swing: (combo, color, size) => vfx.arc(combo, color, size), strike: (r, e) => { if (places) hits(r, e); },
     kill(f) { if (!quest) return; if (f.thief) return; tally('kills'); d.seen[f.kind] = (d.seen[f.kind] || 0) + 1; if (/^(boss|queen|king)$/.test(f.kind)) tally('bosses'); if (first) first.mark('kill'); if (act5) act5.kill(f); },
     /* moving */
-    walk(dt, acts, held, able) { if (quest) { if (acts.ride) ride(); if (acts.sight) sight(); if ((acts.attack || acts.skill) && steed.on()) steed.mount(false); places.lift(dt, held.jump); for (const k of ['jump', 'attack', 'skill', 'swap', 'dodge']) if (acts[k]) first.mark(k); } chargeTick(dt, held.attack, able); },
+    walk(dt, acts, held, able) { if (acts.view && lenses) lenses.next(); if (physics && physics.holding()) { if (acts.attack) physics.throw(); else if (acts.dodge || acts.ride) physics.lift(); acts.attack = acts.skill = false; held.attack = false; } if (quest) { if (acts.ride) ride(); if (acts.sight) sight(); if ((acts.attack || acts.skill) && steed.on()) steed.mount(false); places.lift(dt, held.jump); for (const k of ['jump', 'attack', 'skill', 'swap', 'dodge']) if (acts[k]) first.mark(k); } chargeTick(dt, held.attack, able); },
     /* swimming, climbing and the ground that is not at height nought */
-    motion: (dt, i) => !!body && body.step(dt, i), floor: () => (body ? body.floor() : 0), limit: (n) => (body ? body.limit(n) : n), off: () => !!body && body.on(), inside: () => !!temples && temples.on(), camUnder: () => !!body && body.under(),
+    motion: (dt, i) => !!body && body.step(dt, i), floor: () => (body ? Math.max(body.floor(), physics.floor(hero.position.y)) : 0), limit: (n) => (body ? body.limit(n) : n), off: () => !!body && body.on(), inside: () => !!temples && temples.on(), camUnder: () => !!body && body.under(),
     pre: (cam_) => { rich.pre(cam_); if (body) body.pre(cam_); }, post: () => { if (body) body.post(); },
-    speed: () => (steed && steed.on() ? 1.95 : charged ? .35 : 1) * mult, riding: () => !!steed && steed.on() || !!body && body.on(), charging: () => charged > 0,
+    speed: () => (steed && steed.on() ? 1.95 : charged ? .35 : 1) * mult * (physics ? physics.slow() : 1), riding: () => !!steed && steed.on() || !!body && body.on(), charging: () => charged > 0,
     foot(zone, wet) { if (steed && steed.on()) return; vfx.step(zone, wet); rich.foot(wet ? 'beach' : zone, wet ? -.13 : 0); },
-    pose(rig, pace) { if (steed) steed.pose(rig, pace); if (fishing) fishing.pose(rig); if (body) body.pose(rig); },
+    /* the sound of a shoe on this ground */
+    step(zone, sandy) { if (steed && steed.on()) return 'gallop'; if (zone === 'house' || physics && physics.floor(hero.position.y) > .1) return 'step-wood'; if (sandy || /^(sand|cove|reef|survival)$/.test(zone)) return 'step-sand'; if (zone === 'frost' || zone === 'home' && snowfall.value > .4) return 'step-snow'; if (nature.wet > .45) return 'step-wet'; if (zone === 'neon' || zone === 'arena') return 'step-metal'; if (/^(dungeon|skyreach|moon|ember|city|quest)$/.test(zone) || zone === 'home' && Math.hypot(hero.position.x, hero.position.z) < 9.2) return 'step-stone'; return 'step-grass'; },
+    /* a blow from an enemy: the body gives way and finds its balance */
+    struckBy(f, power) { const p = f ? f.g.position : hero.position; react.hit(p.x, p.z, power); },
+    fling: (f) => !!physics && physics.fling(f),
+    /* other cameras; o comes from the engine */
+    view(dt, t, o) { if (lenses) lenses.frame(dt, t, { ...o, free: o.free && !busy() && !intro && !(steed && steed.on()) && !(body && body.on()) && !(temples && temples.on()) }); }, touched() { if (lenses) lenses.touched(); }, get firstPerson() { return !!lenses && lenses.first; },
+    pose(rig, pace, dt) { if (steed) steed.pose(rig, pace); if (fishing) fishing.pose(rig); if (body) body.pose(rig); if (dt && !(steed && steed.on()) && !(body && body.on()) && !(fishing && fishing.on())) react.pose(rig, dt, { pace: pace || 0, busy: busy() }); },
     /* every frame */
     tick(dt, t, o) {
+      { const z = quest ? x.realm().zone() : x.mode, h = quest ? x.life().hour() : null; nature.tick(dt, t, { zone: z, hour: h, day: quest ? (z === 'moon' || z === 'reef' ? .55 : z === 'neon' || z === 'ember' ? .3 : daylight(h)) : x.mode === 'survival' ? 1 : .3, state: x.weather(), inside: z === 'house' || o.inside, hall: quest && away(), under: !!body && body.under(), pace: o.pace, cine: o.cine }); marks.tick(dt); }
       cloud.tick(dt); stage.tick(dt); vfx.tick(dt); beings.tick(dt); rich.set(x.pipe.level); rich.tick(dt, t, quest ? { x: ZONES[x.realm().zone()].x, z: ZONES[x.realm().zone()].z, zone: x.realm().zone(), day: daylight(x.life().hour()), state: x.weather(), inside: x.realm().zone() === 'house' || o.inside, hall: away(), under: body.under(), pace: o.pace } : { zone: x.mode, day: x.mode === 'survival' ? 1 : .3, pace: o.pace }); if (!quest) return; const zone = x.realm().zone(), day = daylight(x.life().hour());
       vfx.sky(dt, t, { zone, day: zone === 'moon' || zone === 'reef' ? .55 : zone === 'neon' || zone === 'ember' ? .4 : day, state: x.weather(), inside: zone === 'house' || away() || body.swimming() || o.inside }); if (sightT > 0) sightT -= dt;
+      if (!o.still) physics.tick(dt, t);
       places.tick(dt, t); steed.tick(dt, o.pace); fishing.tick(dt, t); boons(dt); body.tick(dt, t); ghosts.tick(dt); temples.tick(dt, t); garden.tick(dt, zone); forge.tick(dt, t, zone); cards.tick(zone); titles.tick(dt, o.cine || busy()); coop.tick(dt); if (!busy()) { fest.tick(dt, t); traderTick(); } if (act5 && FAR.test(zone) && !x.story.busy() && !away()) act5.tick(dt); introTick(dt); if (!o.still) meet();
       if (steed.on() && (party().active() || zone === 'house' || x.story.cine())) steed.mount(false);
       root.classList.toggle('off', o.cine || party().open() || !!intro); first.tick(o.cine || busy()); remind.tick(dt);
@@ -145,13 +163,13 @@ export function createPlus(x) {
     },
     camera, paused: () => !!intro || (fishing && fishing.on()) || (pages && pages.isOpen()) || !!root.querySelector('.px-account'), quiet: () => !!intro || (fishing && fishing.on()),
     /* people and stories come before the talks of the older systems, things on the ground after them */
-    hint(last) { if (!quest || busy()) return null; if (last) { const s = spot(); return s ? s[1] : places.hint(); } const door = temples.hint(); if (door || temples.on()) return door; if (body.on()) return null; return (act5 && FAR.test(x.realm().zone()) && act5.hint()) || fest.hint() || (nearTrader() ? 'Trade with Tobin' : null); },
-    use(last) { if (!quest || party().active()) return false; if (last) { const s = spot(); if (s) { s[2](); return true; } return places.use(); } if (temples.hint() || temples.on()) return temples.use(); if (body.on()) return true; if (act5 && FAR.test(x.realm().zone()) && act5.use()) return true; if (fest.use()) return true; if (nearTrader()) { pages.open('trader'); return true; } return false; },
+    hint(last) { if (!quest || busy()) return null; if (physics.holding()) return physics.hint(); if (last) { const s = spot(); return s ? s[1] : places.hint() || (body.on() ? null : physics.hint()); } const door = temples.hint(); if (door || temples.on()) return door; if (body.on()) return null; return (act5 && FAR.test(x.realm().zone()) && act5.hint()) || fest.hint() || (nearTrader() ? 'Trade with Tobin' : null); },
+    use(last) { if (!quest || party().active()) return false; if (physics.holding()) return physics.lift(); if (last) { const s = spot(); if (s) { s[2](); return true; } return places.use() || !body.on() && physics.lift(); } if (temples.hint() || temples.on()) return temples.use(); if (body.on()) return true; if (act5 && FAR.test(x.realm().zone()) && act5.use()) return true; if (fest.use()) return true; if (nearTrader()) { pages.open('trader'); return true; } return false; },
     reach: () => (away() || body.on() ? 1e9 : spot() ? 2 : places.reach()),
     marks: () => places.marks().concat([garden.mark(), forge.mark(), cards.mark(), temples.mark(), coop.mark()].filter(Boolean), body.marks()).filter((o) => o.name === 'Garden' || o.name === 'Forge' ? x.realm().zone() === 'home' : true),
     mark() { if (!quest || temples.on()) return null; const m = places.mark(); if (m) return m; if (fest.on()) return fest.mark(); return act5 && FAR.test(x.realm().zone()) ? act5.mark() : null; },
     title() { return (temples && temples.title()) || (places && places.title()) || (fest && fest.on() && fest.goal()) || (act5 && FAR.test(x.realm().zone()) && act5.goal()) || ''; },
-    arrive(id) { if (!quest) return; steed.mount(false); beings.clear(); temples.arrive(id); places.arrive(id); body.arrive(id); cards.arrive(id); fishing.stop(); if (id === 'home' && !garden.mark()) { garden.build(); forge.build(); } if (act5) act5.arrive(id); if (body) body.fresh(); },
-    follow(a) { act5 = a; }, account, sight, ride, close: () => { if (pages) pages.close(); }, titles, coop, garden, forge, cards, temples, body, ghosts, rich, dispose() { if (fishing) fishing.dispose(); if (coop) coop.dispose(); if (quest) stopLang(); }
+    arrive(id) { if (!quest) return; steed.mount(false); beings.clear(); temples.arrive(id); places.arrive(id); body.arrive(id); cards.arrive(id); fishing.stop(); if (id === 'home' && !garden.mark()) { garden.build(); forge.build(); } if (act5) act5.arrive(id); if (body) body.fresh(); physics.arrive(id); },
+    follow(a) { act5 = a; }, account, sight, ride, close: () => { if (pages) pages.close(); }, titles, coop, garden, forge, cards, temples, body, ghosts, rich, physics, nature, scars: marks, lenses, reactions: react, dispose() { if (physics) physics.dispose(); if (fishing) fishing.dispose(); if (coop) coop.dispose(); if (quest) stopLang(); }
   };
 }

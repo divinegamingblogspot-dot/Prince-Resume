@@ -1,7 +1,7 @@
 /* Detail that the graphics card makes by itself: a carpet of grass that follows Aiko, tens of thousands of drifting lights whose
    paths are worked out in the shader, and footprints. How much of it there is depends on the graphics level. */
 import * as THREE from 'three';
-import { time } from '../gfx.js';
+import { time, dots } from '../gfx.js';
 import { NOISE, heroPos, plan, snowfall } from '../realism.js';
 
 /* [blades of grass, drifting lights] for each graphics level */
@@ -61,7 +61,7 @@ export function createRich({ scene, hero, renderer, lite, mode, calm }) {
     tick(dt, t, w) {
       if (off || !air) return; const zone = w.zone, k = w.hall ? 'hall' : w.inside ? '' : w.under ? 'under' : /^(home|survival)$/.test(zone) ? (w.day > .45 ? 'day' : 'night') : AIR[zone] ? zone : 'day', q = AIR[k];
       if (k !== kind) { kind = k; if (q) { const u = am.uniforms; u.a.value.set(q[0]); u.b.value.set(q[1]); u.big.value = q[2]; u.way.value.set(...q[3]); u.blink.value = q[4]; box.value.set(level === 'extreme' ? 52 : 40, q[6], level === 'extreme' ? 52 : 40); u.power.value = 0; } }
-      air.visible = !!q && !(w.state === 'rain' && k === 'day'); if (q) { const u = am.uniforms; u.power.value += ((calm() ? .5 : 1) * q[5] * .62 - u.power.value) * Math.min(1, dt * 1.4); u.at.value.copy(hero.position); u.low.value = k === 'under' ? hero.position.y - 6 : Math.max(0, hero.position.y - q[6] * .4); renderer.getDrawingBufferSize(size); u.px.value = size.y; }
+      air.visible = !!q && !(w.state === 'rain' && k === 'day'); if (q) { const u = am.uniforms; u.power.value += ((calm() ? .5 : 1) * q[5] * .62 - u.power.value) * Math.min(1, dt * 1.4); u.at.value.copy(hero.position); u.low.value = k === 'under' ? hero.position.y - 6 : Math.max(0, hero.position.y - q[6] * .4); renderer.getDrawingBufferSize(size); u.px.value = size.y * dots.value; }
       if (grass) { const g = GRASS[zone], u = gm.uniforms, on = !!g && !w.hall && !w.inside && !w.under && hero.position.y < 9; grass.visible = on; if (on) { u.root.value.set(g[0]); u.tip.value.set(g[1]); u.tall.value = g[2]; u.edge.value = g[3]; u.mid.value.set(w.x || 0, w.z || 0); u.planOn.value = zone === 'home' ? 1 : 0; u.road.value = zone === 'moon' ? 3.1 : 0; u.sunny.value = .3 + .78 * w.day; } }
     },
     pre() {}

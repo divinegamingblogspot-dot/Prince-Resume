@@ -1,7 +1,7 @@
 /* Controls for every 3D game: your own keys, camera speed, target lock, gamepad and vibration. One settings page, saved on this device. */
 const KEY = 'mk:w3:opts', DEF = { sens: 1, pad: 1, zoom: 1, invert: false, aim: true, buzz: true, turn: true, keys: {} };
 /* what the game calls each key; players may put another key on any of them */
-export const ACTIONS = [['KeyW', 'Walk forward'], ['KeyS', 'Walk back'], ['KeyA', 'Walk left'], ['KeyD', 'Walk right'], ['KeyJ', 'Attack'], ['KeyK', 'Skill'], ['KeyR', 'Burst'], ['KeyQ', 'Change element'], ['KeyL', 'Dodge'], ['Space', 'Jump, glide'], ['KeyE', 'Use, talk'], ['KeyT', 'Lock on a target'], ['Digit1', 'Aiko'], ['Digit2', 'Friend 1'], ['Digit3', 'Friend 2'], ['Digit4', 'Friend 3'], ['KeyP', 'Menu'], ['KeyM', 'Map'], ['KeyH', 'Ride the stag'], ['KeyV', 'Element sight']];
+export const ACTIONS = [['KeyW', 'Walk forward'], ['KeyS', 'Walk back'], ['KeyA', 'Walk left'], ['KeyD', 'Walk right'], ['KeyJ', 'Attack'], ['KeyK', 'Skill'], ['KeyR', 'Burst'], ['KeyQ', 'Change element'], ['KeyL', 'Dodge'], ['Space', 'Jump, glide'], ['KeyE', 'Use, talk'], ['KeyT', 'Lock on a target'], ['Digit1', 'Aiko'], ['Digit2', 'Friend 1'], ['Digit3', 'Friend 2'], ['Digit4', 'Friend 3'], ['KeyP', 'Menu'], ['KeyM', 'Map'], ['KeyH', 'Ride the stag'], ['KeyV', 'Element sight'], ['KeyC', 'Change the camera']];
 const SIMPLE = { drive: ['KeyW', 'KeyS', 'KeyA', 'KeyD'], city: ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'KeyE'] };
 export const keyName = (c) => (c === 'Space' ? 'Space' : c.replace(/^Key|^Digit/, '').replace(/^Arrow/, '').replace('Left', ' left').replace('Right', ' right').trim());
 const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : d);

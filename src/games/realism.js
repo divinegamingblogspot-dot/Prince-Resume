@@ -1,7 +1,8 @@
 /* High-detail scenery: procedural ground, curved grass, leaf-card trees, sculpted rocks, ridges, sword trail, damage numbers. */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { time, toon } from './gfx.js';
+import { surface } from './surface.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 export const NOISE = `
@@ -16,7 +17,9 @@ export const snowfall = { value: 0 };
 /* the painted plan of the village land (roads, cobbles, field); off everywhere else */
 export const plan = { map: { value: null }, on: { value: 0 } };
 export function worldShade(m, key, code, rough) {
+  const kind = /^bark/.test(key) ? 1 : /^rock/.test(key) ? 2 : key === 'stone' || key === 'paving' ? 2 : key === 'meadow' ? 2 : m.userData.kind || 0;
   m.onBeforeCompile = (s) => {
+    if (m.isMeshToonMaterial) surface(s, 'world', kind);
     s.vertexShader = 'varying vec3 mkW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 mkP = vec4(transformed, 1.);\n #ifdef USE_INSTANCING\n mkP = instanceMatrix * mkP;\n #endif\n mkW = (modelMatrix * mkP).xyz;');
     s.fragmentShader = 'varying vec3 mkW;\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
     if (rough) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + rough);
@@ -80,7 +83,7 @@ export const clearing = { line: { value: new THREE.Vector4() }, wide: { value: -
 export function makeGrass(radius, clumps, inner = 3, skip = null) {
   const m = toon({ color: '#8fd45a', vertexColors: true, side: THREE.DoubleSide }, false, .04);
   m.onBeforeCompile = (s) => {
-    s.uniforms.time = time; s.uniforms.heroPos = heroPos; s.uniforms.clearLine = clearing.line; s.uniforms.clearWide = clearing.wide;
+    surface(s, 'leaf'); s.uniforms.time = time; s.uniforms.heroPos = heroPos; s.uniforms.clearLine = clearing.line; s.uniforms.clearWide = clearing.wide;
     s.vertexShader = 'uniform float time, clearWide; uniform vec3 heroPos; uniform vec4 clearLine;\n' + NOISE + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 root = instanceMatrix[3].xyz; float h = position.y / .5, k = h * h; vColor.rgb *= 1. - .24 * smoothstep(.5, .66, mkF(root.xz * .022 + time * vec2(.02, .012)));
       float gust = sin(time * 1.6 + root.x * .22 + root.z * .17) * .5 + sin(time * 3.3 + root.x * .9 + root.z * .7) * .18;
@@ -122,9 +125,8 @@ function kit() {
   const map = leafTexture();
   const leafMat = (color) => {
     const m = toon({ color, map, alphaTest: .45, side: THREE.DoubleSide, vertexColors: true }, false, .3);
-    const rimmed = m.onBeforeCompile;
     m.onBeforeCompile = (s) => {
-      rimmed(s); s.uniforms.time = time;
+      surface(s, 'leaf'); s.uniforms.time = time;
       s.vertexShader = 'uniform float time;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         float ph = modelMatrix[3].x + modelMatrix[3].z;
         transformed.x += sin(time * 1.4 + ph + position.y * 1.7) * .07 * position.y * .4 + sin(time * 4.1 + position.z * 5.) * .025;
@@ -164,7 +166,7 @@ let rocks;
 export function makeRock(tint = '#8f93a0', moss = true) {
   if (!rocks) {
     rocks = [0, 1, 2, 3].map(() => {
-      const g = new THREE.IcosahedronGeometry(.55, 12), p = g.attributes.position, v = new THREE.Vector3(), seed = [rnd(0, 9), rnd(0, 9), rnd(0, 9)];
+      const ico = new THREE.IcosahedronGeometry(.55, 12); ico.deleteAttribute('uv'); ico.deleteAttribute('normal'); const g = mergeVertices(ico, 1e-4), p = g.attributes.position, v = new THREE.Vector3(), seed = [rnd(0, 9), rnd(0, 9), rnd(0, 9)];
       for (let i = 0; i < p.count; i++) {
         v.fromBufferAttribute(p, i); const n = v.clone().normalize();
         const bump = Math.sin(n.x * 2.6 + seed[0]) * Math.sin(n.y * 3.1 + seed[1]) * Math.sin(n.z * 2.2 + seed[2]) * .28 + Math.sin(n.x * 7 + seed[1]) * Math.sin(n.z * 8 + seed[0]) * .05;
@@ -173,7 +175,7 @@ export function makeRock(tint = '#8f93a0', moss = true) {
       g.computeVertexNormals(); return g;
     });
   }
-  const m = worldShade(toon({ color: tint }, true, .14), 'rock' + (moss ? 1 : 0), 'diffuseColor.rgb *= .7 + mkF(mkW.xz * 2.6 + mkW.y * 3.) * .6;' + (moss ? ' diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.3,.05), smoothstep(.55, .85, mkF(mkW.xz * 1.3) + mkW.y * .25) * .75);' : ''));
+  const m = worldShade(toon({ color: tint }, false, .14), 'rock' + (moss ? 1 : 0), 'diffuseColor.rgb *= .7 + mkF(mkW.xz * 2.6 + mkW.y * 3.) * .6;' + (moss ? ' diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.3,.05), smoothstep(.55, .85, mkF(mkW.xz * 1.3) + mkW.y * .25) * .75);' : ''));
   const r = new THREE.Mesh(rocks[Math.floor(Math.random() * 4)], m); r.castShadow = r.receiveShadow = true; return r;
 }
 

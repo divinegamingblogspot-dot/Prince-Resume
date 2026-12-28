@@ -38,6 +38,8 @@ export function aikoMotion(model) {
       let shape = {}; if (text) { const c = text[Math.floor(at)] || '', stop = /[,.!?]/.test(c); at += dt * (stop ? 3.2 : 14); shape = stop ? {} : SOUND[c] || SOUND.t; if (at >= text.length) text = ''; }
       for (const k of SHAPES) { mouth[k] += ((shape[k] || 0) - mouth[k]) * ease(k === 'Talk' ? 26 : 18); } const open = mouth.Talk + mouth.Wow;
       for (const k in now) morph(k, k === 'Smile' || k === 'Wow' || k === 'Kiss' ? Math.max(now[k] * (1 - Math.min(.6, open * .6)), mouth[k] || 0) : now[k]); morph('Talk', mouth.Talk); morph('Wow', mouth.Wow); morph('Kiss', mouth.Kiss); if (!now.Smile) morph('Smile', mouth.Smile);
+      /* lines in the skin follow the face: smile, frown, raised brows (drawn in surface.js) */
+      if (model.userData.fold) model.userData.fold.value.set(Math.min(1, Math.max(0, Math.max(now.Smile || 0, mouth.Smile) * 1.3 - .35 + (now.HappyEyes || 0) * .4)), Math.min(1, (now.Angry || 0) * 1.1 + (now.Think || 0) * .3), Math.min(1, (now.Wow || 0) * 1.3 + (now.Sad || 0) * .6 + (now.Think || 0) * .35));
       nextBlink -= dt; if (nextBlink <= 0) { blink = .17; twice = !twice && Math.random() < .2; nextBlink = twice ? .24 : 1.8 + Math.random() * 3.6; }
       if (blink > 0) { blink -= dt; const v = Math.sin(Math.max(0, blink) / .17 * Math.PI); for (const [inf, i] of blinks) { keep(inf, i); inf[i] = Math.max(inf[i], v); } }
     },

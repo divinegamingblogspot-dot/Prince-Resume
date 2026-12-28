@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { time } from './gfx.js';
+import { surface } from './surface.js';
 import { hang, cull, shoes, heelOf, jewels, fringe, bun, waves, tailor, suits, EXTRA, bindOf } from './dress.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
@@ -163,7 +164,7 @@ const LEAN = `
 export function swayLine(line, m) { const u = m.userData.look, k = m.userData.sway; if (!k) return line; const c = line.clone(), base = line.onBeforeCompile; c.onBeforeCompile = (s) => { base(s); Object.assign(s.uniforms, { uBind: u.uBind, uFlow: u.uFlow, mkTime: time }); s.vertexShader = 'uniform mat4 uBind; uniform vec3 uFlow; uniform float mkTime;\n' + UNB + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vec3 vBind = (uBind * vec4(position, 1.)).xyz;\n' + SWAY[k]); if (k === 'cloth' && u.uStep) { s.uniforms.uStep = u.uStep; s.vertexShader = leaning(s.vertexShader); } }; c.customProgramCacheKey = () => line.customProgramCacheKey() + k; return c; }
 function shade(m, key, before, after, uniforms = {}, vertex = '') {
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, uniforms, { mkTime: time }); const decl = Object.entries(uniforms).map(([k, u]) => `uniform ${u.value.isColor || u.value.isVector3 ? 'vec3' : u.value.isMatrix4 ? 'mat4' : 'float'} ${k};`).join('\n');
+    surface(s, key === 'skin' ? 'skin' : /^hair/.test(key) ? 'hair' : 'cloth'); Object.assign(s.uniforms, uniforms, { mkTime: time }); const decl = Object.entries(uniforms).map(([k, u]) => `uniform ${u.value.isColor || u.value.isVector3 ? 'vec3' : u.value.isMatrix4 ? 'mat4' : 'float'} ${k};`).join('\n');
     s.vertexShader = `varying vec3 vBind; uniform mat4 uBind; uniform float mkTime;${uniforms.uFlow ? ' uniform vec3 uFlow;' : ''}\n` + UNB + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vBind = (uBind * vec4(position, 1.)).xyz;\n${vertex}`); if (uniforms.uStep) s.vertexShader = leaning(s.vertexShader);
     s.fragmentShader = decl + '\nuniform float mkTime;\n' + HEAD + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + before).replace('#include <opaque_fragment>', LIGHT + after + '\n#include <opaque_fragment>');
   };
@@ -223,8 +224,8 @@ export function goldFor(o, old, ctx) { if ((ctx.person || 'aiko') !== 'aiko' || 
 export function lookFor(o, old, ramps, ctx) {
   const name = old.name || '', bind = { value: bindOf(o) }, who = ctx.person || 'aiko', make = (p, g) => new THREE.MeshToonMaterial(Object.assign({ name, gradientMap: g, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, alphaTest: old.alphaTest }, p));
   if (/^Skin/.test(name)) { const m = make({ color: old.color.clone(), map: old.map, normalMap: old.normalMap, normalScale: new THREE.Vector2(.12, .12) }, ramps.skin); if (m.map) m.map.anisotropy = 8; m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = .13;
-    return shade(m, 'skin', SKIN_IN, SKIN_OUT, { uBind: bind, uMake: { value: ctx.male ? .12 : who === 'aiko' ? 1 : .7 }, uGlam: { value: ctx.male ? 0 : who === 'aiko' ? 1 : /marisol|vex|nila/.test(who) ? .55 : .15 }, uLip: { value: new THREE.Color(ctx.male ? '#b9786c' : who === 'aiko' ? '#a82f44' : '#cf6a68') }, uLipOn: { value: ctx.male ? .45 : .9 } }); }
-  if (/^Eyes/.test(name)) { const m = make({ map: eyeMap(who) }, ramps.skin); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = .5; return m; }
+    return shade(m, 'skin', SKIN_IN, SKIN_OUT, { uBind: bind, uMake: { value: ctx.male ? .12 : who === 'aiko' ? 1 : .7 }, uGlam: { value: ctx.male ? 0 : who === 'aiko' ? 1 : /marisol|vex|nila/.test(who) ? .55 : .15 }, uLip: { value: new THREE.Color(ctx.male ? '#b9786c' : who === 'aiko' ? '#a82f44' : '#cf6a68') }, uLipOn: { value: ctx.male ? .45 : .9 }, uFold: ctx.fold, uDamp: ctx.damp }); }
+  if (/^Eyes/.test(name)) { const m = make({ map: eyeMap(who) }, ramps.skin); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = .5; m.onBeforeCompile = (s) => surface(s, 'eye'); m.customProgramCacheKey = () => 'look-eye'; return m; }
   if (/^Hair$|tuft/.test(name)) { const own = old.map ? (tones.get(old.map) || tones.set(old.map, [sample(old.map, .3, .55, '#4a2040'), sample(old.map, .84, 1, '#d06a94')]).get(old.map)).map((c) => c.clone()) : [old.color.clone().multiplyScalar(1.1), old.color.clone().lerp(new THREE.Color('#ffffff'), .09)]; const m = make({ color: '#ffffff', map: strandMap(), side: THREE.DoubleSide }, ramps.world); m.emissive = own[0].clone(); m.emissiveIntensity = .1;
     m.userData.sway = ctx.male ? '' : 'hair'; return shade(m, 'hair' + m.userData.sway, HAIR_IN, HAIR_OUT, { uBind: bind, uFlow: ctx.flow, uRoot: { value: own[0] }, uTip: { value: own[1] } }, ctx.male ? '' : SWAY.hair); }
   if (/Blush|Lashes|Teeth|Tongue|Petal/.test(name)) { if (/Petal/.test(name)) old.color.set('#f3a9bd'); return null; }

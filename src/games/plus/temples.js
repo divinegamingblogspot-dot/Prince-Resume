@@ -1,4 +1,5 @@
 /* Puzzle temples: four doors in the wild, each leading to a floating hall with three or four rooms to solve. Rules in puzzles.js. */
+import { groundMaterial } from '../realism.js';
 import * as THREE from 'three';
 import { add, bake, glow, light, mat, seeded, sign } from './kit.js';
 import { TEMPLES, ROOMS, PILLARS, CLUE, SIZE, trace, push, covered } from './puzzles.js';
@@ -12,9 +13,9 @@ export function createTemples(x) {
   const at = ([a, b], y = 0) => new THREE.Vector3((a - 3) * C, y, (3 - b) * C), world = (v) => ({ x: hall.position.x + v.x, z: hall.position.z + v.z }), dist = (v) => Math.hypot(hall.position.x + v.x - hero.position.x, hall.position.z + v.z - hero.position.z), cell = () => [Math.round((hero.position.x - hall.position.x) / C) + 3, 3 - Math.round((hero.position.z - hall.position.z) / C)];
   function build() {
     if (built) return; built = true; trim = new THREE.MeshStandardMaterial({ color: '#ffd98a', emissive: '#ffd98a', emissiveIntensity: 1.5 }); hall.position.set(1900, 0, 0); const st = '#4c4a6a', g = new THREE.Group();
-    add(g, 'column', st, [32, 2.4, 32], [0, -1.24, 0]); add(g, 'column', '#5d5a80', [27, .1, 27], [0, -.02, 0]); add(g, new THREE.TorusGeometry(13.6, .12, 8, 96), trim, 1, [0, .06, 0], [Math.PI / 2, 0, 0]); add(g, new THREE.TorusGeometry(15.6, .2, 8, 96), trim, 1, [0, .02, 0], [Math.PI / 2, 0, 0]);
+    add(g, 'column', st, [32, 2.4, 32], [0, -1.24, 0]); add(g, 'column', groundMaterial('#5d5a80', 'lane'), [27, .1, 27], [0, -.07, 0]); add(g, new THREE.TorusGeometry(13.6, .12, 8, 96), trim, 1, [0, .06, 0], [Math.PI / 2, 0, 0]); add(g, new THREE.TorusGeometry(15.6, .2, 8, 96), trim, 1, [0, .02, 0], [Math.PI / 2, 0, 0]);
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + .26; add(g, 'taper', '#6d6a94', [1.5, 9, 1.5], [Math.sin(a) * 17, 3.4, Math.cos(a) * 17]); add(g, 'oct', trim, [.8, 1.2, .8], [Math.sin(a) * 17, 8.6, Math.cos(a) * 17]); add(g, 'box', '#6d6a94', [2, .4, 2], [Math.sin(a) * 17, 7.7, Math.cos(a) * 17], [0, a, 0]); }
-    for (let a = 0; a < SIZE; a++) for (let b = 0; b < SIZE; b++) { const p = at([a, b]); add(g, 'box', (a + b) % 2 ? '#6b6892' : '#625f88', [C * .96, .08, C * .96], [p.x, .03, p.z]).castShadow = false; }
+    const laid = ['#7a76a4', '#6a6794'].map((c) => groundMaterial(c, 'lane')); for (let a = 0; a < SIZE; a++) for (let b = 0; b < SIZE; b++) { const p = at([a, b]); add(g, 'box', laid[(a + b) % 2], [C * .96, .08, C * .96], [p.x, -.035, p.z]).castShadow = false; }
     bake(g); hall.add(g); for (let i = 0; i < 40; i++) { const m = add(hall, 'rock', '#4c4a6a', .8 + (i % 4) * .7, [Math.sin(i * 2.4) * (24 + i % 9 * 3), -8 + (i * 7 % 26), Math.cos(i * 2.4) * (24 + i % 9 * 3)], [i, i, 0]); m.castShadow = false; }
   }
   function door(id) {

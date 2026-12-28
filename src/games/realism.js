@@ -48,8 +48,10 @@ const GROUND = {
     if (mkTexOn > .5 && rlUp.y > .8) { ${PICK.stone} diffuseColor.rgb *= .3 + tx.a * 1.2; diffuseColor.rgb *= mix(.42, 1., smoothstep(.24, .55, tx.r)) * (1. - .55 * rlS); ${LAY('stone', '1.')} }
     else { diffuseColor.rgb *= mix(.35, 1., smoothstep(.015, .07, e)); diffuseColor.rgb *= 1. + smoothstep(.12, .03, e) * step(.03, e) * .35; }
     diffuseColor.rgb *= 1. - smoothstep(.035, 0., abs(mkF(p * 1.7) - .5)) * .45;`,
-  paving: `vec2 p = mkW.xz * .8; vec2 c = floor(p), f = fract(p); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y));
-    diffuseColor.rgb *= (.9 + mkH(c) * .16) * (.9 + mkF(p * 6.) * .2); diffuseColor.rgb *= mix(.68, 1., smoothstep(.01, .045, e));`,
+  paving: `vec2 p = rlP * .8; vec2 c = floor(p), f = fract(p); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y));
+    if (mkTexOn > .5 && rlUp.y > .8) { ${PICK.stone} diffuseColor.rgb *= (.9 + mkH(cell.xy) * .16) * (.42 + tx.a * 1.08) * mix(.55, 1., smoothstep(.22, .55, tx.r)) * (1. - .5 * rlS); ${LAY('stone', '1.')} }
+    else diffuseColor.rgb *= (.9 + mkH(c) * .16) * (.9 + mkF(p * 6.) * .2) * mix(.68, 1., smoothstep(.01, .045, e));`,
+  hall: `if (mkTexOn > .5 && rlUp.y > .8) { ${PICK.stone} float r = length(mkW.xz - vec2(1200., 0.)); diffuseColor.rgb *= (.8 + mkH(cell.xy) * .34) * (.42 + tx.a * 1.1) * mix(.38, 1., smoothstep(.22, .55, tx.r)) * (1. - .5 * rlS) * mix(1.12, .86, smoothstep(4., 17., r)); ${LAY('stone', '1.')} }`,
   arena: `vec2 p = mkW.xz; float r = length(p);
     vec2 h = p * .7; vec2 q = vec2(h.x * 1.1547, h.y + h.x * .57735); vec2 f = abs(fract(q) - .5);
     float line = smoothstep(.46, .5, max(f.x, f.y));
@@ -60,8 +62,8 @@ const GROUND = {
 export function groundMaterial(color, kind, bent) {
   const pbr = kind === 'arena' || kind === 'night';
   const m = pbr ? new THREE.MeshStandardMaterial({ color, roughness: kind === 'arena' ? .32 : .55, metalness: kind === 'arena' ? .55 : .2 }) : toon({ color }, false, .03);
-  worldShade(m, kind, GROUND[kind], kind === 'night' ? 'roughnessFactor = mix(.16, .85, smoothstep(.34, .58, mkF(mkW.xz * .11)));' : null);
-  if (kind === 'meadow' || kind === 'stone') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); relieve(s, kind, bent); }; if (bent) m.customProgramCacheKey = () => 'mkw-bent-' + kind; }
+  worldShade(m, kind, GROUND[kind === 'lane' ? 'paving' : kind], kind === 'night' ? 'roughnessFactor = mix(.16, .85, smoothstep(.34, .58, mkF(mkW.xz * .11)));' : null);
+  if (kind === 'meadow' || kind === 'stone' || kind === 'paving' || kind === 'lane' || kind === 'hall') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); relieve(s, kind, bent); }; if (bent) m.customProgramCacheKey = () => 'mkw-bent-' + kind; }
   if (kind === 'meadow') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.uniforms.mkSnow = snowfall; s.fragmentShader = 'uniform float mkSnow, mkT;\n' + s.fragmentShader; }; }
   if (kind === 'arena') { const inner = m.onBeforeCompile; m.onBeforeCompile = (s) => { inner(s); s.uniforms.mkT = time; s.fragmentShader = 'uniform float mkT;\n' + s.fragmentShader; }; }
   return m;

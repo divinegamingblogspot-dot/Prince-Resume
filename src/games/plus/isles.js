@@ -1,12 +1,13 @@
 /* The Moonwell Isles: white round houses, blue trees and a well that holds the reflection of the moon. And the moth that wants it. */
 import * as THREE from 'three';
+import { groundMaterial } from '../realism.js';
 import { G, add, bake, glow, light, mat, seeded, sign } from './kit.js';
 
 export function buildMoon(g, o) {
   const r = seeded('moonwell'), { wall } = o, white = '#eef0fb', trim = '#8fa2e8', stone = '#8e94b8';
   const w = (px, pz, rad) => wall(px, pz, rad);
   /* the white road, a round square halfway along it, tufts of blue grass and small night flowers */
-  const flat = (geo, c, sx, sz, px, pz, y) => { const m = add(g, geo, c, geo === 'plane' ? [sx, sz, 1] : sx, [px, y, pz], [-Math.PI / 2, 0, 0]); m.castShadow = false; return m; };
+  const flat = (geo, c, sx, sz, px, pz, y) => { const m = add(g, geo, groundMaterial(c, 'lane'), geo === 'plane' ? [sx, sz, 1] : sx, [px, y, pz], [-Math.PI / 2, 0, 0]); m.castShadow = false; return m; };
   flat('plane', '#d9ddf3', 6.4, 50, 0, 10, .022); flat('disc', '#e4e7f8', 7.4, 7.4, 0, 17, .026); flat('disc', '#aab6ea', 5.2, 5.2, 0, 17, .03); flat('disc', '#e4e7f8', 4.5, 4.5, 0, 17, .034); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; add(g, 'disc', i % 2 ? '#8fa2e8' : '#ffe9b0', .42, [Math.sin(a) * 3.4, .04, 17 + Math.cos(a) * 3.4], [-Math.PI / 2, 0, 0]).castShadow = false; }
   for (const [geo, c, n, s, h] of [['cone', '#5f78cf', 260, .14, .62], ['cone', '#7f93e2', 200, .11, .44], ['ico', glow('#dfe8ff', .9), 90, .17, .17], ['ico', glow('#ffd9f0', .8), 60, .15, .15], ['rock', '#a9b0d2', 70, .34, .22]]) { const im = new THREE.InstancedMesh(G[geo], typeof c === 'string' ? mat(c) : c, n), t = new THREE.Object3D(); for (let i = 0; i < n; i++) { let px = 0, pz = 0; for (let k = 0; k < 9; k++) { const a = r() * 6.283, q = Math.sqrt(r()) * 45; px = Math.sin(a) * q; pz = Math.cos(a) * q; if (Math.abs(px) > 4 && Math.hypot(px, pz - 17) > 8 && Math.hypot(px, pz + 27) > 16) break; } const k = .7 + r() * .8; t.position.set(px, geo === 'cone' ? h * k * .45 : .1, pz); t.rotation.set((r() - .5) * .5, r() * 6, (r() - .5) * .5); t.scale.set(s * k, h * k, s * k); t.updateMatrix(); im.setMatrixAt(i, t.matrix); } im.receiveShadow = true; g.add(im); }
   /* two rows of round houses with lit windows */

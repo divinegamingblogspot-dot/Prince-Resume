@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { toon } from './gfx.js';
 import { makeRock, plan } from './realism.js';
 import { buildScenery, taken } from './scenery.js';
+import { glass } from './plus/glass.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -17,7 +18,7 @@ export function buildWorld(mode, scene, solids, lite) {
   const group = (x, z, ry = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); return g; };
   const block = (x, z, r, h) => solids.push({ x, z, r, h });
 
-  function crystal(x, z, c, s = 1) { const g = group(x, z); for (let i = 0; i < 4; i++) { const o = add('ico', glow(c, 1.3), rnd(.3, .7) * s, rnd(1.1, 2.4) * s, rnd(.3, .7) * s, rnd(-.6, .6) * s, rnd(.4, .9) * s, rnd(-.6, .6) * s, g); o.rotation.set(rnd(-.35, .35), rnd(0, 6), rnd(-.35, .35)); } block(x, z, .8 * s); return g; }
+  function crystal(x, z, c, s = 1) { const g = group(x, z), clear = glass(new THREE.Color(c).lerp(new THREE.Color('#ffffff'), .3), { thick: .6 * s, ior: 1.6, inner: .4, dense: .8 }); for (let i = 0; i < 4; i++) { const o = add('ico', clear, rnd(.3, .7) * s, rnd(1.1, 2.4) * s, rnd(.3, .7) * s, rnd(-.6, .6) * s, rnd(.4, .9) * s, rnd(-.6, .6) * s, g); o.rotation.set(rnd(-.35, .35), rnd(0, 6), rnd(-.35, .35)); o.castShadow = false; o.renderOrder = 2; } block(x, z, .8 * s); return g; }
   function birds(n, r, h, color) {
     const flock = [];
     for (let i = 0; i < n; i++) { const g = new THREE.Group(); const l = add('box', color, .8, .03, .22, -.4, 0, 0, g), rr = add('box', color, .8, .03, .22, .4, 0, 0, g); l.castShadow = rr.castShadow = false; scene.add(g); flock.push({ g, l, rr, a: rnd(0, 6), r: r + rnd(-8, 8), h: h + rnd(-2, 3), v: rnd(.12, .2), p: rnd(0, 6) }); }

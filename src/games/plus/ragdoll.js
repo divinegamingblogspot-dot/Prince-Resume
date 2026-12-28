@@ -30,6 +30,8 @@ export function makeRagdoll(rig, { solids = [], floor = () => 0, touch = null } 
   const place = (n, W) => { const o = B[n]; o.parent.updateWorldMatrix(true, false); o.parent.getWorldQuaternion(pq).invert(); o.quaternion.copy(pq.multiply(W)); o.updateWorldMatrix(false, false); };
   function solve(h) {
     for (const k in P) { const o = P[k]; a.copy(o.p); const drag = o.low ? .86 : .994; o.p.x += (o.p.x - o.q.x) * drag; o.p.z += (o.p.z - o.q.z) * drag; o.p.y += (o.p.y - o.q.y) * .996 - 9.81 * 1.25 * h * h; o.q.copy(a); }
+    /* a living body: while she goes down the arms reach out to meet the ground. The hands are carried there, not thrown: no speed is added */
+    if (age < .8 && P.neck.p.y < P.neck.q.y - .001 && P.neck.p.y > floor() + .3) { const fall = a.subVectors(P.neck.p, P.pelvis.p); fall.y = 0; const w = .07 * Math.min(1, fall.length() * 2.4) * (1 - age / .8); fall.normalize(); for (const [h1, s1] of [['wr', 'sr'], ['wl', 'sl']]) { const o = P[h1], t = b.copy(P[s1].p).addScaledVector(fall, .36); t.y -= .2; t.sub(o.p).multiplyScalar(w); o.p.add(t); o.q.add(t); } }
     for (let i = 0; i < 7; i++) {
       for (const s of S) { const d = a.subVectors(s.b.p, s.a.p), l = d.length() || 1e-4, e = (l - s.l) / l * s.k, w = s.a.w + s.b.w; s.a.p.addScaledVector(d, e * s.a.w / w); s.b.p.addScaledVector(d, -e * s.b.w / w); }
       for (const s of A) { const d = a.subVectors(s.b.p, s.a.p), l = d.length() || 1e-4; if (l >= s.l) continue; const e = (l - s.l) / l * .6, w = s.a.w + s.b.w; s.a.p.addScaledVector(d, e * s.a.w / w); s.b.p.addScaledVector(d, -e * s.b.w / w); }

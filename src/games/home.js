@@ -1,6 +1,7 @@
 /* Your home: living room, bedroom and garden balcony. Buy furniture, arrange it, change walls and light,
    save three layouts, use what you placed, and invite a companion. */
 import * as THREE from 'three';
+import { makeMirror } from './plus/mirror.js';
 import { toon } from './gfx.js';
 import { ROSTER } from './party.js';
 
@@ -46,6 +47,8 @@ export function createHome(x) {
     for (const px of [-8, 0, 8]) { part(g, 2.6, 1.6, .1, px, 1.9, -6.82, '#9fd3ff'); part(g, .1, 1.6, .14, px, 1.9, -6.8, '#ffffff'); for (const s of [-1, 1]) part(g, .5, 1.9, .2, px + s * 1.55, 1.85, -6.75, '#7c6cff'); }
     for (let px = -12; px <= 12; px += 3) { part(g, .15, 1, .15, px, .5, 14.8, '#ffffff'); part(g, 3, .12, .12, px, 1, 14.8, '#ffffff'); }
     for (const [px, pz] of [[-11, 12], [11, 12], [6, 13]]) { part(g, .9, .6, .9, px, .3, pz, '#c26a3f'); part(g, 1.5, 1.4, 1.5, px, 1.2, pz, '#3f9e4c', true); }
+    /* the tall mirror on the living room wall */
+    { const m = makeMirror(1.7, 2.1); m.position.set(-4.295, 1.27, 4.7); m.rotation.y = Math.PI / 2; g.add(m); part(g, .06, 2.26, 1.86, -4.34, 1.27, 4.7, '#c9973a'); part(g, .05, .1, 1.98, -4.31, 2.42, 4.7, '#e0b352'); }
     /* the kitchen: a counter under the window, a stove, shelves and an island to cook at */
     part(g, 6.4, .86, .8, 8.9, .43, -6.35, '#7a5a8c'); part(g, 6.6, .07, .9, 8.9, .89, -6.35, '#f3ead6'); part(g, .9, .06, .6, 6.7, .94, -6.35, '#2c2f3a'); for (const [px, pz] of [[6.5, -6.5], [6.9, -6.5], [6.5, -6.2], [6.9, -6.2]]) part(g, .26, .02, .26, px, .98, pz, '#5b6070', true);
     for (let i = 0; i < 5; i++) { part(g, 1.1, .66, .04, 6.5 + i * 1.2, .44, -5.94, '#8f6fa6'); part(g, .26, .04, .05, 6.5 + i * 1.2, .68, -5.9, '#ffd166'); } part(g, .7, .1, .5, 10.4, .9, -6.35, '#cfd8e3'); part(g, .05, .34, .05, 10.4, 1.08, -6.58, '#cfd8e3'); part(g, .05, .05, .26, 10.4, 1.24, -6.46, '#cfd8e3');
@@ -57,10 +60,10 @@ export function createHome(x) {
     furnish();
   }
   function furnish() {
-    for (const m of mine) { g.remove(m.g); m.g.traverse((o) => o.material && o.material.dispose()); const i = solids.indexOf(m.solid); if (i >= 0) solids.splice(i, 1); }
+    for (const m of mine) { g.remove(m.g); m.g.traverse((o) => { if (o.isReflector) o.dispose(); else if (o.material) o.material.dispose(); }); const i = solids.indexOf(m.solid); if (i >= 0) solids.splice(i, 1); }
     mine.length = 0;
     for (const it of d.items) {
-      const spec = ITEMS[it.t]; if (!spec) continue; const o = new THREE.Group(); o.position.set(it.x, 0, it.z); o.rotation.y = it.r; for (const p of spec[2]) part(o, ...p); g.add(o);
+      const spec = ITEMS[it.t]; if (!spec) continue; const o = new THREE.Group(); o.position.set(it.x, 0, it.z); o.rotation.y = it.r; for (const p of spec[2]) part(o, ...p); if (it.t === 'mirror') { const m = makeMirror(.84, 1.82); m.position.set(0, 1.15, .108); o.add(m); } g.add(o);
       const solid = spec[3] ? { x: HOUSE.x + it.x, z: HOUSE.z + it.z, r: spec[3] * .8, h: 2 } : null; if (solid) solids.push(solid);
       mine.push({ g: o, it, solid });
     }
@@ -83,7 +86,7 @@ export function createHome(x) {
   function use() {
     if (!inside || story.busy()) return false; const f = nearest(); if ((!f || f[1] > 1.8) && atKitchen()) { x.heal(); audio.sfx('clink'); story.play([[guest ? ROSTER[guest].name : 'Narrator', guest ? pick(['I washed two cups. One of them was already clean. I panicked.', 'Your spice shelf is in alphabetical order. I respect that.', 'Shall we cook? I know one recipe. It is toast.']) : pick(['You make toast with too much jam. Your health is restored.', 'Rice, an egg, and whatever was left. It is perfect. Your health is restored.'])]]); return true; } if (!f || !ITEMS[f[0].it.t][4]) return false; const t = f[0].it.t;
     if (t === 'bed') story.choose('Sleep until morning?', ['Sleep', 'Not yet'], (i) => { if (i) return; life.sleep(); x.heal(); story.play([['Narrator', 'You sleep well. It is morning, day ' + life.clock().split(' ')[1] + '.']]); });
-    else if (t === 'sofa' || t === 'chair') { x.pose(t === 'sofa' ? 'Think' : 'Talk'); story.play([['Aiko', guest ? 'Stay a while. There is room.' : 'Five quiet minutes. I have earned them.']].concat(guest ? [[ROSTER[guest].name, 'Gladly.']] : [])); }
+    else if (t === 'sofa' || t === 'chair') { const q = f[0]; if (!x.sit || !x.sit(HOUSE.x + q.it.x + (t === 'sofa' && guest ? .55 : 0), HOUSE.z + q.it.z, q.it.r, t === 'sofa' ? .62 : .55)) x.pose(t === 'sofa' ? 'Think' : 'Talk'); story.play([['Aiko', guest ? 'Stay a while. There is room.' : 'Five quiet minutes. I have earned them.']].concat(guest ? [[ROSTER[guest].name, 'Gladly.']] : [])); }
     else if (t === 'table') { x.heal(); story.play([['Narrator', 'Warm tea. Your health is restored.']]); }
     else if (t === 'wardrobe') say('Use the outfit list at the top of the screen. The new outfit shows when you next start.', 4);
     else if (t === 'mirror') x.photo();

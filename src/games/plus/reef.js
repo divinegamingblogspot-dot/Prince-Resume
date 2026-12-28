@@ -1,12 +1,13 @@
 /* The Sunken Archive: a town of shells and coral under a dome of air, shelves full of answers in bottles, and a whale that swims
    round outside. And the beast that came in with the ink. */
 import * as THREE from 'three';
+import { groundMaterial } from '../realism.js';
 import { time } from '../gfx.js';
 import { G, add, bake, glow, light, mat, seeded } from './kit.js';
 
 export function buildReef(g, o) {
   const r = seeded('sunken archive'), { wall } = o, bone = '#f2e6d2', stone = '#7f9aa8';
-  const flat = (geo, c, sx, sz, px, pz, y) => { const m = add(g, geo, c, geo === 'plane' ? [sx, sz, 1] : sx, [px, y, pz], [-Math.PI / 2, 0, 0]); m.castShadow = false; return m; };
+  const flat = (geo, c, sx, sz, px, pz, y) => { const m = add(g, geo, groundMaterial(c, 'lane'), geo === 'plane' ? [sx, sz, 1] : sx, [px, y, pz], [-Math.PI / 2, 0, 0]); m.castShadow = false; return m; };
   flat('plane', '#b9ae8c', 6.2, 50, 0, 10, .022); flat('disc', '#c9bf9c', 7.6, 7.6, 0, 17, .026); flat('disc', '#5fb0b0', 5.2, 5.2, 0, 17, .03); flat('disc', '#e9e0c4', 4.4, 4.4, 0, 17, .034); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; add(g, 'disc', i % 3 ? '#ff8fab' : '#ffe9b0', .44, [Math.sin(a) * 3.3, .04, 17 + Math.cos(a) * 3.3], [-Math.PI / 2, 0, 0]).castShadow = false; }
   /* small life on the sand */
   for (const [geo, c, n, s, h] of [['cone', '#3f9f7a', 280, .13, .8], ['cone', '#ff8fab', 160, .16, .5], ['ball', '#ffc75f', 120, .3, .2], ['ico', glow('#7ff3e0', 1), 80, .16, .16], ['rock', '#93a6ae', 80, .4, .26]]) { const im = new THREE.InstancedMesh(G[geo], typeof c === 'string' ? mat(c) : c, n), t = new THREE.Object3D(); for (let i = 0; i < n; i++) { let px = 0, pz = 0; for (let k = 0; k < 9; k++) { const a = r() * 6.283, q = Math.sqrt(r()) * 45; px = Math.sin(a) * q; pz = Math.cos(a) * q; if (Math.abs(px) > 4 && Math.hypot(px, pz - 17) > 8 && Math.hypot(px, pz + 27) > 16) break; } const k = .7 + r() * .8; t.position.set(px, geo === 'cone' ? h * k * .45 : .08, pz); t.rotation.set((r() - .5) * .4, r() * 6, (r() - .5) * .4); t.scale.set(s * k, h * k, s * k); t.updateMatrix(); im.setMatrixAt(i, t.matrix); } im.receiveShadow = true; g.add(im); }

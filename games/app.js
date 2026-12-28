@@ -49,7 +49,7 @@ function end(panel,again){state='end';root.hidden=false;root.className='t-end';v
 window.MKBack=function(){
   var s=root.querySelector('.a-sheet .a-x');if(s){s.click();return true}
   if(state!=='play')return false;
-  var w=document.querySelector('.w3'),m=w&&(w.querySelector('.q-menu:not([style*="none"]) .q-close')||w.querySelector('.px-panel:not([hidden]) .px-x')||w.querySelector('.w3-photo:not([hidden])')&&[].slice.call(w.querySelectorAll('.w3-photo-bar button')).filter(function(b){return b.textContent==='Close'})[0]);
+  var w=document.querySelector('.w3'),m=w&&(w.querySelector('.q-menu:not([style*="none"]) .q-close')||w.querySelector('.px-panel:not([hidden]) .px-x,.px-emotes:not([hidden]) .px-x')||w.querySelector('.w3-photo:not([hidden])')&&[].slice.call(w.querySelectorAll('.w3-photo-bar button')).filter(function(b){return b.textContent==='Close'})[0]);
   if(m){m.click();return true}
   if(Date.now()-leaving<2200)return false;leaving=Date.now();var t=h('div','a-toast','Press back once more to leave. Your progress is saved.');(w||document.body).append(t);setTimeout(function(){t.remove()},2200);return true;
 };

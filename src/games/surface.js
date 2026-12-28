@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { detail } from './relief.js';
 
-export const real = { value: 1 }, fine = { value: 1 }, wet = { value: 0 }, gloss = { value: 0 }, rain = { value: 0 }, wetTime = { value: 0 }, sweat = { value: 0 };
+export const real = { value: 1 }, fine = { value: 1 }, wet = { value: 0 }, gloss = { value: 0 }, rain = { value: 0 }, wetTime = { value: 0 }, sweat = { value: 0 }, caustic = { value: 0 };
 export const skyLow = { value: new THREE.Color('#9fd3ff') }, skyHigh = { value: new THREE.Color('#2a63e0') }, indoors = { value: 0 };
 export const STYLE = { anime: 0, mix: .5, real: 1 };
 
@@ -28,9 +28,11 @@ const VERTEX = `#include <project_vertex>
     sfP = instanceMatrix * sfP;
   #endif
   sfW = (modelMatrix * sfP).xyz; vec3 sfS = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz)); sfO = position * sfS; sfA = sfS.x > sfS.y * 1.2 && sfS.x >= sfS.z ? vec3(1., 0., 0.) : sfS.z > sfS.y * 1.2 ? vec3(0., 0., 1.) : vec3(0., 1., 0.); }`;
-const PARS = `uniform sampler2D mkRock, mkWood; uniform float sfTex; uniform float mkReal, mkFine, mkWet, mkRain, mkClock, mkSweat, mkInside, sfK; uniform vec3 mkLow, mkHigh; float sfR = .75, sfNear = 0., sfPd = 0., sfMetal = 0., sfUp = 0.;
+const PARS = `uniform sampler2D mkRock, mkWood; uniform float sfTex; uniform float mkReal, mkFine, mkWet, mkRain, mkClock, mkSweat, mkInside, sfK; uniform vec3 mkLow, mkHigh; uniform float mkCaus; float sfR = .75, sfNear = 0., sfPd = 0., sfMetal = 0., sfUp = 0.;
   float sfH3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
   float sfN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(sfH3(i), sfH3(i + vec3(1,0,0)), f.x), mix(sfH3(i + vec3(0,1,0)), sfH3(i + vec3(1,1,0)), f.x), f.y), mix(mix(sfH3(i + vec3(0,0,1)), sfH3(i + vec3(1,0,1)), f.x), mix(sfH3(i + vec3(0,1,1)), sfH3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+  /* light that water has bent into a moving net */
+  float sfCaus(vec2 p, float t){ mat2 r = mat2(.8, .6, -.6, .8); float c = 0., a = 1.; p *= 1.15; for (int i = 0; i < 3; i++) { p = r * p + vec2(t * .13, t * .09); vec2 q = p + .55 * vec2(sin(p.y * 1.7 + t * .9), cos(p.x * 1.5 - t * .7)); c += a * pow(1. - abs(sin(q.x) * cos(q.y * 1.1)), 7.); a *= .72; p *= 1.35; } return c * .62; }
   vec3 sfBend(vec3 n, float h, float amp){ vec3 vp = -vViewPosition, sx = dFdx(vp), sy = dFdy(vp), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1), dx = dFdx(h) * amp, dy = dFdy(h) * amp; vec3 g = sign(det) * (dx * r1 + dy * r2), o = abs(det) * n - g; float l = length(o); return l > 1e-12 ? mix(n, o / l, .999) : n; }\n` + PUDDLE;
 /* the toon way and the physical way side by side; "wrap" lets light creep round soft things such as skin, leaves and hair */
 const LIT = (wrap, two, thin) => `struct ToonMaterial { vec3 diffuseColor; };
@@ -85,12 +87,12 @@ const KINDS = {
 /* s: the shader about to be built · as: one of KINDS · kind: 0 to 4, only for "world" */
 export function surface(s, as = 'world', kind = 0, extra = {}) {
   const [wrap, code, two] = KINDS[as];
-  Object.assign(s.uniforms, { mkReal: real, mkFine: fine, mkWet: wet, mkRain: rain, mkClock: wetTime, mkSweat: sweat, mkInside: indoors, mkLow: skyLow, mkHigh: skyHigh, sfK: { value: kind }, sfTex: detail.on, mkRock: detail.rock, mkWood: detail.wood }, extra);
+  Object.assign(s.uniforms, { mkReal: real, mkFine: fine, mkWet: wet, mkRain: rain, mkClock: wetTime, mkSweat: sweat, mkCaus: caustic, mkInside: indoors, mkLow: skyLow, mkHigh: skyHigh, sfK: { value: kind }, sfTex: detail.on, mkRock: detail.rock, mkWood: detail.wood }, extra);
   s.vertexShader = VARY + s.vertexShader.replace('#include <project_vertex>', VERTEX);
   /* the grain and light functions read vViewPosition, so it is declared first */
   s.fragmentShader = VARY + s.fragmentShader.replace('#include <lights_toon_pars_fragment>', () => 'varying vec3 vViewPosition;\n' + PARS + LIT(wrap, two, as === 'leaf'));
   if (as === 'skin') s.fragmentShader = s.fragmentShader.replace('#include <lights_toon_fragment>', () => '#define kFaceS kFace\n#define kLipS kLip\nvec2 kFX = vec2(vBind.x, vBind.y);\n#include <lights_toon_fragment>');
-  s.fragmentShader = s.fragmentShader.replace('#include <lights_toon_fragment>', () => code + '#include <lights_toon_fragment>').replace('#include <opaque_fragment>', () => 'outgoingLight += (reflectedLight.directSpecular + reflectedLight.indirectSpecular);\n#include <opaque_fragment>');
+  s.fragmentShader = s.fragmentShader.replace('#include <lights_toon_fragment>', () => code + '#include <lights_toon_fragment>').replace('#include <opaque_fragment>', () => 'outgoingLight += (reflectedLight.directSpecular + reflectedLight.indirectSpecular);\nif (mkCaus > .01) { float cu = clamp(inverseTransformDirection(normal, viewMatrix).y * .6 + .5, .12, 1.); outgoingLight += diffuseColor.rgb * vec3(.72, 1., .94) * sfCaus(sfW.xz + sfW.y * .45, mkClock) * cu * mkCaus; }\n#include <opaque_fragment>');
   return s;
 }
 /* wraps whatever a material already does to its shader */

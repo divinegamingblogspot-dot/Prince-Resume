@@ -1,7 +1,7 @@
 /* What the weather leaves behind: ground that gets wet, puddles that grow and dry, mist in the morning, thunder, drops on the lens,
    and sweat after a long run. It only sets the numbers that the shaders in surface.js and post.js read. */
 import * as THREE from 'three';
-import { wet, gloss, rain, sweat, indoors } from '../surface.js';
+import { wet, gloss, rain, sweat, indoors, caustic } from '../surface.js';
 import { snowfall } from '../realism.js';
 import { hillCode } from '../hill.js';
 
@@ -16,7 +16,7 @@ export function createNature({ pipe, P, hemi, sfx, calm, body }) {
       const k = Math.min(1, dt * .8), [m, b, g] = PLACE[w.hall ? 'hall' : w.zone] || PLACE.home, pouring = w.state === 'rain' && !w.inside && !w.hall, hour = w.hour, dawn = w.zone === 'home' && hour != null ? Math.max(0, 1 - Math.abs(hour - 6.2) / 2.2) : 0;
       water = pouring ? Math.min(1, water + dt / 14) : Math.max(0, water - dt / 55); const here = w.zone === 'home' || w.zone === 'survival';
       mist = ease(mist, w.inside ? 0 : Math.min(1, m + dawn * .4 + (pouring ? .3 : 0) + (w.state === 'snow' ? .06 : 0)), k); beam = ease(beam, b * (pouring ? .35 : 1) * (.35 + .65 * w.day), k); shine = ease(shine, g, k * 2);
-      wet.value = here && !w.inside && !w.hall ? water * (1 - Math.min(1, snowfall.value * 1.6)) : 0; rain.value = ease(rain.value, pouring ? 1 : 0, k); gloss.value = shine; indoors.value = w.inside || w.hall ? 1 : 0;
+      wet.value = here && !w.inside && !w.hall ? water * (1 - Math.min(1, snowfall.value * 1.6)) : 0; rain.value = ease(rain.value, pouring ? 1 : 0, k); gloss.value = shine; indoors.value = w.inside || w.hall ? 1 : 0; caustic.value = ease(caustic.value, w.inside || w.hall ? 0 : w.under ? 1.1 : w.zone === 'reef' ? .62 : 0, k * 1.5);
       pipe.air({ mist, beam, under: !!w.under, sea: here && !w.inside && !w.hall, day: w.inside || w.hall ? 0 : w.day }); pipe.quiet(calm()); pipe.splash(pouring && !w.cine ? rain.value : 0);
       /* sprinting and fighting tire Aiko: she breathes harder and her skin shines until she has rested */
       const work = (P.quick || 1) > 1.2 && w.pace > .5 ? .055 : P.swing > 0 || P.dodge > .4 ? .12 : w.pace > .5 ? .004 : -.05; tired = Math.max(0, Math.min(1, tired + work * dt * (w.under ? 0 : 1))); sweat.value = 1; const u = body(); if (u) u.value = Math.max(0, tired - .3) / .7;

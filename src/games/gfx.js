@@ -37,10 +37,11 @@ function rim(m, color, strength, power = 3, kind = 0) {
   return m;
 }
 
-export function toon(params, flat = true, edge = .22) {
+/* kind: what it is made of, when the colour alone would say the wrong thing (see kindOf) */
+export function toon({ kind, ...params }, flat = true, edge = .22) {
   const m = new THREE.MeshToonMaterial(Object.assign({ gradientMap: WORLD_RAMP }, params));
   m.flatShading = flat;
-  m.userData.kind = params.color ? kindOf(params.color) : 0; return rim(m, '#cfe4ff', edge, 3, m.userData.kind);
+  m.userData.kind = kind != null ? kind : params.color ? kindOf(params.color) : 0; return rim(m, '#cfe4ff', edge, 3, m.userData.kind);
 }
 
 /* dark line around a mesh, a constant width on screen */
@@ -62,8 +63,8 @@ export function outlineMaterial(width = .0019) {
 /* the look of every person: shapes corrected once, then painted materials and a fine ink outline */
 export function styleAiko(model) {
   if (!model.userData.person) sculpt(model);
-  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 }, flexA: { value: new THREE.Vector4() }, flexB: { value: new THREE.Vector4() }, fold: { value: new THREE.Vector3() }, damp: { value: 0 } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
-  for (const k of ['fold', 'damp', 'flexA', 'flexB']) Object.defineProperty(model.userData, k, { value: ctx[k], enumerable: false, configurable: true });
+  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 }, flexA: { value: new THREE.Vector4() }, flexB: { value: new THREE.Vector4() }, pupil: { value: 1 }, fold: { value: new THREE.Vector3() }, damp: { value: 0 } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
+  for (const k of ['fold', 'damp', 'flexA', 'flexB', 'pupil']) Object.defineProperty(model.userData, k, { value: ctx[k], enumerable: false, configurable: true });
   model.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const o of meshes) {
     const old = o.material, name = old.name || '', key = /Blush|Lashes|Teeth|Tongue|^Eyes|Petal/.test(name) || /^Gold/.test(name) && !/^OUTFIT_/.test(o.name) ? old : o;

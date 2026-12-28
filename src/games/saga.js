@@ -7,6 +7,7 @@ import { makeRig } from './moves.js';
 import { recolor } from './look.js';
 import { makeStride, stage } from './stride.js';
 import { use, stepFor } from './lod.js';
+import { opts } from './opts.js';
 import { actTwo } from './act2.js';
 import { actThree } from './act3.js';
 import { posePair } from './poses.js';
@@ -48,7 +49,7 @@ export function give3D(person, id, load, tint) {
     const life = aikoMotion(m), rig = makeRig(person.g, m);
     /* a clip underneath, and optionally a fighting move (k = 0 to 1 through it, w = how strongly) on top */
     const gait = makeStride(person.g, m, rig), lines = [], skins = []; m.traverse((o) => { if (o.userData.outline) lines.push(o); else if (o.isSkinnedMesh) skins.push(o); }); let far = false, body = 0;
-    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } const b = stepFor(stage.lite ? d * 1.7 : d, body); if (b !== body) use(skins, body = b); if (person.g.userData.unseen && d > 200) { mixer.update(dt); return; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle' && !person.walk, hold: !!person.blade }); if (move && rig) rig.play(move, k, w); gait.flex(dt, !!person.blade); } };
+    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } const b = stepFor(stage.lite ? d * 1.7 : d, body); if (b !== body) use(skins, body = b); if (person.g.userData.unseen && d > 200) { mixer.update(dt); return; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { mocap: opts().mocap && !!stage.hero && person.g.position.distanceToSquared(stage.hero.position) < 170, clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle' && !person.walk, hold: !!person.blade }); if (move && rig) rig.play(move, k, w); gait.flex(dt, !!person.blade); } };
   }, () => (person.g.visible ? person.g.getWorldPosition(new THREE.Vector3()) : null));
 }
 
@@ -158,25 +159,27 @@ export function glossLips(root) {
 }
 
 /* a small jointed character: shoulders, elbows and hips can all be posed */
+/* the shapes of the stand-in figures are made once and shared by all of them */
+const SHAPES = new Map(), once = (k, f) => { if (!SHAPES.has(k)) SHAPES.set(k, f()); return SHAPES.get(k); };
 export function makePerson(o) {
   const g = new THREE.Group(), mats = {};
   const mat = (c) => mats[c] || (mats[c] = toon({ color: c }));
   const add = (geo, c, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
-  const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 12), ball = (r) => new THREE.SphereGeometry(r, 28, 20);
+  const cap = (r, l) => once('c' + r + ',' + l, () => new THREE.CapsuleGeometry(r, l, 6, 12)), ball = (r) => once('b' + r, () => new THREE.SphereGeometry(r, 28, 20));
   const body = new THREE.Group(); g.add(body);
   const legs = [-1, 1].map((s) => { const hip = new THREE.Group(); hip.position.set(s * .11, .9, 0); body.add(hip); add(cap(.085, .62), o.legs, 0, -.4, 0, hip); add(cap(.09, .1), o.boots, 0, -.83, .04, hip).rotation.x = Math.PI / 2; return hip; });
   const torso = add(cap(.19, .36), o.top, 0, 1.2, 0, body); torso.scale.set(o.wide || 1, 1, .72);
-  add(new THREE.TorusGeometry(.17, .035, 8, 24), o.trim, 0, .98, 0, body).rotation.x = Math.PI / 2;
-  if (o.skirt) add(new THREE.ConeGeometry(.33, .5, 24, 1, true), o.top, 0, .86, 0, body).material.side = THREE.DoubleSide;
-  if (o.cape) add(new THREE.BoxGeometry(.42, .85, .04), o.cape, 0, 1.0, -.19, body).rotation.x = .14;
+  add(once('Torus.17,.035,8,24', () => new THREE.TorusGeometry(.17, .035, 8, 24)), o.trim, 0, .98, 0, body).rotation.x = Math.PI / 2;
+  if (o.skirt) add(once('Cone.33,.5,24,1,true', () => new THREE.ConeGeometry(.33, .5, 24, 1, true)), o.top, 0, .86, 0, body).material.side = THREE.DoubleSide;
+  if (o.cape) add(once('Box.42,.85,.04', () => new THREE.BoxGeometry(.42, .85, .04)), o.cape, 0, 1.0, -.19, body).rotation.x = .14;
   add(cap(.06, .06), o.skin, 0, 1.51, 0, body);
   const head = new THREE.Group(); head.position.set(0, 1.68, 0); body.add(head);
   add(ball(.165), o.skin, 0, 0, 0, head).scale.set(.94, 1.04, .94);
   const eyes = [-1, 1].map((s) => { const e = add(ball(.025), o.eye || '#2a2440', s * .058, .005, .15, head); e.scale.set(1, 1.45, .6); add(ball(.008), '#ffffff', .008, .012, .022, e); return e; });
-  add(new THREE.TorusGeometry(.028, .006, 6, 12, Math.PI), '#a94f5c', 0, -.058, .152, head).rotation.z = Math.PI;
+  add(once('Torus.028,.006,6,12,Math.PI', () => new THREE.TorusGeometry(.028, .006, 6, 12, Math.PI)), '#a94f5c', 0, -.058, .152, head).rotation.z = Math.PI;
   const cheek = [-1, 1].map((s) => { const c = add(ball(.022), '#ff8fa3', s * .095, -.035, .13, head); c.scale.set(1.3, .7, .4); c.visible = false; return c; });
-  add(new THREE.SphereGeometry(.182, 28, 20, 0, Math.PI * 2, 0, Math.PI * .46), o.hair, 0, .012, -.008, head).rotation.x = -.34;
-  for (let i = -2; i <= 2; i++) add(new THREE.ConeGeometry(.045, .12, 8), o.hair, i * .055, .105, .135 - Math.abs(i) * .014, head).rotation.z = Math.PI + i * .2;
+  add(once('Sphere.182,28,20,0,Math.PI2,0,Math.PI.46', () => new THREE.SphereGeometry(.182, 28, 20, 0, Math.PI * 2, 0, Math.PI * .46)), o.hair, 0, .012, -.008, head).rotation.x = -.34;
+  for (let i = -2; i <= 2; i++) add(once('Cone.045,.12,8', () => new THREE.ConeGeometry(.045, .12, 8)), o.hair, i * .055, .105, .135 - Math.abs(i) * .014, head).rotation.z = Math.PI + i * .2;
   if (o.long) add(cap(.12, .42), o.hair, 0, -.22, -.11, head).scale.set(1.25, 1, .55);
   else add(ball(.15), o.hair, 0, -.04, -.07, head).scale.set(1.08, .9, .8);
   if (o.pony) add(cap(.055, .3), o.hair, 0, -.12, -.22, head).rotation.x = .5;

@@ -114,12 +114,19 @@ Admin > Games > **Aiko's Quest**:
 
 Database pieces: `supabase/game-tools.sql` (migration `game_tools`).
 
+## Site menu
+The header menu is one file: `src/nav-menu.json`. After a change run `scripts/bust_cache.py`. The language button at the bottom left is put on every page by `scripts/add_nav_plus.py`.
+
 ## Game pages
 Every game has its own page, for example `/play/ludo`. Texts live in `scripts/build_quest_pages.py`. After a change run it, then `scripts/bust_cache.py`. A game switched off in admin keeps its page, which then shows the other games.
 
 ## Aiko's Quest: hills, movement and the app (28 December 2026)
 - **The app opens the game.** From the home screen or the Android app: loading screen (`games/app.js`), then the village as title screen, one tap to play. Loading picture: `images/aiko/load.webp`. Tips: the list `TIPS` in `games/app.js`.
-- **Hills** are one list in `src/games/hill.js`: place, radius, height. Everything stands on them by itself.
+- **Hills** are lists in `src/games/hill.js`: `HILLS` for the island, `FAR_HILLS` for each region (place, radius, height). Everything stands on them by itself.
+- **The ground of each map** is one line in the table `GROUNDS` in `src/games/relief.js`: which picture, how fine, how deep.
+- **Emotes** (smiley button, G key) are the list `E` in `src/games/plus/emotes.js`: page, sign, name, seconds and the poses. The Flirty page is hidden for players under 18. Names in Hindi and Hinglish: `scripts/quest-lang/u9-emotes.txt`.
+- **Sitting**: the benches are the list `BENCHES` in the same file; sofas and chairs at home work by themselves.
+- **Mirror**: `src/games/plus/mirror.js`. It is drawn only when Aiko is near, and stays a still picture on the Lite level.
 - **Recorded movement**: `games/motion.bin`, made by `scripts/motion/build_motion.py` from the CMU motion-capture database.
 - **What Aiko does when left alone** is chosen by a small network: `src/games/plus/instinct.js`, trained by `scripts/motion/train_instinct.py`.
 - **Ground, stone and wood pictures** are painted by the graphics card at the start: 1K on phones, 2K, 4K or 8K on computers (`src/games/relief.js`). Players can switch them off under Settings, Picture, Every switch.

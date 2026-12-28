@@ -9,7 +9,7 @@ import { opts, onOpt } from '../opts.js';
 const shared = { tGrab: { value: null }, gOn: { value: 0 }, gSun: { value: new THREE.Vector3(-.35, .6, .5).normalize() }, gSunC: { value: new THREE.Color('#fff') } }; let rt = null, done = -1, broken = false;
 /* a copy of everything solid that has been drawn so far, with small versions of it for frosted glass */
 function grab(renderer, scene) {
-  const id = renderer.info.render.frame; if (id === done) return; done = id; const cur = renderer.getRenderTarget(); if (!cur || broken || !opts().glass) { shared.gOn.value = 0; return; }
+  const id = renderer.info.render.frame; if (id === done) return; done = id; const cur = renderer.getRenderTarget(); if (!cur || cur.mirror || broken || !opts().glass) { shared.gOn.value = 0; return; }
   const sun = scene.children.find((o) => o.isDirectionalLight && o.intensity > 0); if (sun) { shared.gSun.value.copy(sun.position).sub(sun.target.position).normalize(); shared.gSunC.value.copy(sun.color).multiplyScalar(Math.min(1.4, sun.intensity * .4)); }
   try {
     if (!rt || rt.width !== cur.width || rt.height !== cur.height) { if (rt) rt.dispose(); rt = new THREE.WebGLRenderTarget(cur.width, cur.height, { type: cur.texture.type, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); renderer.initRenderTarget(rt); }

@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { toon, time } from './gfx.js';
 import { NOISE } from './realism.js';
+import { relieve, PICK, LAY } from './relief.js';
+import { glass } from './plus/glass.js';
 import { CONF } from './conf.js';
 import { event } from './events.js';
 import { buildMoon, shapeMoth } from './plus/isles.js';
@@ -37,23 +39,27 @@ const WALL = {
   skyreach: 'vec2 c = vec2(u * .7 + step(1., mod(v * 1.4, 2.)) * .5, v * 1.4); float g = min(min(fract(c.x), 1. - fract(c.x)), min(fract(c.y), 1. - fract(c.y))); diffuseColor.rgb *= (.9 + mkH(floor(c)) * .14) * mix(.72, 1., smoothstep(.0, .05, g)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .55, .4), smoothstep(.56, .7, mkF(vec2(u, v) * .8)) * .5);'
 };
 const PANE = { sand: ['1.9', '1.7', 'vec3(1.5, .95, .4)', '.55'], frost: ['1.7', '1.7', 'vec3(1.7, 1.05, .45)', '.7'], neon: ['1.1', '1.15', 'vec3(.6, 1.5, 1.9)', '.6'], ember: ['2.1', '1.9', 'vec3(1.9, .7, .2)', '.45'] };
-/* the ground of each region, painted the same way */
+/* the ground of each region. l: metres from the middle of the region, tx: the picture from relief.js (height, slopes, shade), when there is one */
+const SOFT = `vec4 rx = vec4(.6, .5, .5, .5); if (mkTexOn > .5) { ${PICK.turf} rx = tx; ${LAY('turf', '1.')} } float lit = (.5 + rx.a) * (1. - .45 * rlS);`;
+const SLABS = `vec4 rx = vec4(.9, .5, .5, .5), cell; float joint = 1.; { ${PICK.stone.replace('vec4 cell =', 'cell =')} if (mkTexOn > .5) { rx = tx; joint = smoothstep(.22, .55, tx.r); ${LAY('stone', '1.')} } else { vec2 f = cell.zw; joint = smoothstep(.01, .05, min(min(f.x, 1. - f.x), min(f.y, 1. - f.y))); } } float lit = (.42 + rx.a * 1.08) * (1. - .5 * rlS);`;
 const FLOOR = {
-  sand: 'float n = mkF(p * .12), rip = sin((p.y + mkF(p * .35) * 5.) * 4.2 + p.x * .5); diffuseColor.rgb *= (.86 + n * .26) * (.95 + rip * .05 * smoothstep(.3, .6, n)) * (.94 + mkN(p * 24.) * .12); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.55, .4, .22), smoothstep(4.6, 3.2, abs(l.x)) * smoothstep(.42, .62, mkF(p * .8)) * .35);',
-  frost: 'float n = mkF(p * .09), m = mkF(p * .5); diffuseColor.rgb *= mix(vec3(.7, .82, .96), vec3(1.), smoothstep(.3, .62, n)) * (.93 + m * .12); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5, .62, .74), smoothstep(3.8, 2.4, abs(l.x) + m * 1.4) * .4); vec3 v3 = normalize(cameraPosition - mkW); mkGlow += vec3(.9, 1., 1.2) * step(.9965, mkH(floor(p * 9.) + floor(v3.xz * 7.))) * .9;',
-  neon: 'vec2 c = p * .7, f = fract(c); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)), wet = smoothstep(.46, .6, mkF(p * .16 + 3.)); diffuseColor.rgb *= (.75 + mkH(floor(c)) * .3) * mix(.55, 1., smoothstep(0., .04, e)) * mix(1., .6, wet); vec2 d = normalize(cameraPosition.xz - mkW.xz), s = vec2(dot(p, vec2(-d.y, d.x)), dot(p, d)); float st = mkN(vec2(s.x * 1.7, s.y * .16) + mkN(p * 3. + mkT * .4) * .25); mkGlow += wet * (vec3(1., .16, .55) * smoothstep(.62, .9, st) + vec3(.12, .8, 1.) * smoothstep(.38, .1, st)) * .36 * smoothstep(1., 9., length(cameraPosition - mkW));',
-  cove: 'float n = mkF(p * .14); diffuseColor.rgb *= (.88 + n * .22) * (.93 + mkN(p * 26.) * .14); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .5, .33), smoothstep(42., 48., length(l)) * .6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .94, .88), step(.988, mkH(floor(p * 3.4))) * .8);',
-  ember: 'float n = mkF(p * .3), cr = abs(mkF(p * .34 + 5.) - .5), hot = smoothstep(.022, 0., cr) * smoothstep(.4, .6, mkF(p * .05 + 2.)); diffuseColor.rgb *= .6 + n * .8 + mkN(p * 12.) * .14; mkGlow += vec3(2.2, .55, .08) * hot * (.65 + .35 * sin(mkT * 1.3 + p.x * .5 + p.y * .4)) + vec3(.7, .12, .02) * smoothstep(.07, 0., cr) * hot * .5;',
-  grove: 'float big = mkF(p * .07), mid = mkF(p * .4 + 9.); diffuseColor.rgb *= mix(vec3(.62, .86, .6), vec3(1.16, 1.08, .8), smoothstep(.3, .7, big)) * (.86 + mid * .26 + (mkN(p * 16.) - .5) * .18); float path = smoothstep(3.4, 1.8, abs(l.x + (mkF(vec2(p.y * .12, 1.)) - .5) * 5.)) * step(-14., l.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .31, .18) * (.8 + mid * .4), path * .75);',
-  skyreach: 'vec2 c = p * .42; c.x += step(1., mod(c.y, 2.)) * .5; vec2 f = fract(c); float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)) + (mkN(p * 3.) - .5) * .03; diffuseColor.rgb *= (.84 + mkH(floor(c)) * .2) * (.92 + mkF(p * 1.6) * .16) * mix(.66, 1., smoothstep(.01, .05, e)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.4, .58, .38), smoothstep(.55, .72, mkF(p * .22)) * smoothstep(.2, .02, e) * .8); mkGlow += vec3(.35, .5, 1.) * smoothstep(.25, .0, abs(length(l) - 11.)) * .5;'
+  sand: SOFT + 'float n = mkF(p * .12); diffuseColor.rgb *= (.86 + n * .26) * lit; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.55, .4, .22) * lit, smoothstep(4.6, 3.2, abs(l.x)) * smoothstep(.42, .62, mkF(p * .8)) * .35);',
+  frost: SOFT + 'float n = mkF(p * .09), m = mkF(p * .5); diffuseColor.rgb *= mix(vec3(.7, .82, .96), vec3(1.), smoothstep(.3, .62, n)) * (.93 + m * .12) * mix(1., lit, .85); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5, .62, .74), smoothstep(3.8, 2.4, abs(l.x) + m * 1.4) * .4); vec3 v3 = normalize(cameraPosition - mkW); mkGlow += vec3(.9, 1., 1.2) * step(.9965, mkH(floor(p * 9.) + floor(v3.xz * 7.))) * .9;',
+  neon: SLABS + 'float wet = smoothstep(.46, .6, mkF(p * .16 + 3.)); diffuseColor.rgb *= (.75 + mkH(cell.xy) * .3) * mix(.45, 1., joint) * lit * mix(1., .6, wet); vec2 d = normalize(cameraPosition.xz - mkW.xz), s = vec2(dot(p, vec2(-d.y, d.x)), dot(p, d)); float st = mkN(vec2(s.x * 1.7, s.y * .16) + mkN(p * 3. + mkT * .4) * .25 + rlG * .6); mkGlow += wet * (vec3(1., .16, .55) * smoothstep(.62, .9, st) + vec3(.12, .8, 1.) * smoothstep(.38, .1, st)) * .36 * smoothstep(1., 9., length(cameraPosition - mkW));',
+  cove: SOFT + 'float n = mkF(p * .14); diffuseColor.rgb *= (.88 + n * .22) * lit; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .5, .33) * lit, smoothstep(42., 48., length(l)) * .6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .94, .88), step(.988, mkH(floor(p * 3.4))) * .8);',
+  ember: SOFT + 'float n = mkF(p * .3), cr = abs(mkF(p * .34 + 5.) - .5), low = mkTexOn > .5 ? smoothstep(.42, .2, rx.r) : 0., hot = smoothstep(.022, 0., cr) * smoothstep(.4, .6, mkF(p * .05 + 2.)), vein = low * smoothstep(.5, .7, mkF(p * .11 + 8.)); diffuseColor.rgb *= (.6 + n * .8) * lit; mkGlow += vec3(2.2, .55, .08) * hot * (.65 + .35 * sin(mkT * 1.3 + p.x * .5 + p.y * .4)) + vec3(.7, .12, .02) * smoothstep(.07, 0., cr) * hot * .5 + vec3(1.7, .36, .05) * vein * (.55 + .45 * sin(mkT * .9 + p.x * .7 - p.y * .5));',
+  grove: SOFT + `float big = mkF(p * .07), mid = mkF(p * .4 + 9.); diffuseColor.rgb *= mix(vec3(.62, .86, .6), vec3(1.16, 1.08, .8), smoothstep(.3, .7, big)) * (.86 + mid * .26) * lit; float path = rlM.x; if (path > .01) { vec3 way = vec3(.42, .31, .18) * (.8 + mid * .4); if (mkTexOn > .5) { ${PICK.path} way = mix(vec3(.4, .3, .18), vec3(.5, .45, .37), smoothstep(.45, .75, tx.r)) * (.42 + tx.a * 1.05); ${LAY('path', 'path')} } diffuseColor.rgb = mix(diffuseColor.rgb, way, path * .85); }`,
+  skyreach: SLABS + 'diffuseColor.rgb *= (.84 + mkH(cell.xy) * .2) * (.92 + mkF(p * 1.6) * .16) * mix(.6, 1., joint) * lit; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.4, .58, .38) * lit, max(smoothstep(.55, .72, mkF(p * .22)) * (1. - joint), smoothstep(.66, .8, mkF(p * .22)) * .5) * .85); mkGlow += vec3(.35, .5, 1.) * smoothstep(.25, .0, abs(length(l) - 11.)) * .5;',
+  moon: SOFT + 'float n = mkF(p * .1), m = mkF(p * .45 + 4.); diffuseColor.rgb *= mix(vec3(.74, .8, 1.02), vec3(1.08, 1.04, 1.), smoothstep(.3, .65, n)) * (.92 + m * .14) * lit; vec3 v3 = normalize(cameraPosition - mkW); mkGlow += vec3(.7, .85, 1.3) * step(.9972, mkH(floor(p * 8.) + floor(v3.xz * 6.))) * .8;',
+  reef: SOFT + 'float n = mkF(p * .13); diffuseColor.rgb *= (.86 + n * .26) * lit; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.98, .8, .72), step(.99, mkH(floor(p * 3.1) + 2.)) * .8);'
 };
-function townFloor(color, id, z) {
-  const m = toon({ color }, false, .03), base = m.onBeforeCompile; if (!FLOOR[id]) return m;
-  m.onBeforeCompile = (s) => { base(s); s.uniforms.mkT = time; s.uniforms.mkC = { value: new THREE.Vector2(z.x, z.z) }; s.vertexShader = 'varying vec3 mkW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mkW = (modelMatrix * vec4(transformed, 1.)).xyz;'); s.fragmentShader = 'uniform float mkT; uniform vec2 mkC; varying vec3 mkW; vec3 mkGlow = vec3(0.);\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 l = mkW.xz - mkC, p = l; ' + FLOOR[id] + ' }').replace('#include <opaque_fragment>', 'outgoingLight += mkGlow;\n#include <opaque_fragment>'); };
-  m.customProgramCacheKey = () => 'floor' + id; return m;
+export function townFloor(color, id, z, bent) {
+  const m = toon({ color, kind: 2 }, false, .03), base = m.onBeforeCompile; if (!FLOOR[id]) return m;
+  m.onBeforeCompile = (s) => { base(s); s.uniforms.mkT = time; s.uniforms.mkC = { value: new THREE.Vector2(z.x, z.z) }; s.vertexShader = 'varying vec3 mkW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mkW = (modelMatrix * vec4(transformed, 1.)).xyz;'); s.fragmentShader = 'uniform float mkT; uniform vec2 mkC; varying vec3 mkW; vec3 mkGlow = vec3(0.);\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 l = rlP - mkC, p = l; ' + FLOOR[id] + ' }').replace('#include <opaque_fragment>', 'outgoingLight += mkGlow;\n#include <opaque_fragment>'); relieve(s, id, bent); };
+  m.customProgramCacheKey = () => 'floor' + id + (bent ? 'bent' : ''); return m;
 }
 function townWall(color, id) {
-  const m = toon({ color }), base = m.onBeforeCompile; if (!WALL[id]) return m; const p = PANE[id];
+  const m = toon({ color, kind: { sand: 2, ember: 2, skyreach: 2, frost: 1, grove: 1, neon: 0 }[id] }), base = m.onBeforeCompile; if (!WALL[id]) return m; const p = PANE[id];
   m.onBeforeCompile = (s) => { base(s); s.uniforms.mkT = time; s.vertexShader = 'varying vec3 mkW;\nvarying vec3 mkL;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mkW = (modelMatrix * vec4(transformed, 1.)).xyz; mkL = normalize(mat3(modelMatrix) * normal);');
     s.fragmentShader = 'uniform float mkT; varying vec3 mkW; varying vec3 mkL; vec3 mkGlow = vec3(0.);\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (abs(mkL.y) < .6) { float u = abs(mkL.x) > abs(mkL.z) ? mkW.z : mkW.x, v = mkW.y; ' + WALL[id] + (p ? ` vec2 w = vec2(u / ${p[0]}, (v - .5) / ${p[1]}), wc = floor(w), wf = fract(w) - .5; if (v > 1.1 && mkH(wc + 7.) > .3) { float in_ = step(abs(wf.x), .2) * step(abs(wf.y), .27), rimW = step(abs(wf.x), .26) * step(abs(wf.y), .33) - in_; float who = step(${p[3]}, mkH(wc + floor(mkT / 40. + mkH(wc) * 9.))), bar = step(abs(wf.x), .018) + step(abs(wf.y), .02); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .5, rimW); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.1, .13, .2), in_); mkGlow += in_ * (1. - min(1., bar)) * (${p[2]} * who * (.75 + .25 * mkN(vec2(mkT * 2., wc.x))) + vec3(.06, .1, .16)); }` : '') + ' }').replace('#include <opaque_fragment>', 'outgoingLight += mkGlow;\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 'town' + id; return m;
@@ -68,13 +74,15 @@ export function createRealm(x) {
   let zone = 'home', boss = null, atk = 0, warn = null, warnT = 0;
   const built = {}, sky = scene.background.clone(), haze = scene.fog.color.clone();
   const mat = (c, glow) => (glow ? new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: glow }) : toon({ color: c }));
+  /* ice and sky crystal are real glass */
+  const ice = glass('#c9ecff', { thick: .8, rough: .32, dense: .55, inner: .1 }), gem = glass('#9a8cff', { thick: .5, ior: 1.6, inner: .5, dense: .8 });
   const box = new THREE.BoxGeometry(1, 1, 1), cone = new THREE.ConeGeometry(.5, 1, 6), ball = new THREE.SphereGeometry(.5, 20, 14), rock = new THREE.DodecahedronGeometry(.5);
   const put = (parent, geo, material, sx, sy, sz, px, py, pz, ry = 0) => { const m = new THREE.Mesh(geo, material); m.scale.set(sx, sy, sz); m.position.set(px, py, pz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
 
   function build(id) {
     if (built[id] || ZONES[id].house) return; const z = ZONES[id], g = built[id] = new THREE.Group(); g.position.set(z.x, 0, z.z); scene.add(g);
     let seed = id.length * 977; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(52, 64), townFloor(z.ground, id, z)); floor.rotation.x = -Math.PI / 2; floor.position.y = .01; floor.receiveShadow = true; g.add(floor);
+    const floor = new THREE.Mesh(new THREE.RingGeometry(.01, 52, 220, 74), townFloor(z.ground, id, z)); floor.rotation.x = -Math.PI / 2; floor.position.y = .01; floor.receiveShadow = true; g.add(floor);
     const made = {}, town = (c) => made[c] || (made[c] = townWall(c, id)), wall = (px, pz, rad) => solids.push({ x: z.x + px, z: z.z + pz, r: rad, h: 8 });
     if (id === 'moon') { buildMoon(g, { wall }); return; } if (id === 'reef') { buildReef(g, { wall }); return; }
     /* two streets of buildings, leaving the boss court to the north clear */
@@ -83,7 +91,7 @@ export function createRealm(x) {
       if (id === 'cove') { const s2 = side * (12 + r() * 14); put(g, cone, mat('#8a5a32'), .5, 7, .5, s2, 3.5, pz); for (let k = 0; k < 6; k++) { const a = k * 1.047; put(g, box, mat('#3f9e4c'), 3.2, .12, .7, s2 + Math.cos(a) * 1.4, 6.8, pz - Math.sin(a) * 1.4, a).rotation.z = -.25; } if (i % 3 === 0) put(g, box, mat('#a5713f'), 1.2, 1, 1.2, side * 8, .5, pz, r()); wall(s2, pz, .6); continue; }
       const body = { sand: ['#d9a15b', '#c98b4a', '#eccb8e'], frost: ['#7a5a44', '#8d6a4f', '#5f7894'], neon: ['#1b2140', '#232a52', '#151a33'], ember: ['#2a1a18', '#40231d', '#1d1210'], grove: ['#6b4a2f', '#5a3f2a', '#7a5836'], skyreach: ['#e6e2f0', '#c9c4dc', '#f4f0ff'] }[id][i % 3];
       if (id === 'grove') { put(g, box, town(body), w * .3, h + 4, w * .3, px, (h + 4) / 2, pz); for (const [dy, k] of [[h + 4, 1.5], [h + 5.6, 1.1], [h + 6.8, .7]]) put(g, ball, mat(['#3f8f4a', '#2f7a3f', '#5aa84f'][i % 3]), w * k, w * k * .7, w * k, px, dy, pz); put(g, ball, mat('#ffe27a', 2), .25, .25, .25, px + side * -w * .5, 2 + r() * 2, pz); wall(px, pz, w * .25); continue; }
-      if (id === 'skyreach') { put(g, box, town(body), w * .9, .5, w * .9, px, .25, pz); for (const s of [-1, 1]) { put(g, box, town(body), .8, h + (i % 3 ? 2 : 0), .8, px + s * w * .32, (h + (i % 3 ? 2 : 0)) / 2, pz); } if (i % 3) put(g, box, town(body), w, .6, 1.1, px, h + 2.2, pz); if (i % 4 === 0) put(g, rock, mat('#7c6cff', 1.4), .9, 1.4, .9, px, h + 4, pz); wall(px, pz, w * .5); continue; }
+      if (id === 'skyreach') { put(g, box, town(body), w * .9, .5, w * .9, px, .25, pz); for (const s of [-1, 1]) { put(g, box, town(body), .8, h + (i % 3 ? 2 : 0), .8, px + s * w * .32, (h + (i % 3 ? 2 : 0)) / 2, pz); } if (i % 3) put(g, box, town(body), w, .6, 1.1, px, h + 2.2, pz); if (i % 4 === 0) put(g, rock, gem, .9, 1.4, .9, px, h + 4, pz).renderOrder = 2; wall(px, pz, w * .5); continue; }
       put(g, box, town(body), w, h, w, px, h / 2, pz);
       if (id === 'sand') put(g, ball, mat(i % 3 ? '#2f9e8f' : '#ffd166'), w * .7, w * .6, w * .7, px, h, pz);
       if (id === 'frost') put(g, cone, mat('#f4faff'), w * 1.7, 2.4, w * 1.7, px, h + 1.2, pz, Math.PI / 6);
@@ -93,7 +101,7 @@ export function createRealm(x) {
     }
     for (let i = 0; i < 40; i++) {
       const a = r() * 6.28, rad = 40 + r() * 10, px = Math.sin(a) * rad, pz = Math.cos(a) * rad, s = 1 + r() * 2.5;
-      if (id === 'frost' || id === 'ember') put(g, cone, mat(id === 'frost' ? '#bfe6ff' : '#1c1010'), s, s * 3, s, px, s * 1.5, pz);
+      if (id === 'frost' || id === 'ember') { const c = put(g, cone, id === 'frost' ? ice : mat('#1c1010'), s, s * 3, s, px, s * 1.5, pz); if (id === 'frost') c.renderOrder = 2; }
       else if (id === 'sand') put(g, rock, mat('#b98a4c'), s * 1.6, s, s * 1.6, px, s * .3, pz);
       else put(g, box, mat('#4ff0ff', 1.2), .25, s * 2.5, .25, px, s * 1.25, pz);
       if (id === 'grove' || id === 'skyreach') { const made = g.children[g.children.length - 1]; made.material = mat(id === 'grove' ? '#2f6f38' : '#ffffff'); made.geometry = ball; made.scale.set(s * 2, s * (id === 'grove' ? 2 : .9), s * 2); made.position.y = id === 'grove' ? s * .8 : .1; }

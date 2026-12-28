@@ -109,7 +109,7 @@ export function createFights(x) {
     f.dodge -= dt; f.next -= dt;
     if (f.st === 'move') {
       face(g, a, dt * 8); const want = d > 2.5 ? 1 : d < 1.5 ? -.6 : 0, v = (low ? 4.6 : 3.8) * dt; g.position.x += dx / d * v * want + Math.cos(a) * f.side * v * .45; g.position.z += dz / d * v * want - Math.sin(a) * f.side * v * .45; clip = 'Walk';
-      if (P.swing > .12 && d < 3.4 && f.dodge <= 0 && Math.random() < .55) { f.dodge = 2.6; f.side *= -1; f.inv = .32; f.push = [Math.cos(a) * f.side * 9 - dx / d * 7, -Math.sin(a) * f.side * 9 - dz / d * 7]; start(f, 'dodge', 'dodge'); }
+      if (P.swing > .12 && d < 3.4 && f.dodge <= 0 && Math.random() < .55) { f.dodge = 2.6; f.side *= -1; f.inv = .32; f.leap = [Math.cos(a) * f.side * 9 - dx / d * 7, -Math.sin(a) * f.side * 9 - dz / d * 7]; start(f, 'dodge', 'dodge'); }
       else if (f.next <= 0) { const r = Math.random(); f.side = Math.random() < .5 ? 1 : -1;
         if (d < 3.2 && r < .62) { f.hits = low ? 3 : 2; start(f, 'swing', 'slash1', .62); }
         else if (d < 3.4 && r < .8) { f.guard = .75; start(f, 'guard', 'guard', 1.1); }
@@ -121,9 +121,9 @@ export function createFights(x) {
       f.k += dt / f.len;
       if (f.st === 'swing') { if (f.k < .4) face(g, a, dt * 6); if (f.k > .32 && f.k < .55 && d > 1.4) { g.position.x += Math.sin(g.rotation.y) * dt * 5; g.position.z += Math.cos(g.rotation.y) * dt * 5; }
         if (!f.did && f.k > .5) { f.did = true; if (audio) audio.sfx('attack'); for (let i = -2; i < 3; i++) burst(g.position.x + Math.sin(g.rotation.y + i * .4) * 1.8, 1.1, g.position.z + Math.cos(g.rotation.y + i * .4) * 1.8, f.tint, 1); if (d < 2.7 && Math.cos(a - g.rotation.y) > .35 && h.y < 1.3) damage(f.power * .8); } }
-      if (f.st === 'lunge' && f.k >= 1) { f.push = [Math.sin(f.ang) * f.run / .2, Math.cos(f.ang) * f.run / .2]; start(f, 'fly', 'thrust', .4); }
-      if (f.push && (f.st === 'dodge' ? f.k < .8 : f.k < .5)) { g.position.x += f.push[0] * dt; g.position.z += f.push[1] * dt; }
-      if (f.k >= 1) { f.push = null; f.guard = 0;
+      if (f.st === 'lunge' && f.k >= 1) { f.leap = [Math.sin(f.ang) * f.run / .2, Math.cos(f.ang) * f.run / .2]; start(f, 'fly', 'thrust', .4); }
+      if (f.leap && (f.st === 'dodge' ? f.k < .8 : f.k < .5)) { g.position.x += f.leap[0] * dt; g.position.z += f.leap[1] * dt; }
+      if (f.k >= 1) { f.leap = null; f.guard = 0;
         if (f.st === 'swing' && --f.hits > 0) start(f, 'swing', f.hits === 1 ? 'slash3' : 'slash2', f.hits === 1 ? .8 : .55);
         else { const soon = f.st === 'flinch' || f.st === 'hurt' || f.st === 'dodge'; f.st = 'move'; f.move = null; f.next = soon ? .25 : (low ? .6 : 1) + Math.random() * .7; } }
     }

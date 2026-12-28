@@ -15,6 +15,8 @@ function thin(g) {
 function work() { const g = waiting.shift(); if (!g) { running = false; return; } try { thin(g); } catch (e) { /* this one keeps its full shape */ } idle(work); }
 /* prepare a freshly loaded body */
 export function prepare(model) { if (!S.supported) return; model.traverse((o) => { if (o.isSkinnedMesh && !o.userData.outline && !seen.has(o.geometry)) { seen.add(o.geometry); waiting.push(o.geometry); } }); if (!running) { running = true; S.ready.then(() => idle(work)).catch(() => {}); } }
+/* the same for things that stand around; leaves and other cut-out pictures keep their shape */
+export function prepareThings(meshes) { if (!S.supported) return; for (const o of meshes) { const g = o.geometry, n = g.index ? g.index.count : g.attributes.position.count; if (n < 2700 || seen.has(g) || o.material.alphaTest || o.material.transparent || g.drawRange.count !== Infinity) continue; seen.add(g); waiting.push(g); } if (waiting.length && !running) { running = true; S.ready.then(() => idle(work)).catch(() => {}); } }
 /* 0 full, 1, 2 */
 export function use(meshes, k) { for (const o of meshes) { const s = o.geometry.userData.steps; if (s && o.geometry !== s[k]) o.geometry = s[k]; } }
 /* which body suits this distance; a little slack so nobody flickers between two */

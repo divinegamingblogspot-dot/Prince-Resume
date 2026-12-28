@@ -49,7 +49,7 @@ export function give3D(person, id, load, tint) {
     const life = aikoMotion(m), rig = makeRig(person.g, m);
     /* a clip underneath, and optionally a fighting move (k = 0 to 1 through it, w = how strongly) on top */
     const gait = makeStride(person.g, m, rig), lines = [], skins = []; m.traverse((o) => { if (o.userData.outline) lines.push(o); else if (o.isSkinnedMesh) skins.push(o); }); let far = false, body = 0;
-    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } const b = stepFor(stage.lite ? d * 1.7 : d, body); if (b !== body) use(skins, body = b); if (person.g.userData.unseen && d > 200) { mixer.update(dt); return; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { mocap: opts().mocap && !!stage.hero && person.g.position.distanceToSquared(stage.hero.position) < 170, clip: name, talk: name === 'Talk', quiet: person.pose && person.pose !== 'idle' && !person.walk, hold: !!person.blade }); if (move && rig) rig.play(move, k, w); gait.flex(dt, !!person.blade); } };
+    person.m = { model: m, life, rig, gait, step(dt, name, move, k, w) { const a = act[name === 'Walk' || name === 'Talk' && rig ? 'Idle' : name] || act.Idle; if (a && a !== cur) { a.reset().fadeIn(.2).play(); if (cur) cur.fadeOut(.2); cur = a; } if (rig) rig.restore(); life.restore(); if (stage.hero) life.watch(person.mind && person.mind.look ? person.mind.look : person.g.position.distanceToSquared(stage.hero.position) < 42 ? stage.head : null); { const d = person.g.position.distanceToSquared(stage.eye), f = far ? d > 380 : d > 480; if (f !== far) { far = f; for (const o of lines) o.visible = !far && !stage.lite; } const b = stepFor(stage.lite ? d * 1.7 : d, body); if (b !== body) use(skins, body = b); if (person.g.userData.unseen && d > 200) { mixer.update(dt); return; } } mixer.update(dt); life.apply(dt, person.g); gait.step(dt, { mocap: opts().mocap && !!stage.hero && person.g.position.distanceToSquared(stage.hero.position) < 170, clip: name, talk: name === 'Talk', ...(person.mind ? person.mind.body : null), quiet: person.pose && person.pose !== 'idle' && !person.walk, hold: !!person.blade }); if (move && rig) rig.play(move, k, w); gait.flex(dt, !!person.blade); } };
   }, () => (person.g.visible ? person.g.getWorldPosition(new THREE.Vector3()) : null));
 }
 
@@ -353,7 +353,7 @@ export function createSaga(x) {
       let lx = 0, rx = 0, ez = 0, hx = 0, hz = Math.sin(t * .9 + n.g.id) * .04, fore = -.15;
       const close = dist(n.g.position) < 6, talking = story.busy() && close;
       if (n.pose === 'idle') {
-        if (close && !on) { const a = Math.atan2(hero.position.x - n.g.position.x, hero.position.z - n.g.position.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 4); }
+        const own = n.mind && !talking ? n.mind.face : null; if ((close || own != null) && !on) { const a = own != null ? own : Math.atan2(hero.position.x - n.g.position.x, hero.position.z - n.g.position.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 4); }
         lx = Math.sin(t * 1.6 + n.g.id) * .06; rx = -lx; if (talking) { rx = -.7 - Math.sin(t * 6) * .25; fore = -1.1; hx = Math.sin(t * 7) * .04; }
         n.arms.forEach((a) => { a.sh.rotation.set(a.s < 0 ? lx : rx, 0, a.s * .1); a.el.rotation.set(a.s > 0 ? fore : -.15, 0, 0); });
         n.eyes.forEach((e) => { e.scale.y = (t * 1.3 + n.g.id) % 4 < .12 ? .15 : 1.45; });
@@ -364,7 +364,7 @@ export function createSaga(x) {
         n.eyes.forEach((e) => { e.scale.y = scnT > .9 ? ez : 1.45; });
       }
       n.head.rotation.set(hx, 0, hz);
-      if (n.m) n.m.step(dt, talking && n.pose === 'idle' && !n.move ? 'Talk' : 'Idle', n.pose === 'idle' ? n.move : null, n.move === 'cheer' ? (t * .8 + n.g.id * .13) % 1 : 1);
+      if (n.m) n.m.step(dt, (talking || n.mind && n.mind.says) && n.pose === 'idle' && !n.move ? 'Talk' : 'Idle', n.pose === 'idle' ? n.move : null, n.move === 'cheer' ? (t * .8 + n.g.id * .13) % 1 : 1);
     }
     for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; const k = f.t / f.life, pop = Math.min(1, f.t * 7); f.s.position.y += dt * .45; f.s.position.x += Math.sin(t * 3 + f.sway) * dt * .15; const sc = f.size * pop * (1 + (1 - pop) * .4); f.s.scale.set(sc * 2.2, sc * .55, 1); f.s.material.opacity = Math.min(1, (1 - k) * 3); if (k >= 1) { scene.remove(f.s); f.s.material.map.dispose(); f.s.material.dispose(); floats.splice(i, 1); } }
     for (const b of blossoms) if (b.visible) { b.rotation.y += dt * 2; b.position.y = .9 + Math.sin(t * 2 + b.position.x) * .15; }

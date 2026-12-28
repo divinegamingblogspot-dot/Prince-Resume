@@ -7,7 +7,7 @@ import { opts } from './opts.js';
 import { plan, NOISE } from './noise.js';
 
 const blank = (() => { const t = new THREE.DataTexture(new Uint8Array([255, 128, 128, 160]), 1, 1); t.needsUpdate = true; return t; })();
-export const detail = { on: { value: 0 }, deep: { value: 0 }, steps: { value: 0 }, hole: { value: new THREE.Vector4(0, 0, 0, 0) }, stone: { value: blank }, path: { value: blank }, turf: { value: blank }, rock: { value: blank }, wood: { value: blank }, zone: { value: blank }, spare: { value: blank } };
+export const detail = { on: { value: 0 }, deep: { value: 0 }, steps: { value: 0 }, hole: { value: new THREE.Vector4(0, 0, 0, 0) }, stone: { value: blank }, path: { value: blank }, turf: { value: blank }, rock: { value: blank }, wood: { value: blank }, zone: { value: blank }, spare: { value: blank }, /* steps pressed into soft ground: see plus/tracks.js. trailAt: middle x, z, size, depth in metres */ trail: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; })() }, trailAt: { value: new THREE.Vector4(0, 0, 14, 0) } };
 /* side of the largest picture, how many looks along the ray, cells of the bent ground */
 const PLAN = { lite: [0, 0, 0], high: [1024, 0, 0], ultra: [2048, 10, 0], max: [4096, 16, 240], extreme: [8192, 26, 384] };
 
@@ -39,7 +39,8 @@ const BAKE = `precision highp float; precision highp int; uniform float what, si
 /* m above: depth of the relief in metres divided by the metres one picture covers */
 
 /* for the ground shaders: what lies at a place, and how deep. mask.x road, mask.y cobbles */
-const LAND = `uniform sampler2D mkStone, mkPath, mkTurf; uniform float mkTexOn, mkDeep, mkSteps; uniform vec4 mkHole;
+const LAND = `uniform sampler2D mkTrail; uniform vec4 mkTrailAt; /* how much a step has pressed the ground down here; the rim around it stands up */ float rlStep(vec2 p){ if (mkTrailAt.w < .001) return 0.; vec2 u = (p - mkTrailAt.xy) / mkTrailAt.z + .5; if (u.x < .01 || u.y < .01 || u.x > .99 || u.y > .99) return 0.; vec2 t = textureLod(mkTrail, u, 0.).rg; vec2 e = min(u, 1. - u); return (t.r - t.g * .42) * mkTrailAt.w * smoothstep(.01, .06, min(e.x, e.y)); }
+  uniform sampler2D mkStone, mkPath, mkTurf; uniform float mkTexOn, mkDeep, mkSteps; uniform vec4 mkHole;
   /* which stone, where on it, and which way its sides run */
   vec4 rlCell(vec2 p, out vec2 T, out vec2 E, out vec2 k){
   #ifdef RL_SLAB
@@ -50,7 +51,7 @@ const LAND = `uniform sampler2D mkStone, mkPath, mkTurf; uniform float mkTexOn, 
     q.x += step(1., mod(q.y, 2.)) * .5; return vec4(floor(q), fract(q)); }
   vec2 rlTile(vec4 c){ return (floor(vec2(mkH(c.xy + 3.1), mkH(c.yx + 8.7)) * 7.999) + c.zw) / 8.; }
   /* metres below the level where feet stand */
-  float rlDepth(vec2 p, vec2 m, float lod){ float d = 0.; if (m.y < .98) { float r = m.x > .03 ? (1. - textureLod(mkPath, p * .6, lod + 1.4).r) * .022 : 0., g = m.x < .97 ? (1. - textureLod(mkTurf, p * RL_BK, lod + 1.2).r) * RL_BD : 0.; d = mix(g, r, m.x); } if (m.y > .02) { vec2 T, E, k; vec4 c = rlCell(p, T, E, k); d = mix(d, (1. - textureLod(mkStone, rlTile(c), lod).r) * RL_SD, m.y); } return d; }\n`;
+  float rlDepth(vec2 p, vec2 m, float lod){ float d = 0.; if (m.y < .98) { float r = m.x > .03 ? (1. - textureLod(mkPath, p * .6, lod + 1.4).r) * .022 : 0., g = m.x < .97 ? (1. - textureLod(mkTurf, p * RL_BK, lod + 1.2).r) * RL_BD : 0.; d = mix(g, r, m.x); } if (m.y > .02) { vec2 T, E, k; vec4 c = rlCell(p, T, E, k); d = mix(d, (1. - textureLod(mkStone, rlTile(c), lod).r) * RL_SD, m.y); } return d + rlStep(p) * (1. - m.y); }\n`;
 /* the plan of the village decides: kept in one place, so that bent ground and flat ground agree */
 const MASK = { meadow: `uniform sampler2D mkPlan; uniform float mkOn; vec2 rlMask(vec2 p, out vec3 pl){ float path = smoothstep(.075, .0, abs(mkF(p * .035 + 3.) - .5)) * (1. - mkOn); pl = texture2D(mkPlan, p / 160. + .5 + (vec2(mkN(p * 1.7), mkN(p * 1.7 + 40.)) - .5) * .006).rgb * mkOn; return vec2(max(path, smoothstep(.12, .75, pl.r)), smoothstep(.3, .62, pl.g)); }\n`, stone: 'vec2 rlMask(vec2 p, out vec3 pl){ pl = vec3(0.); return vec2(0., 1.); }\n', plain: 'vec2 rlMask(vec2 p, out vec3 pl){ pl = vec3(0.); return vec2(0.); }\n',
   road: ([x, z]) => `vec2 rlMask(vec2 p, out vec3 pl){ pl = vec3(0.); vec2 l = p - vec2(${x}., ${z}.); return vec2(smoothstep(3.4, 1.8, abs(l.x + (mkF(vec2(l.y * .12, 1.)) - .5) * 5.)) * step(-14., l.y), 0.); }\n` };
@@ -79,13 +80,13 @@ export const PICK = {
 };
 const SLOPE = (axes) => axes ? '{ vec2 sl = (tx.yz - .5) * 3.; sl = T * sl.x + E * sl.y;' : '{ vec2 sl = (tx.yz - .5) * 3.;';
 export const LAY = (kind, w) => `${SLOPE(kind === 'stone')} rlG = mix(rlG, sl, ${w}); rlH = mix(rlH, tx.r, ${w}); }`;
-const NORMAL = `#include <normal_fragment_maps>\n if (mkTexOn > .5 && rlUp.y > .5) { normal = normalize(normal - (viewMatrix * vec4(rlG.x, 0., rlG.y, 0.)).xyz * 1.15); }`;
+const NORMAL = `#include <normal_fragment_maps>\n if (mkTexOn > .5 && rlUp.y > .5) { if (mkTrailAt.w > .001) { float e0 = .016, s0 = rlStep(rlP), k0 = 1. - rlM.y; vec2 sg = vec2(rlStep(rlP + vec2(e0, 0.)) - s0, rlStep(rlP + vec2(0., e0)) - s0) / e0; rlG = mix(rlG, rlG * .35, clamp(s0 / mkTrailAt.w, 0., 1.) * k0) - sg * .55 * k0; diffuseColor.rgb *= mix(vec3(1.), vec3(.66, .7, .8), clamp(s0 / mkTrailAt.w, 0., 1.) * k0); } normal = normalize(normal - (viewMatrix * vec4(rlG.x, 0., rlG.y, 0.)).xyz * 1.15); }`;
 
-const share = (s, g) => Object.assign(s.uniforms, { mkStone: detail.stone, mkPath: detail.path, mkTurf: detail[g.base || 'turf'], mkTexOn: detail.on, mkDeep: detail.deep, mkSteps: detail.steps, mkHole: detail.hole, mkPlan: plan.map, mkOn: plan.on });
+const share = (s, g) => Object.assign(s.uniforms, { mkStone: detail.stone, mkPath: detail.path, mkTurf: detail[g.base || 'turf'], mkTexOn: detail.on, mkDeep: detail.deep, mkSteps: detail.steps, mkHole: detail.hole, mkTrail: detail.trail, mkTrailAt: detail.trailAt, mkPlan: plan.map, mkOn: plan.on });
 const num = (v) => (Number.isInteger(v) ? v + '.' : String(v));
 /* s: a ground shader whose colour code uses rlP, rlM and rlPl; name: one of GROUNDS */
 export function relieve(s, name, patch) {
-  const g = GROUNDS[name], sd = g.sd || .034, bd = g.d || .02; share(s, g); const pre = (g.slab ? `#define RL_SLAB ${num(g.slab)}\n` : '') + `#define RL_BK ${num(g.k || .55)}\n#define RL_BD ${num(bd)}\n#define RL_SD ${num(sd)}\n#define RL_MAX ${num(+((name === 'meadow' ? Math.max(sd, bd) : g.slab ? sd : Math.max(bd, g.road ? .022 : 0)) + .002).toFixed(4))}\n` + (patch ? '#define RL_PATCH\nvarying float rlF;\n' : g.keep ? '#define RL_KEEP\n' : ''), land0 = LAND + (name === 'meadow' ? MASK.meadow : g.slab ? MASK.stone : g.road ? MASK.road(g.road) : MASK.plain);
+  const g = GROUNDS[name], sd = g.sd || .034, bd = g.d || .02; share(s, g); const pre = (g.slab ? `#define RL_SLAB ${num(g.slab)}\n` : '') + `#define RL_BK ${num(g.k || .55)}\n#define RL_BD ${num(bd)}\n#define RL_SD ${num(sd)}\n#define RL_MAX ${num(+((name === 'meadow' ? Math.max(sd, bd) : g.slab ? sd : Math.max(bd, g.road ? .022 : 0)) + (g.base === 'zone' ? .05 : 0) + .002).toFixed(4))}\n` + (patch ? '#define RL_PATCH\nvarying float rlF;\n' : g.keep ? '#define RL_KEEP\n' : ''), land0 = LAND + (name === 'meadow' ? MASK.meadow : g.slab ? MASK.stone : g.road ? MASK.road(g.road) : MASK.plain);
   s.fragmentShader = pre + '#define SF_GROUND\n' + s.fragmentShader.replace('void main() {', land0 + 'void main() {').replace('#include <color_fragment>', '#include <color_fragment>\n' + MARCH).replace('#include <normal_fragment_maps>', NORMAL);
   if (patch) s.vertexShader = pre + NOISE + s.vertexShader.replace('void main() {', land0 + 'void main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
     { vec2 p = (modelMatrix * vec4(position, 1.)).xz; vec3 pl; vec2 m = rlMask(p, pl); rlF = (1. - smoothstep(mkHole.z - 1.7, mkHole.z - .6, distance(p, mkHole.xy))) * mkDeep; transformed.y -= rlDepth(p, m, max(0., log2(float(textureSize(mkStone, 0).x) * .19 * mkHole.w))) * rlF; }`);

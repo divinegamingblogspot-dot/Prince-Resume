@@ -1,5 +1,6 @@
 /* Everything that makes a moment feel big: weather and aurora, the close-up for a burst, the light and petals of a love scene,
    fireworks, the memory photo afterwards, and the combo counter. It only adds to the scene and always cleans up after itself. */
+import { createSwarm } from './plus/swarm.js';
 import { opts } from './opts.js';
 import * as THREE from 'three';
 import { makeDrift } from './gfx.js';
@@ -15,16 +16,18 @@ const heartTex = () => paint(96, (g, s) => { const r = g.createRadialGradient(s 
 const discTex = () => paint(128, (g, s) => { const r = g.createRadialGradient(s / 2, s / 2, s * .08, s / 2, s / 2, s * .48); r.addColorStop(0, 'rgba(255,255,255,.42)'); r.addColorStop(.78, 'rgba(255,255,255,.5)'); r.addColorStop(.9, 'rgba(255,255,255,.95)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, s, s); });
 const flareTex = () => paint(128, (g, s) => { const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); r.addColorStop(0, '#fff'); r.addColorStop(.18, 'rgba(255,255,255,.7)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, s, s); g.globalCompositeOperation = 'lighter'; for (const [w, h] of [[s, 3], [3, s]]) { const q = g.createLinearGradient((s - w) / 2, (s - h) / 2, (s + w) / 2, (s + h) / 2); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect((s - w) / 2, (s - h) / 2, w, h); } });
 
-export function createFx({ scene, box, cam, pipe, sun, hemi, audio, lite, hero, day }) {
-  const add = THREE.AdditiveBlending, strength = () => CONF.kissFx / 100;
+export function createFx({ renderer, scene, box, cam, pipe, sun, hemi, audio, lite, hero, day }) {
+  const swarm = renderer ? createSwarm(renderer, scene) : null; const add = THREE.AdditiveBlending, strength = () => CONF.kissFx / 100;
   /* ---------- weather ---------- */
   const SKY = { petals: { color: '#ffb7d5', n: 260, size: .2, fall: .7, sway: 1.6, additive: false }, rain: { color: '#a9c8ff', n: 1100, size: .09, fall: 20, sway: .15, spread: 24, high: 16, additive: false }, snow: { color: '#ffffff', n: 3000, size: .13, fall: 1.4, sway: 1.1, spread: 15, high: 9, additive: false }, fireflies: { color: '#fff08a', n: 170, size: .17, fall: -.12, sway: 1.4, high: 5, bright: 2.2 } };
   const made = {}; let now = '', forced = null, white = 0, covers = null, still = false;
   const plan = (hour) => { const mine = opts().weather, want = forced || mine !== 'auto' && mine || ['auto', 'clear', 'petals', 'rain', 'snow', 'fireflies'][CONF.weather] || 'auto'; if (want !== 'auto') return want; if (CONF.winter && new Date().getMonth() === 11) return 'snow'; const d = day() % 5; return hour >= 19 || hour < 5 ? 'fireflies' : d === 3 && hour > 12 && hour < 16 ? 'rain' : d % 2 ? 'petals' : 'clear'; };
-  function weather(dt, zone, hour, indoors) {
+  function weather(dt, zone, hour, indoors, light = 1) {
     const next = indoors ? 'clear' : zone === 'home' ? plan(hour) : zone === 'frost' ? 'snow' : zone === 'grove' ? 'fireflies' : 'clear';
     if (next !== now) { now = next; if (SKY[now] && !made[now]) { made[now] = makeDrift(lite ? { ...SKY[now], n: Math.round(SKY[now].n / 3) } : SKY[now]); scene.add(made[now].points); } }
-    for (const k in made) made[k].points.visible = k === now && !still;   // a clear sky for stargazing; the snow on the ground stays
+    /* on the higher levels the graphics card simulates every flake: plus/swarm.js */
+    const real = swarm && swarm.can(pipe.level) && !still && /^(snow|petals)$/.test(now); if (swarm) { swarm.set(real ? now : '', pipe.level); if (real) swarm.tick(dt, hero.position, light); }
+    for (const k in made) made[k].points.visible = k === now && !still && !real;   // a clear sky for stargazing; the snow on the ground stays
     if (made[now]) made[now].step(dt, hero.position);
     /* snow slowly settles on the grass and melts again afterwards */
     const goal = now === 'snow' && zone === 'home' ? 1 : 0; if (Math.abs(goal - white) > .002) { white += Math.sign(goal - white) * Math.min(Math.abs(goal - white), dt * .22);
@@ -86,6 +89,6 @@ export function createFx({ scene, box, cam, pipe, sun, hemi, audio, lite, hero, 
   const combo = el('div', 'w3-combo'); combo.hidden = true; box.append(combo); let hits = 0, comboT = 0, best = 0;
   function hit() { if (!CONF.comboOn) return 0; hits++; comboT = 2.6; best = Math.max(best, hits); if (hits > 2) { combo.hidden = false; combo.replaceChildren(el('b', '', String(hits)), el('span', '', hits >= 60 ? 'UNSTOPPABLE' : hits >= 35 ? 'BRILLIANT' : hits >= 15 ? 'GREAT' : 'COMBO')); combo.classList.remove('pop'); void combo.offsetWidth; combo.classList.add('pop'); } return Math.min(.5, hits * .01); }
 
-  return { weather, cutin, firework, begin, end, hit, after, snow: (on) => { forced = on ? 'snow' : null; }, still: (on) => { still = on; }, loving: () => !!love, combo: () => best, state: () => now,
+  return { get swarm() { return swarm; }, weather, cutin, firework, begin, end, hit, after, snow: (on) => { forced = on ? 'snow' : null; }, still: (on) => { still = on; }, loving: () => !!love, combo: () => best, state: () => now,
     clear, tick(dt, t, lips, view) { romance(dt, t, lips, view); sparks(dt); if (cutT > 0) { cutT -= dt; if (cutT <= 0) cut.hidden = true; } if (polT > 0) { polT -= dt; if (polT <= 0) polaroid.hidden = true; } if (comboT > 0) { comboT -= dt; if (comboT <= 0) { hits = 0; combo.hidden = true; } } } };
 }

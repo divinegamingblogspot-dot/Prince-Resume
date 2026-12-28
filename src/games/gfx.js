@@ -63,8 +63,8 @@ export function outlineMaterial(width = .0019) {
 /* the look of every person: shapes corrected once, then painted materials and a fine ink outline */
 export function styleAiko(model) {
   if (!model.userData.person) sculpt(model);
-  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 }, flexA: { value: new THREE.Vector4() }, flexB: { value: new THREE.Vector4() }, pupil: { value: 1 }, fold: { value: new THREE.Vector3() }, damp: { value: 0 } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
-  for (const k of ['fold', 'damp', 'flexA', 'flexB', 'pupil']) Object.defineProperty(model.userData, k, { value: ctx[k], enumerable: false, configurable: true });
+  const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 }, flexA: { value: new THREE.Vector4() }, flexB: { value: new THREE.Vector4() }, pupil: { value: 1 }, fold: { value: new THREE.Vector3() }, damp: { value: 0 }, /* earrings (x, z) and pendant (x, z) */ swing: { value: new THREE.Vector4() } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
+  for (const k of ['fold', 'damp', 'flexA', 'flexB', 'pupil', 'swing']) Object.defineProperty(model.userData, k, { value: ctx[k], enumerable: false, configurable: true });
   model.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const o of meshes) {
     const old = o.material, name = old.name || '', key = /Blush|Lashes|Teeth|Tongue|^Eyes|Petal/.test(name) || /^Gold/.test(name) && !/^OUTFIT_/.test(o.name) ? old : o;

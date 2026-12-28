@@ -37,7 +37,7 @@ export const STORIES = {
     end: 'The city is shining.' }
 };
 
-import { tr } from './plus/lang.js';
+import { tr, hers, WOMEN } from './plus/lang.js';
 const AUTO = [['Auto: on', 1], ['Auto: fast', .45], ['Auto: off', 0]]; let auto = 0; try { auto = Math.max(0, Math.min(2, Number(localStorage.getItem('mk:w3:auto')) || 0)); } catch (e) { /* private mode */ }
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
@@ -59,7 +59,7 @@ export function createStory(mode, box, stat, onChapter) {
       if (cine) { setCine(false); if (!fn) banner('Story', S.title); }
       if (fn) fn(); return;
     }
-    if (q[1] && tr(q[1]) !== q[1]) { q = q.slice(); q[1] = tr(q[1]); }
+    if (q[1] && tr(q[1]) !== q[1]) { q = q.slice(); q[1] = WOMEN.has(q[0]) ? hers(tr(q[1])) : tr(q[1]); }
     who.textContent = q[0]; talk.dataset.who = q[0]; box.dispatchEvent(new CustomEvent('w3line', { detail: q })); words = q[1].split(' '); shown = 0; hold = 0; next.style.display = ''; pace.style.display = cine ? '' : 'none'; talk.style.display = '';
     spans = words.map((w, i) => { const s = el('span', 'on', w + ' '); s.style.animationDelay = i * 55 + 'ms'; return s; }); shown = spans.length; line.replaceChildren(...spans);
   }

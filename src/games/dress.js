@@ -108,6 +108,7 @@ export function jewels(body, trim = '#f0c25a', coat = 0) {
   part('bangles', 'Jewel', (S) => { for (const s of [-1, 1]) for (let i = 0; i < 5; i++) band(S, s, .026 + i * .0075, .0275 + i * .0006, .0019, i % 2 ? '#c8203a' : G); });
   part('tikka', 'Jewel', (S) => { const w = S.B.head; for (let i = 0; i < 9; i++) add(S, shape(ball(6), 0, 1.592 - i * .0052, .078 + i * .0066, .0018), G, w); add(S, shape(ball(), 0, 1.5385, .1405, .0062, .0072, .003), G, w); add(S, shape(ball(), 0, 1.5385, .1435, .003, .0036, .0022), '#d8264a', w); });
   part('bag', 'Bag_leather', (S) => { const w = S.B.pelvis, o = coat * .045; add(S, shape(new THREE.BoxGeometry(1, 1, 1, 3, 3, 3), .222 + o, .86, .02, .05, .15, .2, 0, 0, .06), '#7a3a22', w); add(S, shape(new THREE.BoxGeometry(1, 1, 1, 2, 2, 2), .2505 + o, .895, .02, .012, .085, .206, 0, 0, .06), '#8f4a2e', w); add(S, shape(ball(), .2585 + o, .858, .02, .005, .009, .012), G, w); });
+  for (const k of ['drops', 'jhumka']) if (out[k]) out[k].userData.lobe = lobe[1] - .003;
   if (out.bag) { const line = (q) => q.x * .74 + (q.y - 1.12) * .67, strap = cut(body, 'ACC_strap', 'Bag_leather', '#7a3a22', (q) => Math.min(.0095 - Math.abs(line({ x: -q.x, y: q.y }) - .0), q.y - .93, 1.36 - q.y, .17 - Math.abs(q.x)), (x, y, z) => .017 + coat * .019 + (z > 0 && y > 1.1 && y < 1.26 ? .004 : 0), null, coat ? .012 : 0); if (strap) { strap.userData.acc = 'bag'; } }
   return out;
 }

@@ -1,7 +1,7 @@
 /* The game in Hindi or in Hinglish. English is the source: a small file with "English": "translation" pairs is loaded only when
    another language is chosen. Story lines are translated before they are shown; menus are translated as they appear on screen.
    Numbers in a line become # in the file, so "Open lost chests 2/4" is stored once as "Open lost chests #/#". */
-const KEY = 'mk:w3:lang', V = /*LANG*/'995b736b'/*LANGEND*/, NUM = /\d+(?:[.,:]\d+)*/g;
+const KEY = 'mk:w3:lang', V = /*LANG*/'9bfba410'/*LANGEND*/, NUM = /\d+(?:[.,:]\d+)*/g;
 export const LANGS = [['en', 'English'], ['hi', 'हिन्दी'], ['hx', 'Hinglish']], READY = true;
 let id = 'en', map = null; try { id = localStorage.getItem(KEY) || (localStorage.getItem('mk:lang') === 'hi' ? 'hi' : 'en'); } catch (e) { /* private mode */ } if (!LANGS.some((l) => l[0] === id)) id = 'en';
 export const lang = () => id;
@@ -23,6 +23,11 @@ function find(b) {
   return b;
 }
 function look(b) { let t = memo.get(b); if (t === undefined) { if (memo.size > 3000) memo.clear(); t = /[A-Za-z]/.test(b) ? find(b) : b; memo.set(b, t); } return t; }
+/* Hindi and Hinglish verbs change with the speaker. Lines are written for a man; this turns what "I" do into a woman's words. "The day was waiting" stays */
+const SHE = [[/ता हूँ/g, 'ती हूँ'], [/रहा हूँ/g, 'रही हूँ'], [/([ऊ-ूा]?)ँगा/g, '$1ँगी'], [/भूल आया/g, 'भूल आई'], [/भूल गया/g, 'भूल गई'], [/भूला नहीं/g, 'भूली नहीं'], [/(मैं [^।]*?)रहा था/g, '$1रही थी'], [/(ही सोच |ही )रहा था/g, '$1रही थी'], [/आराम दे रहा था/g, 'आराम दे रही थी'], [/aaraam de raha tha/g, 'aaraam de rahi thi'], [/ta hoon/g, 'ti hoon'], [/raha hoon/g, 'rahi hoon'], [/unga\b/g, 'ungi'], [/bhool aaya/g, 'bhool aayi'], [/bhool gaya/g, 'bhool gayi'], [/bhoola nahi/g, 'bhooli nahi'], [/([Mm]ain [^.]*?)raha tha/g, '$1rahi thi'], [/(hi soch )raha tha/g, '$1rahi thi']];
+/* names of the women among the people here, filled in as they arrive (minds.js) */
+export const WOMEN = new Set();
+export const hers = (t) => { if (id === 'en') return t; for (const [a, b] of SHE) t = t.replace(a, b); return t; };
 export function tr(s) { if (!map || typeof s !== 'string') return s; const b = s.trim(); if (!b) return s; const t = look(b); return t === b ? s : s.replace(b, () => t); }
 const SKIP = '.w3-talk p,input,textarea,canvas,.w3-tag'; let box = null, eye = null, was = new WeakMap();
 const one = (n) => { const p = n.parentElement; if (!p || p.closest(SKIP)) return; const en = n.nodeValue, t = tr(en); if (t !== en) { n.nodeValue = t; was.set(n, [en, t]); } };

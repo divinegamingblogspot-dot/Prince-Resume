@@ -15,7 +15,8 @@ const AIR = {
 const GRASS = { home: ['#4f9a3a', '#b4e66a', .34, 73], grove: ['#2f6f36', '#8fd86f', .42, 47], moon: ['#4a5fb8', '#a9bcff', .36, 45], survival: ['#4f9a3a', '#b4e66a', .3, 50], cove: ['#8fa04a', '#dfe08a', .24, 30] };
 const PRINT = { sand: '#a8814a', frost: '#b9cde0', moon: '#7f8cc4', reef: '#a89c78', cove: '#bfa871', beach: '#c9b07a' };
 
-export function createRich({ scene, hero, renderer, lite, mode, calm }) {
+export function createRich(x) {
+  const { scene, hero, renderer, lite, mode, calm } = x;
   const box = { value: new THREE.Vector3(34, 9, 34) }, size = new THREE.Vector2(); let level = '', air = null, grass = null, kind = '', wait = 0;
   const off = mode === 'drive' || mode === 'city';
   /* ---------- drifting lights ---------- */
@@ -56,7 +57,7 @@ export function createRich({ scene, hero, renderer, lite, mode, calm }) {
   }
   /* ---------- footprints ---------- */
   const N = 90, prints = new THREE.InstancedMesh(new THREE.CircleGeometry(.5, 14), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), N), o = new THREE.Object3D(), tint = new THREE.Color(); prints.frustumCulled = false; let at = 0, side = 1; o.scale.setScalar(0); o.updateMatrix(); for (let i = 0; i < N; i++) { prints.setMatrixAt(i, o.matrix); prints.setColorAt(i, tint); } scene.add(prints);
-  function foot(zone, y = 0) { const c = PRINT[zone]; if (!c || lite) return; side = -side; const a = hero.rotation.y; o.position.set(hero.position.x + Math.cos(a) * side * .1, y + .035, hero.position.z - Math.sin(a) * side * .1); o.rotation.set(-Math.PI / 2, 0, a, 'YXZ'); o.rotation.set(-Math.PI / 2, a, 0, 'YXZ'); o.scale.set(.15, .32, 1); o.updateMatrix(); prints.setMatrixAt(at, o.matrix); prints.setColorAt(at, tint.set(c)); at = (at + 1) % N; prints.instanceMatrix.needsUpdate = true; prints.instanceColor.needsUpdate = true; }
+  function foot(zone, y = 0) { const a = hero.rotation.y; side = -side; if (x.tracks && x.tracks.on && zone !== 'beach') return x.tracks.foot(hero.position.x + Math.cos(a) * side * .09 + Math.sin(a) * .1, hero.position.z - Math.sin(a) * side * .09 + Math.cos(a) * .1, a + side * .1); const c = PRINT[zone]; if (!c || lite) return; o.position.set(hero.position.x + Math.cos(a) * side * .1, y + .035, hero.position.z - Math.sin(a) * side * .1); o.rotation.set(-Math.PI / 2, 0, a, 'YXZ'); o.rotation.set(-Math.PI / 2, a, 0, 'YXZ'); o.scale.set(.15, .32, 1); o.updateMatrix(); prints.setMatrixAt(at, o.matrix); prints.setColorAt(at, tint.set(c)); at = (at + 1) % N; prints.instanceMatrix.needsUpdate = true; prints.instanceColor.needsUpdate = true; }
   return {
     level: () => level, foot, set(l) { if (l !== level) make(l); },
     tick(dt, t, w) {

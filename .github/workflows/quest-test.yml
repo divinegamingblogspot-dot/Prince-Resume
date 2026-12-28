@@ -1,0 +1,19 @@
+name: Test Aiko's Quest
+
+# Run by hand: Actions > Test Aiko's Quest > Run workflow. It never runs by itself, so it never sends mails nobody asked for.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node scripts/quest-tests/run.mjs

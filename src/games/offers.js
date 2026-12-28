@@ -90,6 +90,8 @@ export function createOffers(x) {
     if (EVENINGS[offer.kind]) offer.done = () => x.closing && x.closing(offer.id, n); if (EVENINGS[offer.kind]) return saga.evening(offer.kind, n, eveningLines(offer.kind, name, x.temper ? x.temper(offer.id) : 'warm', (save.quest || 0) >= 9, !outside()), done, stopped);
     saga.romance(KINDS[offer.kind].pose, n, LINES[offer.kind](name), done, stopped);
   }
+  /* an evening lived through once can be watched again, with no coin and no score */
+  function replay(e, n) { if (!KINDS[e.kind] || AGE.minor) return false; const name = person(e.id).name, nop = () => {}; if (EVENINGS[e.kind]) saga.evening(e.kind, n, eveningLines(e.kind, name, x.temper ? x.temper(e.id) : 'warm', (save.quest || 0) >= 9, !outside()), nop, nop); else saga.romance(KINDS[e.kind].pose, n, LINES[e.kind](name), nop, nop); return true; }
   function show(offer, n, talk, haggled) {
     const name = person(offer.id).name, K = KINDS[offer.kind];
     const opts = [['Accept ✦' + offer.price, () => accept(offer, n)]];
@@ -136,7 +138,7 @@ export function createOffers(x) {
     });
   }
   /* the evenings Aiko said yes to, newest first; refusals are remembered but never listed */
-  const list = (id) => (AGE.minor ? [] : o.history.filter((e) => e && e.status === 'paid' && KINDS[e.kind] && (!id || e.id === id)).slice(0, 24).map((e) => ({ id: e.id, name: person(e.id).name, title: title(e.kind), icon: KINDS[e.kind].icon, day: e.day, dust: Number(e.dust) || 0 })));
+  const list = (id) => (AGE.minor ? [] : o.history.filter((e) => e && e.status === 'paid' && KINDS[e.kind] && (!id || e.id === id)).slice(0, 24).map((e) => ({ id: e.id, kind: e.kind, name: person(e.id).name, title: title(e.kind), icon: KINDS[e.kind].icon, day: e.day, dust: Number(e.dust) || 0 })));
   const plans = () => (AGE.minor ? [] : o.plans.filter((p) => KINDS[p.kind]).map((p) => ({ ...p, name: person(p.id).name, title: title(p.kind), icon: KINDS[p.kind].icon, today: p.day <= days(), cancel: () => { o.plans.splice(o.plans.findIndex((q) => q.id === p.id && q.kind === p.kind), 1); keep(); } })));
-  return { tick, take, browse, can, list, due, keepPlan, plans, title };
+  return { replay, tick, take, browse, can, list, due, keepPlan, plans, title };
 }

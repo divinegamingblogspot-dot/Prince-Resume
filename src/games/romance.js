@@ -71,12 +71,12 @@ export function createRomance(x) {
       n.g.visible = !party.active() && (zone === 'home' || !!there); here.push(id);
       if (!n.g.visible) return;
       if (n.pose !== 'idle') { if (n.m) n.m.step(dt, 'Idle'); return; }
-      const p = n.g.position, goal = there || life.spot(i, SPOTS[i]), gx = goal[0] - p.x, gz = goal[1] - p.z, left = Math.hypot(gx, gz), d = p.distanceTo(hero.position);
+      const p = n.g.position, M = n.mind, goal = there || M && M.spot || life.spot(i, SPOTS[i]), gx = goal[0] - p.x, gz = goal[1] - p.z, left = Math.hypot(gx, gz), d = p.distanceTo(hero.position);
       /* jumps between places far apart, otherwise walks there unless you are talking */
       if (left > 60 || (there && left > .1)) p.set(goal[0], 0, goal[1]);
-      else if (left > .4 && d > 3.5 && !story.busy()) { const go = Math.min(left, dt * 1.5); p.x += gx / left * go; p.z += gz / left * go; n.g.rotation.y = Math.atan2(gx, gz); if (n.m) n.m.step(dt, 'Walk'); return; }
-      if (d < 7) { const a = Math.atan2(hero.position.x - p.x, hero.position.z - p.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 4); }
-      if (n.m) n.m.step(dt, d < 3.5 && Math.sin(t * .7 + i) > .6 ? 'Wave_Hello' : 'Idle');
+      else if (left > (M && M.exact || .4) && (d > 3.5 || M && M.exact) && !story.busy() && !(M && M.stay)) { const go = Math.min(left, dt * 1.5 * (M ? M.pace : 1)); p.x += gx / left * go; p.z += gz / left * go; n.g.rotation.y = Math.atan2(gx, gz); if (n.m) n.m.step(dt, 'Walk'); return; }
+      const own_ = M && !(story.busy() && d < 4) ? M.face : null; if (d < 7 || own_ != null) { const a = own_ != null ? own_ : Math.atan2(hero.position.x - p.x, hero.position.z - p.z); n.g.rotation.y += Math.atan2(Math.sin(a - n.g.rotation.y), Math.cos(a - n.g.rotation.y)) * Math.min(1, dt * 4); }
+      if (n.m) n.m.step(dt, story.busy() && d < 3.6 || M && M.says ? 'Talk' : 'Idle');
     });
     if (!party.active()) life.tick(dt, here, figure);
     if (calm) {
@@ -90,7 +90,7 @@ export function createRomance(x) {
   function menu(id, n) {
     const L = LOVERS[id] || FOLKS[id].lines, [hello, flirt, reply] = L, name = person(id).name, v = love[id] || 0, free = x.bonds.allowed(id), full = Math.round(v / 20), hearts = (free ? '♥' : '★').repeat(full) + (free ? '♡' : '☆').repeat(5 - full), again = () => menu(id, n), opts = [], more = [], recent = (k) => { if (last[k + id] && Date.now() - last[k + id] < 12000) return true; last[k + id] = Date.now(); return false; };
     const job = x.jobs && x.jobs().wants(id), tale = tales.label(id); if (job) opts.push(['▸ ' + job, () => x.jobs().talk(id)]);
-    if (free && together.hurt(id)) opts.push(['▸ We need to talk', () => together.mend(id, n)]); if (free && offers.due(id)) opts.push(['▸ Our plan for today', () => offers.keepPlan(id, n)]);
+    const fav = x.favours && x.favours() && x.favours().label(id); if (fav) opts.push(['▸ ' + fav, () => x.favours().talk(id)]); if (free && together.hurt(id)) opts.push(['▸ We need to talk', () => together.mend(id, n)]); if (free && offers.due(id)) opts.push(['▸ Our plan for today', () => offers.keepPlan(id, n)]);
     opts.push(['Talk', () => { const memory = life.recall(id), own_ = saga.small(id), said = free && together.told(id); life.remember(id, 'talk'); const worn = free && x.wearing && OUTFITS[x.wearing()] ? OUTFITS[x.wearing()][0].toLowerCase() : '', praise = worn && !own_ && !said && Math.random() < .22 ? [[name, pick(['That ' + worn + '. You did that on purpose.', 'I had a whole sentence ready. Then I saw the ' + worn + '.', 'The ' + worn + ' suits you. I have been trying to say that for five minutes.'])], ['Aiko', pick(['I was hoping you would notice.', 'You may look a little longer, then.'])]] : null; story.play(own_ || said || praise || [[name, memory || pick(id === 'pia' || Math.random() < .6 ? hello : TALKED[x.bonds.temper(id)] || hello)], ['Aiko', pick(['I like hearing that.', 'Tell me more later.', 'You always make me smile.', 'I will remember you said that.'])]], { scene: true, done: () => {} }); if (!recent('t')) { add(id, 4); x.bonds.small(id, 2, 3, 0); } }]);
     if (free) opts.push(['Flirt', () => story.choose('How do you flirt with ' + name + '?', ['Bold', 'Sweet', 'Playful'], (i) => { const line = [flirt, 'I was hoping I would find you here.', 'Bet you cannot go a whole minute without smiling at me.'][i]; story.play([['Aiko', line], [name, i === 0 ? reply : i === 1 ? 'Then I am glad I stayed.' : 'Unfair. You know I will lose.']], { scene: true, done: () => {} }); if (!recent('f')) { add(id, 8); x.bonds.small(id, 1, 1, 3); } })]);
     opts.push(['Interact ' + (free ? '♥' : '★'), () => x.bonds.wheel(id, figure)]);
@@ -120,5 +120,5 @@ export function createRomance(x) {
   const folk = () => KNOWN.filter((id) => has(id) && figure(id) && figure(id).g.visible).map((id) => ({ id, name: person(id).name, p: figure(id).g.position }));
   const hint = () => { const id = !party.active() && closest(); return id ? 'Talk to ' + person(id).name : null; };
   const open = (id) => { const n = has(id) && figure(id); if (n) menu(id, n); };
-  return { menu, evenings: offers.list, plans: offers.plans, tales: tales.progress, social: () => social, together: () => together, dates, hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(own), met: () => Object.keys(LOVERS).filter((id) => own(id) || (FOLKS[id] && love[id] > 0)) };
+  return { menu, replay: (e) => { const n = has(e.id) && figure(e.id); if (!n || !n.g.visible || story.busy()) return false; return offers.replay(e, n); }, evenings: offers.list, plans: offers.plans, tales: tales.progress, social: () => social, together: () => together, dates, hint, tick, folk, interact, love, add, open, figure, friends: () => Object.keys(LOVERS).filter(own), met: () => Object.keys(LOVERS).filter((id) => own(id) || (FOLKS[id] && love[id] > 0)) };
 }

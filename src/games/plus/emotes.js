@@ -6,8 +6,8 @@ import { el, btn, box as div } from './kit.js';
 import { AGE } from '../conf.js';
 import { reach } from './react.js';
 
-const DOWN = [[.05, .27, -1], [.24, .02, -1]], HIP = [[-.24, .86, -.66], [.34, -.86, -.4]], BACK = [[-.34, .3, -.9], [-.32, -.72, -.5]], HEART = [[.45, .3, -.75], [.42, -1, .5]], HEAD = [[.15, .95, .45], [-.25, -.65, .75]], CHIN = [[.42, .16, -.88], [.5, -.42, .92]], OPEN = [[.35, .42, -.8], [.75, .4, .1]], MOUTH = [[.55, .3, -.7], [.42, -.62, .9]], UP = [[.1, .4, .95], [0, .1, 1]];
-const L = (r, l, o = {}) => ({ arms: [...r, ...l], ...o }), beat = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+export const DOWN = [[.05, .27, -1], [.24, .02, -1]], HIP = [[-.24, .86, -.66], [.34, -.86, -.4]], BACK = [[-.34, .3, -.9], [-.32, -.72, -.5]], HEART = [[.45, .3, -.75], [.42, -1, .5]], HEAD = [[.15, .95, .45], [-.25, -.65, .75]], CHIN = [[.42, .16, -.88], [.5, -.42, .92]], OPEN = [[.35, .42, -.8], [.75, .4, .1]], MOUTH = [[.55, .3, -.7], [.42, -.62, .9]], UP = [[.1, .4, .95], [0, .1, 1]];
+export const L = (r, l, o = {}) => ({ arms: [...r, ...l], ...o }), beat = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 /* page, picture, name, seconds, [time, pose] list, and: loop (seconds of the part that repeats), face [time, mood, seconds], turn (away from the player), cam [distance, height, looks at], at [time, what happens], hand(k, tools) */
 const E = {
   wave: ['hello', '👋', 'Wave', 2.8, [[.3, L([[.2, .85, .3], [.1, .1, 1]], DOWN, { tilt: .1, side: .02 })], ...beat(5, (i) => [.62 + i * .3, L([[.2, .85, .34], [.12, i % 2 ? -.35 : .5, .95]], DOWN, { tilt: i % 2 ? .06 : .14, side: .02, sway: .03 })])], { face: [[0, 'happy', 2.6]] }],
@@ -43,18 +43,21 @@ const E = {
   pose: ['flirt', '✨', 'Pose', 60, [[0, L(HEAD, HIP, { sway: .16, side: .07, tilt: .12, turn: -.1, nod: -.06, r: [.1, .06, 0], l: [-.05, .12, 0], toeR: .25 })], [2.2, L(HIP, HEAD, { sway: -.16, side: -.07, tilt: -.12, turn: .1, nod: -.06, r: [-.05, .12, 0], l: [.1, .06, 0], toeL: .25 })], [4.4, L([[.15, .55, -.8], [.35, -.6, -.7]], [[.15, .55, -.8], [.35, -.6, -.7]], { bend: .16, sway: .1, side: .05, tilt: .16, nod: -.14, drop: .03, r: [.06, .1, 0], l: [-.04, .1, 0] })]], { loop: 6.6, face: [[0, 'sultry']], cam: [2.9, 1.3, 1.12], at: [[.3, 'spark']] }]
 };
 /* sitting down is not on a page: it is offered at every bench, sofa and chair */
-const LAP = [[.42, .14, -.9], [.66, -.42, -.32]], SEAT = [
+export const LAP = [[.42, .14, -.9], [.66, -.42, -.32]], SEAT = [
   L(LAP, LAP, { r: [.45, .085, 0], l: [.43, .085, 0], bend: .05, nod: -.02 }),
   L([[-.1, .5, -.86], [-.05, .12, -1]], LAP, { r: [.45, .085, 0], l: [.43, .085, 0], bend: -.05, yaw: .5, tilt: .08, openR: .7 }),
   L([[.5, .3, -.8], [.42, -.6, .75]], [[.44, .1, -.88], [.62, -.62, -.1]], { r: [.42, .085, 0], l: [.46, .085, 0], bend: .2, tilt: .12, nod: -.06 }),
   L(LAP, LAP, { r: [.45, .085, 0], l: [.43, .085, 0], bend: -.02, nod: -.26, yaw: -.3 })];
 E._sit = ['none', '🪑', 'Sit', 1e9, [[0, L(DOWN, DOWN)]], { face: [[0, 'smile']], cam: [3.4, 1.15, .92] }];
 /* the four benches round the fountain: x, z, the way they face, height of the seat */
-export const BENCHES = [[-3.6, 8.6, .6 + Math.PI], [3.6, 8.6, -.6 + Math.PI], [-7.4, -5.6, 2.2 + Math.PI], [7.6, -4.4, -2 + Math.PI]].map(([a, b, r]) => ({ x: a, z: b, ry: r, h: .535 }));
+export const BENCHES = [[-3.6, 8.6, .6 + Math.PI], [3.6, 8.6, -.6 + Math.PI], [-7.4, -5.6, 2.2 + Math.PI], [7.6, -4.4, -2 + Math.PI]].map(([a, b, r]) => ({ x: a, z: b, ry: r, h: .535, who: null }));
 export const PAGES = { hello: 'Friendly', dance: 'Dance', flirt: 'Flirty' };
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }; function ramp(t, a, b, c, d) { return t < b ? ease((t - a) / (b - a)) : 1 - ease((t - c) / (d - c)); }
 
+/* most emotes work with either hand, a little faster or slower */
+const flip = (s) => ({ ...s, arms: s.arms && [s.arms[2], s.arms[3], s.arms[0], s.arms[1]], r: s.l || [.035, null, 0], l: s.r || [-.03, null, 0], openR: s.openL, openL: s.openR, toeR: s.toeL, toeL: s.toeR, ...Object.fromEntries(['sway', 'turn', 'tilt', 'yaw', 'side'].map((k) => [k, s[k] ? -s[k] : s[k]])) });
 export function createEmotes(x) {
+  let hand2 = false, rate = 1;
   const { box, hero, P, cam, scene, sfx, mood, yaw, blocked, folk, emote, calm, busy } = x; let now = null, t = 0, done = null, k = 0, page = 'hello', shot = null, last = ''; const fly = [], V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), d = V(), e = V(), at = V(), look = V(), was = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
   const allowed = (id) => E[id] && id !== '_sit' && !(E[id][0] === 'flirt' && AGE.minor), opt = () => (now ? E[now][5] || {} : {});
   /* ---------- hearts ---------- */
@@ -67,7 +70,7 @@ export function createEmotes(x) {
     send(a, d, 9, 1.75); sfx('love'); if (!calm()) setTimeout(splash, 900); react('💗');
   }
   /* people close by answer with a small sign */
-  function react(sign) { for (const g of folk()) if (g && g.visible && g.position.distanceTo(hero.position) < 6.5 && Math.random() < .7) setTimeout(() => emote(sign, new THREE.Vector3(g.position.x, g.position.y + 2.2, g.position.z)), 300 + Math.random() * 900); }
+  function react(sign, id) { if (x.emoted) x.emoted(id, E[id] && E[id][0]); for (const g of folk()) if (g && g.visible && g.position.distanceTo(hero.position) < 6.5 && Math.random() < .7) setTimeout(() => emote(sign, new THREE.Vector3(g.position.x, g.position.y + 2.2, g.position.z)), 300 + Math.random() * 900); }
   /* ---------- hands that touch: the lips and the knee ---------- */
   function lips(rig, out) { const m = rig.model, l = m.getObjectByName('eye_l'), r = m.getObjectByName('eye_r'), n = rig.bone.neck_01; if (!l || !r || !n) return null; l.getWorldPosition(a); r.getWorldPosition(b); n.getWorldPosition(c); const mid = out.copy(a).add(b).multiplyScalar(.5); d.copy(b).sub(a).normalize(); e.copy(mid).sub(c).normalize(); const f = c.crossVectors(d, e).normalize(); if (f.dot(rig.f) < 0) f.negate(); e.multiplyScalar(.86).addScaledVector(f, -.5).normalize(); /* up along the face */ c.crossVectors(d, e).normalize(); if (c.dot(rig.f) < 0) c.negate(); return mid.addScaledVector(e, -.078).addScaledVector(c, .075); }
   const tools = (rig) => ({
@@ -77,17 +80,18 @@ export function createEmotes(x) {
     knee(s, w) { if (w <= .01) return; const n = s > 0 ? '_r' : '_l', K = rig.bone['calf' + n]; if (!K) return; K.getWorldPosition(at); at.addScaledVector(rig.f, .045); at.y += .1; reach(rig, s, at, w); rig.model.updateMatrixWorld(true); }
   });
   /* the pose for this moment, between the two poses around it */
-  function stance() {
+  const stance = () => { const s = drawn(); return s && hand2 && now !== '_sit' ? flip(s) : s; };
+  function drawn() {
     if (!now || !x.gait()) return null; if (now === '_sit') { const g = x.gait(), q = ease((t - .35) / .85), i = Math.floor(Math.max(0, t - 1.2) / 7), u = ease(((Math.max(0, t - 1.2) % 7) - 5.8) / 1.2), pose = g.mix(SEAT[i % 4], SEAT[(i + 1) % 4], u), s = g.mix(g.mix(E._sit[4][0][1], E._sit[4][0][1], 1), { ...pose, drop: Math.max(0, g.hip - seat.h - .1) }, q); s.bend += Math.sin(q * 3.14) * .5; s.fast = 16; return s; } const [, , , len, list, o] = E[now], mix = x.gait().mix; let u = t, i = 0; if (o && o.loop) { u = t % o.loop; i = list.length - 1; while (i > 0 && list[i][0] > u) i--; const n = list[(i + 1) % list.length], end = i + 1 < list.length ? n[0] : o.loop, s = mix(list[i][1], n[1], ease((u - list[i][0]) / (end - list[i][0]))); s.fast = t < .5 ? 9 : 40; return s; }
     if (u > len - .12) return null; if (u <= list[0][0]) return { ...mix(list[0][1], list[0][1], 1), fast: 8 }; while (i < list.length - 1 && list[i + 1][0] <= u) i++; const n = list[Math.min(list.length - 1, i + 1)], s = i === list.length - 1 ? mix(list[i][1], list[i][1], 1) : mix(list[i][1], n[1], ease((u - list[i][0]) / (n[0] - list[i][0]))); s.fast = 26; return s;
   }
   /* a bench or chair within reach */
   let seat = null; const from = V();
   const near = () => { if (now || !x.home() || busy()) return null; let best = null, bd = 1.35; for (const q of BENCHES) { const px = q.x + Math.sin(q.ry) * .5, pz = q.z + Math.cos(q.ry) * .5, r = Math.hypot(px - hero.position.x, pz - hero.position.z); if (r < bd) { bd = r; best = q; } } return best; };
-  function sit(sx, sz, ry, h) { if (now || !x.ready()) return false; seat = { x: sx, z: sz, ry, h }; from.copy(hero.position); now = '_sit'; last = '_sit'; t = 0; done = new Set(); P.face = ry; return true; }
+  function sit(sx, sz, ry, h) { if (now || !x.ready()) return false; hand2 = false; seat = { x: sx, z: sz, ry, h }; from.copy(hero.position); now = '_sit'; last = '_sit'; t = 0; done = new Set(); P.face = ry; return true; }
   function stop() { if (!now) return; if (now === '_sit' && seat) { hero.position.x = seat.x + Math.sin(seat.ry) * .62; hero.position.z = seat.z + Math.cos(seat.ry) * .62; seat = null; } now = null; mood('calm'); mood('smile', .6); }
   function play(id) {
-    if (!allowed(id)) return false; if (busy() || !x.ready()) { x.say('Not right now.', 1.4); return false; } panel.hidden = true; last = id; now = id; t = 0; done = new Set(); const o = E[id][5] || {}; P.face = Math.atan2(cam.position.x - hero.position.x, cam.position.z - hero.position.z) + (o.turn || 0); shot = { yaw: yaw() }; mood('calm'); if (E[id][0] === 'hello' && /wave|namaste/.test(id)) react('👋'); if (E[id][0] === 'dance') react('🎵'); return true;
+    if (!allowed(id)) return false; if (busy() || !x.ready()) { x.say('Not right now.', 1.4); return false; } panel.hidden = true; last = id; now = id; t = 0; done = new Set(); const o = E[id][5] || {}; /* never the same way twice in a row, unless a hand has to reach something exactly */ hand2 = !o.hand && !o.at && !hand2 && Math.random() < .75; rate = o.hand || o.at ? 1 : .92 + Math.random() * .18; P.face = Math.atan2(cam.position.x - hero.position.x, cam.position.z - hero.position.z) + (o.turn || 0); shot = { yaw: yaw() }; mood('calm'); if (E[id][0] === 'hello' && /wave|namaste/.test(id)) react('👋', id); else if (E[id][0] === 'dance') react('🎵', id); else if (x.emoted) x.emoted(id, E[id][0]); return true;
   }
 
   /* ---------- the panel ---------- */
@@ -99,12 +103,12 @@ export function createEmotes(x) {
   }
   function toggle() { if (!panel.hidden) { panel.hidden = true; return; } if (busy()) return; draw(); panel.hidden = false; const f = grid.querySelector('button'); if (f) f.focus(); }
   return {
-    list: E, play, stop, toggle, stance, sit, seat: near, sitNear() { const q = near(); return !!q && sit(q.x, q.z, q.ry, q.h); }, get on() { return now; }, get open() { return !panel.hidden; }, close() { panel.hidden = true; },
+    list: E, play, stop, toggle, stance, sit, seat: near, sitNear() { const q = near(); if (!q) return false; /* somebody may be sitting there already: there is room for two */ const side = q.who ? -.46 : 0; return sit(q.x + Math.cos(q.ry) * side, q.z - Math.sin(q.ry) * side, q.ry, q.h); }, get on() { return now; }, /* where she sits, once she has sat down */ get place() { return now === '_sit' && seat && t > .7 ? { x: seat.x + Math.sin(seat.ry) * .12, y: 0, z: seat.z + Math.cos(seat.ry) * .12 } : null; }, get open() { return !panel.hidden; }, close() { panel.hidden = true; },
     /* she is moved by the player, hit or needed elsewhere: the emote ends at once */
     tick(dt, o) {
       open.hidden = !!o.cine || !x.ready() && !now; if (o.moving && now === '_sit') stop(); if (o.cine && !panel.hidden) panel.hidden = true;
       if (now === '_sit') { t += dt; const a1 = ease(t / .4), a2 = ease((t - .4) / .75), s = Math.sin(seat.ry), c0 = Math.cos(seat.ry), f = .62 - .46 * a2; hero.position.x = from.x + (seat.x + s * f - from.x) * a1; hero.position.z = from.z + (seat.z + c0 * f - from.z) * a1; P.face = seat.ry; if (o.pace > .25 && t > .3 || o.moving) stop(); }
-      else if (now) { t += dt; if (o.pace > .25 || o.moving || o.cine || busy() || hero.position.y > .3 && t > .2 && o.air) stop(); else if (t >= E[now][3]) stop(); }
+      else if (now) { t += dt * rate; if (o.pace > .25 || o.moving || o.cine || busy() || hero.position.y > .3 && t > .2 && o.air) stop(); else if (t >= E[now][3]) stop(); }
       if (now) { const O = opt(), len = O.loop || 1e9; for (const [s, name, secs] of O.face || []) if (t >= s && !done.has('f' + s)) { done.add('f' + s); if (secs) mood(name, secs); else mood(name, 1e4); } void len; }
       for (let i = fly.length - 1; i >= 0; i--) { const h = fly[i]; h.t += dt; if (h.t < 0) { h.s.visible = false; continue; } h.s.visible = true; h.s.position.addScaledVector(h.v, dt); h.v.multiplyScalar(1 - dt * .35); h.s.position.x += Math.sin(h.t * 5 + h.w) * dt * .12; h.s.scale.setScalar(h.size * (1 + h.t * .5)); h.s.material.opacity = Math.min(1, h.t * 8) * (1 - ease((h.t - .9) / .9)); if (h.t > 1.8) { scene.remove(h.s); h.s.material.dispose(); fly.splice(i, 1); } }
     },

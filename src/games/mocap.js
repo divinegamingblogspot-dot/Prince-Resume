@@ -30,17 +30,19 @@ function unpack(buf) {
 export const motionSize = () => (bank ? bank.T : 0);
 
 export function createMatcher() {
-  const q = new Float32Array(FEAT), out = new Float32Array(DIM), off = new Float32Array(DIM), offV = new Float32Array(DIM), prev = new Float32Array(DIM), cur = new Float32Array(DIM); let i = -1, t = 0, wait = 0, live = false, jumps = 0, was = 0, was2 = .016;
+  const q = new Float32Array(FEAT), out = new Float32Array(DIM), off = new Float32Array(DIM), offV = new Float32Array(DIM), prev = new Float32Array(DIM), cur = new Float32Array(DIM); let i = -1, t = 0, wait = 0, live = false, jumps = 0, asked = 0, was = 0, was2 = .016;
   const read = (f, to) => { const a = Math.floor(f), b = Math.min(bank.end[a], a + 1), k = f - a, F = bank.F; for (let d = 0; d < DIM; d++) to[d] = F[a * DIM + d] + (F[b * DIM + d] - F[a * DIM + d]) * k; };
   function search(idle, now) { const { X, ok, kind } = bank, want = idle ? 1 : 0; let best = 1e9, at = -1; for (let n = 0; n < ok.length; n++) { const f = ok[n]; if (kind[f] !== want) continue; let s = 0; const x = f * FEAT; for (let k = 0; k < FEAT; k++) { const d = X[x + k] - q[k]; s += d * d; if (s > best) break; } if (Math.abs(f - now) < 4) s *= .8; if (s < best) { best = s; at = f; } } return [at, best]; }
   return {
     get frame() { return t; }, get jumps() { return jumps; }, stop() { live = false; },
-    /* v: speed in leg lengths a second (as the recordings know it), turn: how fast the body turns, rate: how fast time runs in the recording */
-    step(dt, v, turn, rate) {
-      if (!bank) return null; const idle = v < .12; wait -= dt;
+    /* v: speed in leg lengths a second (as the recordings know it), turn: how fast the body turns, rate: how fast time runs in the recording.
+       next: [speed, angle still to turn] the player is asking for: the path of the next two thirds of a second is worked out from it, so a stop, a start or a
+       turn is chosen before it happens */
+    step(dt, v, turn, rate, next = null) {
+      if (!bank) return null; const idle = v < .12; wait -= dt; if (next && live && Math.abs(next[0] - asked) > .7) { asked = next[0]; wait = 0; }
       if (live) { t += dt * 30 * rate; if (t > bank.end[i] - 1) { t = bank.end[i] - 1; wait = 0; } }
       if (!live || wait <= 0 || (idle ? 1 : 0) !== was) {
-        let px = 0, pz = 0, yaw = 0, s = 0; for (let j = 1; j <= 21; j++) { yaw += Math.max(-3.4, Math.min(3.4, turn)) * Math.exp(-j / 9) / 30; px += v * Math.sin(yaw) / 30; pz += v * Math.cos(yaw) / 30; if (j === SPAN[s]) { q.set([px, pz, Math.sin(yaw), Math.cos(yaw)], s * 4); s++; } }
+        let px = 0, pz = 0, yaw = 0, s = 0; for (let j = 1; j <= 21; j++) { const e = Math.exp(-j / 5), u = next ? next[0] + (v - next[0]) * e : v; if (next) yaw = next[1] * (1 - Math.exp(-j / 4)); else yaw += Math.max(-3.4, Math.min(3.4, turn)) * Math.exp(-j / 9) / 30; px += u * Math.sin(yaw) / 30; pz += u * Math.cos(yaw) / 30; if (j === SPAN[s]) { q.set([px, pz, Math.sin(yaw), Math.cos(yaw)], s * 4); s++; } }
         for (let k = 0; k < 6; k++) { q[12 + k] = live ? out[k] : 0; q[18 + k] = live ? (out[k] - prev[k]) / Math.max(.008, was2) : 0; } for (let k = 0; k < FEAT; k++) q[k] *= bank.W[k];
         const now = Math.floor(t), standing = idle && live && was === 1 && t < bank.end[i] - 12; if (!standing) { const [f] = search(idle, live ? now : -99); if (f >= 0 && (!live || Math.abs(f - now) > 6)) { if (live) { read(t, cur); read(f, prev); for (let d = 0; d < DIM; d++) { off[d] = out[d] - prev[d]; offV[d] = 0; } } i = f; t = f; jumps++; } if (!live) { live = true; off.fill(0); } } was = idle ? 1 : 0; wait = idle ? 1.2 : .13;
       }

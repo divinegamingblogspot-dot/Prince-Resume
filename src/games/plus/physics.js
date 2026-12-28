@@ -50,9 +50,9 @@ export function createPhysics(x) {
     o.gone = true; if (held === o) held = null; world.removeBody(o.b); scene.remove(o.g); const p = o.b.position, c = PAINT[o.id] || PAINT.home, clear = o.kind === 'bottle', wood = o.kind !== 'pot' && !clear, n = lite ? 4 : wood ? 9 : clear ? 12 : 11, shard = clear ? glass(GLASSES[props.indexOf(o) % GLASSES.length], { thick: .04 }) : null;
     for (let i = 0; i < n; i++) { const s = wood ? [rnd(.05, .09), rnd(.3, .55), rnd(.1, .16)] : clear ? [rnd(.03, .09), rnd(.008, .014), rnd(.03, .08)] : [rnd(.08, .17), rnd(.03, .05), rnd(.08, .16)], g = new THREE.Mesh(wood || clear ? G.box : G.rock, clear ? shard : mat(wood ? (i % 3 ? c.wood : c.dark) : i % 4 ? c.clay : c.band)); g.scale.set(...s); g.castShadow = g.receiveShadow = !clear; scene.add(g); const b = new C.Body({ mass: .6, shape: new C.Box(V(s[0] / 2, s[1] / 2, s[2] / 2)), linearDamping: .1, angularDamping: .2 }); b.position.set(p.x + rnd(-.22, .22), p.y + rnd(-.2, .25), p.z + rnd(-.22, .22)); b.quaternion.setFromEuler(rnd(0, 6), rnd(0, 6), rnd(0, 6)); b.velocity.set(o.b.velocity.x * .4 + rnd(-3, 3), rnd(1.5, 4.5), o.b.velocity.z * .4 + rnd(-3, 3)); b.angularVelocity.set(rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)); b.sleepTimeLimit = .4; b.allowSleep = true; world.addBody(b); bits.push({ g, b, t: rnd(4.5, 7), s: g.scale.clone() }); }
     while (bits.length > (lite ? 16 : 60)) { const q = bits.shift(); world.removeBody(q.b); scene.remove(q.g); }
-    cloud.emit(p.x, p.y, p.z, { n: 14, color: wood ? '#d8b98a' : clear ? '#dff6ff' : '#e6b08c', speed: 2.4, up: 2, size: .22, life: .7, bright: .7 }); sfx(wood ? 'crack' : 'smash'); tally('broken'); const q = purse(); if (q.n < 20) { q.n++; reward({ dust: 4 }, 'Found inside'); keep(); }
+    cloud.emit(p.x, p.y, p.z, { n: 14, color: wood ? '#d8b98a' : clear ? '#dff6ff' : '#e6b08c', speed: 2.4, up: 2, size: .22, life: .7, bright: .7 }); sfx(wood ? 'crack' : 'smash', p); tally('broken'); const q = purse(); if (q.n < 20) { q.n++; reward({ dust: 4 }, 'Found inside'); keep(); }
   }
-  function harm(o, n, px, pz, force) { if (o.gone) return; const dx = o.b.position.x - px, dz = o.b.position.z - pz, l = Math.hypot(dx, dz) || 1, k = force / Math.sqrt(o.t.kg); o.b.wakeUp(); o.b.velocity.x += dx / l * k; o.b.velocity.z += dz / l * k; o.b.velocity.y += k * .45; o.b.angularVelocity.set(dz / l * k, rnd(-2, 2), -dx / l * k); o.hp -= n; if (o.hp <= 0) shatter(o); else sfx('knock'); }
+  function harm(o, n, px, pz, force) { if (o.gone) return; const dx = o.b.position.x - px, dz = o.b.position.z - pz, l = Math.hypot(dx, dz) || 1, k = force / Math.sqrt(o.t.kg); o.b.wakeUp(); o.b.velocity.x += dx / l * k; o.b.velocity.z += dz / l * k; o.b.velocity.y += k * .45; o.b.angularVelocity.set(dz / l * k, rnd(-2, 2), -dx / l * k); o.hp -= n; if (o.hp <= 0) shatter(o); else sfx('knock', o.b.position); }
   /* a swing or a spell reaches things as well as enemies */
   function strike(r, element, at) { if (!opts().physics) return; const px = at ? at.x : pos.x, pz = at ? at.z : pos.z, front = r < 4 && !at; for (const o of props.slice()) { if (o.gone || o === held) continue; const dx = o.b.position.x - px, dz = o.b.position.z - pz, q = Math.hypot(dx, dz); if (q > r + .4 || Math.abs(o.b.position.y - pos.y - .8) > 2) continue; if (front && q > .7 && (dx * Math.sin(P.face) + dz * Math.cos(P.face)) / q < .2) continue; harm(o, element != null ? 2 : 1, px, pz, element != null ? 26 : 15); } }
 
@@ -89,7 +89,12 @@ export function createPhysics(x) {
   }
 
   /* ---------- every frame ---------- */
+  /* what somebody moved stays where it was left, also after a visit elsewhere or tomorrow; what broke is whole again */
+  const moved = d.moved || (d.moved = {}), tag = (o) => o.kind + Math.round(o.home[0] * 5) + '_' + Math.round(o.home[2] * 5); let noted = 3;
+  function note() { const m = moved[zone] || {}; let news = false; for (const o of props) { if (o.id !== zone || o === held) continue; const k = tag(o), p = o.b.position, off = !o.gone && Math.hypot(p.x - o.home[0], p.z - o.home[2]) > .5 && o.b.sleepState === C.Body.SLEEPING && p.y > -1; if (!off) { if (m[k] && (o.gone || o.b.sleepState === C.Body.SLEEPING)) { delete m[k]; news = true; } continue; } const q = o.b.quaternion, v = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((n) => Math.round(n * 100) / 100); if (!m[k] || Math.hypot(m[k][0] - v[0], m[k][2] - v[2]) > .2) { if (Object.keys(m).length < 40 || m[k]) { m[k] = v; news = true; } } } if (news) { moved[zone] = m; keep(); } }
+  function put_back(id) { const m = moved[id]; if (!m) return; for (const o of props) { const v = o.id === id && !o.gone && m[tag(o)]; if (!v || !v.every(Number.isFinite)) continue; o.b.position.set(v[0], v[1], v[2]); o.b.quaternion.set(v[3], v[4], v[5], v[6]); o.b.quaternion.normalize(); o.b.velocity.setZero(); o.b.angularVelocity.setZero(); o.b.sleep(); place(o); } }
   function tick(dt, t) {
+    noted -= dt; if (noted <= 0) { noted = 3; note(); }
     if (!opts().physics || dt <= 0) { last.copy(pos); return; } if (!arch.on && zone === 'home' && !arch.tried) { arch.tried = 1; buildArch(); } archTick(dt, t); pushing = Math.max(0, pushing - dt * 4);
     if (away()) { if (held) drop(0); last.copy(pos); return; }
     const vx = clamp((pos.x - last.x) / dt, -12, 12), vz = clamp((pos.z - last.z) / dt, -12, 12), vy = clamp((pos.y - last.y) / dt, -12, 12); let close = false;
@@ -119,7 +124,7 @@ export function createPhysics(x) {
     floor(y) { if (!opts().physics || away()) return 0; let top = 0; for (const o of props) { if (o.gone || o === held || o.kind === 'ball' || o.kind === 'pot' || o.kind === 'bottle' || o.far) continue; const q = Math.hypot(o.b.position.x - pos.x, o.b.position.z - pos.z), h = o.b.position.y + tall(o.t); if (q < wide(o.t) + .12 && y >= h - .2 && h > top) top = h; } return top; },
     slow: () => (held ? clamp(1 - held.t.kg / 60, .55, 1) : 1),
     /* broken things stand there again on the next visit */
-    arrive(id) { if (held) drop(0); zone = id; last.copy(pos); for (const o of props) { const here = o.id === id; if (o.gone && here) { o.gone = false; o.hp = o.t.hp; world.addBody(o.b); scene.add(o.g); back(o); } o.g.visible = here; } furnish(id); },
+    arrive(id) { if (held) drop(0); zone = id; last.copy(pos); for (const o of props) { const here = o.id === id; if (o.gone && here) { o.gone = false; o.hp = o.t.hp; world.addBody(o.b); scene.add(o.g); back(o); } o.g.visible = here; } furnish(id); put_back(id); },
     dispose() { for (const o of bits) scene.remove(o.g); }
   };
 }

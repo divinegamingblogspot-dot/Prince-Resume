@@ -131,6 +131,17 @@ Every game has its own page, for example `/play/ludo`. Texts live in `scripts/bu
 - **What Aiko does when left alone** is chosen by a small network: `src/games/plus/instinct.js`, trained by `scripts/motion/train_instinct.py`.
 - **Ground, stone and wood pictures** are painted by the graphics card at the start: 1K on phones, 2K, 4K or 8K on computers (`src/games/relief.js`). Players can switch them off under Settings, Picture, Every switch.
 
+## Aiko's Quest: the living village (28 December 2026)
+- **What people say to each other and to Aiko**: lists in `src/games/plus/talks.js`. Translations: `scripts/quest-lang/u10-village.txt`. Run `scripts/build_quest_lang.py`, then build the game.
+- **How people behave**: `src/games/plus/minds.js`. `CHARACTER` holds walking speed, posture and talkativeness for each of the five temperaments, `ACT` the poses.
+- **Village news and what gets built**: `src/games/plus/village.js`, list `BUILDS`. **Small favours**: `src/games/plus/errands.js`.
+- **How close somebody is** (Just met to Somebody to lean on) comes from the long memory `save.life.log`: different kinds of moments and different days, see `closeness` in `src/games/life.js`.
+- **The house**: `src/games/livein.js` (door, cupboards, drawers, lights, soft seats, small things).
+- **Sound**: `src/games/audio.js`. Voices per character are the list `VOICE`.
+- **Saved moments and repair**: `src/games/saves.js`. Up to 16 per player, kept in the player's browser. The online save works as before.
+- **For testers** (Settings, at the bottom): numbers (F3), bodies and minds (F4), and a ten second self-test.
+- **Testing before going live**: `node scripts/quest-tests/run.mjs`, or on GitHub: Actions > Test Aiko's Quest > Run workflow. It only runs when you start it.
+
 ## Aiko's Quest on the Play Store
 The normal build is for direct installs only. For the Play Store:
 1. Make a signing key once and keep it safe (without it you cannot update the app): `keytool -genkeypair -v -keystore upload.jks -alias aiko -keyalg RSA -keysize 2048 -validity 10000`

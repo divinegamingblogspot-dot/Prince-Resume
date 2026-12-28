@@ -289,6 +289,7 @@
   /* sending Hindi visitors from an English page to its Hindi version happens in themes.js, before the page is drawn */
 
   function go() { set(onHi || document.documentElement.lang === 'hi' ? 'en' : 'hi');
+    if (/^\/play/.test(path)) try { localStorage.setItem('mk:w3:lang', get()); } catch (_) {}   /* Aiko's Quest speaks the same language */
     if (onHi) location.href = en + location.search + location.hash; else if (twin) location.href = '/hi' + (en === '/' ? '/' : en); else if (get() === 'hi') apply(true); else location.reload(); }
   function place() {
     var hi = onHi || get() === 'hi';

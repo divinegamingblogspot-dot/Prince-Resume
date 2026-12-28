@@ -3,7 +3,7 @@
    Numbers in a line become # in the file, so "Open lost chests 2/4" is stored once as "Open lost chests #/#". */
 const KEY = 'mk:w3:lang', V = /*LANG*/'ae5398e9'/*LANGEND*/, NUM = /\d+(?:[.,:]\d+)*/g;
 export const LANGS = [['en', 'English'], ['hi', 'हिन्दी'], ['hx', 'Hinglish']], READY = true;
-let id = 'en', map = null; try { id = localStorage.getItem(KEY) || 'en'; } catch (e) { /* private mode */ } if (!LANGS.some((l) => l[0] === id)) id = 'en';
+let id = 'en', map = null; try { id = localStorage.getItem(KEY) || (localStorage.getItem('mk:lang') === 'hi' ? 'hi' : 'en'); } catch (e) { /* private mode */ } if (!LANGS.some((l) => l[0] === id)) id = 'en';
 export const lang = () => id;
 /* "{}" in a key stands for a name or a thing: "{} is ready." Such keys become patterns, tried last */
 let pats = [], memo = new Map(); const N1 = '(\\d+(?:[.,:]\\d+)*)';

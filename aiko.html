@@ -57,6 +57,7 @@ h1 img{width:40px;height:40px;border-radius:10px}
 .a-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:90;background:rgba(14,10,36,.92);color:#fff6e6;padding:13px 20px;border-radius:12px;font:600 15px/1.3 system-ui,sans-serif;text-align:center;max-width:86%}
 @keyframes a-drift{to{transform:scale(1.09) translate(-1.2%,-1%)}}@keyframes a-swing{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}@keyframes a-breathe{50%{opacity:.5}}
 @media (max-height:430px){.a-rope{max-width:640px}.a-line2,.a-tip{max-width:640px}.a-name{top:9%}.a-go{bottom:21%}}@media (orientation:portrait){.a-name{top:16%}.a-rope{margin-bottom:14px}}
+button.a-langfloat{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:75;min-height:46px;padding:0 18px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:#241a4d;color:#fff;font:600 15px/1 system-ui,"Noto Sans Devanagari",sans-serif;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.35)}html.a-app .a-langfloat,body.g-playing .a-langfloat{display:none!important}
 @media (prefers-reduced-motion:reduce){.a-art,.a-lamp,.t-title .a-go{animation:none}}
 </style></head>
 <body>
@@ -66,7 +67,7 @@ h1 img{width:40px;height:40px;border-radius:10px}
 <h2 class="a-name">Aiko's Quest<span>The Silent Island</span></h2>
 <div class="a-foot"><div class="a-rope" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"></div><div class="a-line2"><span class="a-what" role="status">Opening the village</span><b class="a-pc">0%</b></div><p class="a-tip"></p><button class="a-fail" type="button" hidden>Try again</button></div>
 <button class="a-go" type="button">Tap to begin</button>
-<div class="a-tools"><button type="button" class="a-account">Account</button><button type="button" class="a-sound">Sound on</button><button type="button" class="a-low">Low data: off</button></div>
+<div class="a-tools"><button type="button" class="a-account">Account</button><button type="button" class="a-sound">Sound on</button><button type="button" class="a-low">Low data: off</button><button type="button" class="a-lang" lang="hi">हिन्दी</button></div>
 </div>
 <main>
 <h1><img src="/images/aiko/icon-192.png" alt="">Aiko's Quest</h1>
@@ -79,6 +80,7 @@ h1 img{width:40px;height:40px;border-radius:10px}
 <div id="arcade"><p>Loading the game…</p></div>
 <noscript><p>The game needs JavaScript.</p></noscript>
 </main>
+<button type="button" class="a-lang a-langfloat" lang="hi">हिन्दी</button>
 <script>
 (function(){
 if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#aikos-quest');
@@ -88,6 +90,8 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
 var ask,b=document.getElementById('pwa');
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;b.hidden=false});
 b.onclick=function(){if(!ask)return;ask.prompt();ask.userChoice.then(function(){ask=null;b.hidden=true})};
+/* the language button: the whole game changes with it, menus and story too */
+(function(){var K='mk:w3:lang',on=false;try{on=(localStorage.getItem(K)||localStorage.getItem('mk:lang'))==='hi'}catch(e){}[].forEach.call(document.querySelectorAll('.a-lang'),function(l){if(on){l.textContent='English';l.lang='en'}l.setAttribute('aria-label',on?'Switch to English':'हिन्दी में खेलें (play in Hindi)');l.onclick=function(e){e.stopPropagation();try{localStorage.setItem(K,on?'en':'hi');localStorage.setItem('mk:lang',on?'en':'hi')}catch(x){}location.reload()}})})();
 /* the APK link appears once a build has been published */
 var apk=document.getElementById('apk');
 if(!app)fetch('https://api.github.com/repos/divinegamingblogspot-dot/prince-resume/releases/tags/aiko-apk').then(function(r){if(r.ok)apk.hidden=false}).catch(function(){});

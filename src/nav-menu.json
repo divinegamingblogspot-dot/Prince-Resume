@@ -1,6 +1,11 @@
 {
  "_": "The site menu. Edit here, then run: python3 scripts/bust_cache.py (it writes the menu into every page).",
- "left": [],
+ "left": [
+  [
+   "/",
+   "Home"
+  ]
+ ],
  "groups": [
   [
    "services",
@@ -61,6 +66,37 @@
      "/hiring",
      "For recruiters",
      "One-minute view"
+    ],
+    [
+     "/sheets",
+     "Google Sheets",
+     "Ready-made sheets and templates"
+    ],
+    [
+     "/play",
+     "Games",
+     "Play in the browser"
+    ]
+   ]
+  ],
+  [
+   "playground",
+   "Playground",
+   [
+    [
+     "/helix",
+     "Helix",
+     "A living DNA model you can turn"
+    ],
+    [
+     "/play",
+     "Games",
+     "Aiko's Quest and more"
+    ],
+    [
+     "/3d-elements",
+     "3D elements",
+     "34 models to spin and explore"
     ]
    ]
   ],
@@ -82,20 +118,11 @@
      "/nova",
      "Ask Nova",
      "The portfolio assistant"
-    ],
-    [
-     "/play",
-     "Games",
-     "Play in the browser"
     ]
    ]
   ]
  ],
  "right": [
-  [
-   "/sheets",
-   "Sheets"
-  ],
   [
    "/contact",
    "Contact"

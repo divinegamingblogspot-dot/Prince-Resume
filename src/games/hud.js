@@ -49,5 +49,7 @@ export function tidyHud({ box, pad, touch }) {
     const ult = pad && pad.querySelector('[data-act=burst]'); if (ult) { const n = parseInt((ult.textContent.match(/(\d+)%/) || [])[1], 10); ult.style.setProperty('--fill', (Number.isFinite(n) ? n : 0) + '%'); }
   }, 300);
   adopt();
+  /* on a computer or tablet the game sits inside the page: bring all of it into view once, so the action buttons are not below the fold */
+  setTimeout(() => { if (getComputedStyle(box).position === 'fixed') return; const r = box.getBoundingClientRect(), by = Math.min(r.bottom - innerHeight + 10, r.top - 6); if (by > 4) scrollBy({ top: by, behavior: 'smooth' }); }, 350);
   return { open: () => show(true), close: () => show(false), isOpen: () => !sheet.hidden, stop: () => clearInterval(tick) };
 }

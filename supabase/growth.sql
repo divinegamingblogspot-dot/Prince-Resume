@@ -93,9 +93,12 @@ begin
 end $$;
 revoke all on function public.call_job(text) from public, anon, authenticated;
 
-select cron.unschedule(jobid) from cron.job where jobname in ('repeat-invoices','follow-up-reminders','weekly-backup','weekly-links','search-console');
+select cron.unschedule(jobid) from cron.job where jobname in ('repeat-invoices','follow-up-reminders','weekly-summary','weekly-backup','weekly-links','search-console');
 select cron.schedule('repeat-invoices', '40 2 * * *', 'select public.make_repeat_invoices()');            -- 08:10 IST
 select cron.schedule('follow-up-reminders', '0 3 * * *', $c$select public.call_job('reminders')$c$);      -- 08:30 IST
+-- the weekly summary replaced the older weekly-digest function, so only one email goes out
+select cron.unschedule(jobid) from cron.job where jobname = 'weekly-digest';
+select cron.schedule('weekly-summary', '30 3 * * 1', $c$select public.call_job('weekly')$c$);       -- Monday 09:00 IST
 select cron.schedule('search-console', '20 3 * * *', $c$select public.call_job('search')$c$);
 select cron.schedule('weekly-backup', '0 21 * * 6', $c$select public.call_job('backup')$c$);              -- Sunday 02:30 IST
 select cron.schedule('weekly-links', '30 21 * * 6', $c$select public.call_job('links')$c$);

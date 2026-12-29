@@ -108,3 +108,6 @@ for f, a, b in LINKS:
     s = open(f, encoding='utf-8').read()
     if b in s: continue
     assert a in s, f; i = s.rindex(a); open(f, 'w', encoding='utf-8').write(s[:i] + b + s[i + len(a):])
+
+# only the strongest sheet pages go to Google; the rest stay open but hidden from search
+import subprocess; subprocess.run([sys.executable, "scripts/sheet_index_rule.py"], check=True)

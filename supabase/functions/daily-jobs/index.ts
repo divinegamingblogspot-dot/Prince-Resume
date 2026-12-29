@@ -1,9 +1,10 @@
-// Scheduled jobs for the admin panel: follow-up reminders, weekly backup, weekly link check, Google Search Console numbers.
+// Scheduled jobs for the admin panel: follow-up reminders, weekly summary email, weekly backup, weekly link check, Google Search Console numbers.
 // Called by pg_cron with a private key (public.call_job), or by the signed-in OWNER from the admin panel ("Run now").
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const TO = "demonicspirit888@gmail.com";
 const FROM = "marketerr reminders <onboarding@resend.dev>";
+const WEEKLY_TO = "divinegamingblogspot@gmail.com";   // the inbox the old weekly-digest function already reached
 const SITE = "https://marketerr.divinegamingblogspot.workers.dev";
 const ORIGINS = [SITE, "http://127.0.0.1:8123"];
 const TABLES = ["leads", "clients", "invoices", "expenses", "bookings", "portals", "posts", "case_studies", "testimonials", "updates", "site_settings", "games", "game_codes", "game_mail", "game_scores", "nova_characters", "search_stats", "admins"];
@@ -37,6 +38,40 @@ async function reminders() {
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: FROM, to: [TO], subject: `${total} ${total === 1 ? "thing" : "things"} due today`, html }) });
   if (!r.ok) throw new Error("Email service said " + r.status + ": " + (await r.text()).slice(0, 160));
   return { ...n, email: "sent" };
+}
+
+// Monday morning: the same numbers as Admin > Weekly summary, sent by email
+async function weekly() {
+  const key = Deno.env.get("RESEND_API_KEY"); if (!key) return { email: "no email key" };
+  const today = istToday(), cut = Date.now() - 7 * 864e5, since = new Date(Date.now() - 14 * 864e5).toISOString();
+  const [st, ls, bk, inv, fu] = await Promise.all([
+    db.rpc("admin_stats"),
+    db.from("leads").select("created_at,status,service,value,updated_at").is("deleted_at", null).gte("created_at", since).limit(2000),
+    db.from("bookings").select("name,slot").eq("status", "confirmed").gte("slot", new Date().toISOString()).lte("slot", new Date(Date.now() + 7 * 864e5).toISOString()).order("slot").limit(20),
+    db.from("invoices").select("amount,currency").in("status", ["sent", "overdue"]),
+    db.from("leads").select("name", { count: "exact", head: true }).is("deleted_at", null).not("status", "in", "(won,lost,spam)").not("follow_up", "is", null).lte("follow_up", today),
+  ]);
+  const err = [st, ls, bk, inv, fu].find((r) => r.error)?.error; if (err) throw err;
+  const s = st.data as Record<string, any>, daily = (s.daily || []).map((d: any) => Number(d.n) || 0), sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  const thisW = sum(daily.slice(-7)), prevW = sum(daily.slice(-14, -7));
+  const all = ls.data!, mine = all.filter((l) => Date.parse(l.created_at) >= cut), won = all.filter((l) => l.status === "won" && Date.parse(l.updated_at) >= cut);
+  const wonVal = Math.round(won.reduce((x, l) => x + Number(l.value || 0), 0));
+  const owed: Record<string, number> = {}; inv.data!.forEach((i) => (owed[i.currency] = (owed[i.currency] || 0) + Number(i.amount)));
+  const owedTxt = Object.entries(owed).map(([c, n]) => esc(c) + " " + Math.round(n).toLocaleString("en-IN")).join(" + ") || "none";
+  const delta = prevW ? (thisW >= prevW ? "up " : "down ") + Math.round(Math.abs(thisW - prevW) / prevW * 100) + "% on last week" : "no data for last week";
+  const kinds: Record<string, number> = {}; mine.forEach((l) => { const k = String(l.service || "Other").replace(/^Estimator: .*/, "Estimator"); kinds[k] = (kinds[k] || 0) + 1; });
+  const row = (a: string, b: string) => `<tr><td style="padding:7px 0;color:#555">${a}</td><td style="padding:7px 0;text-align:right;font-weight:700">${b}</td></tr>`;
+  const list = (t: string, a: string[]) => a.length ? `<h3 style="margin:20px 0 4px">${t}</h3><ul style="padding-left:18px;margin:0">${a.map((x) => `<li style="margin:4px 0">${x}</li>`).join("")}</ul>` : "";
+  const html = `<div style="font-family:system-ui,Arial,sans-serif;max-width:560px;color:#181510"><h2 style="font-family:Georgia,serif;margin:0">Your week on marketerr</h2><p style="color:#777;margin:4px 0 14px">Last 7 days, up to ${esc(today)}</p><table style="width:100%;border-collapse:collapse">` +
+    row("Page views", `${thisW} (${delta})`) + row("New enquiries", `${mine.length} (${all.length - mine.length} the week before)`) + row("Won this week", won.length ? `${won.length} · INR ${wonVal.toLocaleString("en-IN")}` : "0") +
+    row("Follow-ups due", String(fu.count ?? 0)) + row("Calls in the next 7 days", String(bk.data!.length)) + row("Invoices outstanding", owedTxt) + `</table>` +
+    list("What enquiries were about", Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${esc(k)}: ${n}`)) +
+    list("Calls coming up", bk.data!.map((b) => `${esc(b.name)}, ${new Date(b.slot).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} IST`)) +
+    list("Top pages (30 days)", (s.top_pages || []).slice(0, 5).map((r: any) => `${esc(r.k)}: ${r.n}`)) +
+    `<p style="margin-top:22px"><a href="${SITE}/admin" style="background:#9A4B24;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none">Open admin</a></p><p style="color:#777;font-size:13px">You can switch this email off in Admin, Site health.</p></div>`;
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: "marketerr weekly <onboarding@resend.dev>", to: [WEEKLY_TO], subject: `Your week: ${thisW} views, ${mine.length} new ${mine.length === 1 ? "enquiry" : "enquiries"}`, html }) });
+  if (!r.ok) throw new Error("Email service said " + r.status + ": " + (await r.text()).slice(0, 160));
+  return { views: thisW, enquiries: mine.length, won: won.length, email: "sent" };
 }
 
 async function backup() {
@@ -93,7 +128,7 @@ async function search() {
   return out;
 }
 
-const JOBS: Record<string, () => Promise<Record<string, unknown>>> = { reminders, backup, links, search };
+const JOBS: Record<string, () => Promise<Record<string, unknown>>> = { reminders, weekly, backup, links, search };
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "", cors = { "Access-Control-Allow-Origin": ORIGINS.includes(origin) ? origin : SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST", Vary: "Origin" };
   const say = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });

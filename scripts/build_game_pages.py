@@ -116,7 +116,8 @@ open('play.html', 'w', encoding='utf-8').write(src)
 # ---- one page per game
 os.makedirs('play', exist_ok=True)
 GUIDES = ('<h2>Guides</h2><p><a href="/aikos-quest-guide">Beginner guide</a>: elements, gliding, cooking and controls. <a href="/aikos-quest-world">Map, world bosses, fish and plants</a>. '
-          '<a href="/aikos-quest-news">What is new in the Moonwell update</a>.</p>')
+          '<a href="/aikos-quest-news">What is new in the Moonwell update</a>.</p>'
+          '<h2>Play on your phone</h2><p><a href="/aiko">Get Aiko\'s Quest on your phone</a>: download the Android app, or add it to your home screen on iPhone. It opens straight into the game, full screen.</p>')
 for slug, (title, cat, tag, desc, intro, how, tips, faq) in GAMES.items():
     s, url = src, f'{BASE}/play/{slug}'
     head = f'{title} - Play Free Online | marketerr Play'

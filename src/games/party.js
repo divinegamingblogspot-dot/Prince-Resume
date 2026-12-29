@@ -322,7 +322,7 @@ export function createParty(x) {
   function tick(dt, t, frozen) {
     if ((save.quest || 0) > (d.quest || 0)) { pay(CONF.chapterDust * (save.quest - (d.quest || 0))); d.quest = save.quest; storyFriends(); }
     hudT -= dt; if (hudT <= 0) { hudT = .2; storyFriends(); refresh();
-      slots.forEach((b, i) => { const id = lineup()[i]; b.style.display = id ? '' : 'none'; if (!id) return; const c = id === 'aiko' ? AIKO : ROSTER[id]; b.textContent = (i + 1) + ' ' + (id === 'aiko' ? '🌸' : EL[c.elem].i) + ' ' + c.name + ((energy[id] || 0) >= 100 ? ' ✦' : ''); b.classList.toggle('on', id === act); });
+      slots.forEach((b, i) => { const id = lineup()[i]; b.style.display = id ? '' : 'none'; if (!id) return; const c = id === 'aiko' ? AIKO : ROSTER[id]; const ready = (energy[id] || 0) >= 100, sig = (i + 1) + (id === 'aiko' ? '🌸' : EL[c.elem].i) + c.name + ready; if (b.dataset.sig !== sig) { b.dataset.sig = sig; const part = (cl, t) => { const e = document.createElement('span'); e.className = cl; e.textContent = t; return e; }; b.replaceChildren(part('w3-anum', String(i + 1)), part('w3-aico', id === 'aiko' ? '🌸' : EL[c.elem].i), part('w3-aname', c.name), ...(ready ? [part('w3-aready', '✦')] : [])); b.setAttribute('aria-label', (i + 1) + ' ' + c.name + (ready ? ', burst ready' : '')); } b.classList.toggle('on', id === act); });
       const w = Math.ceil(cool[act] || 0); sk.textContent = (x.key ? x.key('KeyK') : 'K') + ' Skill' + (act !== 'aiko' && w > 0 ? ' ' + w + 's' : ''); sk.disabled = act !== 'aiko' && w > 0;
       ult.textContent = (x.key ? x.key('KeyR') : 'R') + ' Burst ' + Math.floor(energy[act] || 0) + '%'; ult.disabled = (energy[act] || 0) < 100; }
     if (!frozen && !open) {

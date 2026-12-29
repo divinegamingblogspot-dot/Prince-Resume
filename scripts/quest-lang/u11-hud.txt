@@ -1,0 +1,4 @@
+More => और | More
+Photo => फ़ोटो | Photo
+Sound => आवाज़ | Awaaz
+Exit game => गेम से बाहर निकलो | Game se bahar niklo

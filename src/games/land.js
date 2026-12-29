@@ -5,7 +5,7 @@ export function createLandscape({ box, touch, store }) {
   const active = () => touch && small() && document.body.classList.contains('g-playing') && document.contains(box);
   function fit() {
     const turn = active() && st.on && !typing && innerHeight > innerWidth; if (turn !== st.turned) { st.turned = turn; box.classList.toggle('w3-turn', turn); }
-    const w = box.clientWidth, h = box.clientHeight, flat = active() && w > h; box.classList.toggle('w3-land', flat); box.classList.toggle('w3-phone', active());
+    const w = box.clientWidth, h = box.clientHeight, flat = (active() || !touch) && w > h && w >= 560; /* a wide box on a computer gets the same tidy layout as a phone held sideways */ box.classList.toggle('w3-land', flat); box.classList.toggle('w3-phone', active());
   }
   /* full screen and orientation lock are only allowed straight after a tap */
   async function lock() {
@@ -13,6 +13,7 @@ export function createLandscape({ box, touch, store }) {
     try { const root = document.documentElement, o = screen.orientation; if (!o || !o.lock) return; if (!document.fullscreenElement && root.requestFullscreen) await root.requestFullscreen({ navigationUI: 'hide' }); await o.lock('landscape'); } catch (e) { /* the turned view covers it */ } fit();
   }
   const tap = () => lock(), focus = (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !/range|checkbox|color/.test(e.target.type || '')) { typing = true; fit(); } }, blur = () => { if (typing) { typing = false; setTimeout(fit, 120); } };
+  if (!touch) { addEventListener('resize', fit); setTimeout(fit, 0); tick = setInterval(fit, 1000); }
   if (touch) { box.addEventListener('pointerup', tap); box.addEventListener('focusin', focus); box.addEventListener('focusout', blur); addEventListener('resize', fit); tick = setInterval(fit, 700); setTimeout(fit, 0); }
   return {
     fit, get turned() { return st.turned; }, get on() { return st.on; },

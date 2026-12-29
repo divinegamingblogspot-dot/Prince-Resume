@@ -62,6 +62,7 @@ import { opts, setAll } from './opts.js';
 import { loadMotion } from './mocap.js';
 import { raise, hill, slope, lift, lower } from './hill.js';
 import { createPlus, NEW_KINDS, isNew, ease, comfortPage, dressBox } from './plus/index.js';
+import { tidyHud } from './hud.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const mats = {};
@@ -298,7 +299,7 @@ function start(mode, stage, api) {
       saga = createSaga({ zone: () => (realm ? realm.zone() : 'home'), shape: (g, id, c) => realm.shape(g, id, c), beaten: (id) => !!realm.status().beat[id], finished: () => {}, love: (o) => fx2.begin({ ...o, day0: life ? life.clock().split(' ')[1] : 1 }), loveEnd: () => fx2.end(), heat: (n) => { const id = Object.keys(save.lovers || {}).find((k) => romance && romance.figure(k) === n); return id ? save.lovers[id] : save.love * 9; }, rig: () => heroRig, stat: (k) => party && party.stat(k), sfx: (k) => audio.sfx(k), snow: (on) => fx2.snow(on), still: (on) => fx2.still(on), gone: () => dead, lite: pipe.level === 'lite', note: (s, v) => audio.note(s, v), indoors: () => !!realm && realm.zone() === 'house', bounds: () => P.zone || null, hour: (h) => { if (h != null && life) life.setHour(h); return life ? life.hour() : 12; }, fireworks: (n) => { for (let i = 0; i < n; i++) setTimeout(() => { if (!dead) fx2.firework(hero.position.x + rnd(-14, 14), rnd(9, 15), hero.position.z + rnd(8, 20), ['#ff7ab0', '#ffd166', '#8fd3ff', '#9dffc4', '#c79bff'][i % 5]); }, i * 520); }, tough: () => clamp(P.atk * (P.mul || 1) / 13, 1, 14), fights: () => fights, party: () => party, drop, fond: (id, n) => romance.add(id, n), gate: (id) => gates.list().find((g) => g.id === id), abyss: () => party.abyss(), fire: (on) => { if (campfire.visible !== on) campfire.visible = on; }, calm: () => { if (heroRig) heroRig.restore(); heroMove = null; },
         others: () => (romance ? romance.folk().map((f) => romance.figure(f.id)) : []).filter((n) => n && n.name), life: () => motion, box, solids, load3d, scene, hero, foes, foe, hurt, save, P, story, chest, burst, gain, goal, bossHp, queenHp: KINDS.queen.hp * bossHp * diff, aura,
         paused: () => !!(party && party.active()) || !!(realm && realm.zone() !== 'home'), framed: (on, mood) => { box.classList.toggle('w3-kiss', on); box.dataset.mood = on && mood || ''; }, room: (r, dim) => home && home.stage(r, dim), hd: (on) => pipe.cine(on), keep: () => store.set('mk:w3:quest', save), addScore: (n) => { score += n; }, solid: (sx, sz) => solids.push({ x: sx, z: sz, r: .5 }) });
-      update = saga.update; onKill = saga.kill; onUse = saga.use; info = () => 'Lv ' + save.level + ' · ' + saga.title() + ' · Score ' + Math.round(score);
+      update = saga.update; onKill = saga.kill; onUse = saga.use; info = () => 'Lv ' + save.level + ' · Score ' + Math.round(score);   /* the quest itself is in the tracker under the map */
     };
   }
 
@@ -419,6 +420,7 @@ function start(mode, stage, api) {
     wardrobe = () => { sel.replaceChildren(...outfits.map(([o, lv]) => { const lock = lv > (save.level || 1) && !wears()[o], op = el('option', '', OUTFITS[o][0] + (lock ? (lv > 90 ? ' (shop)' : ' (level ' + lv + ')') : '')); op.value = o; op.disabled = lock; return op; })); sel.value = store.get('mk:w3:outfit') || outfit; }; wardrobe(); sel.onchange = () => closet.wear(sel.value); box.appendChild(sel);
     const bank = el('button', 'w3-bank', 'Finish & save score'); bank.type = 'button'; bank.onclick = () => end('Run finished. Your progress is saved.'); box.appendChild(bank);
   }
+  const tidy = tidyHud({ box, pad: mode !== 'drive' ? pad : null, touch });
 
   loadMotion(/*MOTION*/'855a7d33'/*MOTIONEND*/);
   const audio = createAudio(box); const PLACE = { quest: 'home', survival: 'home', dungeon: 'ember', drive: 'neon', arena: 'fight', city: 'home' };
@@ -482,7 +484,7 @@ function start(mode, stage, api) {
     update = (dt) => { if (plus && plus.inside()) return; if (realm.zone() !== 'home') { realm.tick(dt); quests.tick(dt, clock.value); } else if (!party.active()) u(dt); };
     onKill = (f) => { if (f.name) { hitStop = .5; shake = Math.max(shake, .5); if (!f.person) fights.quiet(); } party.kill(f); realm.kill(f); quests.kill(f); plus.kill(f); if (!party.active() && realm.zone() === 'home') k(f); else gain(/^(boss|queen|king)$/.test(f.kind) ? 400 : 18); };
     onUse = () => { if (story.busy()) return story.advance(); if (realm.zone() === 'house') { if (romance.interact()) return realm.note('love'); home.use(); return; } if (party.interact()) return; if (plus.use()) return; if (closer() && plus.use(true)) return; if (romance.interact()) return realm.note('love'); if (realm.zone() !== 'home') { const near_ = quests.nearest(); if (near_) return quests.talk(near_); plus.use(true); return; } const gate = !saga.hint() && gates.near(); if (gate) return party.show('end', gate.id); if (!saga.hint() && pets.use()) return; if (!saga.hint() && plus.use(true)) return; o(); };
-    info = () => (party.active() ? 'Lv ' + save.level + ' · ' + party.title() + ' · Score ' + Math.round(score) : realm.zone() !== 'home' ? 'Lv ' + save.level + ' · ' + realm.title() + (quests.title() ? ' · ▸ ' + quests.title() : '') : inf()) + (P.shield > 1 ? ' · 🛡 ' + Math.round(P.shield) : '');
+    info = () => (party.active() ? 'Lv ' + save.level + ' · ' + party.title() + ' · Score ' + Math.round(score) : realm.zone() !== 'home' ? 'Lv ' + save.level + ' · ' + realm.title() : inf()) + (P.shield > 1 ? ' · 🛡 ' + Math.round(P.shield) : '');
   }
 
   /* ---------- the newer systems: src/games/plus ---------- */
@@ -707,7 +709,7 @@ function start(mode, stage, api) {
   if (window.__MK_TEST) window.__mk3 = { cull, saved, relief, opt: setAll, opts, get plus() { return plus; }, get saves() { return saves; }, get fx2() { return fx2; }, get monitor() { return monitor; }, get voice() { return voice; }, audio, dog, world, EV: EVENINGS, get pets() { return pets; }, ctl, closet, lockOn, get lock() { return lock; }, renderer, get yaw() { return yaw; }, set yaw(v) { yaw = camYaw = v; }, get tips() { return tips; }, get bonds() { return bonds; }, get life() { return life; }, get home() { return home; }, get loves() { return loves; }, get chat() { return chat; }, get photo() { return photo; }, get saga() { return saga; }, get romance() { return romance; }, get realm() { return realm; }, get quests() { return quests; }, get party() { return party; }, get fx() { return fx2; }, zen: () => zen, damage, get fights() { return fights; }, get hall() { return hall; }, get rig() { return heroRig; }, move: (m) => { heroMove = m; }, hurt, foe, save, story, hero, foes, P, press, cam, scene, pipe, get npc() { return saga.npc; } };
 
   return () => {
-    dead = true; renderer.domElement.removeEventListener('webglcontextlost', cardLost); removeEventListener('error', oops); removeEventListener('unhandledrejection', oops); dog.stop(); if (monitor) monitor.dispose(); if (voice) voice.dispose(); if (relief) relief.dispose(); cull.dispose(); if (plus) plus.dispose(); land.stop(); clearInterval(watch); audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+    dead = true; renderer.domElement.removeEventListener('webglcontextlost', cardLost); removeEventListener('error', oops); removeEventListener('unhandledrejection', oops); dog.stop(); if (monitor) monitor.dispose(); if (voice) voice.dispose(); if (relief) relief.dispose(); cull.dispose(); if (plus) plus.dispose(); land.stop(); tidy.stop(); clearInterval(watch); audio.stop(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku);
     if (document.fullscreenElement === box) document.exitFullscreen();
     scene.traverse((o) => { if (o.isMesh && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); });
     envRT.dispose(); pipe.dispose(); renderer.dispose(); renderer.forceContextLoss();

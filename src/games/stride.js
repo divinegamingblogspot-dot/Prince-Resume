@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { FOOT } from './dress.js';
 import { createMatcher, library, PART } from './mocap.js';
+import { makeCloth } from './cloth.js';
+import { opts } from './opts.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 /* where the camera is (people far away keep the simple clip) and whether the hero is gliding */
@@ -27,6 +29,7 @@ export function makeStride(root, model, rig) {
     for (const f of ['index', 'middle', 'ring', 'pinky']) for (const j of [1, 2, 3]) { const o = n(f + '_0' + j); if (!o) continue; const axis = across.clone().multiplyScalar(sign).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()).invert()); fingers.push({ o, axis, s, rest: o.quaternion.clone(), much: (f === 'index' ? .8 : f === 'pinky' ? 1.15 : 1) * (j === 1 ? .55 : j === 2 ? .8 : .55) }); } }
   /* cloth and hair trail behind the way she moves */
   const legs = ['thigh_l', 'calf_l', 'thigh_r', 'calf_r'].map((x) => model.getObjectByName(x)), leans = new Set(), flows = new Set(), reflow = () => { flows.clear(); leans.clear(); model.traverse((o) => { const u = o.isMesh && !o.userData.outline && o.material.userData && o.material.userData.look; if (u && u.uFlow) flows.add(u.uFlow); if (u && u.uStep) leans.add(u.uStep); }); }; reflow(); const drag = new THREE.Vector3(), pull = new THREE.Vector3(), vel = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const cloth = who === 'aiko' ? makeCloth(model) : null;
   /* how much every muscle works, read from the pose of the last picture: src/games/look.js draws it */
   const JOINTS = ['upperarm', 'lowerarm', 'hand', 'thigh', 'calf', 'foot'], pose = [1, -1].map((s) => JOINTS.map((n) => b[n + (s > 0 ? '_r' : '_l')])), plus = (() => { let r = null; model.traverse((o) => { if (!r && o.isSkinnedMesh && !o.userData.outline && /^Body$|_Top$/.test(o.name)) { const i = o.skeleton.bones.findIndex((n) => n.name === 'thigh_r'); if (i >= 0) r = new THREE.Vector3().setFromMatrixPosition(o.skeleton.boneInverses[i].clone().invert()).x; } }); return r == null || r > 0 ? 0 : 1; })(), e3 = Array.from({ length: 6 }, () => new THREE.Vector3());
   function muscles(dt, hold) {
@@ -142,5 +145,5 @@ export function makeStride(root, model, rig) {
       if (n) { out.z = q.a[0]; out.w = q.a[1]; } else { out.x = q.a[0]; out.y = q.a[1]; }
     });
   }
-  return { get debug() { return { stance: stw, fixed, recorded: mw, phase, speed, air, habit: habits[habit], pins: pin, balance: bal, error: err, clip: mo && mo.now ? mo.now() : '' }; }, mix: lerpS, wide, hip: hipY, big, step: tick, reflow, /* after everything that poses the body */ flex(dt, hold) { muscles(dt, hold); if (root.position.distanceToSquared(stage.eye) < 150) hangs(dt); }, stop() { for (const k in props) root.remove(props[k]); }, get landed() { return landing > .9 ? land : 0; }, get speed() { return speed; }, get phase() { return phase; } };
+  return { get debug() { return { stance: stw, fixed, recorded: mw, phase, speed, air, habit: habits[habit], pins: pin, balance: bal, error: err, clip: mo && mo.now ? mo.now() : '' }; }, mix: lerpS, wide, hip: hipY, big, step: tick, reflow, /* after everything that poses the body */ get cloth() { return cloth; }, flex(dt, hold) { muscles(dt, hold); const d = Math.min(root.position.distanceToSquared(stage.eye), spot.distanceToSquared(stage.eye)); if (d < 150) hangs(dt); if (cloth) cloth.step(dt, d < 900 && opts().physics); }, stop() { for (const k in props) root.remove(props[k]); }, get landed() { return landing > .9 ? land : 0; }, get speed() { return speed; }, get phase() { return phase; } };
 }

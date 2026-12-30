@@ -1,6 +1,8 @@
 /* Look and lighting for the 3D games: toon shading, outlines, sky, water, particles, bloom and grading, quality levels. */
 import * as THREE from 'three';
 import { sculpt, lookFor, goldFor, swayLine } from './look.js';
+import { bindOf } from './dress.js';
+import { weave } from './cloth.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -63,6 +65,7 @@ export function outlineMaterial(width = .0019) {
 /* the look of every person: shapes corrected once, then painted materials and a fine ink outline */
 export function styleAiko(model) {
   if (!model.userData.person) sculpt(model);
+  if (model.userData.person === 'aiko') weave(model, bindOf, model.userData.wear);
   const ctx = Object.assign({}, model.userData, { flow: { value: new THREE.Vector3() }, step: { value: 0 }, flexA: { value: new THREE.Vector4() }, flexB: { value: new THREE.Vector4() }, pupil: { value: 1 }, fold: { value: new THREE.Vector3() }, damp: { value: 0 }, /* earrings (x, z) and pendant (x, z) */ swing: { value: new THREE.Vector4() } }), made = new Map(), line = outlineMaterial(), meshes = [], ramps = { skin: SKIN_RAMP, world: WORLD_RAMP };
   for (const k of ['fold', 'damp', 'flexA', 'flexB', 'pupil', 'swing']) Object.defineProperty(model.userData, k, { value: ctx[k], enumerable: false, configurable: true });
   model.traverse((o) => { if (o.isMesh) meshes.push(o); });
@@ -80,7 +83,7 @@ export function styleAiko(model) {
     }
     o.material = made.get(key);
     if (/Skin|Hair|Outfit|Trim|tuft|_Top|_Legs|_Boots|Shoes|Coat|Scarf|Gown|Veil|Armour|Cape|Bag/.test(name) && !/^Gold/.test(name) || /^OUTFIT_/.test(o.name) && !/^Gold|Jewel/.test(name) && ctx.person === 'aiko') {
-      const ink = swayLine(line, o.material), l = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, ink) : new THREE.Mesh(o.geometry, ink);
+      const ink = swayLine(line, o.material, o), l = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, ink) : new THREE.Mesh(o.geometry, ink);
       if (o.isSkinnedMesh) l.bind(o.skeleton, o.bindMatrix);
       if (o.morphTargetInfluences) l.morphTargetInfluences = o.morphTargetInfluences;
       l.frustumCulled = false; l.userData.outline = true; l.userData.skinLine = /Skin/.test(name); o.add(l); /* as a child it hides and shows with its mesh */

@@ -56,6 +56,16 @@ const TESTS = {
     }
     return bad.join('; ');
   }),
+  'cloth: skirts and capes are simulated, never break and rest when she sits': async (g) => g.run(async () => {
+    const m = __mk3, bad = [], model = () => { let w = null; m.hero.traverse((o) => { if (o.userData.wear) w = o; }); return w; };
+    for (const id of ['gown', 'saree', 'snow', 'captain', 'rani']) {
+      m.closet.wear(id); const t0 = Date.now(); while (!(model() && model().userData.wear === id) && Date.now() - t0 < 40000) { await new Promise((r) => setTimeout(r, 150)); step(1); } m.hero.position.set(0, 0, 13); step(20);
+      const c = m.gait && m.gait.cloth; if (!c) { bad.push(id + ' has no cloth'); continue; } const key = (t, k) => window.dispatchEvent(new KeyboardEvent(t, { code: k, bubbles: true })); key('keydown', 'KeyA'); step(40); key('keyup', 'KeyA'); step(30);
+      for (const n of c.nets) { let far = 0; for (let i = 0; i < n.X.length; i++) { if (!Number.isFinite(n.X[i])) far = 99; far = Math.max(far, Math.abs(n.X[i] - n.S[i])); } if (far > 1.6) bad.push(id + ' ' + n.net.name + ' flew ' + far.toFixed(2) + ' m'); } if (c.on < .9) bad.push(id + ' is not simulated while standing (' + c.on.toFixed(2) + ')');
+      const t1 = performance.now(); for (let i = 0; i < 60; i++) c.step(1 / 60, true); const ms = (performance.now() - t1) / 60; if (ms > 6) bad.push(id + ' takes ' + ms.toFixed(1) + ' ms');
+    }
+    return bad.join('; ');
+  }),
   'under 18: no flirty emotes': async () => { const g = await game({}, { minor: true }), r = await g.run(() => __mk3.plus.emotes.play('bendkiss') === false && __mk3.plus.emotes.play('wave') === true); await g.close(); return r; }
 };
 const want = process.argv.slice(2), names = Object.keys(TESTS).filter((n) => !want.length || want.some((w) => n.includes(w))); let failed = 0, g = null;

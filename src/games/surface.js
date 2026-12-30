@@ -75,8 +75,37 @@ const SKIN = `{ float far = length(vViewPosition), px = length(fwidth(vBind)); s
     if (kFaceS > .01 && mkReal > 0.) { vec2 q = vec2(abs(vBind.x), vBind.y); float sm = uFold.x, fr = uFold.y, br = uFold.z, ln = 0.; vec2 e = q - vec2(.0285, 1.4365); float bow = abs(e.x - (.0035 - e.y * .42) ); ln += sm * exp(-pow(bow / .0016, 2.)) * smoothstep(.024, .008, abs(e.y)); ln += sm * .6 * exp(-pow((q.y - 1.4915 - sin((q.x - .056) * 420.) * .0005 + abs(q.x - .06) * .12) / .0009, 2.)) * smoothstep(.0535, .0565, q.x) * smoothstep(.067, .06, q.x);
       ln += fr * exp(-pow((q.x - .0052) / .0011, 2.)) * smoothstep(1.505, 1.511, q.y) * smoothstep(1.53, 1.522, q.y); for (int i = 0; i < 3; i++) ln += br * .7 * exp(-pow((q.y - 1.5405 - float(i) * .0085 + q.x * q.x * 1.6) / .0011, 2.)) * smoothstep(.042, .025, q.x); ln = min(ln, 1.) * kFaceS * mkReal; normal = sfBend(normal, -ln, .0006); diffuseColor.rgb *= mix(vec3(1.), vec3(.8, .62, .58), ln * .5); }
     float damp = max(mkSweat * uDamp, mkWet * (1. - mkInside) * .75) * mkReal; if (damp > .02) { float bead = smoothstep(.72, .8, sfN(vBind * 330.)) * smoothstep(.0011, .0004, px); normal = sfBend(normal, bead, .0007 * damp); sfR = mix(sfR, .2, damp * (.45 + .55 * bead)); diffuseColor.rgb *= 1. - .07 * damp; } }\n`;
+/* Cloth. First the folds: they gather in the elbow, the knee, under the arm and at the waist, and deepen as the joint bends (LK_FLEX), while skirts
+   and capes fall in long soft lines (LK_HANGS). Then the thread itself, which is different for every fabric:
+   uFinish 0 cotton, .2 wool, .3 knit, .4 denim, 1 satin, 2 velvet, 3 leather, 4 sequins, 5 metal. */
 const CLOTH = `{ float px = length(fwidth(vBind)); sfNear = mkReal * mkFine * smoothstep(.0011, .00035, px); sfR = uFinish < .5 ? .86 : uFinish < 1.5 ? .4 : uFinish < 2.5 ? .92 : uFinish < 3.5 ? .44 : .5; sfMetal = uFinish > 4.5 ? .7 : 0.;
-    if (sfNear > .01) { float h; if (uFinish > 2.5 && uFinish < 3.5) h = sfN(vBind * 420.) * .7 + sfN(vBind * 1100.) * .3; else { float th = 2850.; h = sin(vBind.x * th) * sin(vBind.y * th + 1.57 * step(0., sin(vBind.x * th * .5))) * .5 + .5; } normal = sfBend(normal, h, (uFinish > .5 && uFinish < 1.5 ? .00004 : .00012) * sfNear); diffuseColor.rgb *= .95 + .1 * h * sfNear; }
+    float ckFar = mkReal * mkFine * smoothstep(.0075, .0022, px), ckSoft = uFinish < .5 ? 1. : uFinish < 1.5 ? .8 : uFinish < 2.5 ? .55 : uFinish < 3.5 ? .75 : uFinish < 4.5 ? .3 : 0.;
+    if (ckFar * ckSoft > .01) { vec3 q = vec3(abs(vBind.x), vBind.yz); float n0 = sfN(vBind * vec3(31., 23., 31.)), n1 = sfN(vBind * vec3(9., 7., 9.) + 4.), h = 0., k = 0.;
+    #ifdef LK_HANGS
+      { float t = clamp((1.02 - q.y) / .8, 0., 1.), a = atan(vBind.x, vBind.z); h += (sin(a * 23. + n1 * 9. + q.y * 1.5) * .6 + sin(a * 41. + n1 * 14.) * .3) * smoothstep(.02, .5, t) * .55; }
+    #else
+      vec4 u = vec4(0.);
+      #ifdef LK_FLEX
+        u = vBind.x > 0. ? vec4(uFlexA.xz, uFlexB.xz) : vec4(uFlexA.yw, uFlexB.yw);
+      #endif
+      { vec3 e = q - vec3(.309, 1.094, .024); float t = dot(e, vec3(.68, -.733, .017)), g = exp(-t * t / .0036) * step(.19, q.x); k = g * (.22 + .95 * u.x) * mix(.5, 1., smoothstep(-.03, .04, e.z)); h += sin((t + (n0 - .5) * .016) * 235.) * k; }
+      { vec2 e = q.xy - vec2(.168, 1.215); float d = length(e), g = exp(-d * d / .0062); h += sin(atan(e.y, e.x) * 8. + n0 * 3.) * g * (.62 - .42 * u.z); }
+      { float t = q.y - 1.035; h += sin((q.y + sin(vBind.x * 17. + 1.) * .007 + (n0 - .5) * .018) * 175.) * exp(-t * t / .0022) * step(q.x, .19) * .34; }
+      { float t = q.y - .498, g = exp(-t * t / .005) * step(q.x, .27); h += sin((t + (n0 - .5) * .02) * 185.) * g * (.18 + .95 * u.y); }
+      { float t = q.y - .125; h += sin((q.y + (n0 - .5) * .014) * 250.) * exp(-t * t / .0016) * step(q.x, .27) * .45; }
+      { float t = q.y - .86; h += sin((q.x * .8 + abs(q.y - .82) + (n0 - .5) * .02) * 150.) * exp(-t * t / .0026) * step(q.x, .2) * .2; }
+    #endif
+      h += (n1 - .5) * .9 + (n0 - .5) * .35; float w = ckFar * ckSoft; normal = sfBend(normal, h, .0029 * w); diffuseColor.rgb *= 1. + clamp(h, -1., 1.) * .11 * w; }
+    if (sfNear > .01) { float h, amp = .00012, tint = .1; vec3 o = vBind;
+      if (uFinish > 2.5 && uFinish < 3.5) { /* leather: pebbles, and fine cracks where it creases */ float a = sfN(o * 390.), b = sfN(o * 820.), c = abs(sfN(o * 130. + 7.) - .5); h = smoothstep(.2, .8, a) * .6 + b * .25 + smoothstep(.0, .07, c) * .3; amp = .00021; sfR += (sfN(o * 21.) - .5) * .22; tint = .16; }
+      else if (uFinish > .15 && uFinish < .25) { /* wool: matted, a few loose fibres */ h = sfN(o * vec3(700., 260., 700.)) * .55 + sfN(o * vec3(260., 900., 260.)) * .45; amp = .00026; tint = .2; }
+      else if (uFinish > .25 && uFinish < .35) { /* knit: rows of little Vs */ float a = atan(o.x, o.z + .01) * .16 * 1450., y = o.y * 1150.; h = pow(abs(sin(a + abs(sin(y * .5)) * 1.3)), .7) * (.65 + .35 * abs(sin(y * .5))); amp = .0003; tint = .22; }
+      else if (uFinish > .35 && uFinish < .45) { /* denim: diagonal twill with pale threads */ float d = (o.y + (abs(o.x) + o.z) * .8) * 3300.; h = sin(d) * .5 + .5; amp = .00016; float pale = smoothstep(.55, .95, sfN(o * vec3(900., 240., 900.))); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + .05, pale * .35 * sfNear); tint = .22; }
+      else if (uFinish > .5 && uFinish < 1.5) { /* satin: long smooth threads */ h = sin(o.x * 5200. + sin(o.y * 900.) * .4) * .5 + .5; amp = .000035; tint = .05; }
+      else if (uFinish > 1.5 && uFinish < 2.5) { /* velvet: a pile that has been stroked this way and that */ float s = sfN(o * vec3(26., 14., 26.)); h = sfN(o * 1500.); amp = .00012; diffuseColor.rgb *= .84 + .32 * smoothstep(.35, .7, s); tint = .12; }
+      else if (uFinish > 4.5) { /* worn metal: brushed, with small dents and scratches */ h = sfN(o * vec3(60., 1500., 60.)) * .5 + smoothstep(.0, .012, abs(sfN(o * vec3(170., 40., 90.)) - .5)) * .6 + sfN(o * 34.) * 2.; amp = .00012; sfR = clamp(.34 + (sfN(o * 27.) - .5) * .4, .16, .7); tint = .1; }
+      else { float th = 2850.; h = sin(o.x * th) * sin(o.y * th + 1.57 * step(0., sin(o.x * th * .5))) * .5 + .5; }
+      normal = sfBend(normal, h, amp * sfNear); diffuseColor.rgb *= 1. + (min(h, 1.) - .5) * tint * sfNear; }
     if (mkWet > .01 && mkInside < .5) { diffuseColor.rgb *= 1. - .34 * mkWet; sfR = mix(sfR, .34, mkWet * .7); } }\n`;
 const HAIR = `sfR = .62; if (mkWet > .01 && mkInside < .5) { diffuseColor.rgb *= 1. - .35 * mkWet; sfR = .4; }\n`;
 /* a clear dome over the iris: sky and sun mirror in it, so the eyes look moist */

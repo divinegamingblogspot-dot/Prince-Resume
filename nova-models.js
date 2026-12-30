@@ -13,8 +13,15 @@
         ['party', 'Party: violet mini dress'], ['gown', 'Classy: emerald gown'], ['sassy', 'Sassy: top and denim skirt'], ['biker', 'Sassy: biker jacket'],
         ['boss', 'Bossy: power suit'], ['executive', 'Bossy: shirt and tie'],
         ['bathrobe', 'Cosy: bathrobe'],
-        ['saree', 'Traditional: saree'], ['lehenga', 'Traditional: lehenga'], ['kurti', 'Traditional: kurti and dupatta'], ['kimono', 'Traditional: kimono']] },
-      { key: 'hair', title: 'Hairstyle', items: [['long', 'Long layered'], ['bob', 'Bob cut'], ['ponytail', 'Ponytail'], ['twintails', 'Twin tails']] },
+        ['saree', 'Traditional: saree'], ['lehenga', 'Traditional: lehenga'], ['kurti', 'Traditional: kurti and dupatta'], ['kimono', 'Traditional: kimono'],
+        /* sewn by the game itself (src/games/dress.js and couture.js) on one of the bodies above */
+        ['hoodie', 'Casual: cosy hoodie'], ['trench', 'Smart: trench coat'], ['winter', 'Smart: winter coat'], ['cocktail', 'Party: cocktail dress'],
+        ['newyear', 'Party: New Year gown'], ['sleepwear', 'Cosy: starry pyjamas'], ['midnight', 'Cosy: midnight lounge suit'], ['silkrobe', 'Cosy: silk robe'],
+        ['anarkali', 'Traditional: anarkali'], ['bridal', 'Traditional: bridal lehenga'], ['diwali', 'Festival: Diwali saree'], ['holi', 'Festival: Holi kurti'],
+        ['republic', 'Festival: tricolour kurta'], ['rani', 'Fantasy: warrior queen'], ['armour', 'Fantasy: knight armour'], ['captain', 'Fantasy: sky captain'],
+        ['mage', 'Fantasy: star mage'], ['snow', 'Fantasy: snow princess'], ['shinobi', 'Fantasy: shinobi'], ['cyber', 'Fantasy: neon runner'],
+        ['cricket', 'Sport: cricket day']] },
+      { key: 'hair', title: 'Hairstyle', items: [['long', 'Long layered'], ['bob', 'Bob cut'], ['ponytail', 'Ponytail'], ['twintails', 'Twin tails'], ['waves', 'Loose waves'], ['bun', 'Low bun']] },
       { key: 'body', title: 'Body type', items: [['curvy', 'Curvy'], ['slim', 'Slim'], ['athletic', 'Athletic']] }
     ] }
   ];
@@ -27,7 +34,11 @@
     active: [['Active_Tee', '#f4f1ea'], ['Active_Leggings', '#3a2a6b']], jumpsuit: [['Jump_Satin', '#b3124f'], ['Jump_Belt', '#e3b04b']], succubus: [['Succ_Leather', '#3a0a18'], ['Succ_Trim', '#c0123c']], tracksuit: [['Track_Jacket', '#d9dde6'], ['Track_Pants', '#232a45']], party: [['party_m', '#7a12cc']], gown: [['gown_m', '#008f5c']], sassy: [['sassy_top', '#ffbd00'], ['sassy_denim', '#1461e0']],
     biker: [['biker_j', '#b80514'], ['biker_jeans', '#1442b8']], boss: [['boss_s', '#8f033d'], ['boss_shirt', '#fff2e6']], executive: [['exec_shirt', '#9eccff'], ['exec_tr', '#0d1757']],
     bathrobe: [['robe_w', '#ff6694'], ['robe_t', '#fff5f0']], saree: [['saree_r', '#e00024'], ['saree_blouse', '#00753d']], lehenga: [['leh_pink', '#f20075'], ['leh_choli', '#420fad']],
-    kurti: [['kur_teal', '#009ead'], ['kur_orange', '#ff6600']], kimono: [['kim_k', '#5212b8'], ['kim_obi', '#ff578c']] };
+    kurti: [['kur_teal', '#009ead'], ['kur_orange', '#ff6600']], kimono: [['kim_k', '#5212b8'], ['kim_obi', '#ff578c']],
+    /* '*' is the main cloth of a sewn outfit */
+    hoodie: [['*', '#ffbccc']], trench: [['*', '#c9a878']], winter: [['*', '#8d5a3a']], cocktail: [['*', '#15121c']], newyear: [['*', '#141a4a']], sleepwear: [['*', '#9db4e6']], midnight: [['*', '#34346e']], silkrobe: [['*', '#d98fa6']], anarkali: [['*', '#0b6b52']], bridal: [['*', '#a3121f']], diwali: [['*', '#5a1a78']], holi: [['*', '#fbf8f2']], republic: [['*', '#ffffff']], rani: [['*', '#8d1730']], armour: [['*', '#1c2030']], captain: [['*', '#1f2d5c']], mage: [['*', '#333084']], snow: [['*', '#a9d8ff']], shinobi: [['*', '#2b2e42']], cyber: [['*', '#f4f7ff']], cricket: [['*', '#1f6ad6']] };
+  /* the plain model under each sewn outfit, for browsers that can only use the simple viewer */
+  var UNDER = { trench: 'office', winter: 'office', cocktail: 'party', bridal: 'lehenga', armour: 'jumpsuit', newyear: 'gown', sleepwear: 'tracksuit', midnight: 'tracksuit', silkrobe: 'kimono', captain: 'office', hoodie: 'tracksuit', cricket: 'tracksuit', shinobi: 'tracksuit', cyber: 'tracksuit', mage: 'tracksuit', snow: 'tracksuit', anarkali: 'tracksuit', rani: 'tracksuit', republic: 'tracksuit', holi: 'kurti', diwali: 'saree' };
   /* saved id: aiko:<outfit>:<hair>:<body>[:<sizes joined by dots>[:<colour 1 hex>[:<colour 2 hex>]]] */
   function extras(id) {
     var part = String(id).split(':'), n = String(part[4] || '').split('.'), sizes = {};
@@ -61,7 +72,7 @@
   function viewer() {
     if (window.MKCustom) return Promise.resolve();
     return viewP || (viewP = new Promise(function (res, rej) {
-      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=8';
+      var s = document.createElement('script'); s.src = BASE + 'vendor/nova-custom.js?v=6f4486eb';
       s.onload = res; s.onerror = function () { viewP = null; rej(new Error('Character viewer failed to load')); }; document.head.appendChild(s);
     }));
   }
@@ -75,11 +86,26 @@
       .then(function (r) { if (!r.ok) throw new Error('Character not found'); return r.json(); })
       .then(function (cfg) { return show(host, cfg, opts); });
   }
-  /* one file per outfit, so visitors only download the one that is worn */
+  /* Aiko is shown by the game's own code (materials, sewn outfits, simulated cloth): vendor/aiko-live.js, made from src/games/aiko-live.js.
+     If that cannot run, the simple viewer below takes over. */
+  var liveP = null;
+  function live() {
+    if (window.MKAikoLive) return Promise.resolve();
+    return liveP || (liveP = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = BASE + 'vendor/aiko-live.js?v=9bcfb9c9';
+      s.onload = res; s.onerror = function () { liveP = null; rej(new Error('Character viewer failed to load')); }; document.head.appendChild(s);
+    }));
+  }
   function mountWardrobe(host, m, id, opts) {
+    var c = choices(id), f = fit(c, extras(id));
+    return live().then(function () { return window.MKAikoLive.mount(host, { outfit: c.outfit, hair: c.hair, morphs: f.morphs, paint: f.paint, scale: f.scale, base: BASE + 'models/' + m.id + '/', rev: 6 }, opts); })
+      .catch(function () { host.querySelectorAll('canvas').forEach(function (x) { x.remove(); }); return mountPlain(host, m, id, opts); });
+  }
+  /* one file per outfit, so visitors only download the one that is worn */
+  function mountPlain(host, m, id, opts) {
     var c = choices(id), hide = [], f = fit(c, extras(id));
     m.options[1].items.forEach(function (x) { if (x[0] !== c.hair) hide.push('HAIR_' + x[0] + '__all'); });
-    return show(host, { type: '3d', main: c.outfit + '.glb', base: BASE + 'models/' + m.id + '/', rev: 6, name: 'Aiko', motion: 'file', clipFace: true, hide: hide, morphs: f.morphs, paint: f.paint, scale: f.scale,
+    return show(host, { type: '3d', main: (UNDER[c.outfit] || c.outfit) + '.glb', base: BASE + 'models/' + m.id + '/', rev: 6, name: 'Aiko', motion: 'file', clipFace: true, hide: hide, morphs: f.morphs, paint: f.paint, scale: f.scale,
       anims: { idle: 'Idle', listening: 'Idle', happy: 'Smile', excited: 'Jump', wink: 'Flirty', flirty: 'Flirty', spin: 'Spin', dance: 'Dance', laugh: 'Laugh', clap: 'Clap', namaste: 'Namaste', angry: 'Angry', sad: 'Sad', love: 'Blush', surprised: 'Wow', thinking: 'Think', confused: 'Think', concerned: 'Think', speaking: 'Talk', wave: 'Wave_Hello' } }, opts);
   }
   function mount(host, id, opts) {

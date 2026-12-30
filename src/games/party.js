@@ -264,7 +264,7 @@ export function createParty(x) {
       if (domain(m.id) && m.wave >= (d.tier > 1 ? 3 : 2)) { if (!m.claimed) { stat('domains'); claim(m.id); } return; }
       if (domain(m.id) && m.wave === 2) { m.wave = 3; big(Object.keys(x.zones).filter((k) => x.zones[k].boss)[(m.id.length + d.tier) % 7], .32 * TIER[d.tier][0] * tough()); story.banner(MODES[m.id].name, 'The guardian wakes'); return; }
       if (m.id === 'raid') { const full = raidLeft() > 0; count('raid'); pay((40 + m.wave * 10) * (full ? 1 : CONF.raidAfter / 100)); if (full && !raidLeft()) say('That was today\'s last floor with full pay.', 4); d.floor = Math.max(d.floor || 0, m.wave); if (!m.blessed) { m.blessed = true; return story.choose('Floor ' + m.wave + ' clear. Choose a blessing.', ['+15% attack', 'Heal 50%', 'Faster skills'], (i) => { if (i === 0) bless.atk += .15; else if (i === 1) heal(.5); else bless.cd = Math.min(.4, bless.cd + .1); refresh(); }); } }
-      if (m.id === 'arena') { if (m.wave > (d.arena || 0)) { d.arena = m.wave; pay(80); } else pay(20); }
+      if (m.id === 'arena') { const week = Math.floor((Date.now() + 198e5 - 4 * 864e5) / 6048e5), w = d.arenaWeek && d.arenaWeek.week === week ? d.arenaWeek : (d.arenaWeek = { week }); if (m.wave > (w.best || 0)) Object.assign(w, { best: m.wave, last: m.wave, sent: 0 }); if (m.wave > (d.arena || 0)) { d.arena = m.wave; pay(80); } else pay(20); }
       if (m.id === 'rush' && m.wave >= 3) { const week = Math.floor(Date.now() / 6048e5); if (d.week !== week) { d.week = week; pay(CONF.rushReward); return exit('Abyss cleared! Weekly reward claimed.'); } return exit('Abyss cleared! Weekly reward already claimed.'); }
     }
     m.wave++; m.blessed = false; const boost = (1 + m.wave * .16) * (domain(m.id) ? TIER[d.tier][0] : 1);

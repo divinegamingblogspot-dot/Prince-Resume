@@ -3,8 +3,10 @@
 import { art, full, face, img, icon } from './art.js';
 import { FLOORS } from './abyss.js';
 import { event, left as timeLeft, words as eventWords } from './events.js';
-import { boardPanel, clockText, DAILY } from './plus/board.js';
+import { boardPanel, clockText, DAILY, ARENA } from './plus/board.js';
 
+/* weeks start on Monday, like the board */
+const weekNo = () => Math.floor((Date.now() + 198e5 - 4 * 864e5) / 6048e5);
 export function createTabs(c) {
   const { d, save, el, btn, person, ROSTER, AIKO, EL, BURSTS, PASSIVE, WEAPONS, G, CONF, P } = c;
   const ROLE = { hit: 'Damage', heal: 'Healer', shield: 'Shield', buff: 'Support', freeze: 'Control', turret: 'Summoner' }, KIND = { sword: 'Sword', claymore: 'Greatsword', spear: 'Spear', bow: 'Bow', catalyst: 'Tome' };
@@ -122,7 +124,7 @@ export function createTabs(c) {
     const ev = eventCard(); if (ev) body.append(ev);
     body.append(head('🌀 ' + M.abyss.name + '  ★ ' + total + '/' + FLOORS.length * 3, M.abyss.text), floors);
     const big = (id, pic, note) => { const m = M[id], ok = q >= m.need, b = btn(ok ? 'pull' : '', ok ? 'Enter' : 'Opens at chapter ' + (m.need + 1), () => c.enter(id)); b.disabled = !ok; return box('q-place', img(pic, 'q-pic', m.name), box('q-plate', el('strong', '', m.name), el('span', '', m.text), el('small', '', note), b)); };
-    body.append(head('⚔️ Arena and challenges', 'Your first two party members fight beside you.'), box('q-places', big('arena', art('place-arena'), 'Best round ' + (d.arena || 0)), big('rush', art('boss-king'), 'Weekly reward ✦' + CONF.rushReward), big('raid', art('place-raid'), 'Best floor ' + (d.floor || 0) + ' · ' + (c.raidLeft() ? c.raidLeft() + ' floors left with full pay today' : 'full pay is back tomorrow, now ' + CONF.raidAfter + '%'))));
+    body.append(head('⚔️ Arena and challenges', 'Your first two party members fight beside you.'), box('q-places', big('arena', art('place-arena'), 'Best round ' + (d.arena || 0)), big('rush', art('boss-king'), 'Weekly reward ✦' + CONF.rushReward), big('raid', art('place-raid'), 'Best floor ' + (d.floor || 0) + ' · ' + (c.raidLeft() ? c.raidLeft() + ' floors left with full pay today' : 'full pay is back tomorrow, now ' + CONF.raidAfter + '%'))), boardPanel(d.arenaWeek && d.arenaWeek.week === weekNo() ? d.arenaWeek : {}, c.keep, ARENA));
     const day = c.daily(), dg = d.daily && d.daily.day === day.day ? d.daily : {}; body.append(head('📅 Daily Challenge', 'The same fight for everybody, new every midnight (Indian time). Today: ' + day.rule.name + '. ' + day.rule.text), box('q-places', big('daily', art('place-arena'), (dg.best ? 'Your best today ' + clockText(dg.best) : 'Last beast today: ' + day.beast) + (dg.run > 1 ? ' · ' + dg.run + ' days in a row' : '')), boardPanel(dg, c.keep, DAILY)));
     const g = d.gauntlet || {}; body.append(head('🏆 Boss Gauntlet', 'All ' + c.beasts() + ' great beasts in a row, against the clock.'), box('q-places', big('gauntlet', art('boss-queen'), g.best ? 'Your best time ' + clockText(g.best) : 'Not finished yet'), boardPanel(g, c.keep)));
     const R = c.realm(), beat = R.status().beat, bosses = box('q-places'); for (const [id, z] of Object.entries(c.zones)) if (z.boss) { const b = btn(beat[id] ? '' : 'pull', beat[id] ? 'Back tomorrow' : 'Fight', () => { c.close(); R.fight(id); }); b.disabled = !!beat[id]; bosses.append(box('q-place', img(art('boss-' + id), 'q-pic', z.boss[0]), box('q-plate', el('strong', '', z.boss[0]), el('span', '', z.name + ' · ' + z.boss[2] + ' HP'), el('small', '', beat[id] ? 'Defeated today' : 'Reward ✦' + CONF.bossDust), b))); }

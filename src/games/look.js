@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { time } from './gfx.js';
 import { surface } from './surface.js';
 import { hang, cull, shoes, heelOf, jewels, fringe, bun, waves, tailor, suits, EXTRA, bindOf } from './dress.js';
+import { couture } from './couture.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const EYES = { aiko: ['#2b1450', '#7a3df0', '#e6c8ff'], rin: ['#3a0d1c', '#d23a5e', '#ffd0c4'], kael: ['#0d2a4a', '#2f86d8', '#c8efff'], vex: ['#3a1204', '#e0761c', '#ffe9a0'], taro: ['#2a1608', '#8a5426', '#f0cf96'], nila: ['#04302e', '#12a08e', '#c2ffe6'],
@@ -105,7 +106,7 @@ export function sculpt(model) {
   if (body && model.userData.person === 'aiko') {
     const id = model.userData.wear || outfit, extra = EXTRA[id] && EXTRA[id][1]; model.userData.wear = id; model.userData.heel = heelOf(id); const n0 = body.geometry; body.userData.whole = { position: n0.attributes.position.clone(), normal: n0.attributes.normal, index: Array.from(n0.index.array) };
     if (extra && extra.bare) for (const o of skinned) if (/^OUTFIT_/.test(o.name)) o.removeFromParent();
-    hang(skinned.filter((o) => o.parent), body, id); if (extra) tailor(body, id, skinned.filter((o) => /^OUTFIT_/.test(o.name))); if (id === 'cocktail') cull(body, (v) => Math.abs(v.x) < .15 && v.y < 1.2 && v.y > .6); if (id === 'armour') cull(body, (v) => v.y < 1.19 && v.y > .3 && Math.abs(v.x) < .3 || Math.abs(v.x) > .33 && Math.abs(v.x) < .39 && v.y > .95);
+    hang(skinned.filter((o) => o.parent), body, id); if (extra) { tailor(body, id, skinned.filter((o) => /^OUTFIT_/.test(o.name))); couture(body, id); } if (id === 'cocktail') cull(body, (v) => Math.abs(v.x) < .15 && v.y < 1.2 && v.y > .6); if (id === 'armour') cull(body, (v) => v.y < 1.19 && v.y > .3 && Math.abs(v.x) < (v.y > .95 ? .17 : .3) || Math.abs(v.x) > .33 && Math.abs(v.x) < .39 && v.y > .95);
     shoes(body, id); jewels(body, extra && extra.trim, extra && extra.coat ? 1 : 0); if (stuff) { for (const k of ['swept', 'curtain', 'soft', 'none']) fringe(body, stuff, k); bun(body, stuff); const long = skinned.find((o) => /^HAIR_long/.test(o.name)); if (long) waves(long); }
     delete body.userData.whole; body.geometry.attributes.position.needsUpdate = true;
   }
@@ -257,8 +258,9 @@ export function lookFor(o, old, ramps, ctx) {
     m.userData.sway = ctx.male ? '' : 'hair'; return shade(m, 'hair' + m.userData.sway, HAIR_IN, HAIR_OUT, { uBind: bind, uFlow: ctx.flow, uRoot: { value: own[0] }, uTip: { value: own[1] } }, ctx.male ? '' : SWAY.hair); }
   if (/Teeth|Tongue/.test(name)) return mouth(o, name, bind, ramps);
   if (/Blush|Lashes|Petal/.test(name)) { if (/Petal/.test(name)) old.color.set('#f3a9bd'); return null; }
+  if (name === 'Neon') { const m = new THREE.MeshBasicMaterial({ name, vertexColors: true }); m.color.setScalar(1.7); return m; }
   const cast = CUT[who], part = /_Top$/.test(name) ? 0 : /_Legs$/.test(name) ? 1 : /_Boots$/.test(name) ? 2 : /_Belt$/.test(name) ? 3 : -1, cape = /_cape$/.test(name), finish = (FINISH.find((f) => f[0].test(name)) || [0, name === 'Shoes' ? 3 : cape ? 2 : 0])[1];
-  const x = EXTRA[ctx.wear] && who === 'aiko' ? EXTRA[ctx.wear][1] : null, base = /^OUTFIT_/.test(o.name) && !/shoes|_(coat|cocktail|armour|veil)|scarf/.test(o.name), hangs = who === 'aiko' && !/kur_white/.test(name) && (HANGS.test(o.name) || /coat_skirt|cocktail_skirt|pyjama_hem/.test(o.name)), airy = /veil|armour_cape/.test(o.name), print = x && x.print && base ? x.print : 0;
+  const x = EXTRA[ctx.wear] && who === 'aiko' ? EXTRA[ctx.wear][1] : null, base = /^OUTFIT_/.test(o.name) && !/shoes|_(coat|cocktail|armour|veil)|scarf/.test(o.name), hangs = who === 'aiko' && !/kur_white/.test(name) && (HANGS.test(o.name) || /coat_skirt|cocktail_skirt|pyjama_hem|couture_skirt/.test(o.name)), airy = /veil|armour_cape/.test(o.name), print = x && x.print && base ? x.print : 0;
   const tint = x && x.tone && base ? Object.entries(x.tone).find(([k]) => (k ? new RegExp(k, 'i').test(o.name + name) && !/trouser/.test(o.name) : !/shirt|blouse|choli|Gold|dupatta|pallu|legg/i.test(name))) : null, finishX = x && x.finish != null && base ? x.finish : finish;
   const m = make({ color: tint ? new THREE.Color(tint[1]) : old.color.clone(), map: old.map, normalMap: old.normalMap, vertexColors: old.vertexColors, normalScale: finish === 1 || finish === 3 ? new THREE.Vector2(.06, .06) : new THREE.Vector2(.22, .22) }, ramps.world);
   const swings = who === 'aiko' && /^ACC_(drops|jhumka)/.test(o.name) ? 'ear' : who === 'aiko' && /^ACC_necklace/.test(o.name) ? 'chest' : ''; m.userData.sway = hangs ? 'cloth' : airy ? 'veil' : swings; for (const t of [m.map, m.normalMap]) if (t && !t.userData.fine) { t.userData.fine = true; t.anisotropy = 8; if (part >= 0) t.repeat.multiplyScalar(2.6); }
@@ -278,7 +280,7 @@ export function fit(model, tall = 1.75) { const k = tall / 1.63; model.scale.mul
 /* hairstyle, fringe and jewellery on a dressed Aiko; anything left out keeps its usual choice */
 export function setStyle(model, st = {}) {
   model.traverse((o) => { if (!o.isMesh || o.userData.outline) return; const n = o.material.name; if (!o.userData.own) { Object.defineProperty(o.userData, 'own', { value: o.material, enumerable: false }); } const isHair = /^Hair$/.test(n), cloth = /^OUTFIT_/.test(o.name) && !/shoes|armour|buttons|belt|scarf|veil/i.test(o.name) && !/Gold|shirt|blouse|choli|legg/i.test(n); if (isHair) { o.material = o.userData.own; if (st.hairTone) recolor(o, st.hairTone); } else if (cloth) { o.material = o.userData.own; if (st.tone && !/trousers|shorts|Legg|Pants/i.test(o.name)) recolor(o, st.tone); const u = o.material.userData.look; if (u && u.uFinish) { if (u.uFinish.first == null) u.uFinish.first = u.uFinish.value; u.uFinish.value = st.finish >= 0 && st.finish != null ? st.finish : u.uFinish.first; } } });
-  const id = model.userData.wear || 'casual', worn = new Set(st.jewels || suits(id)), hair = st.hair || (id === 'bridal' || id === 'gown' || id === 'cocktail' ? 'bun' : id === 'boss' || id === 'newyear' ? 'waves' : 'long'), front = st.fringe || (hair === 'bun' ? 'curtain' : 'swept');
+  const id = model.userData.wear || 'casual', worn = new Set(st.jewels || suits(id)), hair = st.hair || (EXTRA[id] && EXTRA[id][1].hair) || (id === 'bridal' || id === 'gown' || id === 'cocktail' ? 'bun' : id === 'boss' || id === 'newyear' ? 'waves' : 'long'), front = st.fringe || (hair === 'bun' ? 'curtain' : 'swept');
   model.traverse((o) => { if (o.userData.outline) return; const h = /^HAIR_(long|bob|ponytail|twintails|waves|bun)/.exec(o.name); if (h) o.visible = h[1] === hair; else if (o.userData.fringe) o.visible = o.userData.fringe === front; else if (o.userData.acc) o.visible = worn.has(o.userData.acc); else if (/^Hair_Flower/.test(o.name)) o.visible = worn.has('flower'); });
   return { hair, fringe: front, jewels: [...worn] };
 }

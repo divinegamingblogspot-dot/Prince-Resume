@@ -63,9 +63,9 @@ window.shootWeapon = async (id) => {
 };
 window.people = Object.keys(ROSTER).concat(['aiko', 'caspian', 'isolde', 'nyx', 'neve', 'ren', 'nadim', 'elin', 'juno', 'garron', 'willow', 'oriel', 'samir', 'hale', 'rook', 'brisa', 'tamsin', 'finch', 'pia']); window.weapons = Object.keys(WEAPONS); window.ready = 1;
 /* Aiko in one outfit, for the shop */
-window.shootWear = async (id) => {
-  const s = stage('#ff9fd6'), root = new THREE.Group(); s.add(root); const me = await aiko(id, root), model = me.model; root.rotation.y = .3; root.updateMatrixWorld(true);
+window.shootWear = async (id, turn = .3, big = 1) => {
+  const s = stage('#ff9fd6'), root = new THREE.Group(); s.add(root); const me = await aiko(id, root), model = me.model; root.rotation.y = turn; root.updateMatrixWorld(true);
   settle(me, { ...FEET, arms: [[-.24, .86, -.66], [.34, -.86, -.4], [.02, .27, -1], [.2, .02, -1]] });
   model.traverse((o) => { const d = o.morphTargetDictionary; if (d) { if (d.Smile != null) o.morphTargetInfluences[d.Smile] = .45; if (d.Blink != null) o.morphTargetInfluences[d.Blink] = 0; } });
-  const cam = new THREE.PerspectiveCamera(20, 3 / 4, .1, 50); cam.position.set(0, 1, 5.9); cam.lookAt(0, .9, 0); renderer.setSize(1080, 1440, false); renderer.setClearColor(0, 0); renderer.render(s, cam); return out(330, 440);
+  const cam = new THREE.PerspectiveCamera(20, 3 / 4, .1, 50); cam.position.set(0, 1, 5.9); cam.lookAt(0, .9, 0); if (id === 'mage') { cam.position.set(0, 1.12, 6.5); cam.lookAt(0, 1.02, 0); } renderer.setSize(1080, 1440, false); renderer.setClearColor(0, 0); renderer.render(s, cam); return out(330 * big, 440 * big);
 };

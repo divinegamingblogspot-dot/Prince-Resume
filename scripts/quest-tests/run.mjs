@@ -47,6 +47,15 @@ const TESTS = {
     for (let i = 0; i < 400 && !m.party.data.arenaWeek; i++) { m.P.hp = m.P.max; m.foes.length = 0; step(1); }
     const w = m.party.data.arenaWeek; return !!w && w.best >= 1 && w.last === w.best && w.sent === 0 ? true : 'saved: ' + JSON.stringify(w);
   }),
+  'wardrobe: every costume loads, walks and jumps without errors': async (g) => g.run(async () => {
+    const m = __mk3, bad = []; m.party.active && 0; for (const id of ['captain', 'hoodie', 'cricket', 'shinobi', 'cyber', 'mage', 'snow', 'anarkali', 'rani', 'republic', 'armour']) {
+      m.closet.wear(id); const t0 = Date.now(), model = () => { let w = null; m.hero.traverse((o) => { if (o.userData.wear) w = o; }); return w; }; while (!(model() && model().userData.wear === id) && Date.now() - t0 < 40000) { await new Promise((r) => setTimeout(r, 150)); step(1); }
+      const w = model(); if (!w || w.userData.wear !== id) { bad.push(id + ' did not load'); continue; }
+      let sewn = 0, broken = 0; w.traverse((o) => { if (o.isMesh && /^OUTFIT_/.test(o.name) && !o.userData.outline) { sewn++; const a = o.geometry.attributes, p = a.position.array, k = a.skinWeight; for (let i = 0; i < p.length; i++) if (!Number.isFinite(p[i])) { broken++; break; } if (k) for (let i = 0; i < k.count; i++) { const t = k.getX(i) + k.getY(i) + k.getZ(i) + k.getW(i); if (Math.abs(t - 1) > .03) { broken++; break; } } } });
+      if (sewn < 3) bad.push(id + ' has only ' + sewn + ' pieces'); if (broken) bad.push(id + ' has ' + broken + ' broken pieces'); m.P.vx = 1; step(20); m.P.vx = 0; step(5);
+    }
+    return bad.join('; ');
+  }),
   'under 18: no flirty emotes': async () => { const g = await game({}, { minor: true }), r = await g.run(() => __mk3.plus.emotes.play('bendkiss') === false && __mk3.plus.emotes.play('wave') === true); await g.close(); return r; }
 };
 const want = process.argv.slice(2), names = Object.keys(TESTS).filter((n) => !want.length || want.some((w) => n.includes(w))); let failed = 0, g = null;

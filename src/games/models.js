@@ -34,7 +34,7 @@ export function createModels(x) {
     clearTimeout(wake); if (x.dead()) return;
     while (busy < 3 && queue.length) {
       let i = 0, d = 1e9; queue.forEach((q, k) => { const f = far(q); if (f < d) { d = f; i = k; } }); if (d > 48) { if (busy) return; if (quiet++ < 6) { wake = setTimeout(next, 900); return; } } quiet = 0;
-      busy++; const { url, ok, no } = queue.splice(i, 1)[0], [file, wear] = url.split('#'); fetchModel(file, x.version).then((buf) => new Promise((o, n) => x.loader.parse(buf, '/models/', o, n))).then((g) => {
+      busy++; const { url, ok, no } = queue.splice(i, 1)[0], [file, wear] = url.split('#'); fetchModel(file, x.version, /\/cast\//.test(file) && !!x.small && x.small()).then((buf) => new Promise((o, n) => x.loader.parse(buf, '/models/', o, n))).then((g) => {
         const m = g.scene; m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); if (wear) m.userData.wear = wear; styleAiko(m); m.updateMatrixWorld(true); if (/cast/.test(url)) prepare(m); ok({ m, clips: g.animations });
       }).catch(no).finally(() => { busy--; next(); });
     }

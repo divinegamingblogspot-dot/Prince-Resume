@@ -231,7 +231,9 @@ function start(mode, stage, api) {
   const closet = { outfits: () => outfits, wearing: () => outfit, style: () => { const o = look; return Object.assign({}, o, aikoModel ? setStyle(aikoModel, o) : {}); }, wear: (id) => { store.set('mk:w3:outfit', id); outfit = id; audio.sfx('ui'); say('Changing…', 2); dressHero(id, () => { say(OUTFITS[id][0] + ' on.', 2); if (wardrobe) wardrobe(); }, () => say('That outfit could not load. Check your connection.', 3)); }, restyle: (o) => { look = o ? Object.assign({}, look, o) : {}; store.set('mk:w3:style', look); wearLook(); } };
 
   /* companions' own 3D bodies, styled like Aiko */
-  const load3d = createModels({ near: (p) => Math.hypot(p.x - hero.position.x, p.z - hero.position.z), loader, version: 4, dead: () => dead, lite: () => pipe.level === 'lite' });
+  const load3d = createModels({ near: (p) => Math.hypot(p.x - hero.position.x, p.z - hero.position.z), loader, version: 4, dead: () => dead, lite: () => pipe.level === 'lite',
+    /* villagers take the light file (about 1.3 MB instead of 3.3) except on a computer set to Ultra or higher */
+    small: () => touch || !/^(extreme|max|ultra)$/.test(pipe.level) });
 
   /* ---------- enemies, effects ---------- */
   const inkLine = outlineMaterial(.003);

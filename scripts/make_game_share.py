@@ -23,5 +23,5 @@ def make(name, thumb, title, text):
     y += 12
     for l in out[:3]: d.text((64, y), l, font=mid, fill='#dfe3ff'); y += 42
     d.text((64, 556), 'marketerr Play', font=small, fill='white'); bg.save(f'images/share/{name}.jpg', quality=84, optimize=True, progressive=True)
-make('play', 'aikos-quest', 'Free online games', 'Fourteen games in your browser. No download, no sign-up.')
+make('play', 'aikos-quest', 'Free online games', 'Fifteen games in your browser. No download, no sign-up.')
 for s, g in GAMES.items(): make('play-' + s, s, g[0], g[2])

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { time as clock, toon, outlineMaterial, styleAiko, makeSky, makeWater, windy, makeDrift, makePipeline, firstLevel, LEVELS } from './gfx.js';
+import { MEADOW, nightFlora, glowAt, forgetGlow } from './plus/vivid.js';
 import { createRelief } from './relief.js';
 import { createCull } from './cull.js';
 import { saved } from './lod.js';
@@ -70,7 +71,10 @@ let RB;
 const rbox = () => RB || (RB = new RoundedBoxGeometry(1, 1, 1, 4, .12));
 const mat = (c) => mats[c] || (mats[c] = toon({ color: c }));
 const glow = (c, k = 1.4) => mats['g' + c + k] || (mats['g' + c + k] = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k }));
-const G = { box: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.SphereGeometry(.5, 40, 28), cone: new THREE.ConeGeometry(.5, 1, 32), cyl: new THREE.CylinderGeometry(.5, .5, 1, 36), rock: new THREE.DodecahedronGeometry(.5) };
+/* rounder shapes where a mouse says it is a computer; phones keep the light ones */
+const FINE = typeof matchMedia === 'function' && matchMedia('(pointer:fine)').matches;
+function boulder() { const g = new THREE.IcosahedronGeometry(.5, 4), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .13 * Math.sin(x * 7.1 + 1.3) * Math.cos(z * 6.3) + .09 * Math.sin(y * 9.7 + x * 4.1) + .045 * Math.sin(z * 17 + y * 13); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; }
+const G = { box: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.SphereGeometry(.5, FINE ? 64 : 40, FINE ? 44 : 28), cone: new THREE.ConeGeometry(.5, 1, FINE ? 56 : 32, FINE ? 4 : 1), cyl: new THREE.CylinderGeometry(.5, .5, 1, FINE ? 64 : 36), rock: FINE ? boulder() : new THREE.DodecahedronGeometry(.5) };
 function mesh(geo, color, sx, sy, sz, x = 0, y = 0, z = 0, parent) { const m = new THREE.Mesh(G[geo], mat(color)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; if (parent) parent.add(m); return m; }
 const ELEMENTS = [{ name: 'Fire', c: '#ff6b35', i: '🔥' }, { name: 'Ice', c: '#6ecbff', i: '❄️' }, { name: 'Lightning', c: '#c58bff', i: '⚡' }, { name: 'Water', c: '#3f8cff', i: '💧' }, { name: 'Wind', c: '#5ff0c0', i: '🌪️' }, { name: 'Stone', c: '#e0b04a', i: '🪨' }];
 /* two different elements on one enemy react */
@@ -93,7 +97,7 @@ function start(mode, stage, api) {
   const sky = { quest: '#9fd3ff', survival: '#9fd3ff', dungeon: '#17132b', drive: '#141a35', arena: '#2a1b3d', city: '#bfe3ff' }[mode];
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 50, 170);
   const LOOK = {
-    quest: { high: '#2a63e0', sun: '#ffe2a8', night: 0, shafts: .5, bloom: .36, threshold: .92, sat: 1.24, tint: '#fff3e6' },
+    quest: { high: '#2a63e0', sun: '#ffe2a8', night: 0, shafts: .62, bloom: .42, threshold: .92, sat: 1.24, tint: '#fff3e6' },
     survival: { high: '#2a63e0', sun: '#ffe2a8', night: 0, shafts: .8, bloom: .45, threshold: .92, sat: 1.2, tint: '#fff3e6' },
     dungeon: { high: '#05030c', sun: '#8b6cff', night: .4, bloom: .85, threshold: .72, sat: 1.18, tint: '#f1e6ff' },
     drive: { high: '#03040d', sun: '#c9d6ff', night: 1, bloom: .3, threshold: .92, sat: 1.25, tint: '#e8f0ff' },
@@ -107,8 +111,8 @@ function start(mode, stage, api) {
   /* many identical small things drawn in one go */
   function instances(geo, color, n, place, material) { const im = new THREE.InstancedMesh(typeof geo === 'string' ? G[geo] : geo, material || mat(color), n), o = new THREE.Object3D(); for (let i = 0; i < n; i++) { place(o, i); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.receiveShadow = true; scene.add(im); return im; }
   const ring = (min, max) => { const a = rnd(0, 6.283), d = Math.sqrt(rnd(min * min, max * max)); return [Math.cos(a) * d, Math.sin(a) * d]; };
-  function meadow(r) {
-    scene.add(makeGrass(r, pipe.level === 'lite' ? 1800 : touch ? 4600 : 13000, 3, mode === 'quest' ? taken : null));
+  function meadow(r) { forgetGlow(); nightFlora(scene, r * .92, pipe.level === 'lite' ? 40 : touch ? 90 : 230, mode === 'quest' ? taken : null);
+    scene.add(makeGrass(r, touch ? (pipe.level === 'lite' ? 1800 : 5200) : MEADOW[pipe.level] || 14000, 3, mode === 'quest' ? taken : null));
     if (mode !== 'quest') for (const c of ['#ffe066', '#ff8fb1', '#ffffff']) instances(new THREE.SphereGeometry(.5, 10, 7), c, 70, (o) => { const [x, z] = ring(5, r); o.position.set(x, .22, z); o.scale.setScalar(rnd(.16, .26)); o.rotation.set(0, 0, 0); });
     makeRidges(scene);
   }
@@ -401,8 +405,8 @@ function start(mode, stage, api) {
   }
 
   const DRIFT = {
-    quest: [{ color: '#ffb3d1', n: 260, size: .2, fall: .55, sway: 1.4, additive: false }, { color: '#fff2a8', n: 120, size: .16, fall: -.2, sway: .8, high: 5, bright: 1.6 }],
-    survival: [{ color: '#d8ff7a', n: 170, size: .2, fall: -.1, sway: 1.2, high: 5, bright: 2 }],
+    quest: [{ color: '#ffb3d1', n: 260, size: .2, fall: .55, sway: 1.4, additive: false }, { color: '#fff2a8', n: 190, size: .16, fall: -.2, sway: .8, high: 5, bright: 1.6 }, { color: '#ffe9c0', n: 150, size: .03, fall: -.04, sway: .5, spread: 15, high: 4.5, bright: .8 }],
+    survival: [{ color: '#ffe9c0', n: 130, size: .03, fall: -.04, sway: .5, spread: 15, high: 4.5, bright: .8 }, { color: '#d8ff7a', n: 170, size: .2, fall: -.1, sway: 1.2, high: 5, bright: 2 }],
     dungeon: [{ color: '#ff8a3a', n: 260, size: .17, fall: -1.1, sway: .9, spread: 18, high: 8, bright: 2.2 }, { color: '#9d7bff', n: 90, size: .24, fall: -.3, sway: .6, spread: 18, bright: 1.6 }],
     arena: [{ color: '#ff6fd8', n: 180, size: .2, fall: -.9, sway: .5, bright: 2 }, { color: '#6ef3d6', n: 180, size: .2, fall: -.6, sway: .5, bright: 2 }],
     city: [{ color: '#fff3b0', n: 160, size: .18, fall: .25, sway: 1, bright: 1.6 }],
@@ -630,7 +634,7 @@ function start(mode, stage, api) {
   const noon = { hemi: hemi.intensity, sun: sun.intensity, env: scene.environmentIntensity, sunC: sun.color.clone() }, dusk = new THREE.Color('#ff9a5a'), moon = new THREE.Color('#8fa8ff'), nightSky = new THREE.Color('#0d1433'), dayBg = new THREE.Color(), lastBg = new THREE.Color(-1, -1, -1), dayFog = new THREE.Color();
   function daynight(h, set) {                     // set: a place with a light of its own, whatever the hour
     const d = set == null ? daylight(h) : set, edge = set == null ? 1 - Math.abs(d * 2 - 1) : 0;
-    hemi.intensity = noon.hemi * (.32 + .68 * d); sun.intensity = noon.sun * (.14 + .86 * d); scene.environmentIntensity = noon.env * (.25 + .75 * d);
+    glowAt(d, clock.value); hemi.intensity = noon.hemi * (.32 + .68 * d); sun.intensity = noon.sun * (.14 + .86 * d); scene.environmentIntensity = noon.env * (.25 + .75 * d);
     sun.color.copy(moon).lerp(noon.sunC, d).lerp(dusk, edge * .55);
     if (!scene.background.equals(lastBg)) { dayBg.copy(scene.background); dayFog.copy(scene.fog.color); }   // travel changed the sky
     scene.background.copy(nightSky).lerp(dayBg, d); scene.fog.color.copy(nightSky).lerp(dayFog, d); lastBg.copy(scene.background);

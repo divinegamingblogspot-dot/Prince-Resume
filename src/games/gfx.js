@@ -15,6 +15,7 @@ import { WorldLight, POWER, Grade, Upscale, lutFor } from './post.js';
 import { opts, onOpt } from './opts.js';
 import { addStrands } from './strands.js';
 import { createCascades } from './shadows.js';
+import { mirrorSize, seaMirror } from './plus/vivid.js';
 /* glowing dots are sized for the picture that is really drawn, not for the one the upscaler makes of it */
 export const dots = { value: 1 };
 
@@ -132,9 +133,9 @@ export function makeSky(low, high, sunColor, night) {
 /* rippled water: sky reflection at a low angle, sun path and foam at the shore */
 export function makeWater(radius, deep, shallow) {
   const material = new THREE.ShaderMaterial({ fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { deep: { value: new THREE.Color(deep) }, shallow: { value: new THREE.Color(shallow) }, glint: { value: 1 }, shore: { value: 78 } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { deep: { value: new THREE.Color(deep) }, shallow: { value: new THREE.Color(shallow) }, glint: { value: 1 }, shore: { value: 78 }, mirror: { value: null }, mirrorM: { value: new THREE.Matrix4() }, mirrorOn: { value: 0 } }]),
     vertexShader: 'varying vec3 w; uniform float time;\n#include <fog_pars_vertex>\nvoid main(){ vec4 wp = modelMatrix * vec4(position,1.); w = wp.xyz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n }',
-    fragmentShader: `uniform vec3 deep, shallow; uniform float time, glint, shore; varying vec3 w;
+    fragmentShader: `uniform vec3 deep, shallow; uniform float time, glint, shore, mirrorOn; uniform sampler2D mirror; uniform mat4 mirrorM; varying vec3 w;
     #include <fog_pars_fragment>
     vec2 slope(vec2 p, vec2 d, float f, float sp){ return d * cos(dot(p, d) * f + time * sp) * f; }
     float wh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -146,7 +147,10 @@ export function makeWater(radius, deep, shallow) {
       vec3 n = normalize(vec3(-g.x, 1., -g.y)), v = normalize(cameraPosition - w), sunD = normalize(vec3(-.35, .28, .9));
       float fres = pow(1. - max(dot(n, v), 0.), 4.), dist = length(p);
       vec3 c = mix(shallow, deep, smoothstep(shore, shore + 45., dist));
-      c = mix(c, vec3(.55, .75, 1.) * (.25 + .75 * glint), fres * .75);
+      vec3 above = vec3(.55, .75, 1.) * (.25 + .75 * glint); float shine = fres * .75;
+      /* a true mirror: the world as seen from under the water, bent by the waves */
+      if (mirrorOn > .5) { vec4 mp = mirrorM * vec4(w, 1.); vec2 mu = clamp(mp.xy / mp.w + g * .045, .002, .998); vec3 seen = min(texture2D(mirror, mu).rgb, vec3(6.)); above = mix(above, seen, .92); shine = .05 + .85 * pow(1. - max(dot(n, v), 0.), 3.); }
+      c = mix(c, above, shine);
       c += vec3(.5, .8, .7) * wnet(p * .5) * smoothstep(shore + 30., shore, dist) * .55 * glint; float crest = smoothstep(.58, .8, wn(p * .55 + time * .22) * .6 + wn(p * 1.7 - time * .3) * .4); c = mix(c, vec3(.92, .98, 1.), crest * .26 * smoothstep(shore + 4., shore + 26., dist));
       c += vec3(3.2, 2.7, 2.) * pow(max(dot(reflect(-v, n), sunD), 0.), 140.) * glint;
       float foam = smoothstep(2.6, 0., dist - shore + sin(atan(p.y, p.x) * 60. + time * 2.) * .5 + sin(time * 1.3) * .6); foam = max(foam, smoothstep(5.5, 0., abs(dist - shore - 5. - sin(time * .5) * 3.)) * smoothstep(.45, .7, wn(p * 1.9 + time * .25)) * .8);
@@ -157,7 +161,7 @@ export function makeWater(radius, deep, shallow) {
       #include <fog_fragment>
     }` });
   material.uniforms.time = time;
-  const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 96), material); m.rotation.x = -Math.PI / 2; return m;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 96), material); m.rotation.x = -Math.PI / 2; seaMirror(m, material.uniforms); return m;
 }
 
 /* bend grass in the wind (instanced cones) */
@@ -253,6 +257,7 @@ export function makePipeline(renderer, scene, camera, sun, look) {
   const light = () => { const o = opts(); real.value = STYLE[o.style]; grain.value = level === 'lite' || level === 'high' || soft && level === 'ultra' ? 0 : 1; renderer.toneMapping = { filmic: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping }[o.tone]; if (gradePass) { const u = gradePass.uniforms; u.tLut.value = lutFor(o.lut); u.lut.value = o.lut === 'natural' ? 0 : 1; } };
   const hairs = () => { const on = opts().strands && grain.value > 0; scene.traverse((q) => { if (q.userData.strand) q.visible = on; }); };
   function set(next) {
+    mirrorSize.value = soft || !opts().mirror ? 0 : { extreme: .75, max: .55, ultra: .4 }[next] || 0;
     level = next; const o = opts(), top = level === 'max' || level === 'extreme', power = soft && !top ? null : POWER[level], kind = [level, top || hd, o.smooth, o.light || o.fog || o.mirror || o.expo || o.flare || o.blur, o.fog, o.upscale].join(); light();
     if (composer && kind === built) { hairs(); return resize(); }
     built = kind; drop(); renderer.setPixelRatio(ratioNow()); renderer.setSize(w, h, false); const ratio = drawn();

@@ -12,9 +12,9 @@ const VERT = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.x
 const quad = (frag, uniforms, defines) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms, defines: defines || {}, depthTest: false, depthWrite: false, toneMapped: false });
 /* how much work each graphics level may do. No entry: the plain picture without any of this */
 export const POWER = {
-  extreme: { slices: 3, steps: 6, bounce: 1, contact: 14, ssr: 40, vol: 20 },
-  max: { slices: 2, steps: 4, bounce: 1, contact: 9, ssr: 26, vol: 13 },
-  ultra: { slices: 1, steps: 4, bounce: 1, contact: 0, ssr: 16, vol: 7 }
+  extreme: { slices: 3, steps: 6, bounce: 1, contact: 14, ssr: 48, vol: 30 },
+  max: { slices: 2, steps: 4, bounce: 1, contact: 10, ssr: 32, vol: 20 },
+  ultra: { slices: 1, steps: 4, bounce: 1, contact: 6, ssr: 20, vol: 11 }
 };
 
 /* view-space position from a picture coordinate and a distance; works with shifted cameras too */

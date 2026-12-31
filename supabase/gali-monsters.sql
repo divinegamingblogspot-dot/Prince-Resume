@@ -1,4 +1,5 @@
 -- Gali Monsters (games/gali-monsters): cloud saves for signed-in players, next to Aiko's Quest.
+-- Not run on the live database yet (31 Dec 2026): run this file once in the Supabase SQL editor to switch on cloud saves.
 -- Only the list of allowed games changes. Existing saves, rights and policies stay as they are.
 begin;
 alter table public.game_saves drop constraint if exists game_saves_game_check;

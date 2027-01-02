@@ -1,0 +1,13 @@
+{
+ "code": 5,
+ "name": "1.5",
+ "size": 63480,
+ "sha256": "765abfeea06b060e948b80f1f15ba501d4166b11400bf84e52147f845faa224c",
+ "cert": "f74cfd7bbd1ebe8f914d8eead7871f171bd5ef0eab9fd79488bdcadc0b3dd2ce",
+ "date": "2027-01-02",
+ "min": 0,
+ "notes": [
+  "The app now updates itself: you get this window when a new version is out",
+  "The loading screen tells you when it is fetching a new version of the game"
+ ]
+}

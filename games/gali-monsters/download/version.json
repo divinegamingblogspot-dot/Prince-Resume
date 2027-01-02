@@ -1,15 +1,15 @@
 {
- "code": 10,
- "name": "1.10",
- "size": 2505490,
- "sha256": "87160fab0f2a329a3ba89e30e2aa484a1aa8cb13689ea96b9baeaacd46837a87",
+ "code": 11,
+ "name": "1.11",
+ "size": 2505666,
+ "sha256": "97d068504b0ec29dbd05aa984c6bd548b50d765733f22bf68b1b79002eb55707",
  "cert": "7b4b60b3f2289c816955729fba48fd5ce03ef26df268e41bfce9b7f6951d8b23",
  "date": "2027-01-02",
  "min": 0,
  "notes": [
   "Your game is now saved the moment you close the app",
+  "“Add a run from a file” opens right where your save file is",
   "Battles, wild monsters and talk scenes are shown from further back",
-  "The Talk button no longer hides behind the movement buttons",
-  "The app updates itself: you get this window when a new version is out"
+  "The Talk button no longer hides behind the movement buttons"
  ]
 }

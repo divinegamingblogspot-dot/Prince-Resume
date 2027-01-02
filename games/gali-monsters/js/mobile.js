@@ -21,8 +21,8 @@ css.textContent = `
  .touch #tools .row,#tools .row{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;gap:4px;background:rgba(5,40,46,.92);border-radius:18px;padding:5px;backdrop-filter:blur(8px)}
  #tools .row button{flex:1;min-height:48px;padding:3px 0 0;font-size:13px;background:transparent}
  #tools .row button:active{background:var(--pink)}
- #pads{bottom:calc(var(--b) + 62px)}#act{bottom:calc(var(--b) + 214px)!important}
- #hint{bottom:calc(var(--b) + 214px)!important}
+ #pads{bottom:calc(var(--b) + 62px)}#act,.touch #act{right:var(--r);bottom:calc(var(--b) + 214px)!important;max-width:calc(100cqw - var(--l) - var(--r));overflow:hidden;text-overflow:ellipsis}
+ #hint,.touch #hint{bottom:calc(var(--b) + 336px)!important}
 }`;
 document.head.append(css);
 

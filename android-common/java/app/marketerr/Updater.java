@@ -69,6 +69,8 @@ public final class Updater {
     private long looked;
     private boolean busy, asking, closed;
     private BroadcastReceiver answer;
+    /* the app saves the game here: called just before an update is fetched */
+    public Runnable before;
 
     /* base: the folder on the website with version.json and the app file */
     public Updater(Activity a, String base, String file, int card, int accent, int ink) {
@@ -117,6 +119,19 @@ public final class Updater {
             @JavascriptInterface public String version() { return name; }
             @JavascriptInterface public int code() { return mine; }
             @JavascriptInterface public boolean canUpdate() { return on; }
+            /* the page's saved games, written at once. The browser part of the phone puts its own storage on disk only about once a minute, so without
+               this copy a player who closes the app, or updates it, could lose the last minute. */
+            @JavascriptInterface public synchronized boolean keep(String t) {
+                if (t == null || t.length() > 12_000_000) return false;
+                File f = new File(app.getFilesDir(), "saves.json"), n = new File(app.getFilesDir(), "saves.new");
+                try (FileOutputStream o = new FileOutputStream(n)) { o.write(t.getBytes("UTF-8")); o.getFD().sync(); } catch (IOException e) { n.delete(); return false; }
+                return n.renameTo(f);
+            }
+            @JavascriptInterface public synchronized String kept() {
+                File f = new File(app.getFilesDir(), "saves.json");
+                byte[] b = new byte[(int) f.length()];
+                try (java.io.DataInputStream i = new java.io.DataInputStream(new FileInputStream(f))) { i.readFully(b); return new String(b, "UTF-8"); } catch (IOException e) { return ""; }
+            }
             @JavascriptInterface public void check() { if (on) app.runOnUiThread(() -> { if (!busy && box == null) look(true); }); }
         };
     }
@@ -251,6 +266,7 @@ public final class Updater {
     private void download() {
         if (busy || box == null) return;
         busy = true;
+        if (before != null) before.run();
         final long size = next.optLong("size");
         final String want = next.optString("sha256"), url = base + file + "?v=" + next.optInt("code");
         final File f = new File(app.getCacheDir(), "update.apk");

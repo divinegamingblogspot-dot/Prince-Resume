@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         updater = new Updater(this, BuildConfig.UPDATE_BASE, "aikos-quest.apk", 0xFF1C1446, 0xFFFFD166, 0xFF2A1850);
+        updater.before = () -> web.evaluateJavascript("dispatchEvent(new Event('mk-keep'))", null);
         open();
         updater.start();
     }

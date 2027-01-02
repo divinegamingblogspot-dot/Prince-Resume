@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         updater = new Updater(this, BuildConfig.UPDATE_BASE, "gali-monsters.apk", 0xFF073B42, 0xFFF5A623, 0xFF2A1408);
+        updater.before = () -> web.evaluateJavascript("dispatchEvent(new Event('mk-keep'))", null);
         open();
         updater.start();
     }

@@ -5,6 +5,14 @@
 import { G, $, sheet, toast, testing } from './stage.js';
 const own = document.querySelector('meta[name="gm-build"]')?.content, App = window.MKApk, here = !window.GM_OFFLINE && !window.claude;
 const keepS = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }, keepL = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+/* The Android app keeps its own copy of the saves: the browser part of a phone writes localStorage to disk only about once a minute, so a player who
+   closes the app at once could lose that minute. This runs before main.js reads the save. */
+if (App?.keep) {
+  const ST = 'gm-stamp', mine = (k) => /^(gm-|gali-monsters)/.test(k) && k !== ST, all = () => { const v = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (mine(k)) v[k] = localStorage.getItem(k); } return v; };
+  try { const c = JSON.parse(App.kept() || 'null'), here = +localStorage.getItem(ST) || 0; if (c?.at > here) { for (const k of Object.keys(all())) if (!(k in c.v)) localStorage.removeItem(k); for (const k in c.v) localStorage.setItem(k, c.v[k]); localStorage.setItem(ST, c.at); console.info('saves: newer copy of the app used'); } } catch (e) { /* then the page's own save stands */ }
+  const put = () => setTimeout(() => { try { if (G.mode !== 'title' && G.mode !== 'boot' && G.S) { G.keep?.(); G.save?.(true); } const at = Math.max(Date.now(), (+localStorage.getItem(ST) || 0) + 1); if (App.keep(JSON.stringify({ at, v: all() }))) localStorage.setItem(ST, at); } catch (e) { /* the page's own save is still there */ } }, 0);
+  addEventListener('pagehide', put); addEventListener('mk-keep', put); document.addEventListener('visibilitychange', () => { if (document.hidden) put(); });
+}
 /** the player is standing in the gali or on the start screen, with nothing open */
 const free = () => !G.sheetOn && !G.B && !document.querySelector('.panel') && (G.mode === 'title' && window.galiReady || G.mode === 'play' && !G.ride && !G.solo && !G.khel);
 const wait4 = () => new Promise(res => { const t = setInterval(() => { if (free()) { clearInterval(t); res(); } }, 1500); });
@@ -32,8 +40,8 @@ G.appHtml = () => App?.canUpdate?.() ? `<h3>Android app</h3><p>Version ${String(
 document.addEventListener('click', (e) => { if (e.target.closest?.('[data-appupd]')) App.check(); });
 if (window.GaliApp && !App && here) fetch('/games/gali-monsters/download/version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(async (n) => {
   if (!n?.code) return; let kept = 0, got = 0;
-  const steps = async () => { for (;;) { const k = await ask('New app: move once', [{ t: '1. Save my game to a file', s: 'All your runs, into Downloads on this phone', r: kept ? 'Done' : '' }, { t: '2. Download the new app', s: `Version ${n.name}, ${(n.size / 1048576).toFixed(1)} MB. Opens in your browser`, r: got ? 'Done' : '', off: !kept }], { note: 'This old app cannot update itself. Do both steps, then remove this app and open the downloaded file. In the new app choose Saved runs, Add a run from a file. From then on updates come by themselves.', close: 'Later' });
-    if (k === 0) { const r = await G.allRunsFile?.(); if (r === null) { kept = 1; toast('No game to save yet. Go to step 2', 4); } else if (r) { kept = 1; toast('Check that gali-monsters-save.json is in Downloads', 5); } else toast('The file could not be saved. Try again, or sign in under Online to keep it in the cloud', 5); }
+  const steps = async () => { for (;;) { const k = await ask('New app: move once', [{ t: '1. Save my game to a file', s: 'All your runs, into Downloads on this phone', r: kept === 2 ? 'Not needed' : kept ? 'Done' : '' }, { t: '2. Download the new app', s: `Version ${n.name}, ${(n.size / 1048576).toFixed(1)} MB. Opens in your browser`, r: got ? 'Done' : '', off: !kept }], { note: 'This old app cannot update itself. Do both steps, then remove this app and open the downloaded file. In the new app choose Saved runs, Add a run from a file. From then on updates come by themselves.', close: 'Later' });
+    if (k === 0) { const r = await G.allRunsFile?.(); if (r === null) { kept = 2; toast('There is no game on this phone yet. Go to step 2', 4); } else if (r) { kept = 1; toast('Check that gali-monsters-save.json is in Downloads', 5); } else toast('The file could not be saved. Try again, or sign in under Online to keep it in the cloud', 5); }
     else if (k === 1) { got = 1; location.href = 'https://github.com/divinegamingblogspot-dot/Prince-Resume/releases/download/gali-apk/gali-monsters.apk'; } else return; } };
   const b = document.createElement('button'); b.type = 'button'; b.textContent = 'New app version · Get it'; b.onclick = steps; box.append(b); box.classList.add('new');
   if (Date.now() - (+keepL('gm-oldapp') || 0) < 72e6) return; keepL('gm-oldapp', Date.now()); steps();

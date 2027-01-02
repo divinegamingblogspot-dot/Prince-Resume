@@ -150,6 +150,7 @@ Both apps (Gali Monsters and Aiko's Quest) look for a newer version each time th
 - **The games themselves** do not wait for an app update. They come live from the website; an open game offers "Update available" within three minutes of a change.
 - **The signing key**: Android only accepts an update signed with the same key. Each app's key sits in a draft release, `app-key-gali` and `app-key-aiko`, which only people with write access to the repository can see. Never publish or delete those drafts. Download both files once and keep a copy somewhere private. If a key is missing, the build stops instead of making a new one.
 - **Apps from before 2 January 2027** were each signed with a different key, so Android refuses to update them. They tell the player how to move: save the game (file in Gali Monsters, account in Aiko's Quest), remove the old app, install the new one.
+- **Saves inside the apps**: each app also writes the saved game into its own folder when it goes to the background and before an update (`keep` and `kept` in `Updater.java`). The browser part of a phone writes its storage only about once a minute, so this keeps the last minute.
 - **Test**: Actions > Test the app updates > Run workflow plays a whole update of both apps on Android emulators and keeps pictures of every step. Code: `android-common/java/app/marketerr/Updater.java`, `scripts/apps/`.
 - The Play Store version has none of this: Google updates it, and its rules forbid apps from updating themselves.
 

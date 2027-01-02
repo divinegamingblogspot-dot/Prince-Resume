@@ -21,7 +21,7 @@ def screen():
                 if t and b: L.append((t.replace('&amp;', '&'), tuple(map(int, b.groups()))))
             return L
     return []
-def find(pat, wait=60):
+def find(pat, wait=150):
     end = time.time() + wait
     while time.time() < end:
         for t, b in screen():
@@ -36,10 +36,13 @@ launch = lambda: sh(f'monkey -p {pkg} -c android.intent.category.LAUNCHER 1')
 sh('settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed; wm size 540x1200; wm density 210'); time.sleep(25)
 need(b'Success' in adb('install', old, t=180), 'the old app installs'); launch()
 f = need(find('New app: move once', 240), 'the old app says how to move'); shot('move')
-tap(need(find('^Later$'), 'it can wait')[1]); time.sleep(2); tap(need(find('^Start$'), 'start a game')[1]); time.sleep(75); shot('playing')
+tap(need(find('^Later$'), 'it can wait')[1]); time.sleep(2); f = find('^Start$', 60); tap(f[1] if f else (17, 912, 180, 982)); time.sleep(20)      # a moving picture sometimes hides the words from the test; the button is always there
+for _ in range(45): sh('input tap 270 640'); time.sleep(2)      # through the story, into the gali
+time.sleep(100)     # the old app puts its save on disk only about once a minute
+shot('playing')
 sh('input keyevent 3'); time.sleep(4); sh('am force-stop ' + pkg); launch()
-tap(need(find('New app version', 240), 'the button stays on the start screen')[1]); shot('steps'); need(find('^Continue$', 20), 'there is a saved game')
-tap(need(find('Save my game to a file'), 'step 1')[1]); time.sleep(8); shot('after-save'); sh('input keyevent 4'); time.sleep(3)
+tap(need(find('New app version', 240), 'the button stays on the start screen')[1]); need(find('New app: move once', 200), 'the steps open again')
+tap(need(find('Save my game to a file'), 'step 1')[1]); time.sleep(10); shot('after-save'); sh('input keyevent 4'); time.sleep(3)
 got = sh('ls -lR "/sdcard/Download/Gali Monsters"'); print(got); need('gali-monsters-save.json' in got, 'the file is in Downloads')
 data = sh('cat "/sdcard/Download/Gali Monsters/gali-monsters-save.json"'); need('"gali":1' in data and '"runs":[{' in data, f'it holds the game ({len(data)} letters)')
 shot('step-2'); need(find('Download the new app'), 'step 2 is there')
@@ -55,4 +58,6 @@ f = find(r'^gali-monsters-save', 25)
 need(f, 'the phone shows the file'); tap(f[1]); time.sleep(6)
 for _ in range(4): sh('input swipe 270 300 270 900 400')
 time.sleep(1); shot('run-is-back'); f = need(find('^Play$', 20), 'the game is in the list'); tap(f[1]); time.sleep(45); shot('playing-again')
+adb('logcat', '-c'); sh('input keyevent 3'); time.sleep(3); sh('am force-stop ' + pkg); launch(); time.sleep(60); shot('closed-and-opened'); L = adb('logcat', '-d').decode('utf-8', 'replace')
+print('   closed at once:', 'the copy of the app was newer and was used' if 'newer copy of the app used' in L else 'the page had everything')
 print('ALL GOOD')

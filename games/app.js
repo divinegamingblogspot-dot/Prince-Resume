@@ -3,6 +3,15 @@
 (function(){"use strict";
 var html=document.documentElement;if(!html.classList.contains('a-app'))return;
 var TIPS=['Two different elements on one enemy react. Fire and water make steam.','Hold Jump in the air to unfold the glider.','A dodge at the very last moment slows time down.','Boxes and pots can be lifted. Attack throws them.','Hold the attack button, wait for the ring, then let go.','The sun, the rain and the hour change who you meet in the village.','Run down a hill and jump: the glider carries you much further.','Friends remember what you did together. Ask them.','Two tall rocks stand in every region, with something on top.','Menu, Settings, Picture: choose the look that suits your device.','Motes of light belong to the shrine. It makes you stronger.','Press 📷 at any time. The world waits while you pose.'];
+/* ---------- the Android app keeps its own copy of the saves: the browser part writes localStorage to disk only about once a minute ---------- */
+(function(){
+  var A=window.MKApk,S='mk:stamp';if(!A||!A.keep)return;
+  function mine(k){return /^mk:/.test(k)&&k!==S}
+  function all(){var v={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(mine(k))v[k]=localStorage.getItem(k)}return v}
+  try{var c=JSON.parse(A.kept()||'null'),here=Number(localStorage.getItem(S))||0;if(c&&c.at>here){Object.keys(all()).forEach(function(k){if(!(k in c.v))localStorage.removeItem(k)});for(var k in c.v)localStorage.setItem(k,c.v[k]);localStorage.setItem(S,c.at);if(window.console)console.info('saves: newer copy of the app used')}}catch(e){}
+  function put(){setTimeout(function(){try{var at=Math.max(Date.now(),(Number(localStorage.getItem(S))||0)+1);if(A.keep(JSON.stringify({at:at,v:all()})))localStorage.setItem(S,at)}catch(e){}},0)}
+  addEventListener('pagehide',put);addEventListener('mk-keep',put);document.addEventListener('visibilitychange',function(){if(document.hidden)put()});
+})();
 var $=function(s){return root.querySelector(s)},root=document.getElementById('a-boot'),fill=0,want=0,raf=0,tip=Math.floor(Math.random()*TIPS.length),tipT=0,state='load',ctl=null,leaving=0;
 if(!root)return;
 function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}

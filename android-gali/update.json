@@ -1,8 +1,9 @@
 {
   "min": 0,
   "notes": [
-    "Battles, wild monsters and talk scenes are shown from further back, so you see everything",
+    "Your game is now saved the moment you close the app",
+    "Battles, wild monsters and talk scenes are shown from further back",
     "The Talk button no longer hides behind the movement buttons",
-    "The app now updates itself: you get this window when a new version is out"
+    "The app updates itself: you get this window when a new version is out"
   ]
 }

@@ -1,0 +1,14 @@
+{
+ "code": 9,
+ "name": "1.9",
+ "size": 2504518,
+ "sha256": "be90d727ac38902f37fd11ae57e8dc9709204c5cff0e34402ec35176d74e4815",
+ "cert": "7b4b60b3f2289c816955729fba48fd5ce03ef26df268e41bfce9b7f6951d8b23",
+ "date": "2027-01-02",
+ "min": 0,
+ "notes": [
+  "Battles, wild monsters and talk scenes are shown from further back, so you see everything",
+  "The Talk button no longer hides behind the movement buttons",
+  "The app now updates itself: you get this window when a new version is out"
+ ]
+}

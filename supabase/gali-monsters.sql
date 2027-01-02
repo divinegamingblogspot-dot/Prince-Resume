@@ -1,8 +1,8 @@
 -- Gali Monsters (games/gali-monsters): cloud saves, the ranked season and Toli for signed-in players.
--- NOT RUN on the live database yet (2 Jan 2027). Run this file once in the Supabase SQL editor to switch all three on.
+-- APPLIED to the live project on 2027-01-02 (migration gali_monsters_cloud_saves_ranked_toli). Reference copy.
 -- What it changes:
 --   * game_saves and save_game() also accept 'gali-monsters'. Existing saves, rights and policies stay as they are
---   * new tables gali_ranks, gali_tolis, gali_toli_members. Nobody can read or write them directly, only through the functions below
+--   * new tables gali_ranks, gali_tolis, gali_toli_members, gali_toli_tries. Nobody can read or write them directly, only through the functions below
 --   * new functions gali_rank_report/table/shadows, gali_toli_get/create/join/leave/hit, and gali_admin_list/do for the admin page
 --   * one row in public.games, only if it is missing, and its line under the game if that still says 206 or 256 monsters
 -- It is safe to run twice. Match results come from the players' own phones, so the limits below slow a cheater down but cannot stop one:

@@ -67,10 +67,20 @@
   Cache-Control: no-cache
 /games/build.json
   Cache-Control: no-store
-/games/gali-monsters/download/*
+/games/gali-monsters/build.json
+  Cache-Control: no-store
+/games/gali-monsters/download/gali-monsters.apk
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment; filename="gali-monsters.apk"
   Cache-Control: no-cache
+/games/gali-monsters/download/version.json
+  Cache-Control: no-store
+/games/aikos-quest/download/aikos-quest.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="aikos-quest.apk"
+  Cache-Control: no-cache
+/games/aikos-quest/download/version.json
+  Cache-Control: no-store
 /images/quest/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

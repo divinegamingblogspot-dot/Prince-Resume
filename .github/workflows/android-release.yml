@@ -24,7 +24,9 @@ jobs:
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: android
+          sparse-checkout: |
+            android
+            android-common
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

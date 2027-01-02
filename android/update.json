@@ -1,0 +1,7 @@
+{
+  "min": 0,
+  "notes": [
+    "The app now updates itself: you get this window when a new version is out",
+    "The loading screen tells you when it is fetching a new version of the game"
+  ]
+}

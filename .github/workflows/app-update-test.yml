@@ -1,0 +1,126 @@
+name: Test the app updates
+
+# Plays a whole update on Android emulators. By hand: Actions > Test the app updates > Run workflow. The pictures are in the run's files.
+on:
+  push:
+    branches: ["app-update-test"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-update-test
+  cancel-in-progress: true
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { short: gali, slug: gali-monsters, folder: android-gali, tag: gali-apk, pkg: app.galimonsters, api: 35 }
+          - { short: aiko, slug: aikos-quest, folder: android, tag: aiko-apk, pkg: app.aikosquest, api: 34, more: -dns-server 10.0.2.2 }     # the big 3D village stops the test phone, so this one plays without the website
+          - { short: gali, slug: gali-monsters, folder: android-gali, tag: gali-apk, pkg: app.galimonsters, api: 29 }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Signing key
+        run: bash scripts/apps/signing_key.sh ${{ matrix.short }} games/${{ matrix.slug }}/download/version.json
+      - name: Build two versions
+        run: |
+          cd ${{ matrix.folder }}
+          for n in 9001 9002; do
+            GITHUB_RUN_NUMBER=$n gradle --no-daemon assembleDirect -PupdateBase=http://10.0.2.2:8099/
+            cp app/build/outputs/apk/direct/app-direct.apk "$RUNNER_TEMP/$n.apk"
+          done
+          # the app people have now, when it already carries the kept key
+          cd .. && git fetch -q origin main && (git show "origin/main:games/${{ matrix.slug }}/download/version.json" && git show "origin/main:games/${{ matrix.slug }}/download/${{ matrix.slug }}.apk" > "$RUNNER_TEMP/live.apk") || echo "no app with the kept key yet"
+      - name: Let the emulator run fast
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none ${{ matrix.more }}
+          script: python3 scripts/apps/test_update.py ${{ matrix.slug }} ${{ matrix.pkg }} "$([ -s "$RUNNER_TEMP/live.apk" ] && echo "$RUNNER_TEMP/live.apk" || echo -)" "$RUNNER_TEMP/9001.apk" "$RUNNER_TEMP/9002.apk"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.short }}-${{ matrix.api }}
+          path: shots
+      # the same pictures as a branch of their own, to look at without downloading anything
+      - if: always()
+        run: |
+          [ -d shots ] || exit 0
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git clone -q --depth 1 -b app-update-shots "$url" s 2>/dev/null || { git init -q -b app-update-shots s; git -C s remote add origin "$url"; }
+          mkdir -p "s/${{ matrix.short }}-${{ matrix.api }}" && git -C s rm -rqf --ignore-unmatch "${{ matrix.short }}-${{ matrix.api }}" && mkdir -p "s/${{ matrix.short }}-${{ matrix.api }}"
+          cp shots/*.png "s/${{ matrix.short }}-${{ matrix.api }}/"
+          cd s && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Update test ${{ matrix.short }} on Android API ${{ matrix.api }}"
+          for i in 1 2 3 4; do git push -q origin app-update-shots && break; sleep 4; git pull -q --rebase origin app-update-shots || true; done
+
+  # from an app that could not update itself (before 2 January 2027) to the new one, with the saved game. Needs the live website and the published app.
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The old app and the new one
+        id: apps
+        run: |
+          git fetch -q origin main
+          git show "origin/main:games/gali-monsters/download/version.json" || { echo "not published yet"; exit 0; }
+          git show "origin/main:games/gali-monsters/download/gali-monsters.apk" > "$RUNNER_TEMP/new.apk"
+          git show 7d2f36a:games/gali-monsters/download/gali-monsters.apk > "$RUNNER_TEMP/old.apk"
+          echo "go=1" >> "$GITHUB_OUTPUT"
+      - if: steps.apps.outputs.go
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - if: steps.apps.outputs.go
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 scripts/apps/test_move.py "$RUNNER_TEMP/old.apk" "$RUNNER_TEMP/new.apk"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-move
+          path: shots
+      - if: always()
+        run: |
+          [ -d shots ] || exit 0
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git clone -q --depth 1 -b app-update-shots "$url" s 2>/dev/null || { git init -q -b app-update-shots s; git -C s remote add origin "$url"; }
+          git -C s rm -rqf --ignore-unmatch move-35; mkdir -p s/move-35; cp shots/*.png s/move-35/
+          cd s && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Move test on Android API 35"
+          for i in 1 2 3 4; do git push -q origin app-update-shots && break; sleep 4; git pull -q --rebase origin app-update-shots || true; done

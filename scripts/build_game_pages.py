@@ -144,7 +144,8 @@ for slug, (title, cat, tag, desc, intro, how, tips, faq) in GAMES.items():
         mb = lambda p: f'{os.path.getsize("games/gali-monsters/" + p) / 1e6:.1f} MB'
         get = ('<section class="g-get" id="download"><h2>Download the game</h2><div class="g-row"><a class="g-btn" href="/games/gali-monsters/download/gali-monsters.apk" download="gali-monsters.apk">Android app <span class="g-mb">' + mb('download/gali-monsters.apk') + '</span></a>'
                   '<a class="g-btn g-alt" href="/games/gali-monsters/offline/game.txt" download="Gali-Monsters.html">One file for a computer <span class="g-mb">' + mb('offline/game.txt') + '</span></a></div>'
-                  '<p>Both play without internet. On Android, open the downloaded file and allow installs from your browser if it asks. On a computer, open the file in Chrome or Edge. On iPhone, play here in the browser.</p></section>')
+                  '<p>Both play without internet. On Android, open the downloaded file and allow installs from your browser if it asks. On a computer, open the file in Chrome or Edge. On iPhone, play here in the browser.</p>'
+                  '<p>The Android app updates itself: when a new version is out it shows “Update now”. An app from before 2 January 2027 has to be replaced once by hand. Open it, save your game to a file when it asks, remove it, then install this one.</p></section>')
     about = (f'<section class="g-about"><h2>About {v(title)}</h2><p>{v(intro)}</p><h2>How to play</h2><ol>{li(how)}</ol>{GUIDES if slug == 'aikos-quest' else ''}<h2>Tips for a better score</h2><ul>{li(tips)}</ul><h2>Questions</h2>'
              + ''.join(f'<details><summary>{v(q)}</summary><p>{v(x)}</p></details>' for q, x in faq) + '</section>')
     main = (f'<main class="inner-page portfolio-system g-page"><div class="portfolio-breadcrumb"><a href="/">marketerr.OS</a><b>/</b><a href="/play">Play</a><b>/</b><span>{v(title)}</span></div>'

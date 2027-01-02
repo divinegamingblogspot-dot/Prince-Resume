@@ -19,7 +19,7 @@ const F=window.fetch.bind(window);window.fetch=(u,o)=>{const m=/\\/data\\/(\\w+)
 const W=window.Worker;let url;window.Worker=function(){url||=URL.createObjectURL(new Blob(['const H=',JSON.stringify(D.heads),';self.fetch=()=>Promise.resolve(new Response(H));',document.getElementById('w').textContent],{type:'text/javascript'}));return new W(url)};'''
 h=open(G+'/index.html').read()
 h=re.sub(r'<script type="importmap">.*?</script>\s*','',h,flags=re.S)
-h=re.sub(r'<meta name="robots"[^\n]*\n|<link rel="(?:canonical|icon|apple-touch-icon)"[^\n]*\n|<script src="/supabase-config.js[^\n]*\n','',h)
+h=re.sub(r'<meta name="robots"[^\n]*\n|<meta name="gm-build"[^\n]*\n|<link rel="(?:canonical|icon|apple-touch-icon)"[^\n]*\n|<script src="/supabase-config.js[^\n]*\n','',h)
 h=h.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="mobile-web-app-capable" content="yes">',1)
 tags=''.join(f'<script type="application/json" id="d-{k}">{esc(json.dumps(v,ensure_ascii=False,separators=(",",":")))}</script>\n' for k,v in data.items())
 tags+=f'<script type="text/plain" id="w">{esc(worker)}</script>\n<script>{boot}</script>\n<script>{esc(main)}</script>'

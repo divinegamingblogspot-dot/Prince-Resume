@@ -11,7 +11,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('push', function (e) { e.waitUntil(self.registration.showNotification('New enquiry', { body: 'Someone wrote to you. Tap to open your leads.', icon: '/images/icons/icon-192.png', badge: '/images/icons/icon-192.png', tag: 'lead', renotify: true, data: '/admin' })); });
 self.addEventListener('notificationclick', function (e) { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) { for (var i = 0; i < l.length; i++) if (/\/admin/.test(l[i].url)) return l[i].focus(); return self.clients.openWindow('/admin'); })); });
 function trim(cache) { return cache.keys().then(function (ks) { if (ks.length > MAX) return cache.delete(ks[0]).then(function () { return trim(cache); }); }); }
-function skip(u) { return u.origin !== location.origin || /^\/(admin|portal|sw\.js|games\/build\.json)/.test(u.pathname) || u.search.indexOf('t=') > -1 && /portal/.test(u.pathname); }
+function skip(u) { return u.origin !== location.origin || /^\/(admin|portal|sw\.js|games\/([\w-]+\/)*(build|version)\.json)|\.apk$/.test(u.pathname) || u.search.indexOf('t=') > -1 && /portal/.test(u.pathname); }
 self.addEventListener('fetch', function (e) {
   var req = e.request; if (req.method !== 'GET') return;
   var url = new URL(req.url); if (skip(url)) return;

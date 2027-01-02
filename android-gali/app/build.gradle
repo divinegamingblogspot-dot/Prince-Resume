@@ -4,6 +4,8 @@ def packGame = tasks.register('packGame', Copy) {
     from('../../games/gali-monsters/offline/game.txt') { rename { 'game.html' } }
     into layout.buildDirectory.dir('game')
 }
+/* Where the app looks for its own updates (android-common/java/app/marketerr/Updater.java). The test workflow puts its own server here. */
+def updates = (project.findProperty('updateBase') ?: 'https://marketerr.divinegamingblogspot.workers.dev/games/gali-monsters/download/').toString()
 android {
     namespace 'app.galimonsters'
     compileSdk 36
@@ -13,8 +15,26 @@ android {
         targetSdk 36
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
         versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+        buildConfigField 'String', 'UPDATE_BASE', '"' + updates + '"'
+        manifestPlaceholders.testServer = updates.startsWith('http:') ? 'true' : 'false'
     }
-    sourceSets { main { assets.srcDir layout.buildDirectory.dir('game') } }
-    buildTypes { release { minifyEnabled false } }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        /* the key of the website's app, fetched by scripts/apps/signing_key.sh; without it (on your own computer) the ordinary test key */
+        direct {
+            initWith debug
+            if (System.getenv('APP_KEY_FILE')) { storeFile file(System.getenv('APP_KEY_FILE')); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false }
+        /* the app people download from the website: it can update itself */
+        direct { initWith release; signingConfig signingConfigs.direct; matchingFallbacks = ['release'] }
+    }
+    sourceSets {
+        main { java.srcDirs += '../../android-common/java'; assets.srcDir layout.buildDirectory.dir('game') }
+        direct { manifest.srcFile '../../android-common/direct/AndroidManifest.xml' }
+    }
+    lint { checkReleaseBuilds false }
 }
 tasks.named('preBuild') { dependsOn packGame }

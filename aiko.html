@@ -46,7 +46,7 @@ h1 img{width:40px;height:40px;border-radius:10px}
 .a-line{fill:none;stroke:#e9d6b4;stroke-width:1.6;opacity:.6}.a-cap{fill:#4a2f22}.a-paper{fill:color-mix(in srgb,#ffb45e calc(var(--on,0)*100%),#4a4368)}.a-rib{stroke:rgba(60,28,10,.35);stroke-width:1;fill:none}.a-halo{fill:#ffb45e;opacity:calc(var(--on,0)*.3);filter:blur(9px)}.a-lamp{animation:a-swing 3.4s ease-in-out var(--d) infinite alternate}
 .a-line2{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;gap:20px;align-items:baseline}.a-what{font-weight:600}.a-pc{font:700 22px/1 Lantern,Georgia,serif;font-variant-numeric:lining-nums}
 .a-tip{max-width:900px;margin:8px auto 0;min-height:1.5em;color:#ddd3f2;transition:opacity .35s}.a-tip.out{opacity:0}
-.a-fail,.a-go2{appearance:none;border:0;border-radius:12px;background:#ffb45e;color:#2a1408;font:700 16px/1 system-ui,sans-serif;padding:15px 26px;margin:14px auto 0;display:block;cursor:pointer}.a-fail[hidden]{display:none}
+.a-fail,.a-move ol{margin:14px 0 0;padding-left:22px;line-height:1.5}.a-move li+li{margin-top:8px}.a-move p{margin:0;line-height:1.5}.a-move h2{margin:0 40px 8px 0;font-size:24px}.a-plain{background:none!important;box-shadow:inset 0 0 0 2px #241a3c}.a-tools .a-new{background:#ffd166;color:#2a1850;border-color:#ffd166}.a-go2{appearance:none;border:0;border-radius:12px;background:#ffb45e;color:#2a1408;font:700 16px/1 system-ui,sans-serif;padding:15px 26px;margin:14px auto 0;display:block;cursor:pointer}.a-fail[hidden]{display:none}
 .a-go{position:absolute;left:0;right:0;bottom:17%;margin:auto;width:max-content;max-width:90%;background:none;border:0;color:inherit;font:600 clamp(17px,2.4vw,22px)/1 system-ui,sans-serif;padding:20px 40px;opacity:0;pointer-events:none;text-shadow:0 1px 14px rgba(18,13,46,.9);cursor:pointer;border-radius:14px}.a-go:focus-visible{outline:2px solid #ffb45e}
 .a-tools{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1s .6s;padding:0 16px;flex-wrap:wrap}.a-tools button{appearance:none;border:1px solid rgba(255,246,230,.34);background:rgba(18,13,46,.55);color:#fff6e6;border-radius:12px;font:600 14px/1 system-ui,sans-serif;padding:13px 17px;cursor:pointer}
 .t-title .a-art{opacity:0}.t-title .a-foot{opacity:0;pointer-events:none}.t-title .a-name{opacity:1}.t-title .a-go{opacity:1;pointer-events:auto;animation:a-breathe 2.6s ease-in-out 1.2s infinite;transition:opacity .8s .7s}.t-title .a-tools{opacity:1;pointer-events:auto}.t-title{cursor:pointer}
@@ -73,9 +73,10 @@ button.a-langfloat{position:fixed;left:max(18px,env(safe-area-inset-left));botto
 <h1><img src="/images/aiko/icon-192.png" alt="">Aiko's Quest</h1>
 <div class="a-install" id="install">
 <button type="button" id="pwa" hidden>Install app</button>
-<a id="apk" href="https://github.com/divinegamingblogspot-dot/prince-resume/releases/download/aiko-apk/aikos-quest.apk" hidden>Download Android APK</a>
+<a id="apk" download="aikos-quest.apk" hidden>Download Android APK</a>
 <a href="/play">All games</a>
 <p id="how">On Android use Install app or the browser menu, then Add to Home screen. On iPhone tap Share, then Add to Home Screen.</p>
+<p id="apknote" hidden>The Android app updates itself. If your app is from before 2 January 2027, sign in under Account, remove that app, then install this one and sign in again.</p>
 </div>
 <div id="arcade"><p>Loading the game…</p></div>
 <noscript><p>The game needs JavaScript.</p></noscript>
@@ -94,11 +95,11 @@ b.onclick=function(){if(!ask)return;ask.prompt();ask.userChoice.then(function(){
 (function(){var K='mk:w3:lang',on=false;try{on=(localStorage.getItem(K)||localStorage.getItem('mk:lang'))==='hi'}catch(e){}[].forEach.call(document.querySelectorAll('.a-lang'),function(l){if(on){l.textContent='English';l.lang='en'}l.setAttribute('aria-label',on?'Switch to English':'हिन्दी में खेलें (play in Hindi)');l.onclick=function(e){e.stopPropagation();try{localStorage.setItem(K,on?'en':'hi');localStorage.setItem('mk:lang',on?'en':'hi')}catch(x){}location.reload()}})})();
 /* the APK link appears once a build has been published */
 var apk=document.getElementById('apk');
-if(!app)fetch('https://api.github.com/repos/divinegamingblogspot-dot/prince-resume/releases/tags/aiko-apk').then(function(r){if(r.ok)apk.hidden=false}).catch(function(){});
+if(!app)fetch('/games/aikos-quest/download/version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(n){if(!n)return;apk.href='/games/aikos-quest/download/aikos-quest.apk';apk.hidden=false;apk.textContent='Download Android app '+n.name+' ('+(n.size/1048576).toFixed(1)+' MB)';document.getElementById('apknote').hidden=false}).catch(function(){});
 })();
 </script>
 <script src="supabase-config.js?v=789aea25"></script>
 <script src="games/cloud.js?v=19015434" defer></script>
-<script src="games/app.js?v=9bf04531" defer></script>
+<script src="games/app.js?v=565a33fb" defer></script>
 <script src="games/hub.js?v=3dca1d9e" defer></script>
 </body></html>

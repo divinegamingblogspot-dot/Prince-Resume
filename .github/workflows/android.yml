@@ -3,15 +3,22 @@ name: Build Aiko APK
 on:
   push:
     branches: ["main"]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "android-common/**", "scripts/apps/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# one build at a time, so an older app never overwrites a newer one
+concurrency:
+  group: aiko-apk
+  cancel-in-progress: true
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -21,17 +28,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      # keep one signing key between builds, so a new APK installs over the old one
-      - uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: aiko-debug-keystore-v1
-      - name: Build
-        run: cd android && gradle --no-daemon assembleDebug
-      - name: Publish the APK
+      # one key for every build: without it phones refuse the update
+      - name: Signing key
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk aikos-quest.apk
-          gh release view aiko-apk >/dev/null 2>&1 || gh release create aiko-apk --title "Aiko's Quest for Android" --notes "Install aikos-quest.apk. Android may ask you to allow installs from your browser."
-          gh release upload aiko-apk aikos-quest.apk --clobber
+          KEY_B64: ${{ secrets.AIKO_KEY_B64 }}
+        run: bash scripts/apps/signing_key.sh aiko games/aikos-quest/download/version.json
+      - name: Build
+        run: cd android && gradle --no-daemon assembleDirect
+      # release page, website copy, and version.json, which tells the installed apps that there is an update
+      - name: Hand it out
+        run: python3 scripts/apps/publish_app.py aikos-quest android/app/build/outputs/apk/direct/app-direct.apk aiko-apk android/update.json "Aiko's Quest for Android"

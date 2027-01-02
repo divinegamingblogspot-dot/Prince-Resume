@@ -16,18 +16,23 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/* The game and nothing else: icon, loading screen, title screen, play. The page behind it is the live one, so updates arrive by themselves;
+import app.marketerr.Updater;
+
+/* The game and nothing else: icon, loading screen, title screen, play. The page behind it is the live one, so changes to the game arrive by themselves; a new app file is offered by the Updater;
    its files are saved on the phone by the page. */
 public class MainActivity extends Activity {
     private static final String HOST = "marketerr.divinegamingblogspot.workers.dev";
     private static final String HOME = "https://" + HOST + "/aiko?source=apk#aikos-quest";
     private WebView web;
+    private Updater updater;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        updater = new Updater(this, BuildConfig.UPDATE_BASE, "aikos-quest.apk", 0xFF1C1446, 0xFFFFD166, 0xFF2A1850);
         open();
+        updater.start();
     }
 
     private void open() {
@@ -47,6 +52,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         s.setSupportZoom(false);
+        web.addJavascriptInterface(updater.bridge(), "MKApk");      // the page shows the version and can ask for an update
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -84,8 +90,8 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) hideBars(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); updater.resume(); }
+    @Override protected void onDestroy() { updater.stop(); web.destroy(); super.onDestroy(); }
 
     /* Back closes what is open in the game first; on the title screen it leaves the app */
     @Override

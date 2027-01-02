@@ -17,6 +17,7 @@ function loop(t){raf=requestAnimationFrame(loop);if(fill<want){fill=Math.min(wan
 function nextTip(){var p=$('.a-tip');p.classList.add('out');setTimeout(function(){tip=(tip+1)%TIPS.length;p.textContent=TIPS[tip];p.classList.remove('out')},380)}
 function say(t){$('.a-what').textContent=t}
 function mb(n){return (n/1048576).toFixed(1)}
+var upd=false;
 function sound(on){put('mk:app:mute',on?'0':'1');var b=$('.a-sound');b.textContent=on?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(on));window.MKMute=!on}
 $('.a-tip').textContent=TIPS[tip];paint();raf=requestAnimationFrame(loop);sound(get('mk:app:mute')!=='1');
 $('.a-sound').onclick=function(e){e.stopPropagation();sound(window.MKMute)};
@@ -27,11 +28,12 @@ $('.a-account').onclick=function(e){e.stopPropagation();if(!window.MKCloud||!MKC
 /* ---------- from the first file to the first step ---------- */
 function begin(o){
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);state='load';root.className='';root.hidden=false;fill=want=0;paint();ctl=null;html.classList.remove('a-on');$('.a-fail').hidden=true;
-  say(o.have?'Opening the village':'First visit: downloading '+mb(o.size)+' MB, once');
-  o.load(function(k,got,total){want=Math.max(want,k*.72);if(!o.have)say('Downloading '+mb(got)+' of '+mb(total)+' MB')}).then(function(files){
+  upd=!o.have&&(get('mk:app:had')==='1'||!!get('mk:w3:quest'));if(o.have)put('mk:app:had','1');
+  say(o.have?'Opening the village':upd?'New version: downloading '+mb(o.size)+' MB':'First visit: downloading '+mb(o.size)+' MB, once');
+  o.load(function(k,got,total){want=Math.max(want,k*.72);if(!o.have)say((upd?'Updating the game: ':'Downloading ')+mb(got)+' of '+mb(total)+' MB')}).then(function(files){
     want=.76;say('Lighting the lanterns');
     return o.launch(files,{title:true,step:function(k){want=Math.max(want,.76+k*.2)},ready:function(c){ctl=c;want=1;say('Ready');var t0=Date.now();(function wait(){if(fill<.995&&Date.now()-t0<1600)return setTimeout(wait,60);title()})()}});
-  }).catch(function(e){if(window.console)console.warn('app start',e);fail(o)});
+  }).then(function(){put('mk:app:had','1')}).catch(function(e){if(window.console)console.warn('app start',e);fail(o)});
 }
 function fail(o){say(navigator.onLine===false?'No connection':'The village could not be reached');var f=$('.a-fail');f.hidden=false;f.onclick=function(){begin(o)}}
 function title(){if(state!=='load')return;state='title';root.classList.add('t-title');root.focus({preventScroll:true})}
@@ -43,6 +45,28 @@ function enter(){
 root.addEventListener('click',enter);root.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.tagName!=='BUTTON'){e.preventDefault();enter()}});addEventListener('keydown',function(e){if(state==='title'&&!root.querySelector('.a-sheet')&&/^(Enter|Space)$/.test(e.code)&&!/^(BUTTON|INPUT)$/.test(document.activeElement.tagName)){e.preventDefault();enter()}});
 /* a run was finished: the result on a card, then straight on */
 function end(panel,again){state='end';root.hidden=false;root.className='t-end';var c=h('div','a-card a-result');c.append(h('h2','','Run saved'),panel);var b=h('button','a-go2','Play on');b.type='button';b.onclick=function(e){e.stopPropagation();c.remove();again()};c.append(b);c.onclick=function(e){e.stopPropagation()};root.append(c);b.focus()}
+
+/* ---------- the Android app: its version, and the last update by hand for apps from before the updater ---------- */
+(function(){
+  var A=window.MKApk,tools=$('.a-tools'),b;
+  if(A&&A.canUpdate&&A.canUpdate()){b=h('button','a-ver','App '+A.version());b.type='button';b.setAttribute('aria-label','App version '+A.version()+', check for update');b.onclick=function(e){e.stopPropagation();A.check()};tools.append(b);return}
+  if(A||!/source=apk/.test(location.search))return;
+  /* those apps were each signed with their own key, so Android refuses a newer one over them: account first, then a fresh install */
+  fetch('/games/aikos-quest/download/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(n){
+    if(!n||!n.code)return;
+    function card(){
+      if(root.querySelector('.a-sheet'))return;
+      var v=h('div','a-sheet'),c=h('div','a-card a-move'),x=h('button','a-x','✕'),ol=h('ol'),s1=h('li'),s2=h('li'),g=h('button','a-go2','Get the new app ('+mb(n.size)+' MB)'),a=h('button','a-go2 a-plain','Open my account');
+      x.type=g.type=a.type='button';x.setAttribute('aria-label','Close');
+      s1.append(h('b','','Keep your progress. '),'Sign in under Account and wait for “Saved”.');s2.append(h('b','','Change the app. '),'Download the new one, remove this one, open the file, and sign in again.');ol.append(s1,s2);
+      c.append(x,h('h2','','New app: move once'),h('p','','This old app cannot update itself. After this change, updates come by themselves.'),ol,a,g);v.append(c);
+      x.onclick=function(){v.remove()};v.onclick=function(q){q.stopPropagation()};a.onclick=function(){v.remove();$('.a-account').click()};
+      g.onclick=function(){location.href='https://github.com/divinegamingblogspot-dot/Prince-Resume/releases/download/aiko-apk/aikos-quest.apk'};root.append(v);
+    }
+    b=h('button','a-ver a-new','New app version');b.type='button';b.onclick=function(e){e.stopPropagation();card()};tools.append(b);
+    if(Date.now()-(Number(get('mk:app:old'))||0)>72e6){var t=setInterval(function(){if(state==='title'){clearInterval(t);put('mk:app:old',String(Date.now()));card()}else if(state==='play')clearInterval(t)},400)}
+  }).catch(function(){});
+})();
 
 /* ---------- the back button of the phone ---------- */
 /* returns true when the game used it; the Android app closes only when this says no */

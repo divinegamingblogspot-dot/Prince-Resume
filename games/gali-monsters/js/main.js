@@ -46,6 +46,7 @@ import './daur.js';
 import './toli.js';
 import './inaam.js';
 import './app.js';
+import './naya.js';
 import { initLang } from './lang.js';
 import * as assets from './assets.js';
 import { sheet, pickOf, G, C, $, v3, clamp, damp, angD, show, wait, over, hurry, toast, tickTimers, runShot, shot, talk, headOf, ring, tickRing, bubble, tickBubble, between, scene, say, ask, testing, touch, Sound, H } from './stage.js';

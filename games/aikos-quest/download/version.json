@@ -1,8 +1,8 @@
 {
- "code": 6,
- "name": "1.6",
- "size": 64184,
- "sha256": "b9d62dbb82778cff3d8a40588a27e52490ed40cb088221767dace479ab8ce128",
+ "code": 7,
+ "name": "1.7",
+ "size": 64180,
+ "sha256": "a3665758059f9fbeff75c1a8e21090d86c0b672549a5ed09e6e778d298b1debf",
  "cert": "f74cfd7bbd1ebe8f914d8eead7871f171bd5ef0eab9fd79488bdcadc0b3dd2ce",
  "date": "2027-01-02",
  "min": 0,

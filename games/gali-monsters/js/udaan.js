@@ -8,7 +8,7 @@ import { battle, give, nameOf, monRow, alive } from './battle.js';
 import { DEX, ORDER, ITEMS, TYPES, make, rarTag } from './dex.js';
 import { levelHere, LET } from './wild.js';
 
-const S = () => G.S, X = () => G.S.x, CEIL = 34, outdoors = () => !!LET[S().region] && G.W.R.kind !== 'room';
+const S = () => G.S, X = () => G.S.x, CEIL = 34, outdoors = () => !!LET[S().region] && G.W.R.kind !== 'room' && !G.W.R.noFly;
 export const flyers = () => S().team.filter(m => m.hp > 0 && DEX[m.id].types.includes('Hawa'));
 const seeded = (s) => () => { s = (s * 16807 + 11) % 2147483647; return s / 2147483647; }, seedOf = (id, k = 1) => [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991 * k + 13;
 let fly = null, up = 0;
@@ -55,7 +55,7 @@ function skyOn() {
 }
 const tint = () => sky.rings.forEach((m, i) => { const nx = i === sky.n % 12; m.material.color.set(nx ? '#ffc83a' : '#8fd8ff'); m.material.opacity = nx ? .95 : .28; });
 /** rare flyers only: these never walk the streets below */
-const HIGH = () => ORDER.filter(k => { const d = DEX[k]; return d.types.includes('Hawa') && !d.leg && !d.fest && !d.animal && d.rar >= 3; });
+const HIGH = () => ORDER.filter(k => { const d = DEX[k]; return d.types.includes('Hawa') && !d.leg && !d.fest && !d.animal && !d.city && d.rar >= 3; });
 async function airborne() { const K = sky, B = G.W.R.bounds, L = HIGH(); for (let i = 0; i < 3; i++) { const id = pickOf(L), g = await ready(id); if (sky !== K) return; const M = new Monster(id, g, { ch: Math.random() < .03 * (G.rate?.('shiny') || 1) ? 1 : 0 }), k = clamp(1.1 / M.width, .7, 1.8); M.scale *= k; M.width *= k; M.height *= k; const a = { M, x: B[0] + 5 + Math.random() * (B[1] - B[0] - 10), z: B[2] + 5 + Math.random() * (B[3] - B[2] - 10), y: 13 + Math.random() * 12, r: 4 + Math.random() * 5, s: Math.random() * 6, d: Math.random() < .5 ? 1 : -1 }; G.scene.add(M.root); K.mons.push(a); } }
 H.tick.push((dt) => { if (!sky) return; const vis = !G.B; sky.g.visible = true; for (const q of sky.mons) { q.s += dt * .32 * q.d; const R = q.M.root, x = q.x + Math.cos(q.s) * q.r, z = q.z + Math.sin(q.s) * q.r; R.rotation.y = -q.s + (q.d > 0 ? 0 : Math.PI); R.position.set(x, q.y + Math.sin(q.s * 3) * .8, z); q.M.show(vis); if (vis && R.position.distanceTo(G.cam.position) < 60) { if (q.M.plan === 'bird' || q.M.plan === 'bat') q.M.mv = 1; q.M.update(dt, { speed: 1.2 }); } } for (const c of sky.chests) c.l.rotation.z = Math.sin(G.T * 3) * .02; });
 const MEDAL = ['Kaansa', 'Chaandi', 'Sona'];
@@ -79,5 +79,5 @@ export async function menu() {
   if (k < L.length) return takeOff(L[k]); S().money -= 100; const m = make('shikrabaaz', 40, { ch: 0 }); m.loan = 1; return takeOff(m);
 }
 (G.apps ||= {}).fly = menu; G.takeOff = takeOff; G.skyState = () => sky; G.flying = () => fly;
-const slot = $('#pads > span'); if (slot) { const b = document.createElement('button'); b.id = 'pFly'; b.setAttribute('aria-label', 'Fly'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 14c-2-5-6-7-10-7 1 4 4 6 7 6-1 2-2 3-4 4 4 0 6-1 7-3 1 2 3 3 7 3-2-1-3-2-4-4 3 0 6-2 7-6-4 0-8 2-10 7z"/></svg>Fly'; b.onclick = menu; slot.replaceWith(b); H.tick.push(() => { const v = S().ch >= 9 && S().badges.length >= 2 && G.on('fly') && !G.ride && !!LET[S().region]; if (b.hidden === v) { b.hidden = !v; b.style.visibility = v ? '' : 'hidden'; } }); }
+const slot = $('#pads > span'); if (slot) { const b = document.createElement('button'); b.id = 'pFly'; b.setAttribute('aria-label', 'Fly'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 14c-2-5-6-7-10-7 1 4 4 6 7 6-1 2-2 3-4 4 4 0 6-1 7-3 1 2 3 3 7 3-2-1-3-2-4-4 3 0 6-2 7-6-4 0-8 2-10 7z"/></svg>Fly'; b.onclick = menu; slot.replaceWith(b); H.tick.push(() => { const v = S().ch >= 9 && S().badges.length >= 2 && G.on('fly') && !G.ride && !!LET[S().region] && !G.W.R.noFly; if (b.hidden === v) { b.hidden = !v; b.style.visibility = v ? '' : 'hidden'; } }); }
 const css = document.createElement('style'); css.textContent = `#air,#airinfo{display:none}.flying #air{position:fixed;right:var(--r);bottom:calc(var(--b) + 74px);display:grid;gap:12px}#air button{width:78px;height:78px;border-radius:50%;background:rgba(7,59,66,.88);border:2px solid var(--gold);font-weight:800;font-size:14px;line-height:1.05;touch-action:none}#air button:active{background:var(--gold);color:var(--ink)}#air svg{display:block;margin:0 auto 1px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.flying #pads,.flying #mark{display:none!important}.flying #airinfo{display:block;position:fixed;left:50%;top:calc(var(--t) + 200px);transform:translateX(-50%);padding:5px 16px 2px;border-radius:12px;background:rgba(7,59,66,.88);font-weight:700;white-space:nowrap}.flying #act{right:auto!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(var(--b) + 90px)!important}`; document.head.append(css);

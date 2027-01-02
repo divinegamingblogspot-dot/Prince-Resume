@@ -1,4 +1,4 @@
-// The rule book: 15 types, moves, 256 original species, items, natures. Pure data and arithmetic.
+// The rule book: 15 types, moves, 300 original species, items, natures. Pure data and arithmetic.
 export const TYPES = { Masti: '#8a7866', Aag: '#d9532b', Paani: '#2478b8', Patta: '#3f8b2f', Bijli: '#c79a06', Mitti: '#9a5a2c', Hawa: '#5f8fc4', Baraf: '#3a9fb5', Zehar: '#8a3fa0', Keeda: '#7d8f1e', Raat: '#4a3a86', Loha: '#66737d', Dimaag: '#c93a78', Pehelwan: '#a8362c', Naag: '#1f7a6a' };
 const UP = { Masti: 'Raat', Aag: 'Patta Keeda Baraf Loha', Paani: 'Aag Mitti', Patta: 'Paani Mitti', Bijli: 'Paani Hawa', Mitti: 'Aag Bijli Zehar Loha', Hawa: 'Patta Keeda Pehelwan', Baraf: 'Patta Mitti Hawa Naag', Zehar: 'Patta Paani', Keeda: 'Patta Dimaag Raat', Raat: 'Dimaag Raat', Loha: 'Baraf Keeda', Dimaag: 'Pehelwan Zehar', Pehelwan: 'Masti Loha Baraf Raat', Naag: 'Naag' };
 const DN = { Masti: 'Loha Mitti', Aag: 'Aag Paani Mitti Naag', Paani: 'Paani Patta Naag', Patta: 'Aag Patta Zehar Hawa Keeda Loha', Bijli: 'Bijli Patta Naag', Mitti: 'Patta Keeda', Hawa: 'Bijli Loha', Baraf: 'Aag Paani Baraf Loha', Zehar: 'Zehar Mitti Loha', Keeda: 'Aag Hawa Zehar Loha', Raat: 'Pehelwan Masti', Loha: 'Aag Paani Bijli Loha', Dimaag: 'Dimaag Loha', Pehelwan: 'Hawa Zehar Dimaag', Naag: 'Loha' };
@@ -400,7 +400,51 @@ Megharaj;Hawa Paani;leg;;dragon c:#e8f4ff/#8ab8e8/#ffd24a horn:antler fin:1;2;L;
 Suryaansh;Aag Dimaag;leg;;bird c:#ffb02a/#fff4c0/#ff5a1a crest:flame tail:peacock wing:huge neck:.14 leg:.2 bk:hook glow:1 x:halo;2;L;6;One piece of noon that never came back down.
 Chandrakor;Baraf Raat;leg;;bird c:#c8d8ff/#ffffff/#6a7ad8 crest:plume tail:lyre wing:huge neck:.16 leg:.2 bk:long glow:1 x:halo;1.9;L;6;It drinks moonlight, one full moon at a time, and always leaves some for the sea.
 Andhiyaar;Raat Hawa;leg;;bat c:#0e0a1a/#4a2a8a/#c8a0ff st:2 horn:curve glow:1;1.9;L;6;Never in the same place two nights running. It is not hiding. It is looking for someone.
-Yaadgaar;Dimaag Baraf;leg;;ghost c:#d8ecff/#ffffff/#ffb81f x:crown,halo,pages st:2 glow:1;1.6;L;7;Everything anyone in this city ever forgot, kept safe, in case you came back for it.`;
+Yaadgaar;Dimaag Baraf;leg;;ghost c:#d8ecff/#ffffff/#ffb81f x:crown,halo,pages st:2 glow:1;1.6;L;7;Everything anyone in this city ever forgot, kept safe, in case you came back for it.
+Bhaturoo;Masti Aag;hp;;obj k:bhatura c:#e8b45a/#fff0c8/#9a5a24 arm:1;.8;-;3;Arrives puffed up and proud. One honest word and it deflates.
+Pethoo;Patta Masti;def;;obj k:petha c:#eefaf4/#c8ecd8/#f2a81c arm:1;.6;-;3;Looks like glass, tastes like sugar, made of pumpkin. Suspicious of anyone who says they guessed.
+Chikanari;Hawa Dimaag;spd;;ghost st:1 c:#fffaf0/#d8e8f4/#c9a8e0 x:halo;1;-;3;Stitched, not born. Corrects your grammar, but very softly.
+Saandbhai;Masti Pehelwan;atk;;quad c:#e8e0d0/#fff8ea/#3a3432 ear:flop horn:buff2 back:hump tail:tuft r:.21 lt:.075 sn:.1 sr:.07 x:scarf;1.35;-;3;Sits in the middle of the lane. The lane goes around him.
+Bhangdoo;Masti Pehelwan;spe;;biped c:#e8a02a/#fff0d0/#c23a24 face:#c88a5a ear:round tail:stub x:pagdi,sash,mooch arm:.3 bw:.2;1;-;3;Dances to a dhol that nobody is playing. Yet.
+Jharokhaa;Hawa Dimaag;def;;obj k:window c:#d8705a/#f6d8c8/#ffb870 arm:1;1.15;-;3;Has 953 windows and has looked at you from every one of them.
+Basmatiya;Patta Hawa;spe;;plant n:16 st:1 arm:1 c:#a8b84a/#f8f4dc/#e8d8a0;.9;-;3;Long, slim and fragrant. Refuses to be served with anything cheap.
+Seboo;Patta Baraf;hp;;obj k:mango c:#d8322a/#ffe0c8/#3f8b2f arm:1 x:snow;.65;-;3;Rolls down the hill every autumn and complains all the way back up.
+Localu;Bijli Loha;spe;;obj k:local c:#f2e2b0/#6a2438/#e8a02a;1.1;-;3;Stops for twenty seconds. If you were not on it, that is your problem.
+Misaloo;Aag Masti;atk;;obj k:misal c:#c8401c/#f2b84a/#4a8a2c arm:1;.8;-;3;Between one and four in the afternoon it will not even look at you.
+Reshmika;Keeda Masti;spa;;bug c:#f4ecd8/#c9185b/#ffd24a w:butter seg:3 leg:6 horn:curl;.85;-;3;Spins a sari in one night. Charges by the metre.
+Dhoklaa;Hawa Masti;spd;;obj k:dhokla c:#f2d84a/#fff6b8/#3f8b2f arm:1;.65;-;3;Light, yellow and full of air. Wins arguments by being agreeable.
+Hansrani;Paani Hawa;spa;;bird c:#ffffff/#eef4ff/#f2842a crest:plume neck:.2 leg:.1 bk:short tail:fan wing:big x:crown;1.05;-;3;Glides across the lake as if she had paid for it.
+Neelchhat;Naag Mitti;def;;snake c:#3a70b0/#cfe4ff/#f2b32a hood:1 pat:rings st:1;1.1;-;3;Painted itself blue to match the houses. Nobody has found it since.
+Susegaad;Masti Paani;hp;;crab c:#ffb02a/#fff0c0/#1f9a94 x:specs st:1;.95;-;3;Its plan for today is tomorrow.
+Santroo;Patta Aag;spa;;obj k:orange c:#f2842a/#ffb45a/#3f8b2f arm:1;.6;-;3;Peel it gently. It has ten secrets and nine of them are sweet.
+Biryaanveer;Aag Masti;hp;;obj k:cooker c:#b8642a/#fff0d0/#3f8b2f x:steam,crown arm:1;1.1;-;3;Sealed with dough for three hours. Do not open it early.
+Bugaloo;Bijli Keeda;spe;;bug c:#14284e/#5fe3ff/#a8f05f w:round tailglow:1 seg:3 leg:6;.75;-;3;It is not a bug. It is a feature, and it bites.
+Ambaari;Raat Mitti;hp;;quad c:#5a5468/#c8b8d0/#e0256a ear:fan tr:1 tu:1 tail:tuft r:.25 lt:.1 leg:.2 sn:.01 hr:.19 x:sash,crown glow:1;1.65;-;3;Walks in one procession a year and practises for the other 364 days.
+Idloo;Paani Masti;spd;;obj k:idli c:#fbfaf4/#ffffff/#d8a23c arm:1 x:steam;.6;-;3;Soft, round and impossible to upset. Ask for the sambar politely.
+Jallikoo;Pehelwan Patta;atk;;quad c:#a8643a/#f4e0c0/#ffd24a ear:flop horn:buff2 back:hump tail:tuft r:.22 lt:.07 sn:.1 sr:.07 x:sash;1.4;-;3;Nobody has held on to him for longer than a sneeze.
+Jaaldaar;Zehar Paani;atk;;spider c:#1f4a5a/#7ad0c0/#ffb81f st:1;1;-;3;Four fishermen can lift his net. He can lift four fishermen.
+Rocketu;Hawa Aag;spe;;obj k:rocket c:#f4f6f8/#e8842a/#3f8b2f arm:1 glow:1;1;-;3;Has been counting down from ten since 1963. Today it reached four.
+Rathaak;Mitti Dimaag;def;;obj k:rath c:#c89a70/#e0bc90/#9a6a48 arm:1;1.35;-;3;Its wheels have not turned in five hundred years. It is working on an excuse.
+Tramoo;Bijli Dimaag;def;;obj k:tram c:#f2e4c0/#2a6aa0/#d8a23c x:mooch;1.15;-;3;Reads two newspapers at every stop. That is why it is late.
+Littiya;Aag Mitti;def;;obj k:litti c:#c89a60/#5a3a24/#e8c070 arm:1;.55;-;3;Baked in ash, full of fire and very good at mathematics.
+Pighaloha;Loha Aag;atk;;obj k:ladle c:#ff8a2a/#ffd24a/#4a4a52 arm:1 glow:1;1;-;3;Pours itself into a new shape every morning and regrets it by noon.
+Gufachar;Raat Mitti;spd;;bat c:#6a4a3a/#d8b090/#ffb45c horn:curve;.9;-;3;Reads the cave walls by touch. Has opinions about the spelling.
+Retmurat;Mitti Paani;spa;;obj k:sand c:#e0b878/#ecd09a/#c9185b arm:1;1.1;-;3;Lives only until the next big wave. It has said so every day for years.
+Momolaa;Baraf Masti;hp;;obj k:modak c:#fff6ea/#f0d8c0/#c23a24 arm:1 x:steam;.65;-;3;Pleated by hand. Twenty folds, and a very hot temper in the middle.
+Mugaari;Keeda Loha;spd;;obj k:cocoon c:#e8b83c/#fff0b0/#c23a24;1;-;3;Spins pure gold and never asks what it is worth.
+Rockbaadal;Masti Bijli;atk;;biped c:#1d1a24/#ff5a8a/#8a7aff ear:point tail:bushy back:mane x:sash arm:.3 bw:.19 glow:1;1.1;-;3;One song long, extremely loud, always the encore.
+Langaroo;Paani Loha;def;;crab c:#26506a/#a8b8c4/#ffd24a back:plates st:1;1.15;-;3;Once it sits down, the whole island sits with it.
+Moongari;Zehar Patta;spd;;plant n:14 st:1 arm:1 c:#ff7a6a/#ffd8c8/#0f8a94 glow:1;.95;-;3;A whole colony with a single opinion: do not touch.
+Lehnaag;Naag Paani;spa;;snake c:#2fb8b8/#f0fff8/#ffd24a hood:1 pat:scales st:1;1.15;-;3;Ties itself in a knot to remember the tide. Forgets which knot.
+Deepstambh;Hawa Bijli;spd;;obj k:lighthouse c:#f6f4ee/#d8342a/#ffe08a arm:1 glow:1;1.3;-;3;Turns all the way around every ten seconds, just to check you are still safe.
+Motiyaa;Paani Dimaag;spd;26;obj k:shell c:#f4eeff/#ffffff/#b890d8 arm:1;.5;Uw Us;1;A grain of sand annoyed it once. It has been polishing the argument ever since.
+Motirani;Paani Dimaag;spd;;ghost st:1 x:crown c:#f0e8ff/#ffffff/#ffb8e0 glow:1;1.1;-;4;Divers bow before they take a pearl. She sends the polite ones home with two.
+Angleru;Raat Paani;atk;30;fish c:#26244a/#6a5aa8/#7affd0 fin:1 glow:1 lure:1;.6;Uw Uwn;2;The light is friendly. What is holding the light is hungry.
+Andhmachh;Raat Paani;atk;;fish c:#121026/#4a3a8a/#7affd0 fin:2 lure:1 x:crown glow:1 st:1;1.5;-;4;Has never seen the sun and assumes it is a rumour spread by small fish.
+Aarimachh;Loha Paani;spe;;fish c:#5a6a7a/#e8eef2/#a8b8c4 fin:2 st:1;1.35;Uw;3;Cuts through the water, through nets, and through long conversations.
+Shaivaal;Patta Paani;hp;;plant n:18 st:1 arm:1 c:#3a7a4a/#a8d86a/#5fd0b0;1.1;Uw Us;2;A forest that waves back.
+Nilgaaj;Paani Baraf;hp;;fish c:#4a7ab0/#f0f8ff/#a8d8f0 k:dolphin fin:2 st:1;2;Uw;4;Sings one note that takes nine minutes. Ships slow down to hear the end.
+Ratnaakar;Paani Loha;leg;;fish c:#122c5a/#7ae0ff/#ffd24a k:dolphin horn:coral fin:2 x:crown,halo st:2 glow:1;2.5;L;6;Every ship that ever sank asked him to keep something safe. He has forgotten none of it.`;
 export const ORDER = [], DEX = {};
 // everyday animals: never in the diary, never in a matka
 `_kutta;Masti;def;;quad c:#b98a5a/#efe0c4/#4a2e1c ear:flop tail:curl r:.125 lt:.036 leg:.2 sn:.085 pat:none fur:.012;.62;-;1;-
@@ -410,6 +454,8 @@ _oont;Mitti;def;;quad c:#c99a5c/#e8cfa0/#8a5a30 ear:round tail:short r:.2 lt:.05
 _bakri;Mitti;def;;quad c:#efe6d6/#fff8ea/#6a4a30 ear:flop tail:short horn:up r:.14 lt:.034 leg:.22 sn:.08 pat:patch;.6;-;1;-
 _machhli;Paani;def;;fish c:#e8842a/#fff0d0/#c9421a;.3;-;1;-`.split('\n').forEach((l) => { const [name, ty, role, evo, spec, size] = l.split(';'); DEX[name] = { id: name, no: 0, name: name.slice(1), types: [ty], type: ty, role, evo: null, spec, size: +size, hab: [], rar: 1, bio: '', animal: 1 }; });
 SP.split('\n').forEach((l, i, A) => { const [name, ty, role, evo, spec, size, hab, rar, bio] = l.split(';'), id = name.toLowerCase(); ORDER.push(id); DEX[id] = { id, no: i + 1, name, types: ty.split(' '), type: ty.split(' ')[0], role, evo: evo || null, spec, size: +size, hab: hab === '-' || hab[0] === 'F' ? [] : hab.split(' '), fest: hab[0] === 'F' ? hab.slice(2) : null, rar: +rar, bio, leg: role === 'leg' }; if (evo) DEX[id].next = A[i + 1].split(';')[0].toLowerCase(); });
+/** one monster for every League city. It lives there and nowhere else */
+export const CITYMON = {}; 'delhi agra lucknow varanasi amritsar jaipur dehradun shimla mumbai pune surat ahmedabad udaipur jodhpur goa nagpur hyderabad bengaluru mysuru chennai madurai kochi tvm hampi kolkata patna ranchi bhubaneswar puri gangtok guwahati shillong portblair swaraj kavaratti minicoy'.split(' ').forEach((c, i) => { const id = ORDER[256 + i]; CITYMON[c] = id; DEX[id].city = c; });
 ORDER.forEach(id => { const d = DEX[id]; if (d.next) DEX[d.next].prev = id; }); for (const id of ORDER) { const d = DEX[id]; d.base = id; while (DEX[d.base].prev) d.base = DEX[d.base].prev; d.stage = 0; for (let q = id; DEX[q].prev; q = DEX[q].prev) d.stage++; d.final = !d.next; }
 export const TOTAL = ORDER.length;
 /** how rare, in words: index is the rarity number of a species */
@@ -419,7 +465,7 @@ export const rarTag = (id) => { const r = RARITY[DEX[id].rar] || RARITY[1]; retu
 // ---------- stats
 export const ST = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], STN = { hp: 'HP', atk: 'Attack', def: 'Defence', spa: 'Power', spd: 'Resolve', spe: 'Speed', acc: 'accuracy' };
 const ROLE = { atk: [1, 1.35, 1, .7, .85, 1.1], spa: [.95, .7, .85, 1.4, 1.05, 1.05], def: [1.05, .95, 1.45, .75, 1.15, .65], spd: [1.1, .75, 1, 1.05, 1.4, .7], spe: [.85, 1.1, .75, 1.05, .8, 1.45], hp: [1.5, 1.1, 1.05, .75, .95, .65], leg: [1.1, 1.05, .95, 1.1, .95, .95] };
-for (const id of ORDER) { const d = DEX[id], bst = d.leg ? 640 : d.final ? (d.stage === 2 ? 525 : d.stage === 1 ? 470 : 430) : d.stage === 1 ? 400 : d.rar >= 3 ? 320 : 290, R = ROLE[d.role], s = R.reduce((a, b) => a + b, 0); d.stats = {}; ST.forEach((k, i) => { let h = d.no * 37 + i * 91; d.stats[k] = Math.round(bst * R[i] / s * (.94 + (h % 13) / 100)); }); d.bst = bst; d.catch = d.leg ? .06 : d.final && d.prev ? .3 : d.stage ? .45 : [1, .95, .8, .6, .4, .25][Math.min(5, d.rar - 1)]; d.xp = Math.round(bst * (d.final && d.prev ? .4 : .24)); }
+for (const id of ORDER) { const d = DEX[id], bst = d.leg ? 640 : d.city ? 490 : d.final ? (d.stage === 2 ? 525 : d.stage === 1 ? 470 : 430) : d.stage === 1 ? 400 : d.rar >= 3 ? 320 : 290, R = ROLE[d.role], s = R.reduce((a, b) => a + b, 0); d.stats = {}; ST.forEach((k, i) => { let h = d.no * 37 + i * 91; d.stats[k] = Math.round(bst * R[i] / s * (.94 + (h % 13) / 100)); }); d.bst = bst; d.catch = d.leg ? .06 : d.final && d.prev ? .3 : d.stage ? .45 : [1, .95, .8, .6, .4, .25][Math.min(5, d.rar - 1)]; d.xp = Math.round(bst * (d.final && d.prev ? .4 : .24)); }
 export const NATURES = { Seedha: [], Ziddi: ['atk', 'spa'], Chanchal: ['spe', 'def'], Shaant: ['spd', 'atk'], Bahadur: ['atk', 'spe'], Hoshiyar: ['spa', 'atk'], Dheeth: ['def', 'spe'], Natkhat: ['spe', 'spd'], Sayaana: ['spa', 'def'], Sakht: ['def', 'spa'] };
 /** Mehnat: points a monster earns by training and by battles. 60 in one stat, 130 altogether */
 export const EV1 = 60, EVT = 130, evOf = (m, k) => m.ev?.[ST.indexOf(k)] || 0, evSum = (m) => (m.ev || []).reduce((a, b) => a + b, 0);
@@ -461,7 +507,7 @@ const JODI = { 'Aag+Hawa': 'Aandhi aur Aag', 'Bijli+Paani': 'Bijli Barsaat', 'Mi
 export const jodiName = (a, b) => a === b ? `Double ${a}` : JODI[[a, b].sort().join('+')] || `${a}-${b} Jodi`;
 export const khoobi = (id) => { const d = DEX[id]; if (d.leg) return 'Purani Kahani'; const h = d.no * 5 + (d.stage || 0); return h % 5 < 3 ? KT[d.type] : KR[d.role][h % KR[d.role].length]; };
 /** Maha Roop: which fully grown friends can go beyond, and what that does */
-export const canMaha = (id) => { const d = DEX[id]; return !d.animal && (d.leg || d.final && (d.stage >= 1 || d.rar >= 4)); };
+export const canMaha = (id) => { const d = DEX[id]; return !d.animal && (d.leg || d.city || d.final && (d.stage >= 1 || d.rar >= 4)); };
 export const MAHA = { atk: 1.35, spa: 1.35, def: 1.2, spd: 1.2, spe: 1.15 };
 const MROLE = { atk: [1.45, 1.2, 1.1, 1.2, 1.2], spa: [1.1, 1.2, 1.45, 1.2, 1.2], def: [1.3, 1.45, 1.1, 1.3, 1.05], spd: [1.1, 1.3, 1.3, 1.45, 1.05], spe: [1.35, 1.1, 1.35, 1.1, 1.4], hp: [1.35, 1.35, 1.2, 1.35, 1.05], leg: [1.3, 1.2, 1.3, 1.2, 1.2] }, MT2 = { atk: 'Pehelwan', spa: 'Naag', def: 'Loha', spd: 'Dimaag', spe: 'Hawa', hp: 'Mitti', leg: 'Naag' };
 /** every species grows its own way in Maha Roop: where its strength goes, and a second type for those who had one */

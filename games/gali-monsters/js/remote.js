@@ -1,22 +1,23 @@
 // Settings that come from the website's admin (Admin > Gali Monsters): switches, rates, news, events, festival dates, gift codes.
 // Everything has a default here, so the game plays the same without the website. Whatever arrives is checked before it is used.
 import { G, H, $, toast, Sound, esc } from './stage.js';
-import { DEX, ORDER, ITEMS } from './dex.js';
+import { DEX, ORDER, ITEMS, CITYMON } from './dex.js';
 import { panel } from './home.js';
 import { give } from './battle.js';
 
 const KEY = 'gm-cfg', num = (v, d, a, b) => Number.isFinite(+v) && v !== null && v !== '' ? Math.min(b, Math.max(a, +v)) : d, str = (v, n) => String(v ?? '').slice(0, n);
 /** rates: default, least, most */
 const RATE = { xp: [1, .1, 10], money: [1, .1, 10], catch: [1, .1, 5], shiny: [1, 0, 50], farm: [1, .1, 20], raid: [1, .1, 10], hpGiant: [1, .2, 5], leader: [1, .5, 1.6] };
-const SWITCH = ['jodi', 'shakti', 'vaar', 'virat', 'mehnat', 'league', 'uttar', 'paschim', 'dakshin', 'purab', 'dweep', 'chhupi', 'raid', 'fly', 'kavya', 'farm', 'festreal', 'replay', 'cheats', 'online'];
+const SWITCH = ['kabza', 'andar', 'sea', 'utsav', 'season', 'toli', 'pad', 'jodi', 'shakti', 'vaar', 'virat', 'mehnat', 'league', 'uttar', 'paschim', 'dakshin', 'purab', 'dweep', 'chhupi', 'raid', 'fly', 'kavya', 'farm', 'festreal', 'replay', 'cheats', 'online'];
 const FESTS = ['holi', 'eid', 'ganesh', 'diwali', 'christmas', 'sankranti'];
-let cfg = { on: {}, rate: {}, news: '', events: [], fest: {}, codes: [], apk: '' };
+let cfg = { on: {}, rate: {}, news: '', events: [], fest: {}, cfest: {}, codes: [], apk: '' };
 function clean(c) {
-  const o = { on: {}, rate: {}, news: str(c?.news, 200), events: [], fest: {}, codes: [], apk: /^https:\/\/[^\s"'<>]{6,300}$/.test(c?.apk || '') ? c.apk : '' };
+  const o = { on: {}, rate: {}, news: str(c?.news, 200), events: [], fest: {}, cfest: {}, codes: [], apk: /^https:\/\/[^\s"'<>]{6,300}$/.test(c?.apk || '') ? c.apk : '' };
   for (const k of SWITCH) if (c?.on?.[k] === false) o.on[k] = false;
   for (const k in RATE) o.rate[k] = num(c?.rate?.[k], ...RATE[k]);
   for (const e of Array.isArray(c?.events) ? c.events.slice(0, 20) : []) if (e && e.on !== false) o.events.push({ name: str(e.name, 40), text: str(e.text, 160), from: Date.parse(e.from) || 0, to: Date.parse(e.to) || 0, weekend: e.repeat === 'weekend', xp: num(e.xp, 1, 1, 10), money: num(e.money, 1, 1, 10), catch: num(e.catch, 1, 1, 5), shiny: num(e.shiny, 1, 1, 50), mon: ORDER.includes(e.mon) && !DEX[e.mon].leg ? e.mon : '', fest: FESTS.includes(e.fest) ? e.fest : '' });
   for (const k of FESTS) { const L = (Array.isArray(c?.fest?.[k]) ? c.fest[k] : []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).slice(0, 12); if (L.length) o.fest[k] = L; }
+  if (c?.cfest && typeof c.cfest === 'object') for (const k of Object.keys(CITYMON)) { const L = (Array.isArray(c.cfest[k]) ? c.cfest[k] : []).filter(d => /^(\d{4}-)?\d\d-\d\d$/.test(d)).slice(0, 12); if (L.length) o.cfest[k] = L; }
   for (const q of Array.isArray(c?.codes) ? c.codes.slice(0, 100) : []) if (/^[0-9a-f]{64}$/.test(q?.h || '')) o.codes.push({ h: q.h, to: Date.parse(q.to) || 0, rew: (Array.isArray(q.rew) ? q.rew : []).filter(r => Array.isArray(r) && /^(₹|[a-z_]{2,16})$/.test(r[0]) && +r[1] > 0).slice(0, 8).map(r => [r[0], Math.min(r[0] === '₹' ? 1e6 : 99, Math.round(+r[1]))]) });
   return o;
 }

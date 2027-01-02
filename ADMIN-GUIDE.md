@@ -264,9 +264,11 @@ To change a translation, edit `scripts/quest-lang/*.txt`, run `python3 scripts/b
 
 ## Gali Monsters: upright, with an app (2 January 2027)
 Admin > Games > **Gali Monsters** (`admin-gali.js`, saved in `games.config.gali`, read by `games/gali-monsters/js/remote.js`):
-- **On and off**: every new part has its own switch: 2 vs 2, Mahashakti, hidden abilities, giants, flying, Kavya's story, terrace farm, real festival dates, replays, cheats. Also the line under the game on /play and a news line on the first screen of the game.
+- **On and off**: every new part has its own switch: League story, landmarks, sea, city festivals, ranked season, Toli, controllers, 2 vs 2, Mahashakti, hidden abilities, giants, flying, Kavya's story, terrace farm, real festival dates, replays, cheats. Also the line under the game on /play and a news line on the first screen of the game.
 - **Rates**: experience, money, catching, sparkling monsters, plant growth, money and health of giants.
 - **Events and festivals**: timed or weekend bonuses, a monster that comes out more often, a decoration, and the real dates of six festivals. Check Eid each year, it depends on the moon.
+- **City festivals** (in Events and festivals): every League city has its own festival on its real date. Fixed days are written MM-DD and come back every year. Festivals that move with the moon (Dev Deepawali, Goa Carnival, Chandi Padvo, Dasara, Pongal, Onam, Durga Puja, Chhath, Rath Yatra, Ganeshotsav, Eid) are filled in up to 2028, so add 2029 when it comes.
+- **Online**: the ranked table of this month and the Toli groups. Reset a bad name, take a cheater off the table or close a group. It says "Not switched on yet" until the database file below has been run.
 - **Gift codes**: only a fingerprint of the code is stored, so write the code down when you make it. Players type it in the game's phone, under Gift code.
 - **App and saves**: the newest Android file, its downloads, plays per day, and whether anyone has a cloud save.
 
@@ -277,5 +279,8 @@ Where things are:
 - **Powers**: Shakti Vaar (one powered-up attack, needs the Shakti Mani of that type), Virat Roop (giant for three turns, needs the Virat Kada) and Maha Roop. Each has its own switch. Numbers are in `js/dex.js` (`VAAR`, `VIRAT`, `mahaOf`).
 - **Stats**: base, talent (0 to 31), Mehnat (training, 60 per stat and 130 in all) and nature. The pages are in `js/stats.js`.
 - **Android app**: `android-gali/`, portrait only. GitHub builds it by itself when `offline/game.txt` or the app changes (Actions > Build Gali Monsters APK) and puts `gali-monsters.apk` under Releases > gali-apk. The app opens the live game, and without internet it plays the packed copy with the same saves.
-- **Cloud saves are still off** for this game until `supabase/gali-monsters.sql` has been run once in the Supabase SQL editor.
-- Online play (battles, trades, giants) uses Supabase Realtime, channel `gali-monsters`.
+- **Cloud saves, the shared ranked table and online Toli are still off** until `supabase/gali-monsters.sql` has been run once in the Supabase SQL editor. Until then the season and the Toli run on each player's own phone, with neighbours played by the game, and say so. The file can be tested without touching the live project: `npm i @electric-sql/pglite`, load it there, call the functions.
+- **Ranked season** (`js/daur.js`, `js/saath.js`): months follow Indian time. A live win is about 26 points, a shadow win 10. Six tiers, Mitti to Kesari. The point sum exists twice, in `gain()` in `js/saath.js` and in `gali_rank_report()` in the SQL file: change both together. Results are sent by the players' own phones, so a determined cheater can get in. Runs that used the cheat menu are never counted.
+- **Toli** (`js/toli.js`): up to ten friends, one code, a giant each week (from Monday), three tries a day. The giant's health is 3,500 for each member, in `giantHp()` in `js/saath.js` and in `gali_toli_hit()` in the SQL.
+- **New places and stories**: `js/andar.js` (inside Golghar, the cave, Hampi), `js/sagar.js` (sea floor), `js/kabza.js` (League story and camps), `js/utsav.js` (city festivals) with `js/khel.js` (festival games), `js/pad.js` (controllers and text size), `js/inaam.js` (awards).
+- Online play (battles, trades, giants, ranked matches) uses Supabase Realtime, channel `gali-monsters-2`.

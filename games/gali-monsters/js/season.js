@@ -17,7 +17,7 @@ export const FEST = {
 export const yearDay = (d = G.S.day) => (d - 1) % 24 + 1;
 export const seasonOf = (d) => d <= 8 ? 'garmi' : d <= 16 ? 'barsaat' : 'sardi';
 /** real dates. The admin can add or correct them. Each festival runs from the day before to two days after */
-export const REAL = { sankranti: ['2027-01-14', '2028-01-15'], eid: ['2027-03-10', '2028-02-27'], holi: ['2027-03-22', '2028-03-11'], ganesh: ['2027-09-04', '2028-08-23'], diwali: ['2027-10-29', '2028-10-17'], christmas: ['2027-12-25', '2028-12-25'] };
+export const REAL = { sankranti: ['2027-01-15', '2028-01-15'], eid: ['2027-03-10', '2028-02-27'], holi: ['2027-03-22', '2028-03-11'], ganesh: ['2027-09-04', '2028-08-23'], diwali: ['2027-10-29', '2028-10-17'], christmas: ['2027-12-25', '2028-12-25'] };
 const dates = (k) => G.cfg?.().fest[k] || REAL[k], noon = (d) => { const [y, m, q] = d.split('-').map(Number); return new Date(y, m - 1, q, 12).getTime(); };
 export const realFest = (now = Date.now()) => { if (!G.on || !G.on('festreal')) return null; for (const k in REAL) for (const d of dates(k)) { const t = (now - noon(d)) / 864e5; if (t > -1.5 && t < 2.5) return { k, d }; } return null; };
 export const nextReal = (now = Date.now()) => { let b = null; for (const k in REAL) for (const d of dates(k)) { const n = Math.round((noon(d) - now) / 864e5); if (n >= 0 && (!b || n < b.n)) b = { k, d, n }; } return b; };

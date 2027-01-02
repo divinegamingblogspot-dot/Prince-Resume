@@ -3,7 +3,8 @@ name: Build Aiko APK
 on:
   push:
     branches: ["main"]
-    paths: ["android/**", "android-common/**", "scripts/apps/**", ".github/workflows/android.yml"]
+    # only what goes into the app: every build is an update that players are asked to install
+    paths: ["android/**", "android-common/**"]
   workflow_dispatch:
 
 permissions:

@@ -3,7 +3,8 @@ name: Build Gali Monsters APK
 on:
   push:
     branches: ["main"]
-    paths: ["android-gali/**", "android-common/**", "games/gali-monsters/offline/**", "scripts/apps/**", ".github/workflows/android-gali.yml"]
+    # only what goes into the app: every build is an update that players are asked to install
+    paths: ["android-gali/**", "android-common/**", "games/gali-monsters/offline/**"]
   workflow_dispatch:
 
 permissions:

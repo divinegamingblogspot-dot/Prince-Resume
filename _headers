@@ -67,6 +67,10 @@
   Cache-Control: no-cache
 /games/build.json
   Cache-Control: no-store
+/games/gali-monsters/download/*
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="gali-monsters.apk"
+  Cache-Control: no-cache
 /images/quest/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

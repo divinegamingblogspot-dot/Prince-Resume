@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# one build at a time, so an older app never overwrites a newer one
+concurrency:
+  group: gali-apk
+  cancel-in-progress: true
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -35,3 +40,20 @@ jobs:
           cp android-gali/app/build/outputs/apk/debug/app-debug.apk gali-monsters.apk
           gh release view gali-apk >/dev/null 2>&1 || gh release create gali-apk --title "Gali Monsters for Android" --notes "Install gali-monsters.apk. Android may ask you to allow installs from your browser. The game updates itself when you are online and also plays without internet."
           gh release upload gali-apk gali-monsters.apk --clobber
+      # the website hands out its own copy: games/gali-monsters/download/gali-monsters.apk
+      - name: Put the APK on the website
+        run: |
+          cp gali-monsters.apk /tmp/gali-monsters.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p games/gali-monsters/download
+            cp /tmp/gali-monsters.apk games/gali-monsters/download/gali-monsters.apk
+            git add games/gali-monsters/download/gali-monsters.apk
+            git diff --cached --quiet && exit 0
+            git commit -qm "Gali Monsters: new Android app file"
+            git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

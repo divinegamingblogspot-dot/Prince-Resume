@@ -1,6 +1,6 @@
 // The Android app: saving and sharing files through it, the phone's Back button, and the download link on the website.
 import { G, $, show, talk, ring } from './stage.js';
-const inApp = !!window.GaliApp, APK = 'https://github.com/divinegamingblogspot-dot/prince-resume/releases/download/gali-apk/gali-monsters.apk';
+const inApp = !!window.GaliApp, APK = '/games/gali-monsters/download/gali-monsters.apk';
 if (inApp) document.documentElement.classList.add('in-app');
 /** photo.js asks this first: true when the app took the file */
 G.appSave = async (name, blob) => {
@@ -14,7 +14,7 @@ window.MKBack = () => {
 };
 if (!inApp && !window.claude && !window.GM_OFFLINE && window.MARKETERR_SUPABASE) {
   const a = document.createElement('a'); a.id = 'apk'; a.className = 'alt'; a.textContent = 'Android app'; a.target = '_blank'; a.rel = 'noopener'; a.hidden = true; $('#start').append(a); const put = (u) => { a.href = u; a.hidden = false; };
-  const c = G.cfg?.().apk; if (c) put(c); else fetch('https://api.github.com/repos/divinegamingblogspot-dot/prince-resume/releases/tags/gali-apk').then(r => { if (r.ok) put(G.cfg?.().apk || APK); }).catch(() => 0);
+  const c = G.cfg?.().apk; if (c) put(c); else fetch(APK, { method: 'HEAD' }).then(r => { if (r.ok) put(G.cfg?.().apk || APK); }).catch(() => 0);
 }
 // inside the website's games page: our own way out, so nothing floats over the game
 if (!window.claude && window.MARKETERR_SUPABASE && parent !== window) {

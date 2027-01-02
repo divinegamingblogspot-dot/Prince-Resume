@@ -557,4 +557,5 @@ button.px-card{cursor:pointer}button.px-card:hover,button.px-card:focus-visible{
 :is(#w3,.w3).w3-phone .w3-qtile:is([data-for=".w3-outfit"],[data-for=".w3-gfx"],[data-for=".w3-bank"]){grid-column:span 3;padding:6px 8px}
 :is(#w3,.w3).w3-phone.w3-g .w3-qtile:is([data-for=".w3-outfit"],[data-for=".w3-gfx"],[data-for=".w3-bank"])>:is(button,select){width:100%!important;height:32px!important;padding:0 10px!important;border-radius:9px!important;font:700 12.5px system-ui,sans-serif!important;display:block!important}:is(#w3,.w3).w3-g.w3-land :is(.w3-track,.w3-guide){max-width:calc(100% - 330px - var(--sl,0px) - var(--sr,0px))}
 :is(#w3,.w3).w3-g.w3-land .w3-guide{min-width:min(200px,calc(100% - 330px))}
-:root{--mk-games:"f298ce06"}
+.g-get{margin-top:26px;max-width:860px}.g-get h2{font-size:24px;margin:0 0 12px}.g-get .g-row{justify-content:flex-start;gap:12px;margin:0 0 12px}.g-get .g-btn{padding:13px 22px;font-size:16px}.g-get .g-alt{color:inherit;border:1px solid currentColor}.g-get .g-mb{font-weight:500;font-size:13px;margin-left:8px}.g-get p{margin:0}
+:root{--mk-games:"134ddcd7"}

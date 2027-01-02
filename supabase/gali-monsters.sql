@@ -28,6 +28,6 @@ begin
   return jsonb_build_object('ok', true, 'rev', r.rev, 'updated_at', r.updated_at);
 end $$;
 insert into public.games (slug, title, tagline, enabled, featured, coming_soon, sort, speed, max_score, config, category)
-values ('gali-monsters', 'Gali Monsters', 'Catch 206 monsters in an Indian gali, by day and by night.', true, false, false, 2, 1, 200000, '{}', '3d')
+values ('gali-monsters', 'Gali Monsters', 'Catch 256 monsters in an Indian gali, by day and by night.', true, false, false, 2, 1, 200000, '{}', '3d')
 on conflict (slug) do nothing;
 commit;

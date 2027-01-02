@@ -273,6 +273,9 @@ Admin > Games > **Gali Monsters** (`admin-gali.js`, saved in `games.config.gali`
 Where things are:
 - The whole game is in `games/gali-monsters/`: `js/` is the source (no build step), `data/` the words, motion and faces, `offline/game.txt` the same game packed into one file.
 - After changing the game run `cd scripts/gali && npm install && python3 build_offline.py`, then `python3 scripts/bust_cache.py`, and push to main.
+- **Bharat League** (`js/leaguedata.js`, `js/cities.js`, `js/league.js`): five leagues and 36 real cities. Switch the whole League or a single league off, and change how strong the leaders are with *League leader levels*. To change a city's leader, type, badge, challenge or lines, edit its row in `leaguedata.js`. A new city is one more row there plus a landmark in `MARK` in `cities.js`.
+- **Powers**: Shakti Vaar (one powered-up attack, needs the Shakti Mani of that type), Virat Roop (giant for three turns, needs the Virat Kada) and Maha Roop. Each has its own switch. Numbers are in `js/dex.js` (`VAAR`, `VIRAT`, `mahaOf`).
+- **Stats**: base, talent (0 to 31), Mehnat (training, 60 per stat and 130 in all) and nature. The pages are in `js/stats.js`.
 - **Android app**: `android-gali/`, portrait only. GitHub builds it by itself when `offline/game.txt` or the app changes (Actions > Build Gali Monsters APK) and puts `gali-monsters.apk` under Releases > gali-apk. The app opens the live game, and without internet it plays the packed copy with the same saves.
 - **Cloud saves are still off** for this game until `supabase/gali-monsters.sql` has been run once in the Supabase SQL editor.
 - Online play (battles, trades, giants) uses Supabase Realtime, channel `gali-monsters`.

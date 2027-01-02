@@ -2,7 +2,7 @@
 import { G } from './stage.js';
 let D = null, exact = {}, pats = [], hi = {}; const mode = () => G.S?.opts?.lang || 'hinglish';
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export async function loadLang() { if (D) return; try { D = await (await fetch(new URL('../data/lang.json?v=3', import.meta.url))).json(); } catch (e) { D = { en: {}, hi: {} }; } hi = D.hi; const VAR = /\$\{(?:[^{}]|\{[^{}]*\})*\}/g; for (const k in D.en) { const t = D.en[k]; if (!k.includes('${')) { exact[k] = t; continue; } const vars = k.match(VAR) || [], parts = k.split(VAR); if (parts.join('').replace(/\W/g, '').length < 4) continue; const re = new RegExp('^' + parts.map(esc).join('([\\s\\S]*?)') + '$'); pats.push([re, t, vars]); } }
+export async function loadLang() { if (D) return; try { D = await (await fetch(new URL('../data/lang.json?v=4', import.meta.url))).json(); } catch (e) { D = { en: {}, hi: {} }; } hi = D.hi; const VAR = /\$\{(?:[^{}]|\{[^{}]*\})*\}/g; for (const k in D.en) { const t = D.en[k]; if (!k.includes('${')) { exact[k] = t; continue; } const vars = k.match(VAR) || [], parts = k.split(VAR); if (parts.join('').replace(/\W/g, '').length < 4) continue; const re = new RegExp('^' + parts.map(esc).join('([\\s\\S]*?)') + '$'); pats.push([re, t, vars]); } }
 /** lines that arrive with their own English */
 G.addLang = (en) => { for (const k in en) { if (!k.includes('${')) { exact[k] = en[k]; continue; } } cache.clear?.(); };
 const cache = new Map();

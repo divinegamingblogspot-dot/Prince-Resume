@@ -7,8 +7,8 @@ import { give } from './battle.js';
 
 const KEY = 'gm-cfg', num = (v, d, a, b) => Number.isFinite(+v) && v !== null && v !== '' ? Math.min(b, Math.max(a, +v)) : d, str = (v, n) => String(v ?? '').slice(0, n);
 /** rates: default, least, most */
-const RATE = { xp: [1, .1, 10], money: [1, .1, 10], catch: [1, .1, 5], shiny: [1, 0, 50], farm: [1, .1, 20], raid: [1, .1, 10], hpGiant: [1, .2, 5] };
-const SWITCH = ['jodi', 'shakti', 'chhupi', 'raid', 'fly', 'kavya', 'farm', 'festreal', 'replay', 'cheats', 'online'];
+const RATE = { xp: [1, .1, 10], money: [1, .1, 10], catch: [1, .1, 5], shiny: [1, 0, 50], farm: [1, .1, 20], raid: [1, .1, 10], hpGiant: [1, .2, 5], leader: [1, .5, 1.6] };
+const SWITCH = ['jodi', 'shakti', 'vaar', 'virat', 'mehnat', 'league', 'uttar', 'paschim', 'dakshin', 'purab', 'dweep', 'chhupi', 'raid', 'fly', 'kavya', 'farm', 'festreal', 'replay', 'cheats', 'online'];
 const FESTS = ['holi', 'eid', 'ganesh', 'diwali', 'christmas', 'sankranti'];
 let cfg = { on: {}, rate: {}, news: '', events: [], fest: {}, codes: [], apk: '' };
 function clean(c) {

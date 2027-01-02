@@ -4,7 +4,7 @@ import { G, H, $, toast, sheet, Sound, esc, wait, show } from './stage.js';
 import { panel } from './home.js';
 import { battle, nameOf, pct, monRow } from './battle.js';
 import { DEX, TYPES } from './dex.js';
-import { TOWN } from './story.js';
+import { TOWN, CITYN } from './story.js';
 import { saveFile } from './photo.js';
 
 let cache = null; G.reps = () => list();
@@ -55,7 +55,7 @@ export async function film(r) {
 // ---------- the list
 const ago = (t) => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 export const openReplays = () => { if (!G.on('replay')) return toast('Replays are switched off right now'); let next = null; return panel('reps', 'Replays', (el, end) => {
-  const draw = () => { const L = list(); el.innerHTML = `<p>Your last ${KEEP} battles are kept here. Star one to keep it for good (up to ${STARS}).</p>` + (L.length ? `<div class="sv">${L.map((r, i) => `<div class="sheet1"><h3>${esc(r.title || 'Wild ' + DEX[r.foes[0].id].name)} ${r.star ? '★' : ''}</h3><p><b>${RES[r.end] || ''}</b> in ${r.turns} turn${r.turns > 1 ? 's' : ''}${r.duo ? ' · 2 vs 2' : ''}${r.giant ? ' · giant' : ''}</p><p class="mut">${r.foes.slice(0, 4).map(m => DEX[m.id]?.name).join(', ')}<br>${esc(TOWN[r.r] || 'Indoors')}, ${ago(r.at)}</p><div class="row"><button class="alt" data-w="${i}">Watch</button><button class="alt" data-v="${i}">Make a video</button><button class="alt" data-s="${i}">${r.star ? 'Unstar' : 'Star'}</button><button class="alt" data-d="${i}">Delete</button></div></div>`).join('')}</div>` : '<p>No battles yet. Fight someone and come back.</p>');
+  const draw = () => { const L = list(); el.innerHTML = `<p>Your last ${KEEP} battles are kept here. Star one to keep it for good (up to ${STARS}).</p>` + (L.length ? `<div class="sv">${L.map((r, i) => `<div class="sheet1"><h3>${esc(r.title || 'Wild ' + DEX[r.foes[0].id].name)} ${r.star ? '★' : ''}</h3><p><b>${RES[r.end] || ''}</b> in ${r.turns} turn${r.turns > 1 ? 's' : ''}${r.duo ? ' · 2 vs 2' : ''}${r.giant ? ' · giant' : ''}</p><p class="mut">${r.foes.slice(0, 4).map(m => DEX[m.id]?.name).join(', ')}<br>${esc(TOWN[r.r] || CITYN[r.r] || 'Indoors')}, ${ago(r.at)}</p><div class="row"><button class="alt" data-w="${i}">Watch</button><button class="alt" data-v="${i}">Make a video</button><button class="alt" data-s="${i}">${r.star ? 'Unstar' : 'Star'}</button><button class="alt" data-d="${i}">Delete</button></div></div>`).join('')}</div>` : '<p>No battles yet. Fight someone and come back.</p>');
     el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { next = () => play(L[b.dataset.w]); end(); }); el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { next = () => film(L[b.dataset.v]); end(); });
     el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const r = L[b.dataset.s]; if (!r.star && L.filter(q => q.star).length >= STARS) return toast('Eight stars is the limit. Unstar one first'); r.star ^= 1; store(L); draw(); }); el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { L.splice(b.dataset.d, 1); store(L); draw(); }); };
   draw(); }).then(() => next && setTimeout(next, 60)); };

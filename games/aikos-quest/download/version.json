@@ -1,13 +1,14 @@
 {
- "code": 5,
- "name": "1.5",
- "size": 63480,
- "sha256": "765abfeea06b060e948b80f1f15ba501d4166b11400bf84e52147f845faa224c",
+ "code": 6,
+ "name": "1.6",
+ "size": 64184,
+ "sha256": "b9d62dbb82778cff3d8a40588a27e52490ed40cb088221767dace479ab8ce128",
  "cert": "f74cfd7bbd1ebe8f914d8eead7871f171bd5ef0eab9fd79488bdcadc0b3dd2ce",
  "date": "2027-01-02",
  "min": 0,
  "notes": [
-  "The app now updates itself: you get this window when a new version is out",
+  "Your game is now saved the moment you close the app",
+  "The app updates itself: you get this window when a new version is out",
   "The loading screen tells you when it is fetching a new version of the game"
  ]
 }

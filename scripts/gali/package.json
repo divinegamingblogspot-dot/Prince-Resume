@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Tools for packing Gali Monsters into one offline file",
+  "dependencies": { "esbuild": "0.28.2", "three": "0.180.0" }
+}

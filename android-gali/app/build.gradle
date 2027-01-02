@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+/* The whole game travels inside the app as one file, so it also plays without internet. It is the same file the website offers for download. */
+def packGame = tasks.register('packGame', Copy) {
+    from('../../games/gali-monsters/offline/game.txt') { rename { 'game.html' } }
+    into layout.buildDirectory.dir('game')
+}
+android {
+    namespace 'app.galimonsters'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.galimonsters'
+        minSdk 26
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+    sourceSets { main { assets.srcDir layout.buildDirectory.dir('game') } }
+    buildTypes { release { minifyEnabled false } }
+}
+tasks.named('preBuild') { dependsOn packGame }

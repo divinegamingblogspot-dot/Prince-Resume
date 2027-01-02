@@ -32,7 +32,7 @@ export const talk = { on: false, next() { }, with: null };
 const isMon = (w) => w && w.def; const PITCH = (c) => !c ? 1 : c.kid ? 1.7 : c.female ? 1.45 : 1;
 /** who: 'hero', the id of a person in this area, or a Monster */
 export async function say(who, text, o = {}) {
-  text = tr(text);
+  text = tr(text); if (who === 'hero' && G.heroText) text = G.heroText(text);
   const mon = isMon(who), hero = G.hero, sp = mon ? who : who === 'hero' ? hero : G.people[who] || talk.with, li = who === 'hero' ? talk.with : hero, cfg = sp?.cfg || {}; $('#talk b').textContent = o.name || (mon ? DEX[who.id].name : who === 'hero' ? G.S.name : sp?.title || cfg.name || '');
   if (!o.keep && sp) { if (mon) { const p = sp.root.position, d = hero.root.position.clone().sub(p).normalize(), H = sp.height; shot(p.clone().addScaledVector(d, 1.2 + H * 1.7).add(v3(-d.z * .9, H * 1.05, d.x * .9)), p.clone().add(v3(0, H * .7 + (sp.float || 0) * sp.scale, 0)), { fov: 38, push: .02 }); } else if (li) frameTalk(sp, li); }
   if (sp && !mon) { sp.talk = 1; sp.setExpression(o.mood ?? cfg.smile ?? .3); } show('#talk', true); talk.on = true; const el = $('#talk p'); el.textContent = ''; let i = 0, done = false; $('#talk small').textContent = touch() ? 'Tap to continue' : 'E or click to continue'; const pitch = mon ? .6 : PITCH(cfg); if (mon) G.cry?.(who.id); else G.speak?.(who, text);

@@ -261,3 +261,18 @@ To change a translation, edit `scripts/quest-lang/*.txt`, run `python3 scripts/b
 
 
 - **3D models:** all 34 are now real 3D (metal, glass, light, shadow). Source: `src/js/models3d/`, built with `esbuild core.js --bundle --minify --format=esm --outfile=vendor/models3d.js` (needs `three`). `3d-lib.js` only shows a picture from `images/3d/` first and loads the 3D when a model is about to be seen. Weak devices and data saver keep the picture.
+
+## Gali Monsters: upright, with an app (2 January 2027)
+Admin > Games > **Gali Monsters** (`admin-gali.js`, saved in `games.config.gali`, read by `games/gali-monsters/js/remote.js`):
+- **On and off**: every new part has its own switch: 2 vs 2, Mahashakti, hidden abilities, giants, flying, Kavya's story, terrace farm, real festival dates, replays, cheats. Also the line under the game on /play and a news line on the first screen of the game.
+- **Rates**: experience, money, catching, sparkling monsters, plant growth, money and health of giants.
+- **Events and festivals**: timed or weekend bonuses, a monster that comes out more often, a decoration, and the real dates of six festivals. Check Eid each year, it depends on the moon.
+- **Gift codes**: only a fingerprint of the code is stored, so write the code down when you make it. Players type it in the game's phone, under Gift code.
+- **App and saves**: the newest Android file, its downloads, plays per day, and whether anyone has a cloud save.
+
+Where things are:
+- The whole game is in `games/gali-monsters/`: `js/` is the source (no build step), `data/` the words, motion and faces, `offline/game.txt` the same game packed into one file.
+- After changing the game run `cd scripts/gali && npm install && python3 build_offline.py`, then `python3 scripts/bust_cache.py`, and push to main.
+- **Android app**: `android-gali/`, portrait only. GitHub builds it by itself when `offline/game.txt` or the app changes (Actions > Build Gali Monsters APK) and puts `gali-monsters.apk` under Releases > gali-apk. The app opens the live game, and without internet it plays the packed copy with the same saves.
+- **Cloud saves are still off** for this game until `supabase/gali-monsters.sql` has been run once in the Supabase SQL editor.
+- Online play (battles, trades, giants) uses Supabase Realtime, channel `gali-monsters`.

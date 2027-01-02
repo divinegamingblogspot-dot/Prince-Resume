@@ -13,11 +13,11 @@ css.textContent = `
 #pads button:active{transform:scale(.92)}#pads button.on{background:var(--gold);color:var(--ink);border-color:#fff}
 #pads button svg{display:block;margin:0 auto 1px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #pFull{position:fixed;top:calc(var(--t) + 140px);right:var(--r);width:48px;height:48px;border-radius:14px;background:rgba(7,59,66,.86);display:none;place-items:center}#pFull svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.touch #pFull{display:grid}@media(pointer:coarse){#pFull{display:grid}}@media(max-width:620px){#pFull{top:calc(var(--t) + 104px)}}
+.touch #pFull{display:grid}@media(pointer:coarse){#pFull{display:grid}}@container (max-width:620px){#pFull{top:calc(var(--t) + 104px)}}
 .touch #pads{display:grid}.touch #act{bottom:calc(var(--b) + 160px)!important}
 #map{cursor:pointer}
 @media(pointer:coarse){#pads{display:grid}#act{left:auto!important;right:var(--r);transform:none!important;bottom:calc(var(--b) + 160px)!important}}
-@media(max-width:620px){
+@container (max-width:620px){
  .touch #tools .row,#tools .row{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;gap:4px;background:rgba(5,40,46,.92);border-radius:18px;padding:5px;backdrop-filter:blur(8px)}
  #tools .row button{flex:1;min-height:48px;padding:3px 0 0;font-size:13px;background:transparent}
  #tools .row button:active{background:var(--pink)}
@@ -114,7 +114,7 @@ if (!window.GM_OFFLINE && window.claude?.use) window.claude.use('downloads').the
 // layout fixes: full screen sits under the quest card; on a phone held sideways the buttons lie in one row
 const fix = document.createElement('style');
 fix.textContent = `#pFull{right:auto!important;left:var(--l);top:calc(var(--t) + 108px)!important}
-@media(orientation:landscape) and (max-height:500px){#pads{grid-template-columns:repeat(3,58px)}#pads button{width:58px;height:58px}#pads span{display:none}.touch #act,#act{bottom:calc(var(--b) + 82px)!important}}`;
+@media not all{#pads{grid-template-columns:repeat(3,58px)}#pads button{width:58px;height:58px}#pads span{display:none}.touch #act,#act{bottom:calc(var(--b) + 82px)!important}}`;
 document.head.append(fix);
 
 // the same file on an ordinary website: a plain browser download

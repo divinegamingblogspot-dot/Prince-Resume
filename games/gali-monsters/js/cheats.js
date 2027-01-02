@@ -5,7 +5,7 @@ import { DEX, ORDER, ITEMS, NUSKHE, RARITY, make, maxHp, formAt } from './dex.js
 import { USTAD, TOWN, LEGENDS } from './story.js';
 import { give, healAll, addMon, nameOf, evolve, kinds } from './battle.js';
 
-const S = () => G.S, CH = () => (S().x.cheat ||= { on: 0 }); G.ch = (k) => { const c = G.S?.x?.cheat; return !!(c?.on && c[k]); };
+const S = () => G.S, CH = () => (S().x.cheat ||= { on: 0 }); G.ch = (k) => { const c = G.S?.x?.cheat; return !!(c?.on && c[k] && G.on?.('cheats') !== false); };
 const SW = [['god', 'No damage', 'Your monsters never get hurt'], ['ohko', 'One-hit win', 'Every attack you land knocks out'], ['catch', 'Always catch', 'No matka ever fails'], ['balls', 'Endless matke', 'Throwing does not use them up'], ['xp', '10× XP', 'Level up ten times faster'], ['shiny', 'All sparkling', 'Every wild monster is chamkila'], ['calm', 'No ambushes', 'Wild monsters never attack first'], ['fast', 'Super speed', 'Walk and run at double speed'], ['ghost', 'Walk through walls', 'Turn off if you get lost'], ['fly', 'Free teleport', 'Every place open, no ticket needed']];
 const ALL = Object.keys(TOWN), need = (f) => (...a) => { if (!CH().on) return toast('Turn cheats on first'); CH().used = 1; f(...a); Sound.play('buff'); G.hud(); G.save(true); };
 const ACT = [

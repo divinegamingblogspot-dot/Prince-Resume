@@ -20,6 +20,9 @@ const CH = [
   ['#1a0808', '#ff6a1a', '#ffd24a', ['Aag ka Dweep', 'Samundar ke beech ek pahaad hai jo neend mein bolta hai.', 'Kisi ne uski kahani churane ki koshish ki hai.'], ['The Island of Fire', 'Far out at sea there is a mountain that talks in its sleep.', 'Someone has tried to steal its story.'], ['आग का द्वीप', 'समंदर के बीच एक पहाड़ है जो नींद में बोलता है।', 'किसी ने उसकी कहानी चुराने की कोशिश की है।']],
   ['#4a6ad8', '#f8d8f0', '#ffffff', ['Baadalon ke Upar', 'Ek pankh, jo hawa se bhi halka hai. Ek darbar, jahan koi nahi gaya.', 'Upar dekho, Kabir.'], ['Above the Clouds', 'One feather, lighter than air. One court, where nobody has been.', 'Look up, Kabir.'], ['बादलों के ऊपर', 'एक पंख, जो हवा से भी हल्का है। एक दरबार, जहाँ कोई नहीं गया।', 'ऊपर देखो, कबीर।']],
   ['#7a2fb0', '#ffb81f', '#fff8e0', ['Jo Yaad Hai', 'Naksha poora hua. Har jagah ka naam, har naam ki ek kahani.', 'Aur ek kahani abhi bhi sun rahi hai. Raat ko, baadalon ke upar.'], ['What We Remember', 'The map is whole. Every place has a name, every name a story.', 'And one story is still listening. At night, above the clouds.'], ['जो याद है', 'नक्शा पूरा हुआ। हर जगह का नाम, हर नाम की एक कहानी।', 'और एक कहानी अब भी सुन रही है। रात को, बादलों के ऊपर।']],
+  ['#7a2fb0', '#f2b32a', '#fff1c1', ['Nani ke Postcard', 'Saat card. Saat naam. Pachaas saal ki der.', 'Kavya ke jhole mein ab kisi aur ki yaadein hain.'], ['Nani’s Postcards', 'Seven cards. Seven names. Fifty years late.', 'Kavya’s bag now carries someone else’s memories.'], ['नानी के पोस्टकार्ड', 'सात कार्ड। सात नाम। पचास साल की देर।', 'काव्या के झोले में अब किसी और की यादें हैं।']],
+  ['#1a0f3a', '#c9185b', '#ffd6a0', ['Adhe Raste', 'Har card ke saath jhola halka hota hai. Dil bhaari.', 'Agla naam pahaad ka hai. Aakhri card Nani ne apne paas rakha hai.'], ['Halfway', 'With every card the bag grows lighter, and the heart heavier.', 'The mountain is next. Nani is keeping the last card herself.'], ['आधे रास्ते', 'हर कार्ड के साथ झोला हल्का होता है। दिल भारी।', 'अगला नाम पहाड़ का है। आखिरी कार्ड नानी ने अपने पास रखा है।']],
+  ['#f2762a', '#ffd07a', '#ffffff', ['Der se Pahunchi Chitthi', 'Der se pahunchi chitthi bhi pahunchti hai.', 'Aur ab Kavya apna pehla card likh rahi hai. Aaj hi post karegi.'], ['A Letter, Late', 'A letter that arrives late still arrives.', 'And now Kavya is writing her own first card. She will post it today.'], ['देर से पहुँची चिट्ठी', 'देर से पहुँची चिट्ठी भी पहुँचती है।', 'और अब काव्या अपना पहला कार्ड लिख रही है। आज ही पोस्ट करेगी।']],
 ];
 const css = document.createElement('style');
 css.textContent = `
@@ -27,8 +30,8 @@ css.textContent = `
 #film svg{position:absolute;inset:-4%;width:108%;height:108%;animation:ken 12s ease-out both}
 #film .t{position:relative;padding:60px 22px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(6,4,14,.92) 55%,transparent)}
 #film small{display:block;color:var(--gold);font-weight:800;font-size:17px;animation:up .7s .3s both}
-#film h2{margin:0 0 8px;font-size:clamp(34px,9vmin,72px);line-height:1.05;font-weight:800;text-shadow:0 4px 0 var(--pink);animation:up .7s .55s both}
-#film p{margin:6px auto;max-width:36ch;font-size:clamp(18px,2.8vmin,23px);line-height:1.35;animation:up .8s 1.3s both}#film p+p{animation-delay:2.6s;color:#ffe3b0}
+#film h2{margin:0 0 8px;font-size:clamp(34px,9cqmin,72px);line-height:1.05;font-weight:800;text-shadow:0 4px 0 var(--pink);animation:up .7s .55s both}
+#film p{margin:6px auto;max-width:36ch;font-size:clamp(18px,2.8cqmin,23px);line-height:1.35;animation:up .8s 1.3s both}#film p+p{animation-delay:2.6s;color:#ffe3b0}
 #film em{display:block;margin-top:14px;font-style:normal;font-size:14px;opacity:.7;animation:up .6s 3.4s both}
 #vo{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:1;min-height:44px;padding:3px 16px 0;border-radius:12px;background:rgba(6,4,14,.6);font-weight:700;color:#fff6e4}#film .pot{animation:float 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 #film .spark{animation:rise 5s linear infinite}
@@ -37,7 +40,7 @@ css.textContent = `
 #wipe{position:fixed;inset:0;z-index:8;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--pink) 0 15deg,#0d2a30 15deg 30deg);animation:wipe .9s cubic-bezier(.7,0,.3,1) forwards}
 @keyframes wipe{0%{clip-path:circle(0 at 50% 50%);rotate:0deg}45%{clip-path:circle(120% at 50% 50%)}100%{clip-path:circle(0 at 50% 50%);rotate:90deg}}
 .conf{position:fixed;z-index:8;top:-14px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:conf 1.9s cubic-bezier(.3,.6,.7,1) forwards}
-@keyframes conf{to{translate:var(--dx) 105vh;rotate:720deg;opacity:.4}}
+@keyframes conf{to{translate:var(--dx) 105cqh;rotate:720deg;opacity:.4}}
 #title h1{animation:up .9s cubic-bezier(.2,1.4,.4,1) both}#title p{animation:up .9s .2s both}#start{animation:up .9s .35s both}`;
 document.head.append(css);
 
@@ -73,7 +76,7 @@ kb.onclick = async () => {
   G.mode = 'menu';
   const list = []; for (let i = 0; i <= at; i++) if (i !== 7) list.push({ i, t: CH[i][lang === 'english' ? 4 : lang === 'hindi' ? 5 : 3][0], s: CH[i][lang === 'english' ? 4 : lang === 'hindi' ? 5 : 3][1], dot: CH[i][1] });
   if (s.ch >= 9) for (const [q, need] of [[10, 1], [11, 4], [12, 8], [13, 10], [14, 13]]) if ((s.x.arc || 0) >= need) list.push({ i: q, t: CH[q][lang === 'english' ? 4 : lang === 'hindi' ? 5 : 3][0], s: CH[q][lang === 'english' ? 4 : lang === 'hindi' ? 5 : 3][1], dot: CH[q][1] });
-  const k = await sheet('Kahani', list); G.mode = 'play'; if (k >= 0) film(list[k].i);
+  if (s.x.hero === 'kavya') { list.length = 0; for (const [q, need] of [[15, 2], [16, 8], [17, 11]]) if ((s.x.kv || 0) >= need) list.push({ i: q, t: CH[q][lang === 'english' ? 4 : lang === 'hindi' ? 5 : 3][0], s: CH[q][lang === 'english' ? 4 : lang === 'hindi' ? 5 : 3][1], dot: CH[q][1] }); } const k = await sheet('Kahani', list); G.mode = 'play'; if (k >= 0) film(list[k].i);
 };
 
 // ---------- fireflies at night, petals by day
